@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil C — Portail de rubriques</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&amp;family=Figtree:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#F5EEDC}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="background: #0F1A36; color: #F5EEDC; font-family: 'Figtree', system-ui, sans-serif; font-size: 17px; line-height: 1.5">
+
+<nav aria-label="Navigation principale" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 20px 0; max-width: 1280px; width: 90%; margin: 0 auto">
+<a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="12" r="10" fill="#2E8562"></circle><rect x="14" y="18" width="4" height="12" rx="2" fill="#8A5A36"></rect><circle cx="12" cy="10" r="2.5" fill="{{accent}}"></circle><circle cx="20" cy="14" r="2.5" fill="{{accent}}"></circle></svg>
+Pyébwa a Konesans
+</a>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px">
+<a href="#rubriques" style="padding: 12px 14px; text-decoration: none; font-weight: 500">Contes</a>
+<a href="#rubriques" style="padding: 12px 14px; text-decoration: none; font-weight: 500">Lexique</a>
+<a href="#rubriques" style="padding: 12px 14px; text-decoration: none; font-weight: 500">À propos</a>
+<div role="group" aria-label="Langue" style="display: flex; border: 1px solid #5D6FA3; border-radius: 999px; overflow: hidden; margin-left: 8px">
+<button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 14px; background: transparent; color: #F5EEDC; border: 0; font: inherit; font-size: 15px; cursor: pointer">Kréyòl</button>
+<button type="button" aria-pressed="true" style="min-height: 44px; padding: 0 14px; background: #F5EEDC; color: #0F1A36; border: 0; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Français</button>
+</div>
+<a href="#" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; margin-left: 8px; border-radius: 999px; background: {{accent}}; color: #0F1A36; font-weight: 600; text-decoration: none">
+<svg width="14" height="14" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 3 L15 9 L5 15Z" fill="#0F1A36"></path></svg>
+L'arbre 3D
+</a>
+</div>
+</nav>
+
+<!-- HERO compact : texte + fenêtre sur l'arbre -->
+<header style="max-width: 1280px; width: 90%; margin: 0 auto; padding: 56px 0 88px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px">
+<div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 20px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: {{accent}}">Kont Gwadloup · tipunchlabs</p>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: clamp(38px, 4.6vw, 64px); line-height: 1.05; letter-spacing: -0.01em">Les contes de Guadeloupe, à lire et à explorer.</h1>
+<p style="margin: 0; max-width: 520px; font-size: 19px; color: #D5DBEE">Une bibliothèque en kréyòl et en français, un lexique, et un arbre en 3D pour qui préfère se promener.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px">
+<a href="#rubriques" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 999px; background: #F5EEDC; color: #0F1A36; font-weight: 600; text-decoration: none">Parcourir les contes</a>
+<a href="#" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 999px; border: 1.5px solid #F5EEDC; font-weight: 600; text-decoration: none">Ouvrir le lexique</a>
+</div>
+</div>
+
+<a href="#" aria-label="Lancer l'arbre des contes en 3D" style="flex: 1 1 440px; position: relative; display: block; min-height: 420px; border-radius: 28px; overflow: hidden; border: 1px solid #2D3F73; text-decoration: none">
+<svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<rect width="640" height="420" fill="#17254A"></rect>
+<circle cx="520" cy="80" r="34" fill="#F5EEDC"></circle>
+<g fill="#F5EEDC"><circle cx="60" cy="50" r="1.5"></circle><circle cx="150" cy="110" r="1.5"></circle><circle cx="250" cy="40" r="1.5"></circle><circle cx="420" cy="140" r="1.5"></circle><circle cx="590" cy="170" r="1.5"></circle></g>
+<path d="M0 300 L90 270 L190 220 L250 200 L310 220 L420 280 L540 260 L640 290 V420 H0Z" fill="#1C3260"></path>
+<rect y="320" width="640" height="100" fill="#132C55"></rect>
+<path d="M0 380 C140 345 240 345 320 350 C420 345 520 348 640 380 V420 H0Z" fill="#0E3A30"></path>
+<path d="M310 358 C313 330 312 312 308 294 C300 280 286 270 276 263 L281 257 C293 264 305 270 312 279 C314 265 313 250 310 236 L319 234 C322 250 324 264 325 276 C332 267 345 260 358 255 L361 262 C348 268 337 277 331 293 C328 316 329 336 334 358 Z" fill="#5A3A22"></path>
+<circle cx="278" cy="246" r="40" fill="#1A5C47"></circle>
+<circle cx="364" cy="243" r="42" fill="#1A5C47"></circle>
+<circle cx="320" cy="230" r="54" fill="#1E6B52"></circle>
+<circle cx="296" cy="206" r="37" fill="#2E8562"></circle>
+<circle cx="345" cy="203" r="39" fill="#2E8562"></circle>
+<circle cx="320" cy="186" r="29" fill="#3F9E76"></circle>
+<g fill="{{accent}}"><circle cx="282" cy="240" r="4"></circle><circle cx="318" cy="194" r="4"></circle><circle cx="358" cy="230" r="4"></circle><circle cx="306" cy="255" r="4"></circle><circle cx="344" cy="264" r="4"></circle></g>
+</svg>
+<span style="position: absolute; left: 20px; bottom: 20px; right: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<span style="display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: {{accent}}; color: #0F1A36; font-weight: 600">
+<svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 3 L15 9 L5 15Z" fill="#0F1A36"></path></svg>
+Lancer l'arbre 3D
+</span>
+<span style="padding: 6px 14px; border-radius: 999px; background: #0F1A36; color: #F5EEDC; font-size: 15px">S'ouvre en plein écran</span>
+</span>
+</a>
+</header>
+
+<!-- RUBRIQUES : la grille est le cœur de la page -->
+<section id="rubriques" style="background: #0B1329; padding: 88px 0 96px">
+<div style="max-width: 1280px; width: 90%; margin: 0 auto; display: flex; flex-direction: column; gap: 36px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1">Les rubriques</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+
+<a href="#" style="flex: 2 1 480px; display: flex; flex-direction: column; gap: 14px; padding: 36px; border-radius: 24px; background: #17254A; border: 1px solid #2D3F73; text-decoration: none">
+<svg width="40" height="40" viewBox="0 0 36 36" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9 C14 6 8 6 4 8 V29 C8 27 14 27 18 30 C22 27 28 27 32 29 V8 C28 6 22 6 18 9Z M18 9 V30"></path></svg>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 32px; font-weight: 700; line-height: 1.15">Bibliothèque de contes</h3>
+<p style="margin: 0; color: #D5DBEE; max-width: 520px; flex-grow: 1">Tous les contes en liste, à lire en kréyòl ou en français. Dernier ajout : [TITRE DU CONTE].</p>
+<span style="font-weight: 600; color: {{accent}}">Parcourir les contes →</span>
+</a>
+
+<a href="#" style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 14px; padding: 36px; border-radius: 24px; background: #0E3A30; border: 1px solid #2A6B59; text-decoration: none">
+<svg width="40" height="40" viewBox="0 0 36 36" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="13" r="9"></circle><path d="M18 22 V33 M18 26 L13 22 M18 28 L23 24"></path></svg>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.15">L'arbre des contes</h3>
+<p style="margin: 0; color: #CFE2D8; flex-grow: 1">L'animation 3D d'origine, devenue une rubrique à part entière.</p>
+<span style="font-weight: 600; color: {{accent}}">Entrer dans l'arbre →</span>
+</a>
+
+<a href="#" style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 14px; padding: 36px; border-radius: 24px; background: #17254A; border: 1px solid #2D3F73; text-decoration: none">
+<svg width="40" height="40" viewBox="0 0 36 36" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7 H31 V25 H17 L10 31 V25 H5Z M11 13 H25 M11 19 H20"></path></svg>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.15">Lexique et proverbes</h3>
+<p style="margin: 0; color: #D5DBEE; flex-grow: 1">Les mots et les expressions kréyòl croisés dans les contes.</p>
+<span style="font-weight: 600; color: {{accent}}">Ouvrir le lexique →</span>
+</a>
+
+<a href="#" style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 14px; padding: 36px; border-radius: 24px; background: #17254A; border: 1px solid #2D3F73; text-decoration: none">
+<svg width="40" height="40" viewBox="0 0 36 36" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 31 C8 24 4 18 4 13 C4 8 8 5 12 5 C15 5 17 7 18 9 C19 7 21 5 24 5 C28 5 32 8 32 13 C32 18 28 24 18 31Z"></path></svg>
+<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px; font-weight: 700; line-height: 1.15">À propos et contribuer</h3>
+<p style="margin: 0; color: #D5DBEE; flex-grow: 1">Le projet, tipunchlabs, et comment proposer un conte.</p>
+<span style="font-weight: 600; color: {{accent}}">Découvrir le projet →</span>
+</a>
+
+<div style="flex: 1 1 280px; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 36px; border-radius: 24px; border: 1.5px dashed #5D6FA3; color: #D5DBEE">
+<svg width="32" height="32" viewBox="0 0 28 28" fill="none" stroke="#D5DBEE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 26 V12 M14 12 C14 7 10 4 6 4 C6 9 9 12 14 12 M14 16 C14 12 18 9 22 9 C22 13 19 16 14 16"></path></svg>
+<p style="margin: 0">Emplacement libre : [NOM DE LA FUTURE RUBRIQUE]. La grille accueille une carte de plus sans rien déplacer.</p>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- DERNIERS CONTES -->
+<section style="background: #0F1A36; padding: 88px 0 96px">
+<div style="max-width: 1280px; width: 90%; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 24px">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: clamp(26px, 2.8vw, 36px); line-height: 1.1">Derniers contes ajoutés</h2>
+<a href="#" style="padding: 12px 0; font-weight: 600">Voir tous les contes</a>
+</div>
+<div style="display: flex; flex-direction: column">
+<a href="#" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; min-height: 64px; padding: 12px 0; border-top: 1px solid #2D3F73; text-decoration: none">
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 500">[TITRE DU CONTE 1]</span>
+<span style="color: #D5DBEE">Kréyòl · Français →</span>
+</a>
+<a href="#" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; min-height: 64px; padding: 12px 0; border-top: 1px solid #2D3F73; text-decoration: none">
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 500">[TITRE DU CONTE 2]</span>
+<span style="color: #D5DBEE">Kréyòl · Français →</span>
+</a>
+<a href="#" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; min-height: 64px; padding: 12px 0; border-top: 1px solid #2D3F73; border-bottom: 1px solid #2D3F73; text-decoration: none">
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 500">[TITRE DU CONTE 3]</span>
+<span style="color: #D5DBEE">Kréyòl · Français →</span>
+</a>
+</div>
+</div>
+</section>
+
+<footer style="background: #0B1329; padding: 40px 0">
+<div style="max-width: 1280px; width: 90%; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 32px">
+<p style="margin: 0; color: #D5DBEE"><strong style="color: #F5EEDC">tipunchlabs</strong> ka prézanté Kont Gwadloup</p>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 8px">
+<a href="#" style="padding: 12px 12px">L'arbre 3D</a>
+<a href="#" style="padding: 12px 12px">Contes</a>
+<a href="#" style="padding: 12px 12px">Lexique</a>
+<a href="#" style="padding: 12px 12px">À propos</a>
+</div>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#F4B942","options":["#F4B942","#FF8A5B","#7FD8BE"]},"$preview":{"width":1440,"height":1800}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#F4B942' };
+}
+}
+</script>
+</body>
+</html>

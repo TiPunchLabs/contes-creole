@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>A — L'arbre des contes en 3D</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500&amp;family=Figtree:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#23264A}a:hover{color:#B83A1E}
+</style>
+</helmet>
+<div style="position: relative; height: 100vh; min-height: 680px; overflow: hidden; background: #F3CFC4; color: #23264A; font-family: 'Figtree', system-ui, sans-serif; font-size: 17px; line-height: 1.5">
+
+<!-- La scène 3D existante (illustration de repérage) -->
+<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<defs>
+<linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7AFB3"></stop><stop offset="0.6" stop-color="#F3CFC4"></stop><stop offset="1" stop-color="#F7DDC9"></stop></linearGradient>
+</defs>
+<rect width="1440" height="900" fill="url(#ciel)"></rect>
+<circle cx="980" cy="420" r="60" fill="#FBEADF" opacity="0.85"></circle>
+<path d="M0 560 C120 470 260 450 420 520 C560 440 700 430 860 500 C1000 420 1180 400 1440 520 V900 H0Z" fill="#CDAFAA"></path>
+<path d="M0 640 C200 560 420 580 600 620 C800 560 1040 560 1240 600 C1360 580 1440 590 1440 610 V900 H0Z" fill="#A9B47E"></path>
+<path d="M0 700 C300 670 700 680 1000 690 C1200 684 1400 690 1440 700 V900 H0Z" fill="#B5BC78"></path>
+<path d="M0 800 C360 770 760 780 1100 790 C1300 786 1440 796 1440 806 V900 H0Z" fill="#A3B169"></path>
+<g transform="translate(-280 30) scale(1)">
+<path d="M990 720 C996 640 994 560 984 500 C960 450 900 420 860 400 L870 386 C910 400 960 420 990 450 C992 420 990 380 984 350 L1004 346 C1010 380 1014 420 1012 450 C1040 420 1090 400 1140 388 L1146 402 C1100 418 1050 450 1030 500 C1022 570 1024 650 1034 720 Z" fill="#B9825A"></path>
+<path d="M880 380 L800 500 M1150 380 L1240 480" stroke="#7A6A5A" stroke-width="1.5"></path>
+<rect x="760" y="500" width="76" height="96" rx="4" fill="#FFFDF7" stroke="#E4DCCB"></rect>
+<rect x="768" y="508" width="60" height="46" fill="#A9C77E"></rect>
+<rect x="1210" y="480" width="64" height="80" rx="4" fill="#FFFDF7" stroke="#E4DCCB"></rect>
+<rect x="1218" y="488" width="48" height="36" fill="#9CC3D5"></rect>
+<ellipse cx="1000" cy="352" rx="260" ry="62" fill="#3F7A2C"></ellipse>
+<ellipse cx="880" cy="326" rx="140" ry="50" fill="#4C8A35"></ellipse>
+<ellipse cx="1120" cy="324" rx="150" ry="52" fill="#4C8A35"></ellipse>
+<ellipse cx="1000" cy="296" rx="160" ry="54" fill="#55913A"></ellipse>
+<g fill="#DB4F2C"><circle cx="860" cy="312" r="12"></circle><circle cx="920" cy="290" r="14"></circle><circle cx="980" cy="270" r="12"></circle><circle cx="1040" cy="282" r="14"></circle><circle cx="1100" cy="300" r="12"></circle><circle cx="1160" cy="316" r="13"></circle><circle cx="900" cy="340" r="11"></circle><circle cx="1060" cy="330" r="12"></circle><circle cx="1000" cy="300" r="13"></circle><circle cx="1130" cy="346" r="11"></circle><circle cx="820" cy="340" r="11"></circle><circle cx="1200" cy="340" r="10"></circle></g>
+<g fill="#EE7A2E"><circle cx="890" cy="300" r="9"></circle><circle cx="950" cy="276" r="10"></circle><circle cx="1020" cy="262" r="9"></circle><circle cx="1080" cy="290" r="10"></circle><circle cx="1140" cy="306" r="9"></circle><circle cx="960" cy="330" r="9"></circle><circle cx="1180" cy="326" r="8"></circle></g>
+</g>
+<path d="M0 900 V700 C80 690 140 720 180 780 C210 740 260 730 300 750 C270 800 260 870 270 900Z" fill="#7E9F4E"></path>
+<g fill="#DB4F2C"><path d="M210 770 L250 748 L238 780Z"></path><path d="M220 800 L264 780 L248 812Z"></path></g>
+</svg>
+
+<p style="position: absolute; left: 50%; top: 96px; transform: translateX(-50%); margin: 0; padding: 6px 14px; border-radius: 999px; border: 1px dashed #4A4E6E; background: #F9F6EC; color: #3A3D5C; font-size: 14px; white-space: nowrap">Ici : votre animation 3D actuelle, telle quelle</p>
+
+<!-- Ajout : barre discrète pour revenir au site -->
+<nav aria-label="Navigation du site" style="position: absolute; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 16px 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<a href="Main.dc.html" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #23264A; background: #F9F6EC; text-decoration: none; font-weight: 600">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#23264A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 L5 8 L10 13"></path></svg>
+Accueil
+</a>
+<a href="A-Contes.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #F9F6EC; text-decoration: none; font-weight: 600">Voir en liste</a>
+</div>
+<div role="group" aria-label="Langue" style="display: flex; border: 1.5px solid #23264A; border-radius: 999px; overflow: hidden; background: #F9F6EC">
+<button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 14px; background: transparent; color: #23264A; border: 0; font: inherit; font-size: 15px; cursor: pointer">Kréyòl</button>
+<button type="button" aria-pressed="true" style="min-height: 44px; padding: 0 14px; background: #23264A; color: #F9F6EC; border: 0; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Français</button>
+</div>
+</nav>
+
+<!-- Bloc titre existant, conservé -->
+<div style="position: absolute; right: 5%; top: 22%; width: min(380px, 40%); display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase">Kont Gwadloup</p>
+<h1 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 700; font-size: clamp(36px, 4vw, 56px); line-height: 1.02">Pyébwa a Konesans</h1>
+<p style="margin: 6px 0 0; font-family: 'Fraunces', serif; font-weight: 700; font-size: 26px; line-height: 1.15">Chak fèy sé on kont.</p>
+<p style="margin: 0; font-family: 'Fraunces', serif; font-style: italic; font-size: 19px">Chaque feuille est un conte.</p>
+<p style="margin: 6px 0 0; padding-bottom: 12px; border-bottom: 1px solid #23264A">Tourne autour de l'arbre pour trouver le tien !</p>
+</div>
+
+<!-- Barre des contes existante, conservée -->
+<div style="position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(1180px, calc(100% - 32px)); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border-radius: 30px; background: #F9F6EC; border: 1px solid #E4DCCB">
+<span style="padding: 0 12px; font-family: 'Fraunces', serif; font-weight: 700">Sé kont-la</span>
+<sc-for list="{{ contes }}" as="c" hint-placeholder-count="4">
+<button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.active }}" style="flex: 1 1 220px; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 16px 6px 6px; border-radius: 999px; background: #FFFDF7; border: 2px {{ c.borderStyle }} {{ c.border }}; color: #23264A; font: inherit; text-align: left; cursor: pointer">
+<span aria-hidden="true" style="flex: 0 0 34px; height: 34px; border-radius: 50%; background: {{ c.numBg }}; color: {{ c.numFg }}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px">{{ c.n }}</span>
+<span style="display: flex; flex-direction: column; line-height: 1.25">
+<span style="font-family: 'Fraunces', serif; font-weight: 700; font-size: 15px">{{ c.title }}</span>
+<span style="font-size: 13px; color: #4A4E6E">{{ c.theme }}</span>
+</span>
+</button>
+</sc-for>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+state = { picked: 0 };
+renderVals() {
+const list = [
+['1', 'Ti Kannot é Gwo Rako', "Dlo · L'eau"],
+['2', 'Mila et le lambi qui avait perdu son chant', 'La mer'],
+['3', 'Mila et le calebassier magique', 'Le jardin'],
+['+', 'Le prochain conte', 'Histoire à inventer']
+];
+const contes = list.map(([n, title, theme], i) => {
+const active = i === this.state.picked;
+const next = n === '+';
+return {
+n, title, theme, active,
+border: active ? '#B83A1E' : '#CFC5B2',
+borderStyle: next ? 'dashed' : 'solid',
+numBg: next ? '#E4DCCB' : '#23264A',
+numFg: next ? '#23264A' : '#F9F6EC',
+pick: () => this.setState({ picked: i })
+};
+});
+return { contes };
+}
+}
+</script>
+</body>
+</html>

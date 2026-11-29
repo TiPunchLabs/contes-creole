@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>A — Bibliothèque de contes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500&amp;family=Figtree:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#23264A}a:hover{color:#B83A1E}
+</style>
+</helmet>
+<div style="background: #F9F6EC; color: #23264A; font-family: 'Figtree', system-ui, sans-serif; font-size: 17px; line-height: 1.5">
+
+<!-- En-tête de rubrique : bande de paysage reprise de l'accueil -->
+<header style="position: relative; overflow: hidden; background: #EDBFBB">
+<svg viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 150px">
+<path d="M0 90 C120 40 260 30 420 70 C560 20 700 16 860 56 C1000 10 1180 0 1440 70 V200 H0Z" fill="#CDAFAA"></path>
+<path d="M0 130 C200 96 420 104 600 120 C800 96 1040 96 1240 112 C1360 104 1440 108 1440 116 V200 H0Z" fill="#A9B47E"></path>
+<path d="M0 170 C360 150 760 154 1100 160 C1300 158 1440 162 1440 168 V200 H0Z" fill="#B5BC78"></path>
+</svg>
+
+<nav aria-label="Navigation principale" style="position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 20px 0; max-width: 1280px; width: 90%; margin: 0 auto">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; font-family: 'Fraunces', serif; font-weight: 700; font-size: 22px">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="11" rx="14" ry="6" fill="#3F7A2C"></ellipse><circle cx="10" cy="9" r="2.5" fill="#DB4F2C"></circle><circle cx="17" cy="7" r="2.5" fill="#DB4F2C"></circle><circle cx="23" cy="10" r="2.5" fill="#EE7A2E"></circle><rect x="14.5" y="15" width="3" height="14" rx="1.5" fill="#B9825A"></rect></svg>
+Pyébwa a Konesans
+</a>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px">
+<a href="A-Arbre.dc.html" style="padding: 12px 14px; text-decoration: none; font-weight: 600">L'arbre</a>
+<a href="A-Contes.dc.html" aria-current="page" style="padding: 12px 14px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; text-decoration-color: {{accent}}; font-weight: 700">Contes</a>
+<a href="#" style="padding: 12px 14px; text-decoration: none; font-weight: 600">Lexique</a>
+<a href="#" style="padding: 12px 14px; text-decoration: none; font-weight: 600">À propos</a>
+<div role="group" aria-label="Langue" style="display: flex; border: 1.5px solid #23264A; border-radius: 999px; overflow: hidden; margin-left: 8px">
+<button type="button" aria-pressed="false" style="min-height: 44px; padding: 0 14px; background: transparent; color: #23264A; border: 0; font: inherit; font-size: 15px; cursor: pointer">Kréyòl</button>
+<button type="button" aria-pressed="true" style="min-height: 44px; padding: 0 14px; background: #23264A; color: #F9F6EC; border: 0; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Français</button>
+</div>
+</div>
+</nav>
+
+<div style="position: relative; max-width: 1280px; width: 90%; margin: 0 auto; padding: 48px 0 170px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #8E2A15">Rubrique</p>
+<h1 style="margin: 0; font-family: 'Fraunces', serif; font-weight: 700; font-size: clamp(38px, 4.6vw, 64px); line-height: 1.02">Bibliothèque de contes</h1>
+<p style="margin: 0; max-width: 560px; font-size: 19px; color: #3A3D5C">Tous les contes, à lire en kréyòl ou en français. Chacun a aussi sa feuille dans l'arbre.</p>
+</div>
+</header>
+
+<section style="background: #F9F6EC; padding: 48px 0 96px">
+<div style="max-width: 1280px; width: 90%; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px">
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 8px">
+<label for="recherche-conte" style="font-weight: 600">Chercher un conte</label>
+<input id="recherche-conte" type="search" placeholder="Titre, personnage, thème…" style="min-height: 48px; padding: 0 16px; border-radius: 14px; border: 1.5px solid #CFC5B2; background: #FFFDF7; color: #23264A; font: inherit">
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span id="langue-lecture" style="font-weight: 600">Langue de lecture</span>
+<div role="group" aria-labelledby="langue-lecture" style="display: flex; gap: 8px">
+<sc-for list="{{ langs }}" as="l" hint-placeholder-count="2">
+<button type="button" onClick="{{ l.pick }}" aria-pressed="{{ l.active }}" style="min-height: 48px; padding: 0 18px; border-radius: 999px; border: 1.5px solid #23264A; background: {{ l.bg }}; color: {{ l.fg }}; font: inherit; font-weight: 600; cursor: pointer">{{ l.label }}</button>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px">
+<sc-for list="{{ contes }}" as="c" hint-placeholder-count="3">
+<article style="display: flex; flex-direction: column; gap: 12px; padding: 14px 14px 22px; border-radius: 22px; background: #FFFDF7; border: 1px solid #E4DCCB">
+<div aria-hidden="true" style="height: 150px; border-radius: 14px; background: {{ c.tint }}; display: flex; align-items: flex-end; padding: 12px; box-sizing: border-box">
+<span style="padding: 4px 12px; border-radius: 999px; background: #FFFDF7; font-size: 14px; font-weight: 600">{{ c.theme }}</span>
+</div>
+<div style="padding: 0 8px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1">
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #4A4E6E">Conte n° {{ c.n }}</p>
+<h2 style="margin: 0; font-family: 'Fraunces', serif; font-size: 24px; font-weight: 700; line-height: 1.15">{{ c.title }}</h2>
+<p style="margin: 0; color: #4A4E6E; flex-grow: 1">[Une phrase d'accroche]</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px">
+<a href="#" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #23264A; color: #F9F6EC; font-weight: 600; text-decoration: none">{{ readLabel }}</a>
+<a href="A-Arbre.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-weight: 600; color: {{accent}}; text-decoration: none">Dans l'arbre →</a>
+</div>
+</div>
+</article>
+</sc-for>
+<article style="display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 32px; border-radius: 22px; border: 2px dashed #BFB39C">
+<p style="margin: 0; font-family: 'Fraunces', serif; font-style: italic; font-size: 19px; color: #3A3D5C">Et s'il venait de votre classe ?</p>
+<h2 style="margin: 0; font-family: 'Fraunces', serif; font-size: 28px; font-weight: 700; line-height: 1.1">Le prochain conte</h2>
+<p style="margin: 0; color: #4A4E6E">Histoire à inventer. Proposez-la : elle deviendra une nouvelle feuille de l'arbre.</p>
+<a href="#" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid #23264A; font-weight: 600; text-decoration: none">Proposer un conte</a>
+</article>
+</div>
+
+<a href="A-Arbre.dc.html" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 24px 28px; border-radius: 22px; background: #E9ECD4; text-decoration: none">
+<span style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-family: 'Fraunces', serif; font-size: 24px; font-weight: 700">Envie de vous promener plutôt ?</span>
+<span style="color: #3A3D5C">Les mêmes contes, accrochés aux branches du flamboyant en 3D.</span>
+</span>
+<span style="display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: #23264A; color: #F9F6EC; font-weight: 600">
+<svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 3 L15 9 L5 15Z" fill="#F9F6EC"></path></svg>
+Explorer l'arbre en 3D
+</span>
+</a>
+
+</div>
+</section>
+
+<footer style="background: #23264A; color: #F9F6EC; padding: 40px 0">
+<div style="max-width: 1280px; width: 90%; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 32px">
+<p style="margin: 0; color: #DADCEB"><strong style="color: #F9F6EC">tipunchlabs</strong> ka prézanté Kont Gwadloup</p>
+<a href="Main.dc.html" style="padding: 12px 12px; color: #F9F6EC">Retour à l'accueil</a>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#B83A1E","options":["#B83A1E","#23264A","#3F7A2C"]},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+state = { lang: 'fr' };
+renderVals() {
+const langs = [{ id: 'kr', label: 'Kréyòl' }, { id: 'fr', label: 'Français' }].map((l) => {
+const active = l.id === this.state.lang;
+return { ...l, active, bg: active ? '#23264A' : '#F9F6EC', fg: active ? '#F9F6EC' : '#23264A', pick: () => this.setState({ lang: l.id }) };
+});
+return {
+accent: this.props.accent ?? '#B83A1E',
+langs,
+contes: [
+{ n: '1', title: 'Ti Kannot é Gwo Rako', theme: "Dlo · L'eau", tint: '#9CC3D5' },
+{ n: '2', title: 'Mila et le lambi qui avait perdu son chant', theme: 'La mer', tint: '#E7AFB3' },
+{ n: '3', title: 'Mila et le calebassier magique', theme: 'Le jardin', tint: '#A9C77E' }
+],
+readLabel: this.state.lang === 'kr' ? 'Li kont-la' : 'Lire le conte'
+};
+}
+}
+</script>
+</body>
+</html>
