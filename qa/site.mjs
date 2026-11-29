@@ -1,6 +1,8 @@
 // Site pages around the tree (home, sections, the tree page's bar), on the GPU: what loads on the
 // home, routes on direct access and browser back, the global language, keyboard path, touch
 // targets, the mobile menu, links into the tree and the release on leaving.
+// Tale links of the home grow the hero scene as the Explore button does. Section pages: a layered
+// landscape with Konpè Lapen and Konpè Zanba (renders of their 3D models), no picture of the tree.
 // The home's hero: a still picture of the scene first (no drawn decor at any moment), the live
 // tree asked for after `load` only, matching the still, grown to full screen in place and back.
 // The tree: no intro block, no invitation, the endless turn on every width (wheel, drag, keys,
@@ -404,6 +406,78 @@ try {
         last[0].buf <= first[0].buf,
       JSON.stringify(held),
     );
+    // R3.6 — a « Sé kont-la » tale leaves the home as « Explorer l'arbre en 3D » does: the same
+    // scene grows in place, the address names the tale, the tree turns to its card; back shrinks.
+    await p.click(".hero-shelf .shelf-tale >> nth=1");
+    await p.waitForTimeout(350);
+    await p.screenshot({ path: `${OUT}tale-growing.png` });
+    await p.waitForTimeout(2400);
+    s = await state();
+    let at = await ring(p);
+    check(
+      "tale button: the hero scene fills the screen in place, at /arbre/?conte=mila, on that tale",
+      s.path === "/arbre/" &&
+        (await p.evaluate(() => location.search)) === "?conte=mila" &&
+        s.mark &&
+        s.full &&
+        s.fills &&
+        s.hud &&
+        s.bar === 1 &&
+        s.canvases === 1 &&
+        at.near === 1,
+      `${JSON.stringify(s)} ${JSON.stringify(at)}`,
+    );
+    await p.screenshot({ path: `${OUT}tale-full.png` });
+    await p.goBack();
+    await p.waitForTimeout(1600);
+    s = await state();
+    check(
+      "tale button: back at / with the scene in the hero again",
+      s.path === "/" && s.mark && !s.full && s.inSlot,
+      JSON.stringify(s),
+    );
+    await p.click('.site-footer a[href="/arbre/?conte=mila-calebassier"]');
+    await p.waitForTimeout(2600);
+    s = await state();
+    at = await ring(p);
+    check(
+      "footer tale link: the same growth, on that tale",
+      s.full && s.mark && at.near === 2,
+      JSON.stringify(at),
+    );
+    await p.goBack();
+    await p.waitForTimeout(1600);
+    // Turning to cards draws them for the first time: the count is taken here, and again below.
+    const after = await memory();
+    // A link that opens a tale to read it stays a page load, as before.
+    const reads = await p.evaluate(() => {
+      const link = document.querySelector('.featured-tale a[href*="lire="]');
+      return link ? link.getAttribute("href") : null;
+    });
+    check(
+      "read links of the home still name a page of their own",
+      /conte=.+&lire=/.test(reads ?? ""),
+      reads,
+    );
+    for (const way of [".hero-shelf .shelf-tale >> nth=1", ".hero-shelf .shelf-tale >> nth=2"]) {
+      await p.click(way);
+      await p.waitForTimeout(2600);
+      await p.goBack();
+      await p.waitForTimeout(1600);
+    }
+    const again = await memory();
+    check(
+      "tale links: one WebGL context, not lost, holding no more after two more trips to tales",
+      again.length === 1 &&
+        !again[0].lost &&
+        again[0].tex <= after[0].tex &&
+        again[0].buf <= after[0].buf,
+      `${JSON.stringify(after)} then ${JSON.stringify(again)}`,
+    );
+    await p.click(".hero-cta a >> nth=0");
+    await p.waitForTimeout(1900);
+    await p.goBack();
+    await p.waitForTimeout(1600);
     await p.goForward();
     await p.waitForTimeout(1500);
     s = await state();
@@ -594,10 +668,66 @@ try {
     }
     await ctx.close();
   }
-  for (const path of ["contes/", "lexique/", "a-propos/"]) {
-    const { ctx, p } = await open(browser, DESKTOP, path);
-    check(`/${path}: no drawn decor`, (await decor(p)) === 0);
-    await ctx.close();
+  // AC18 — the section pages: a layered landscape with Konpè Lapen and Konpè Zanba as guides
+  // (renders of their 3D models), and no picture of the tree.
+  for (const [path, head, foot] of [
+    ["contes/", ["lapen-hello"], "zanba-hello"],
+    ["lexique/", ["zanba-cheer"], "lapen-cheer"],
+    ["a-propos/", ["zanba-hello", "lapen-hello"], "zanba-cheer"],
+  ]) {
+    for (const [name, options] of [
+      ["desktop", DESKTOP],
+      ["phone", PHONE],
+    ]) {
+      const { ctx, p, errors, requests } = await open(browser, options, path);
+      await p.locator(".soil-guide").scrollIntoViewIfNeeded();
+      await p.waitForTimeout(700);
+      const seen = await p.evaluate(() => {
+        const drawn = (selector) =>
+          [...document.querySelectorAll(`${selector} img`)].map((img) => ({
+            name: /characters\/([a-z-]+)-\d+\./.exec(img.currentSrc)?.[1],
+            format: img.currentSrc.split(".").pop(),
+            ok: img.complete && img.naturalWidth > 0 && img.getBoundingClientRect().height > 60,
+            hidden: img.closest("[aria-hidden=true]") !== null,
+          }));
+        const head = document.querySelector(".section-head");
+        return {
+          head: drawn(".section-cast"),
+          foot: drawn(".soil-guide"),
+          landscape: document.querySelectorAll(".section-head svg.landscape").length,
+          background: getComputedStyle(head).backgroundImage,
+          overflow: document.documentElement.scrollWidth > window.innerWidth,
+        };
+      });
+      const all = [...seen.head, ...seen.foot];
+      check(
+        `/${path} (${name}): landscape, ${head.join(" and ")} in the head, ${foot} at the foot, drawn`,
+        seen.landscape === 1 &&
+          seen.head.map((g) => g.name).join() === head.join() &&
+          seen.foot.map((g) => g.name).join() === foot &&
+          all.every((g) => g.ok && g.hidden),
+        JSON.stringify(seen.head.concat(seen.foot)),
+      );
+      check(
+        `/${path} (${name}): no picture of the tree (no /hero/ request, no image background), no overflow`,
+        !requests.some((u) => u.includes("/hero/")) &&
+          !seen.background.includes("url(") &&
+          !seen.overflow,
+        seen.background.slice(0, 60),
+      );
+      check(
+        `/${path} (${name}): the characters come as AVIF, no Three.js, no canvas`,
+        all.every((g) => g.format === "avif") &&
+          (await p.locator("canvas").count()) === 0 &&
+          !requests.some((u) => /dispose-|three/.test(u)),
+        all.map((g) => g.format).join(","),
+      );
+      check(`/${path} (${name}): no console error`, errors.length === 0, errors.join(" | "));
+      await p.evaluate(() => window.scrollTo(0, 0));
+      await p.waitForTimeout(200);
+      await p.screenshot({ path: `${OUT}section-${path.replace("/", "")}-${name}.png` });
+      await ctx.close();
+    }
   }
 
   // AC9 — keyboard path, visible focus, touch targets, mobile menu.
