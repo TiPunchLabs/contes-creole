@@ -285,9 +285,19 @@ describe("hero: the tree scene, still then live", () => {
     );
   });
 
-  it("keeps the home free of the section pages' landscape and characters", () => {
+  it("keeps the hero free of the characters, and gives each section below it a guide", () => {
     const home = dom(homeView({ lang: "fr" }));
-    expect(home.querySelector("svg.landscape, .character, .lawn-edge")).toBeNull();
+    expect(home.querySelector(".hero .character, .hero svg.landscape")).toBeNull();
+    const guide = (selector: string): string | null | undefined =>
+      home.querySelector(`${selector} picture.character img`)?.getAttribute("src");
+    expect(guide(".rubriques .section-guide")).toContain("lapen-hello");
+    expect(guide(".classes .section-guide")).toContain("zanba-hello");
+    expect(guide("main .soil.has-edge .soil-guide")).toContain("lapen-cheer");
+    expect(
+      home.querySelectorAll(".rubriques svg.clearing-edge, main .soil svg.lawn-edge"),
+    ).toHaveLength(2);
+    for (const picture of home.querySelectorAll("picture.character"))
+      expect(picture.closest("[aria-hidden=true]")).not.toBeNull();
   });
 });
 

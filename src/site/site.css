@@ -472,10 +472,46 @@ a:hover > .btn-solid {
   line-height: 1.2;
 }
 
-/* Home: the sections, on the lawn of the scene. */
+/*
+ * Home, below the hero: one way down, as on the section pages. The lawn of the scene (the
+ * sections), a cream clearing opening in it (the classes' invitation), the lawn's edge, the earth
+ * (a tale to start with), the footer's night. Same cards, same headings, a guide per section.
+ */
 .rubriques {
-  padding: 72px 0 104px;
+  position: relative;
+  padding: 88px 0 170px;
   background: linear-gradient(var(--pelouse), var(--pre) 180px, var(--pre-clair));
+}
+
+.rubriques > .wrap,
+.classes > .wrap {
+  position: relative;
+}
+
+.clearing-edge {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 80px;
+  fill: var(--creme);
+}
+
+/* The section's guide, beside its heading. */
+.section-guide {
+  position: absolute;
+  right: 0;
+  top: -30px;
+  height: 180px;
+}
+
+.section-guide .character {
+  height: 100%;
+}
+
+.classes .section-guide {
+  top: -20px;
+  height: 250px;
 }
 
 .rubriques > .wrap {
@@ -565,7 +601,7 @@ a:hover > .btn-solid {
 
 /* Home: "Les contes des classes", the invitation to teachers, in the page's own cards. */
 .classes {
-  padding: 88px 0 96px;
+  padding: 72px 0 210px;
   scroll-margin-top: 16px;
 }
 
@@ -580,7 +616,7 @@ a:hover > .btn-solid {
   flex-direction: column;
   align-items: flex-start;
   gap: 14px;
-  max-width: 760px;
+  max-width: min(760px, 68%);
 }
 
 .classes-lead {
@@ -602,6 +638,17 @@ a:hover > .btn-solid {
 .classes-part h3 {
   font-size: 30px;
   line-height: 1.15;
+}
+
+/* A short stroke of the flamboyant under each part's title, as under the current menu entry. */
+.classes-part h3::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: var(--flamboyant);
 }
 
 .classes-intro {
@@ -767,10 +814,17 @@ a:hover > .btn-solid {
   font-style: italic;
 }
 
-/* Shared footer, in columns: the night under the earth. */
+/* Shared footer, in columns: the night under the earth, with a few stars. */
 .site-footer {
   padding: 56px 0 48px;
-  background: linear-gradient(var(--terre-profonde), var(--encre) 90px);
+  background:
+    radial-gradient(circle at 12% 62%, rgb(249 246 236 / 0.7) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 31% 84%, rgb(249 246 236 / 0.45) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 47% 58%, rgb(249 246 236 / 0.55) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 68% 88%, rgb(249 246 236 / 0.6) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 83% 52%, rgb(249 246 236 / 0.5) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 94% 78%, rgb(249 246 236 / 0.65) 0 1px, transparent 1.5px),
+    linear-gradient(var(--terre-profonde), var(--encre) 90px);
   color: var(--creme);
 }
 
@@ -1366,10 +1420,6 @@ a:hover > .btn-solid {
     font-size: 14px;
   }
 
-  .rubriques {
-    padding: 40px 0 72px;
-  }
-
   .wrap {
     width: auto;
     margin: 0 20px;
@@ -1409,7 +1459,34 @@ a:hover > .btn-solid {
   }
 
   .classes {
-    padding: 56px 0 64px;
+    padding: 48px 0 150px;
+  }
+
+  .rubriques {
+    padding: 56px 0 120px;
+  }
+
+  .clearing-edge {
+    height: 50px;
+  }
+
+  .section-guide {
+    top: -30px;
+    height: 104px;
+  }
+
+  .rubriques-head {
+    padding-right: 76px;
+  }
+
+  .classes .section-guide {
+    position: static;
+    height: 150px;
+    margin: -10px 0 -20px;
+  }
+
+  .classes-head {
+    max-width: none;
   }
 
   .classes > .wrap {

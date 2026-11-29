@@ -41,6 +41,11 @@ export function sectionScene(sectionId: string): string {
     </div>`;
 }
 
+/** The foot of the lawn where a cream clearing opens in it: rounded mounds of the page below. */
+export function clearingEdge(): string {
+  return `<svg class="clearing-edge" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C150 16 330 12 520 38C720 8 960 4 1160 34C1280 22 1380 24 1440 30V80H0Z"/></svg>`;
+}
+
 /** The lawn's rounded edge over the earth band that follows the page. */
 export function lawnEdge(): string {
   return `<svg class="lawn-edge" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="l-edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3c47a"/><stop offset="1" stop-color="#7f9142"/></linearGradient></defs><path d="M0 30C180 4 380 6 600 26C820 2 1060 0 1260 22C1340 14 1400 16 1440 20V70H0Z" fill="url(#l-edge)"/></svg>`;

@@ -1,4 +1,6 @@
+import { character } from "../characters";
 import { heroScene } from "../hero";
+import { clearingEdge } from "../landscape";
 import {
   ICON_ARROW,
   ICON_PLAY,
@@ -102,11 +104,12 @@ export function homeView(chrome: Chrome, options: HomeOptions = {}): string {
           <p class="kicker">${esc(t.sections)}</p>
           <h2>${esc(t.sectionsTitle)}</h2>
         </div>
+        <div class="section-guide" aria-hidden="true">${character("lapen-hello", "(max-width: 720px) 80px, 130px")}</div>
         <div class="rubriques-list">${sectionCards(lang, chrome.sections)}</div>
         ${options.growSlot ? `<p class="rubriques-grow">${esc(t.growHere)}</p>` : ""}
-      </div></section>
+      </div>${clearingEdge()}</section>
       ${classesSection()}
-      ${soil(featured)}
+      ${soil(featured, "lapen-cheer")}
     </main>
     ${siteFooter(chrome)}`;
 }

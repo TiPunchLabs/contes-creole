@@ -1,3 +1,4 @@
+import { character } from "../characters";
 import { CLASSES_ID } from "../sections";
 
 const ICON_OUT = `<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7 9"/></svg>`;
@@ -11,6 +12,7 @@ const NEW_TAB = `<span class="sr-only"> (s'ouvre dans un nouvel onglet)</span>`;
 export function classesSection(): string {
   return `
     <section class="classes" id="${CLASSES_ID}" lang="fr" aria-labelledby="classes-title"><div class="wrap">
+      <div class="section-guide" aria-hidden="true">${character("zanba-hello", "(max-width: 720px) 150px, 280px")}</div>
       <div class="classes-head">
         <p class="kicker">Les contes des classes</p>
         <h2 id="classes-title">Et si le prochain conte venait de votre classe&nbsp;?</h2>
