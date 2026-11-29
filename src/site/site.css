@@ -1,0 +1,1030 @@
+@import "./controls.css";
+
+/* Site pages (home and sections). The tree page never loads this file. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--creme);
+  color: var(--encre);
+  font: 400 17px/1.5 var(--font-texte);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-titre);
+  font-weight: 700;
+}
+
+a {
+  color: var(--encre);
+}
+
+a:hover {
+  color: var(--flamboyant);
+}
+
+:focus-visible {
+  outline: 3px solid var(--encre);
+  outline-offset: 3px;
+}
+
+.wrap {
+  box-sizing: border-box;
+  width: 90%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.kicker {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--flamboyant);
+}
+
+.icon-arrow {
+  flex: none;
+}
+
+.site-skip {
+  position: absolute;
+  left: 16px;
+  top: -80px;
+  z-index: 30;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--encre);
+  color: var(--creme);
+  font-weight: 600;
+}
+
+.site-skip:focus {
+  top: 12px;
+  color: var(--creme);
+}
+
+/* Buttons: links drawn as pills. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: 0 26px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.btn-small {
+  min-height: 48px;
+  padding: 0 22px;
+}
+
+.btn-card {
+  min-height: 44px;
+  padding: 0 18px;
+}
+
+.btn-solid,
+.btn-solid:hover {
+  background: var(--encre);
+  color: var(--creme);
+}
+
+a.btn-solid:hover,
+a:hover > .btn-solid {
+  background: var(--encre-douce);
+}
+
+.btn-outline {
+  border-color: var(--encre);
+  background: var(--creme);
+}
+
+.btn-link {
+  gap: 8px;
+  padding: 0 12px;
+  color: var(--flamboyant);
+}
+
+.btn-link:hover {
+  color: var(--flamboyant-fonce);
+  text-decoration: underline;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* Shared navigation. */
+.site-nav {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
+  box-sizing: border-box;
+  width: 90%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px 0;
+}
+
+.site-nav a:hover {
+  color: var(--flamboyant-fonce);
+}
+
+.site-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font: 700 22px/1.2 var(--font-titre);
+  text-decoration: none;
+}
+
+.site-menu-toggle {
+  display: none;
+}
+
+.site-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.site-menu > a {
+  padding: 12px 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-menu > a[aria-current="page"] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--flamboyant);
+}
+
+.site-menu .site-lang {
+  margin-left: 8px;
+}
+
+/* Home: hero in stacked planes. */
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 900px;
+  overflow: hidden;
+}
+
+.hero-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-layer {
+  transition: transform 0.6s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-layer {
+    transform: none !important;
+    transition: none;
+  }
+}
+
+.hero-top,
+.hero-cta,
+.hero-shelf {
+  position: relative;
+}
+
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 64px;
+}
+
+.hero-text > * {
+  max-width: 560px;
+}
+
+.hero .kicker,
+.section-head .kicker {
+  color: var(--flamboyant-fonce);
+}
+
+.hero h1 {
+  font-size: clamp(44px, 5.6vw, 80px);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+.hero-gloss {
+  font: italic 500 clamp(22px, 2.2vw, 30px) / 1.5 var(--font-titre);
+}
+
+/* Over the far hills the softer ink falls under 4.5:1: the sentence keeps the full ink. */
+.hero .lede {
+  max-width: 480px;
+  font-size: 19px;
+}
+
+.hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 90%;
+  max-width: 1280px;
+  margin: 26px auto 48px;
+}
+
+.hero-shelf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: min(1180px, 92%);
+  margin: auto auto 32px;
+  padding: 10px;
+  border: 1px solid var(--bordure);
+  border-radius: 30px;
+  background: var(--creme);
+}
+
+.shelf-label {
+  padding: 0 12px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.shelf-tale {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: 6px 16px 6px 6px;
+  border: 1.5px solid var(--bordure-forte);
+  border-radius: 999px;
+  background: var(--carte);
+  text-decoration: none;
+}
+
+.shelf-tale.is-next {
+  border-style: dashed;
+}
+
+.shelf-num {
+  flex: 0 0 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--encre);
+  color: var(--creme);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.is-next .shelf-num {
+  background: var(--bordure);
+  color: var(--encre);
+}
+
+.shelf-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.shelf-title {
+  font: 700 15px/1.25 var(--font-titre);
+}
+
+.shelf-theme {
+  font-size: 13px;
+  color: var(--encre-douce);
+}
+
+/* Home: section cards. */
+.rubriques {
+  padding: 96px 0;
+}
+
+.rubriques > .wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.rubriques-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 640px;
+}
+
+.rubriques h2,
+.featured h2 {
+  font-size: clamp(32px, 3.6vw, 48px);
+  line-height: 1.1;
+}
+
+.rubriques-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.rubrique {
+  flex: 1 1 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  padding: 28px;
+  border: 1px solid var(--bordure);
+  border-radius: 22px;
+  background: var(--carte);
+  text-decoration: none;
+}
+
+.rubrique:hover {
+  border-color: var(--flamboyant);
+  color: var(--encre);
+}
+
+.rubrique .icon-section {
+  color: var(--flamboyant);
+}
+
+.rubrique-text {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rubrique h3 {
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.rubrique p {
+  color: var(--encre-douce);
+}
+
+.rubrique-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--flamboyant);
+}
+
+.rubriques-grow {
+  padding: 20px 28px;
+  border: 1.5px dashed var(--pointille);
+  border-radius: 22px;
+  color: var(--encre-douce);
+}
+
+/* Home: a tale to start with. */
+.featured {
+  padding: 96px 0;
+  background: var(--sauge);
+}
+
+.featured > .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 32px;
+}
+
+.featured-intro {
+  flex: 1 1 360px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+}
+
+.featured-intro > p:last-child {
+  max-width: 460px;
+  color: var(--encre-douce);
+}
+
+.featured-tale {
+  flex: 2 1 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  padding: 36px;
+  border: 1px solid var(--bordure);
+  border-radius: 26px;
+  background: var(--carte);
+}
+
+.featured-meta {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--encre-douce);
+}
+
+.featured-tale h3 {
+  font-size: 36px;
+  line-height: 1.1;
+}
+
+.tale-hook {
+  color: var(--encre-douce);
+}
+
+/* A text still to come from the owner: shown as what it is. */
+.tale-hook.is-missing,
+.soon-missing {
+  font-style: italic;
+}
+
+/* Shared footer. */
+.site-footer {
+  padding: 40px 0;
+  background: var(--encre);
+  color: var(--creme);
+}
+
+.site-footer > .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+.site-footer p {
+  color: var(--encre-claire);
+}
+
+.site-footer strong {
+  color: var(--creme);
+}
+
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--creme);
+}
+
+.site-footer :focus-visible {
+  outline-color: var(--creme);
+}
+
+/* Section pages: heading on the pink sky, content on cream. */
+.section-head {
+  position: relative;
+  overflow: hidden;
+  background: var(--ciel-rubrique);
+}
+
+.section-band {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 150px;
+}
+
+.section-head-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 48px 0 170px;
+}
+
+.section-head h1 {
+  font-size: clamp(38px, 4.6vw, 64px);
+  line-height: 1.02;
+}
+
+.section-head .lede {
+  max-width: 560px;
+  font-size: 19px;
+  color: var(--encre-douce);
+}
+
+.section-content {
+  padding: 48px 0 96px;
+}
+
+.section-content > .wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Library. */
+.library-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 24px;
+}
+
+.library-search {
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.library-search label,
+.library-reading > span {
+  font-weight: 600;
+}
+
+.library-search input {
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  /* Darker than the mockup's edge: a field's boundary needs 3:1 against the page. */
+  border: 1.5px solid var(--encre-douce);
+  border-radius: 14px;
+  background: var(--carte);
+  color: var(--encre);
+  font: inherit;
+}
+
+.library-search input::placeholder {
+  color: var(--encre-douce);
+  opacity: 1;
+}
+
+.library-reading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.library-reading [role="group"] {
+  display: flex;
+  gap: 8px;
+}
+
+.library-reading button {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1.5px solid var(--encre);
+  border-radius: 999px;
+  background: var(--creme);
+  color: var(--encre);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.library-reading button[aria-pressed="true"] {
+  background: var(--encre);
+  color: var(--creme);
+}
+
+.library-empty {
+  color: var(--encre-douce);
+}
+
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.tale-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 14px 22px;
+  border: 1px solid var(--bordure);
+  border-radius: 22px;
+  background: var(--carte);
+}
+
+.tale-thumb {
+  display: flex;
+  align-items: flex-end;
+  height: 150px;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 14px;
+}
+
+.tale-thumb span {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--carte);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tale-body {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 8px;
+}
+
+.tale-number {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--encre-douce);
+}
+
+.tale-card h2 {
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+.tale-card .tale-hook {
+  flex-grow: 1;
+}
+
+.tale-card .actions {
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.tale-next {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px;
+  border: 2px dashed var(--pointille);
+  border-radius: 22px;
+}
+
+.tale-next-kicker {
+  font: italic 500 19px/1.5 var(--font-titre);
+  color: var(--encre-douce);
+}
+
+.tale-next h2 {
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.tale-next > p:not(.tale-next-kicker) {
+  color: var(--encre-douce);
+}
+
+.library-stroll {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 24px 28px;
+  border-radius: 22px;
+  background: var(--sauge);
+  text-decoration: none;
+}
+
+.library-stroll:hover {
+  color: var(--encre);
+}
+
+.library-stroll-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.library-stroll-text strong {
+  font: 700 24px/1.2 var(--font-titre);
+}
+
+.library-stroll-text span {
+  color: var(--encre-douce);
+}
+
+/* A section still to come. */
+.soon {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 720px;
+  padding: 36px;
+  border: 2px dashed var(--pointille);
+  border-radius: 22px;
+}
+
+.soon-badge {
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--sauge);
+  font-weight: 600;
+}
+
+.soon-missing {
+  color: var(--encre-douce);
+}
+
+/* Phone: one column (reference width 390 px). Same query as PHONE_QUERY in parallax.ts. */
+@media (max-width: 720px) {
+  body {
+    font-size: 16px;
+  }
+
+  .site-nav {
+    flex-wrap: nowrap;
+    gap: 12px;
+    width: auto;
+    padding: 12px 16px 12px 20px;
+  }
+
+  .site-brand {
+    gap: 10px;
+    font-size: 19px;
+  }
+
+  .site-brand svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .site-menu-toggle {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 1.5px solid var(--encre);
+    border-radius: 999px;
+    background: var(--creme);
+    color: var(--encre);
+    cursor: pointer;
+  }
+
+  .site-menu {
+    display: none;
+    position: absolute;
+    top: 72px;
+    left: 12px;
+    right: 12px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid var(--bordure);
+    border-radius: 22px;
+    background: var(--creme);
+  }
+
+  .site-menu[data-open] {
+    display: flex;
+  }
+
+  .site-menu > a {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font: 700 20px/1.2 var(--font-titre);
+  }
+
+  .site-menu .site-lang {
+    margin: 8px 0 0;
+  }
+
+  .site-menu .site-lang button {
+    flex: 1 1 0;
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .hero {
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .hero-art,
+  .hero-top {
+    height: 820px;
+  }
+
+  .hero-top {
+    box-sizing: border-box;
+  }
+
+  .hero-text {
+    gap: 10px;
+    width: auto;
+    padding: 28px 20px 0;
+  }
+
+  .hero .kicker {
+    font-size: 13px;
+  }
+
+  .hero h1 {
+    font-size: 44px;
+  }
+
+  .hero-gloss {
+    font-size: 22px;
+  }
+
+  /* The phone's hero keeps the motto only; the sentence stays in the page's description. */
+  .hero .lede {
+    display: none;
+  }
+
+  .hero-cta {
+    flex-direction: column;
+    gap: 10px;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 4px 20px 32px;
+    background: var(--sol);
+  }
+
+  .hero-shelf {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 12px;
+    width: auto;
+    margin: 0;
+    padding: 40px 20px;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .shelf-label {
+    padding: 0 0 4px;
+    font-size: 26px;
+    line-height: 1.2;
+  }
+
+  .shelf-tale {
+    flex: none;
+    gap: 12px;
+    min-height: 64px;
+    padding: 8px 14px 8px 8px;
+  }
+
+  .shelf-num {
+    flex-basis: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .shelf-title {
+    font-size: 16px;
+  }
+
+  .shelf-theme {
+    font-size: 14px;
+  }
+
+  .rubriques {
+    padding: 40px 0;
+    background: var(--sauge);
+  }
+
+  .wrap {
+    width: auto;
+    margin: 0 20px;
+  }
+
+  .rubriques > .wrap {
+    gap: 16px;
+  }
+
+  .rubriques h2,
+  .featured h2 {
+    font-size: 26px;
+  }
+
+  .rubriques-list {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .rubrique {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    min-height: 72px;
+    box-sizing: border-box;
+    padding: 14px 18px;
+    border-radius: 18px;
+  }
+
+  .rubrique .icon-section,
+  .rubrique-action span {
+    display: none;
+  }
+
+  .rubrique-text {
+    gap: 0;
+  }
+
+  .rubrique h3 {
+    font-size: 19px;
+  }
+
+  .rubrique p {
+    font-size: 15px;
+  }
+
+  .featured {
+    padding: 40px 0;
+    background: var(--creme);
+  }
+
+  .featured-tale {
+    padding: 24px;
+  }
+
+  .featured-tale h3 {
+    font-size: 28px;
+  }
+
+  .featured .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .site-footer {
+    padding: 28px 0 40px;
+  }
+
+  .section-head-text {
+    padding: 28px 0 150px;
+  }
+
+  .section-content {
+    padding: 32px 0 56px;
+  }
+
+  .library-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .soon {
+    padding: 24px;
+  }
+}

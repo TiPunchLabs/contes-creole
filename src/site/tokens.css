@@ -1,0 +1,29 @@
+/*
+ * Palette and type of the site pages, read off the tree scene (late afternoon, flamboyant, green
+ * hills) so the whole site looks grown from the tree. The tree page keeps its own tokens
+ * (src/shared/theme/tokens.css); only its site bar reads these.
+ */
+:root {
+  --encre: #23264a;
+  --encre-douce: #4a4e6e;
+  --creme: #f9f6ec;
+  --carte: #fffdf7;
+  --bordure: #e4dccb;
+  --bordure-forte: #cfc5b2;
+  --pointille: #bfb39c;
+  --ciel-haut: #e7afb3;
+  --ciel-bas: #f7ddc9;
+  --ciel-rubrique: #edbfbb;
+  --morne: #cdafaa;
+  --colline: #a9b47e;
+  --sol: #b5bc78;
+  --sauge: #e9ecd4;
+  --feuillage: #3f7a2c;
+  --tronc: #b9825a;
+  --flamboyant: #b83a1e;
+  --flamboyant-fonce: #8e2a15;
+  --encre-claire: #dadceb;
+
+  --font-titre: "Newsreader", georgia, serif;
+  --font-texte: "Figtree", system-ui, sans-serif;
+}

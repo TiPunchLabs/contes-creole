@@ -1,0 +1,30 @@
+/* The Kréyòl / Français switch, shared by the site pages and the tree page's bar. */
+.site-lang {
+  display: flex;
+  border: 1.5px solid var(--encre);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.site-lang button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--encre);
+  font: 400 15px/1 var(--font-texte);
+  cursor: pointer;
+}
+
+.site-lang button[aria-pressed="true"] {
+  background: var(--encre);
+  color: var(--creme);
+  font-weight: 600;
+}
+
+/* Inside the pill's clipping edge, in the button's own ink so it shows on both states. */
+.site-lang button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -6px;
+  border-radius: 999px;
+}
