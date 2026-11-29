@@ -75,15 +75,51 @@ Each universe (the tree, every book) is isolated; the app shell drives them thro
 `src/app/contract.ts`. Full design: [`docs/superpowers/specs/2026-09-29-universes-per-book-design.md`](../docs/superpowers/specs/2026-09-29-universes-per-book-design.md).
 
 ```
-index.html
-└─ src/main.ts ───────────── boot
+index.html ─ src/site/pages/home.entry.ts        home page (no Three.js)
+contes/index.html ─ …/library.entry.ts           library, the template of a section page
+lexique/, a-propos/index.html ─ …/soon.entry.ts  sections still to come
+contes-des-classes/index.html ─ src/pages/…      "Les contes des classes" (static)
+arbre/index.html
+└─ src/main.ts ───────────── boot of the tree page (the only one loading Three.js)
    ├─ app/                   shell: state machine (tree | dive | book | rise), registry,
    │                         story parser, reading UI, transitions, WebGL fallback
    ├─ shared/                optional toolbox: createRng, lerp/clamp/smoothstep, three helpers
    ├─ tree/                  tree universe: scene (landscape, tree, Konteur, cards), overlay
-   └─ books/<id>/            one folder per book: book.ts, story/<lang>.md, cover, staging,
-                             theme.css, world/ (Three.js)
+   ├─ books/<id>/            one folder per book: book.ts, story/<lang>.md, cover, staging,
+   │                         theme.css, world/ (Three.js)
+   └─ site/tree-bar.ts       the site bar over the tree (home, list, language)
 ```
+
+### Site pages around the tree
+
+The site is a multi-page Vite build: one HTML entry per route, no client router. Netlify serves
+`/arbre/` from `arbre/index.html` and redirects `/arbre` to it (query kept), so direct access and
+reload need no redirect rule; `vite.config.ts` gives the dev and preview servers the same redirect.
+Leaving a page unloads it: the tree page also disposes the app on `pagehide` (render loop stopped,
+WebGL context released) and reloads if the browser brings it back from its cache.
+
+- **Sections** (`src/site/sections.ts`): one entry (route, icon, texts in both languages) feeds the
+  menu, the home cards and the footer, and `vite.config.ts` reads the same list for the build
+  entries. A new section is one entry plus its `<route>/index.html`, a copy of `lexique/index.html`
+  (`soon.entry.ts` finds its section from the URL) until it has its own content.
+- **Tales** (`src/site/tales.ts`): the home shelf, the library and the tree's "Sé kont-la" bar all
+  read the registry's books through `treeSlots` (published books in order, then the invitation). A
+  manifest's optional `card.hook` is the sentence shown in the lists; without it a bracketed
+  placeholder shows.
+- **Language** (`src/site/lang.ts`): the Kréyòl / Français choice is stored in `localStorage`
+  (`pyebwa:lang`), set on `<html lang>` (`gcf` / `fr`) and re-renders the page. Interface texts live
+  in `src/site/strings.ts` and in each section entry. On the tree page it relabels the bar only: a
+  tale's reading language stays the reading UI's own switch.
+- **Links into the tree** (`src/site/links.ts`): `/arbre/?conte=<id>` opens the tree resting on that
+  tale's card (the tree reads the parameter, `askedSlot`); `&lire=gcf|fr` then dives into the book
+  in that language (`app.open`), which is how "Lire le conte" works: there is no reading page
+  outside the tree.
+- **Template** (`src/site/layout.ts`): `sectionPage` (navigation, heading on the pink sky, content,
+  footer) is what every section page renders into; `mountPage` wires the language switch and the
+  phone menu. The hero's landscape (`landscape.ts`) is an inline SVG in five planes; `parallax.ts`
+  slides them under the mouse, never under reduced motion, on touch screens or in the phone layout.
+- **Fonts**: titles keep the tree's Newsreader, text is Figtree (the mockups' sans), self-hosted
+  with `@fontsource`. The tree page keeps Andika and loads Figtree for its bar only.
 
 Isolation is enforced by ESLint `no-restricted-imports`: universes import only their own files,
 `@shared/*` and `@app/contract`.
@@ -191,7 +227,7 @@ the validated navigation (keys, wheel, buttons, one page per horizontal swipe on
   Mila's book: no parchment, light text with a dark halo over a soft shade on the scene layer
   (`.app-book::after`), a left column on wide screens and the top on portrait ones; `frameOffset`
   (`world/env.ts`) slides the subject right of the column, or below the text.
-  The inline loader in `index.html` runs before the bundle and repeats the token values literally.
+  The inline loader in `arbre/index.html` runs before the bundle and repeats the token values literally.
   The 3D scene's colours live in `src/tree/scene/palette.ts` (sRGB twins of the tokens).
 - **Languages**: the page is `lang="fr"`; Kréyòl UI and story text carry `lang="gcf"` explicitly
   (decision A5). The reading card follows the story shown. Bubbles take a plain string (the

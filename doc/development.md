@@ -18,7 +18,7 @@ pre-commit install
 ## Running locally
 
 ```bash
-pnpm dev        # http://localhost:5173, HMR
+pnpm dev        # http://localhost:5173 (home), /arbre/ (the 3D tree), /contes/ …, HMR
 pnpm build      # tsc -b && vite build → dist/
 pnpm preview    # serve dist/
 ```
@@ -52,6 +52,12 @@ Visual and accessibility checks of the redesign run by hand on a local GPU, neve
 
 - Conventional Commits, GitHub Flow (`feat/…`, `fix/…` branches + PR to `main`).
 - Tale text is authored content: keep it byte-identical when moving it around.
+
+## Adding a section
+
+Add one entry to `SECTIONS` in `src/site/sections.ts` (route, icon, texts in French and Kréyòl) and
+create `<route>/index.html` as a copy of `lexique/index.html`. The menu, the home cards, the footer
+and the build entries follow. Kréyòl texts follow `docs/kreyol/AGENT_RULES.md`.
 
 ## Language notes
 

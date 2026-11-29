@@ -24,7 +24,11 @@ design/                        # reference only — never edited, excluded from 
   v13/                         # extracted sources: template.html, scene13.js, kont-data.js, konteur.png
 docs/superpowers/              # spec + plan for the universes-per-book architecture
 src/
-  main.ts                      # boot: wires the tree universe into the app shell
+  main.ts                      # boot of the tree page (/arbre/): wires the tree universe into the app shell, adds the site bar
+  site/                        # site pages around the tree (no Three.js): sections.ts (one entry per section: menu, home cards,
+                               # footer, build entries), tales.ts (tale list from the registry), lang.ts (global Kréyòl/Français),
+                               # strings.ts, links.ts (/arbre/?conte=<id>&lire=<lang>), layout.ts (nav, footer, section template),
+                               # landscape.ts + parallax.ts (hero), tree-bar.ts, pages/ (home, library, soon)
   app/                         # shell shared by every universe
     app.ts                     # state machine tree | dive | book | rise, transitions, global keys
     contract.ts                # TreeUniverse, BookManifest, BookWorld, Story types + defineBook()
@@ -47,7 +51,9 @@ src/
                                # story/{gcf,fr}.md (gcf = owner-corrected over time), assets/{glb,tex}, world/ (layout.json,
                                # pages.ts timelines, garden.ts, paint.ts, finish.ts)
     zanba/, konpe-lapen/       # manifest only (book.ts), ready: false — kept, not shown in the tree
-contes-des-classes/index.html  # that page's HTML (second Vite entry, served at /contes-des-classes/)
+index.html                     # home page; arbre/index.html = the 3D tree (old home, with its loader);
+contes/, lexique/, a-propos/   # section pages (index.html each); one HTML entry per route, no client router
+contes-des-classes/index.html  # that page's HTML (served at /contes-des-classes/)
 art/mila-calebassier/          # sources of that tale: bpy and painter scripts, README (rebuild); masters and .blend git-ignored
 doc/                           # architecture.md, development.md
 ```
