@@ -58,7 +58,6 @@ describe("production build", () => {
     expect(pages).toEqual([
       "a-propos/index.html",
       "arbre/index.html",
-      "contes-des-classes/index.html",
       "contes/index.html",
       "index.html",
       "lexique/index.html",

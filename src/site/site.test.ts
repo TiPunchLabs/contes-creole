@@ -412,6 +412,6 @@ describe("sections still to come", () => {
     expect(page.querySelector('[aria-current="page"]')?.getAttribute("href")).toBe("/lexique/");
     const aboutPage = dom(soonView(about, { lang: "fr" }));
     expect(aboutPage.querySelector(".soon-missing")?.textContent).toBe(STRINGS.fr.aboutMissing);
-    expect(hrefs(aboutPage, ".soon a")).toContain("/contes-des-classes/");
+    expect(hrefs(aboutPage, ".soon a")).toContain("/#contes-des-classes");
   });
 });

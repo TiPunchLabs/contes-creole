@@ -2,14 +2,13 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Connect, Plugin } from "vite";
 import { defineConfig } from "vitest/config";
-import { SECTIONS, type Section } from "./src/site/sections.ts";
+import { CLASSES_HREF, CLASSES_OLD_ROUTE, SECTIONS, type Section } from "./src/site/sections.ts";
 
 /** Absolute path of a folder relative to this config file. */
 const dir = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 
 /** The page every section without an `index.html` of its own is served from. */
 const TEMPLATE = "src/site/section.html";
-const CLASSES_ROUTE = "/contes-des-classes/";
 
 /** Whether a route has a hand-written page (the tree, the library) rather than the shared one. */
 const hasOwnPage = (route: string): boolean => existsSync(dir(`.${route}index.html`));
@@ -29,16 +28,24 @@ const fill = (html: string, section: Section): string =>
  * - a section without `<route>index.html` gets the shared page (TEMPLATE): served at its route by
  *   the dev server, emitted as `<route>index.html` by the build;
  * - `/route` is redirected to `/route/` in dev and preview, as the host does (Netlify answers a
- *   page path without its closing slash with a redirect to the folder).
+ *   page path without its closing slash with a redirect to the folder);
+ * - the old "Les contes des classes" page is redirected to its section of the home page, as
+ *   netlify.toml does on the host.
  */
 function sectionPages(sections: readonly Section[]): Plugin {
-  const routes = [...sections.map((section) => section.route), CLASSES_ROUTE];
+  const routes = sections.map((section) => section.route);
   const shared = sections.filter((section) => !hasOwnPage(section.route));
   const sharedAt = (url: string | undefined): Section | undefined =>
     shared.find((section) => section.route === (url ?? "").split("?")[0]);
 
   const closingSlash: Connect.NextHandleFunction = (req, res, next) => {
     const [path, query] = (req.url ?? "").split("?");
+    if (`${path.replace(/\/$/, "")}/` === CLASSES_OLD_ROUTE) {
+      res.statusCode = 301;
+      res.setHeader("Location", CLASSES_HREF);
+      res.end();
+      return;
+    }
     if (!routes.includes(`${path}/`)) return next();
     res.statusCode = 301;
     res.setHeader("Location", `${path}/${query ? `?${query}` : ""}`);
@@ -55,8 +62,8 @@ function sectionPages(sections: readonly Section[]): Plugin {
     config: () => ({
       build: {
         rolldownOptions: {
-          // One HTML entry per page: the home, the pages written by hand (the tree, the only one
-          // loading Three.js, the library, "Les contes des classes") and the shared section page.
+          // One HTML entry per page: the home, the pages written by hand (the tree, the library)
+          // and the shared section page.
           input: {
             main: dir("./index.html"),
             ...Object.fromEntries(

@@ -19,13 +19,15 @@ body {
 h1,
 h2,
 h3,
+h4,
 p {
   margin: 0;
 }
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   font-family: var(--font-titre);
   font-weight: 700;
 }
@@ -60,6 +62,15 @@ a:hover {
 
 .icon-arrow {
   flex: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .site-skip {
@@ -433,6 +444,7 @@ a:hover > .btn-solid {
 .rubrique,
 .tale-card,
 .featured-tale,
+.classes-card,
 .soon,
 .tale-next {
   box-sizing: border-box;
@@ -452,6 +464,7 @@ a:hover > .btn-solid {
 
 .rubrique h3,
 .tale-card h2,
+.classes-card h4,
 .tale-next h2 {
   font-size: var(--t-card);
   line-height: 1.2;
@@ -500,6 +513,7 @@ a:hover > .btn-solid {
 }
 
 .rubriques h2,
+.classes h2,
 .featured h2 {
   font-size: var(--t-section);
   line-height: 1.1;
@@ -563,6 +577,124 @@ a:hover > .btn-solid {
   padding: 20px 28px;
   border-radius: var(--rayon-carte);
   color: var(--encre);
+}
+
+/* Home: "Les contes des classes", the invitation to teachers, in the page's own cards. */
+.classes {
+  padding: 88px 0 96px;
+  scroll-margin-top: 16px;
+}
+
+.classes > .wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.classes-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 760px;
+}
+
+.classes-lead {
+  font: italic 500 21px/1.5 var(--font-titre);
+}
+
+.classes-audience,
+.classes-privacy {
+  font-weight: 600;
+}
+
+.classes-part {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  scroll-margin-top: 16px;
+}
+
+.classes-part h3 {
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+.classes-intro {
+  max-width: 720px;
+}
+
+.classes-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.classes-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px;
+}
+
+.classes-card ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--encre-douce);
+}
+
+.classes-card li::marker {
+  color: var(--flamboyant);
+}
+
+.classes-subject {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.classes-subject-text {
+  font: 700 19px/1.3 var(--font-titre);
+}
+
+.classes-copy {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--encre);
+  border-radius: 999px;
+  background: var(--creme);
+  color: var(--encre);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.classes-copy-status {
+  flex-basis: 100%;
+  font-size: 15px;
+  color: var(--encre-douce);
+}
+
+.classes-copy-status:empty {
+  display: none;
+}
+
+.classes-send {
+  align-items: flex-start;
+}
+
+.classes-note,
+.classes-sign {
+  color: var(--encre-douce);
+}
+
+.classes-sign a {
+  font-weight: 600;
+  text-underline-offset: 4px;
 }
 
 /* The way down: under the lawn, the earth and the flamboyant's roots, then the footer's night.
@@ -1182,6 +1314,31 @@ a:hover > .btn-solid {
 
   .rubrique p {
     font-size: 15px;
+  }
+
+  .classes {
+    padding: 56px 0 64px;
+  }
+
+  .classes > .wrap {
+    gap: 40px;
+  }
+
+  .classes-lead {
+    font-size: 19px;
+  }
+
+  .classes-part h3 {
+    font-size: 26px;
+  }
+
+  .classes-cards {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .classes-card {
+    padding: 22px;
   }
 
   .soil {

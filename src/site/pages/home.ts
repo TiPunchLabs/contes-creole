@@ -14,6 +14,7 @@ import { treeHref } from "../links";
 import { LIBRARY_ROUTE, SECTIONS, TREE_ROUTE, type SiteLang } from "../sections";
 import { STRINGS } from "../strings";
 import { TALES, type TaleList } from "../tales";
+import { classesSection } from "./classes";
 
 export interface HomeOptions {
   /** Phone layout: the landscape is cropped on the flamboyant. */
@@ -54,7 +55,7 @@ export function sectionCards(lang: SiteLang, sections = SECTIONS): string {
     .join("");
 }
 
-/** The home page: layered hero, tale shelf, section cards, a first tale, footer. */
+/** The home page: hero, tale shelf, section cards, the classes' invitation, a first tale, footer. */
 export function homeView(chrome: Chrome, options: HomeOptions = {}): string {
   const { lang } = chrome;
   const t = STRINGS[lang];
@@ -108,6 +109,7 @@ export function homeView(chrome: Chrome, options: HomeOptions = {}): string {
         <div class="rubriques-list">${sectionCards(lang, chrome.sections)}</div>
         ${options.growSlot ? `<p class="rubriques-grow">${esc(t.growHere)}</p>` : ""}
       </div></section>
+      ${classesSection()}
       ${soil(featured)}
     </main>
     ${siteFooter(chrome)}`;

@@ -32,6 +32,11 @@ export const HOME = "/";
 export const TREE_ROUTE = "/arbre/";
 export const LIBRARY_ROUTE = "/contes/";
 export const ABOUT_ROUTE = "/a-propos/";
+/** "Les contes des classes": a section of the home page, and its address. */
+export const CLASSES_ID = "contes-des-classes";
+export const CLASSES_HREF = `${HOME}#${CLASSES_ID}`;
+/** The address that section had as a page of its own; it now redirects to the section. */
+export const CLASSES_OLD_ROUTE = "/contes-des-classes/";
 
 export const SECTIONS: readonly Section[] = [
   {

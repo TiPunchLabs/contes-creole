@@ -4,6 +4,7 @@ import "../site.css";
 import type { LiveTree } from "../hero-tree";
 import { mountPage } from "../layout";
 import { PHONE_QUERY, bindParallax, liveTreeAllowed } from "../parallax";
+import { enhanceCopy } from "./classes";
 import { homeView } from "./home";
 
 /** Wait after `load` before the real tree is asked for, so the page's own paint comes first. */
@@ -26,6 +27,7 @@ if (root) {
       const hero = el.querySelector<HTMLElement>(".hero");
       if (hero) bindParallax(hero);
       live?.attach(slot());
+      enhanceCopy(el, navigator.clipboard);
     },
   );
   phone.addEventListener("change", page.render);
