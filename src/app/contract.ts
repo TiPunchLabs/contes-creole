@@ -176,7 +176,7 @@ export interface TreeHandle {
   /** Restarts the loop; with a book id, the camera is back at that book's card. */
   resume(fromBookId?: string): void;
   /**
-   * The quiet show, on or off: the camera tours the tree on its own, the HUD is hidden and the
+   * The quiet show, on or off: the camera turns slowly around the tree, the HUD is hidden and the
    * tree takes no wheel, pointer or key, so the page around it scrolls and reads as usual.
    */
   setAmbient?(on: boolean): void;

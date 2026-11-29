@@ -132,8 +132,8 @@ WebGL context released) and reloads if the browser brings it back from its cache
 - **The real tree in the hero** (`src/site/hero-tree.ts`, loaded by `home.entry.ts`): the home
   first paints with the drawn flamboyant. After `load`, the fonts and an idle moment, and only with
   a mouse, motion welcome and a wide window (`liveTreeAllowed`), it imports the tree and starts it
-  in the hero as the **quiet show** (`bootTree(stage, { ambient: true })`): the tree's own camera
-  tours its landmarks, the HUD is hidden, and the tree takes no wheel, pointer or key
+  in the hero as the **quiet show** (`bootTree(stage, { ambient: true })`): the tree's opening
+  view turns slowly about the trunk, the HUD is hidden, and the tree takes no wheel, pointer or key
   (`TreeHandle.setAmbient`), so the page scrolls as usual; out of sight it is not drawn
   (`app.sleep`). A plain link to `/arbre/` then grows that same canvas to full screen instead of
   loading the tree page: `history.pushState`, `setAmbient(false)`, the tree bar; Back (or the bar's

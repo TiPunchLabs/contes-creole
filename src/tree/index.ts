@@ -73,8 +73,8 @@ const DRAG_SPAN = 0.75;
 /** How fast the camera closes on its target (per second): at rest, and under a finger. */
 const EASE = 4.5;
 const EASE_DRAG = 18;
-/** Seconds the quiet show takes from one landmark of the tree to the next. */
-const AMBIENT_STOP_SECONDS = 8;
+/** Seconds the quiet show takes to turn once around the tree. */
+const AMBIENT_TURN_SECONDS = 80;
 /** Seconds the camera takes to pass from the quiet show to the visitor's view, or back. */
 const BLEND_SECONDS = 0.9;
 const CLIMB_KEYS_UP = ["ArrowUp", "ArrowLeft"];
@@ -174,7 +174,10 @@ function buildTree(
     phone ? ringStop(index + 1, target, stops.length) : cardT(index, slots.length);
   let t = 0;
   let target = 0;
-  /** The quiet show: the camera walks the ring on its own (`turn`), nothing takes any input. */
+  /**
+   * The quiet show: the opening view turns slowly about the trunk on its own (`turn`, in radians),
+   * so the whole tree stays in the frame; nothing takes any input.
+   */
   let ambient = ctx.ambient ?? false;
   let turn = 0;
   /** The pose the camera leaves when the show starts or ends, and how far it has left it. */
@@ -439,8 +442,13 @@ function buildTree(
     let at = t;
     let shift: number;
     if (ambient) {
-      turn += dt / AMBIENT_STOP_SECONDS;
-      ({ shift, t: at } = ringCam(turn, stops, camera.aspect, cam, look, high));
+      turn += (dt * Math.PI * 2) / AMBIENT_TURN_SECONDS;
+      treeCam(0, camera.aspect, cam, look, high);
+      shift = lensShift(0, camera.aspect, high);
+      at = 0;
+      const angle = Math.atan2(cam.z, cam.x) + turn;
+      const radius = Math.hypot(cam.x, cam.z);
+      cam.set(Math.cos(angle) * radius, cam.y, Math.sin(angle) * radius);
     } else if (phone) ({ shift, t: at } = ringCam(t, stops, camera.aspect, cam, look, high));
     else {
       treeCam(t, camera.aspect, cam, look, high);
