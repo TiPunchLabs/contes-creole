@@ -91,6 +91,8 @@ export interface BookCard {
   theme: string;
   /** Language of the card texts; Kréyòl when absent. */
   lang?: Lang;
+  /** One sentence that makes one want to read the tale, for the site's lists; optional. */
+  hook?: string;
 }
 
 export interface BookContext {

@@ -85,7 +85,14 @@ interface OpenImmersive {
 }
 
 /** Shell: mounts the tree, runs tree ⇄ book transitions, owns reading UI, language panel and book-mode input. */
-export function startApp(root: HTMLElement, deps: AppDeps): { dispose(): void } {
+export function startApp(
+  root: HTMLElement,
+  deps: AppDeps,
+): {
+  /** Opens a book as a press on its card would, in `readingLang` when the book has it. */
+  open(bookId: string, readingLang?: ReadingLang): Promise<void>;
+  dispose(): void;
+} {
   root.classList.add("app");
   const treeLayer = addLayer("app-tree");
   const bookLayer = addLayer("app-book");
@@ -475,6 +482,10 @@ export function startApp(root: HTMLElement, deps: AppDeps): { dispose(): void } 
   mountTree(1);
 
   return {
+    open(bookId, readingLang) {
+      if (mode === "tree" && readingLang) lang = readingLang;
+      return enter(bookId);
+    },
     dispose() {
       clearTimeout(retryTimer);
       root.removeEventListener("wheel", onWheel);

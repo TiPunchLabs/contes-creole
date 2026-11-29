@@ -6,7 +6,7 @@ import { bindSwipe, isPhone } from "@shared/gesture";
 import { clamp, lerp, smoothstep } from "@shared/math";
 import { createRng } from "@shared/random";
 import { createStage, fitFov, type Stage } from "@shared/three/stage";
-import { CLASSES_PAGE, RETURN_HASH, isInvitation, treeSlots } from "./invitation";
+import { CLASSES_PAGE, RETURN_HASH, askedSlot, isInvitation, treeSlots } from "./invitation";
 import { detectLite, readLiteEnv, scaleCount } from "./lite";
 import { createTreeOverlay, type TellerBox } from "./overlay/overlay";
 import { isShelfEvent, type ShelfAction } from "./overlay/shelf";
@@ -177,6 +177,9 @@ function buildTree(
     t = target = restAt(slots.length - 1);
     history.replaceState(null, "", location.pathname + location.search);
   }
+  // A link from the site pages names its tale: open resting on that card.
+  const asked = askedSlot(slots, location.search);
+  if (asked >= 0) t = target = restAt(asked);
   let hover: number | null = null;
   let near = -1;
   /** Whose bubble is shown, and whose the pointer or the focus asked for. */

@@ -31,6 +31,15 @@ export const INVITATION_FICHE = {
   action: "Comment participer",
 } as const;
 
+/** Query parameter naming the slot the tree opens on: `/arbre/?conte=<id>`. */
+export const TALE_PARAM = "conte";
+
+/** Index of the slot a URL's query asks for, or -1 when it names none. */
+export function askedSlot(slots: readonly BookManifest[], search: string): number {
+  const id = new URLSearchParams(search).get(TALE_PARAM);
+  return id ? slots.findIndex((slot) => slot.id === id) : -1;
+}
+
 /** Whether a tree slot is the invitation rather than a book. */
 export function isInvitation(book: BookManifest): boolean {
   return book === INVITATION;

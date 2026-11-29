@@ -31,7 +31,7 @@ const OPEN_MS = TIMING.dive + TIMING.fade + 100;
 const CLOSE_MS = TIMING.rise + TIMING.fade + 100;
 
 let root: HTMLElement;
-let apps: { dispose(): void }[] = [];
+let apps: ReturnType<typeof startApp>[] = [];
 let tree: { [K in keyof TreeHandle]: ReturnType<typeof vi.fn> };
 let treeCtx: TreeContext;
 let handle: { [K in keyof BookHandle]: ReturnType<typeof vi.fn> };
@@ -184,6 +184,22 @@ describe("app", () => {
     expect($(".app-tree")?.hidden).toBe(true);
     expect($(".reading")?.hidden).toBe(false);
     expect($(".reading-title")?.textContent).toBe("Paj en");
+  });
+
+  it("opens a book on request in the asked language, as a press on its card would", async () => {
+    start();
+    void apps[0].open("liv", "fr");
+    await vi.advanceTimersByTimeAsync(OPEN_MS);
+    expect(tree.dive).toHaveBeenCalledWith("liv");
+    expect(world.mount.mock.calls[0][1]).toMatchObject({ page: 0, story: { lang: "fr" } });
+    expect($(".reading-title")?.textContent).toBe("Page un");
+  });
+
+  it("ignores a request for a locked or unknown book", async () => {
+    start();
+    await apps[0].open("lock", "fr");
+    await apps[0].open("nope");
+    expect(tree.dive).not.toHaveBeenCalled();
   });
 
   it("ignores locked books and repeated entries", async () => {

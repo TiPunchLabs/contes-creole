@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { BookManifest } from "@app/contract";
-import { CLASSES_PAGE, INVITATION, RETURN_HASH, isInvitation, treeSlots } from "./invitation";
+import {
+  CLASSES_PAGE,
+  INVITATION,
+  RETURN_HASH,
+  askedSlot,
+  isInvitation,
+  treeSlots,
+} from "./invitation";
 
 const book = (id: string, ready: boolean): BookManifest => ({
   id,
@@ -40,5 +47,19 @@ describe("INVITATION", () => {
   it("leads to the classes page, whose way back names the slot", () => {
     expect(CLASSES_PAGE).toBe("/contes-des-classes/");
     expect(RETURN_HASH).toBe("#invitation");
+  });
+});
+
+describe("askedSlot", () => {
+  const slots = treeSlots([book("a", true), book("b", true)]);
+
+  it("finds the slot a link names, the invitation included", () => {
+    expect(askedSlot(slots, "?conte=b")).toBe(1);
+    expect(askedSlot(slots, "?lite=1&conte=invitation")).toBe(2);
+  });
+
+  it("names none without the parameter or for an unknown tale", () => {
+    expect(askedSlot(slots, "")).toBe(-1);
+    expect(askedSlot(slots, "?conte=zzz")).toBe(-1);
   });
 });
