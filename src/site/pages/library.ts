@@ -77,7 +77,7 @@ export function libraryView(chrome: Chrome, state: LibraryState): string {
       <span class="library-stroll-text"><strong>${esc(t.strollTitle)}</strong><span>${esc(t.strollText)}</span></span>
       <span class="btn btn-small btn-light">${ICON_PLAY}${esc(t.exploreTree)}</span>
     </a>`;
-  return sectionPage(section, chrome, content, t.libraryLede, closing);
+  return sectionPage(section, chrome, content, t.libraryLede, closing, "zanba-hello");
 }
 
 /** Shows the cards answering `query`, and the "no tale" line when none does. */

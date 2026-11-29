@@ -26,5 +26,8 @@ export function soonView(section: Section, chrome: Chrome): string {
         <a class="btn btn-small btn-link" href="${TREE_ROUTE}">${esc(t.exploreTree)}${ICON_ARROW}</a>
       </div>
     </div>`,
+    undefined,
+    undefined,
+    section.id === "lexique" ? "lapen-cheer" : "zanba-cheer",
   );
 }

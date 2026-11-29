@@ -1,4 +1,6 @@
+import { character, type CharacterPicture } from "./characters";
 import { getLang, onLang, setLang, syncLang } from "./lang";
+import { lawnEdge, sectionScene } from "./landscape";
 import { treeHref } from "./links";
 import { HOME, SECTIONS, type Section, type SiteLang } from "./sections";
 import { TALES, type TaleList } from "./tales";
@@ -98,10 +100,14 @@ export function siteFooter({ lang, sections = SECTIONS, tales = TALES }: Chrome)
 
 /**
  * The band every page goes down through before its footer: the earth under the lawn. `content`
- * sits in it (a tale to start with, a way to the tree).
+ * sits in it (a tale to start with, a way to the tree). With a `guide`, the lawn's rounded edge
+ * tops the band and that character stands on it (section pages).
  */
-export function soil(content = ""): string {
-  return `<div class="soil${content ? "" : " is-bare"}">${content ? `<div class="wrap soil-content">${content}</div>` : ""}</div>`;
+export function soil(content = "", guide?: CharacterPicture): string {
+  const edge = guide
+    ? `${lawnEdge()}<div class="soil-guide" aria-hidden="true">${character(guide, "(max-width: 720px) 120px, 200px")}</div>`
+    : "";
+  return `<div class="soil${content ? "" : " is-bare"}${guide ? " has-edge" : ""}">${edge}${content ? `<div class="wrap soil-content">${content}</div>` : ""}</div>`;
 }
 
 /** Link jumping over the navigation, shown on keyboard focus. */
@@ -110,9 +116,11 @@ export function skipLink(lang: SiteLang): string {
 }
 
 /**
- * The template of a section page, in the home's own picture: shared navigation, heading on the
- * sky of the tree scene (the home's still, as a band), `content` on the cream page, then down
- * through the earth (`closing` sits there) to the shared footer. `lede` replaces the section's sentence under the title.
+ * The template of a section page: shared navigation, heading on a dusk sky above a layered
+ * landscape where the section's guide stands (Konpè Lapen, Konpè Zanba: renders of their 3D
+ * models), `content` on the cream page, then under the lawn's edge down through the earth
+ * (`closing` sits there, with `closingGuide` standing on the edge) to the shared footer. `lede`
+ * replaces the section's sentence under the title.
  */
 export function sectionPage(
   section: Section,
@@ -120,12 +128,14 @@ export function sectionPage(
   content: string,
   lede?: string,
   closing?: string,
+  closingGuide?: CharacterPicture,
 ): string {
   const { lang } = chrome;
   const text = section.text[lang];
   return `
     ${skipLink(lang)}
     <header class="section-head">
+      ${sectionScene(section.id)}
       ${siteNav({ ...chrome, current: section.id })}
       <div class="wrap section-head-text">
         <p class="kicker">${esc(STRINGS[lang].section)}</p>
@@ -133,7 +143,7 @@ export function sectionPage(
         <p class="lede">${esc(lede ?? text.description)}</p>
       </div>
     </header>
-    <main id="contenu" class="section-content"><div class="wrap">${content}</div>${soil(closing)}</main>
+    <main id="contenu" class="section-content"><div class="wrap">${content}</div>${soil(closing, closingGuide)}</main>
     ${siteFooter(chrome)}`;
 }
 

@@ -285,19 +285,60 @@ describe("hero: the tree scene, still then live", () => {
     );
   });
 
-  it("draws no landscape of its own any more: no SVG decor on any page", () => {
-    const about = SECTIONS.find((section) => section.id === "a-propos") as Section;
-    const pages = [
-      homeView({ lang: "fr" }),
-      libraryView({ lang: "fr" }, { reading: "fr", query: "" }),
-      soonView(about, { lang: "fr" }),
-    ];
-    for (const page of pages) {
-      const decor = [...dom(page).querySelectorAll("svg")].filter(
-        (svg) => Number(svg.getAttribute("width") ?? 999) > 36,
-      );
-      expect(decor).toHaveLength(0);
+  it("keeps the home free of the section pages' landscape and characters", () => {
+    const home = dom(homeView({ lang: "fr" }));
+    expect(home.querySelector("svg.landscape, .character, .lawn-edge")).toBeNull();
+  });
+});
+
+describe("section pages: a layered landscape with Konpè Lapen and Konpè Zanba as guides", () => {
+  const about = SECTIONS.find((section) => section.id === "a-propos") as Section;
+  const lexicon = SECTIONS.find((section) => section.id === "lexique") as Section;
+  const pages = {
+    contes: () => dom(libraryView({ lang: "fr" }, { reading: "fr", query: "" })),
+    lexique: () => dom(soonView(lexicon, { lang: "fr" })),
+    "a-propos": () => dom(soonView(about, { lang: "fr" })),
+  };
+  const names = (el: ParentNode, selector: string): (string | undefined)[] =>
+    [...el.querySelectorAll<HTMLImageElement>(`${selector} img`)].map(
+      (img) => /characters\/([a-z-]+)-\d+\.webp$/.exec(img.getAttribute("src") ?? "")?.[1],
+    );
+
+  it("heads each page with the landscape and its guide, and no picture of the tree", () => {
+    expect(names(pages.contes(), ".section-head .section-cast")).toEqual(["lapen-hello"]);
+    expect(names(pages.lexique(), ".section-head .section-cast")).toEqual(["zanba-cheer"]);
+    expect(names(pages["a-propos"](), ".section-head .section-cast")).toEqual([
+      "zanba-hello",
+      "lapen-hello",
+    ]);
+    for (const page of Object.values(pages)) {
+      const el = page();
+      expect(el.querySelectorAll(".section-head svg.landscape")).toHaveLength(1);
+      expect(el.innerHTML).not.toContain("/hero/");
     }
+  });
+
+  it("closes each page with the other compère on the lawn's edge", () => {
+    expect(names(pages.contes(), ".soil.has-edge .soil-guide")).toEqual(["zanba-hello"]);
+    expect(names(pages.lexique(), ".soil.has-edge .soil-guide")).toEqual(["lapen-cheer"]);
+    expect(names(pages["a-propos"](), ".soil.has-edge .soil-guide")).toEqual(["zanba-cheer"]);
+  });
+
+  it("serves the pictures as decoration, sized, in AVIF and WebP at three widths", () => {
+    const el = pages.contes();
+    for (const picture of el.querySelectorAll("picture.character")) {
+      expect(picture.closest("[aria-hidden=true]")).not.toBeNull();
+      const img = picture.querySelector("img");
+      expect(img?.getAttribute("alt")).toBe("");
+      expect(Number(img?.getAttribute("width"))).toBeGreaterThan(0);
+      expect(Number(img?.getAttribute("height"))).toBeGreaterThan(0);
+      const types = [...picture.querySelectorAll("source")].map((source) => source.type);
+      expect(types).toEqual(["image/avif", "image/webp"]);
+      expect(picture.querySelector("source")?.getAttribute("srcset")?.split(", ")).toHaveLength(3);
+    }
+    // Only the one at the top of the page is fetched at once.
+    expect(el.querySelector(".section-cast img")?.getAttribute("loading")).toBeNull();
+    expect(el.querySelector(".soil-guide img")?.getAttribute("loading")).toBe("lazy");
   });
 });
 

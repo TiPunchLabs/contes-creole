@@ -828,25 +828,66 @@ a:hover > .btn-solid {
   outline-color: var(--creme);
 }
 
-/* Section pages: heading on the sky of the tree scene (the home's still), content on cream. */
+/*
+ * Section pages: heading on a dusk sky; at its foot a layered landscape (landscape.ts) where the
+ * section's guide stands, Konpè Lapen or Konpè Zanba as renders of their 3D models; content on
+ * cream. No picture of the tree here.
+ */
 .section-head {
+  --bande: max(200px, 20.8vw);
   position: relative;
   overflow: hidden;
-  background-color: var(--ciel-scene-bas);
-  background-image:
-    linear-gradient(to bottom, rgb(249 246 236 / 0) 62%, var(--creme)),
-    linear-gradient(
-      to right,
-      rgb(252 240 232 / 0.88),
-      rgb(252 240 232 / 0.62) 45%,
-      rgb(252 240 232 / 0) 78%
-    ),
-    image-set(
-      url("/hero/tree-wide-1440.avif") type("image/avif"),
-      url("/hero/tree-wide-1440.webp") type("image/webp")
-    );
-  background-size: cover;
-  background-position: 50% 10%;
+  background: linear-gradient(#c9bde0, #ecc6cc 58%, #f8dcc0);
+}
+
+.section-scene {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--bande);
+  pointer-events: none;
+}
+
+.landscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.section-cast {
+  position: absolute;
+  right: max(5%, calc(50% - 640px));
+  bottom: 7%;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 92%;
+}
+
+.character {
+  display: block;
+}
+
+.character img {
+  display: block;
+  width: auto;
+  height: 100%;
+  filter: drop-shadow(0 10px 10px rgb(35 38 74 / 0.18));
+}
+
+.section-cast .character {
+  height: 100%;
+}
+
+.section-cast .character-zanba {
+  height: 74%;
+}
+
+.section-cast .character-zanba + .character-lapen {
+  height: 82%;
+  margin-left: -18px;
 }
 
 .section-head-text {
@@ -854,7 +895,41 @@ a:hover > .btn-solid {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 56px 0 150px;
+  padding: 56px 0 calc(var(--bande) - 24px);
+}
+
+.section-head-text > * {
+  max-width: 720px;
+}
+
+/* The earth band of a section page: the lawn's rounded edge on top, a guide standing on it. */
+.soil.has-edge {
+  position: relative;
+  padding-top: 170px;
+}
+
+.soil.has-edge.is-bare {
+  height: 240px;
+  padding-top: 0;
+}
+
+.lawn-edge {
+  position: absolute;
+  top: -34px;
+  left: 0;
+  width: 100%;
+  height: 80px;
+}
+
+.soil-guide {
+  position: absolute;
+  right: max(6%, calc(50% - 600px));
+  top: -150px;
+  height: 190px;
+}
+
+.soil-guide .character {
+  height: 100%;
 }
 
 .section-head h1 {
@@ -867,11 +942,12 @@ a:hover > .btn-solid {
   font-size: 19px;
 }
 
+/* Room at the foot of the content for the guide standing on the lawn's edge below it. */
 .section-content > .wrap {
   display: flex;
   flex-direction: column;
   gap: 28px;
-  padding: 48px 0 96px;
+  padding: 48px 0 210px;
 }
 
 /* Library. */
@@ -1123,16 +1199,21 @@ a:hover > .btn-solid {
     font-size: 16px;
   }
 
-  /* A narrow head shows the middle of the picture, under the text: the veil covers it all. */
   .section-head {
-    background-image:
-      linear-gradient(to bottom, rgb(249 246 236 / 0) 62%, var(--creme)),
-      linear-gradient(rgb(252 240 232 / 0.82), rgb(252 240 232 / 0.82)),
-      image-set(
-        url("/hero/tree-wide-960.avif") type("image/avif"),
-        url("/hero/tree-wide-960.webp") type("image/webp")
-      );
-    background-position: 62% 10%;
+    --bande: 170px;
+  }
+
+  .soil-guide {
+    top: -104px;
+    height: 130px;
+  }
+
+  .soil.has-edge {
+    padding-top: 120px;
+  }
+
+  .soil.has-edge.is-bare {
+    height: 190px;
   }
 
   .site-nav {
@@ -1382,11 +1463,11 @@ a:hover > .btn-solid {
   }
 
   .section-head-text {
-    padding: 28px 0 110px;
+    padding: 28px 0 calc(var(--bande) - 6px);
   }
 
   .section-content > .wrap {
-    padding: 32px 0 56px;
+    padding: 32px 0 150px;
   }
 
   .library-grid {
