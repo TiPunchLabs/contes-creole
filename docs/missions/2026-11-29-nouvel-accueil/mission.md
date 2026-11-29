@@ -102,3 +102,29 @@ delegations. Then stop and wait for the pilot.
 AC1–AC12 with evidence; Codex review PASS/PASS_WITH_RESERVATIONS; draft PR with captures and
 preview link; owner checked the preview and the Kréyòl strings; owner decides the merge; tabs and
 worktree closed after merge.
+
+## Revision R1 (owner, 2026-11-29)
+
+Owner feedback on preview #56 (screenshot `evidence/owner-feedback/2026-11-29-preview-hero.png`):
+« dans cette zone il faut intégrer l'animation de l'arbre et quand on choisit accéder à l'arbre
+cette animation passe au premier plan, tout le reste des pages doit avoir un design cohérent ;
+l'exécuteur a gardé le design de la maquette mais la maquette était là pour orienter et je ne vois
+pas les éléments repris des sites d'inspiration ».
+
+Owner decisions 2026-11-29:
+
+- Tree integration: « Vraie 3D différée » — the home first paints with the SVG landscape; the real
+  3D scene then loads after first paint and takes the hero's tree zone (auto-rotating, no scroll
+  hijack); « Explorer l'arbre en 3D » expands that same scene to full screen and the URL becomes
+  `/arbre`. SVG stays on mobile/touch and `prefers-reduced-motion`.
+- Framing: revision inside this mission, same executor and PR #56; `review_cycles_max` 3 → 5.
+  The mockups orient, they are no longer pixel truth.
+
+Criteria changed by R1 (replace AC1 and AC8; the others stay):
+
+| AC    | Criterion                                                                                                                                                                                                                                                                                                                                                                                                    | Verification                                                                                    |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| AC1'  | `/` first paint (LCP) needs no Three.js nor model; the 3D chunk is requested only after `load` + idle, never on touch/mobile or reduced-motion; the hero SVG stays the fallback                                                                                                                                                                                                                              | network waterfall (headless OK for requests) + bundle graph                                     |
+| AC8'  | One coherent visual language on `/`, `/arbre` bar, `/contes`, `/lexique`, `/a-propos` (tokens, type, layered landscape frames, cards); the inspiration recipe is visibly applied: layered landscape with light depth and a « descent » into the décor (cmem.ai), left/right foreground plants framing the scene, homogeneous section cards, sober nav with one primary action, column footer (depi.security) | captures 1440/390 of every route + a short table « inspiration element → where » in `report.md` |
+| AC13  | Hero → full screen: clicking « Explorer l'arbre en 3D » grows the live hero scene to full screen without reload, URL `/arbre`, back returns to `/` with the hero restored; direct access to `/arbre` unchanged (AC2); no WebGL context leak after 3 round trips                                                                                                                                              | GPU headed Chrome check recorded + `renderer.info`/context count                                |
+| AC10' | Lighthouse mobile on `/` ≥ 90 perf and a11y still holds (mobile gets SVG); desktop Lighthouse on `/` recorded                                                                                                                                                                                                                                                                                                | Lighthouse JSON                                                                                 |
