@@ -6,6 +6,7 @@ import {
   sectionIcon,
   siteFooter,
   siteNav,
+  soil,
   skipLink,
   type Chrome,
 } from "../layout";
@@ -20,6 +21,8 @@ export interface HomeOptions {
   /** Shows the "a new section grows here" slot (development only). */
   growSlot?: boolean;
   tales?: TaleList;
+  /** The live tree has taken the drawn flamboyant's place in the hero. */
+  live?: boolean;
 }
 
 /** "Sé kont-la": every tale, then the one still to invent; each leads to its card in the tree. */
@@ -60,7 +63,7 @@ export function homeView(chrome: Chrome, options: HomeOptions = {}): string {
   const first = list.tales[0];
   const featured = first
     ? `
-    <section class="featured"><div class="wrap">
+    <section class="featured">
       <div class="featured-intro">
         <p class="kicker" lang="gcf">Yé krik ! Yé krak !</p>
         <h2>${esc(t.featuredTitle)}</h2>
@@ -76,11 +79,11 @@ export function homeView(chrome: Chrome, options: HomeOptions = {}): string {
           <a class="btn btn-small btn-link" href="${treeHref(first.id)}">${esc(t.seeInTree)}${ICON_ARROW}</a>
         </div>
       </article>
-    </div></section>`
+    </section>`
     : "";
   return `
     ${skipLink(lang)}
-    <header class="hero">
+    <header class="hero${options.live ? " is-live" : ""}">
       ${landscape(options.phone ?? false)}
       <div class="hero-top">
         ${siteNav(chrome)}
@@ -106,7 +109,7 @@ export function homeView(chrome: Chrome, options: HomeOptions = {}): string {
         <div class="rubriques-list">${sectionCards(lang, chrome.sections)}</div>
         ${options.growSlot ? `<p class="rubriques-grow">${esc(t.growHere)}</p>` : ""}
       </div></section>
-      ${featured}
+      ${soil(featured)}
     </main>
     ${siteFooter(chrome)}`;
 }

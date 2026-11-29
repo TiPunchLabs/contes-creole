@@ -1,5 +1,8 @@
 import { getLang, onLang, setLang, syncLang } from "./lang";
+import { sectionSky, soilArt } from "./landscape";
+import { treeHref } from "./links";
 import { HOME, SECTIONS, type Section, type SiteLang } from "./sections";
+import { TALES, type TaleList } from "./tales";
 import { LANG_LABELS, STRINGS } from "./strings";
 
 /** Escapes a text for HTML content and attribute values. */
@@ -8,6 +11,11 @@ export function esc(text: string): string {
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c,
   );
+}
+
+/** A click that follows a link in place: main button, no modifier key. */
+export function plainClick(event: MouseEvent): boolean {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
 
 export const ICON_ARROW = `<svg class="icon-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>`;
@@ -35,35 +43,69 @@ export interface Chrome {
   current?: string;
   menuOpen?: boolean;
   sections?: readonly Section[];
+  /** The tales the footer lists; the site's own when absent. */
+  tales?: TaleList;
 }
 
-/** The navigation shared by every page: brand, one link per section, language switch. */
+/**
+ * The navigation shared by every page: brand, one link per section, language switch, and the
+ * section marked `primary` as the one button.
+ */
 export function siteNav({ lang, current, menuOpen = false, sections = SECTIONS }: Chrome): string {
   const t = STRINGS[lang];
-  const links = sections
-    .map(
-      (section) =>
-        `<a href="${section.route}"${section.id === current ? ' aria-current="page"' : ""}>${esc(section.text[lang].nav)}</a>`,
-    )
-    .join("");
+  const link = (section: Section): string =>
+    `<a${section.primary ? ' class="site-action"' : ""} href="${section.route}"${section.id === current ? ' aria-current="page"' : ""}>${section.primary ? ICON_PLAY : ""}${esc(section.text[lang].nav)}</a>`;
+  const plain = sections.filter((section) => !section.primary).map(link);
+  const primary = sections.filter((section) => section.primary).map(link);
   return `
     <nav class="site-nav" aria-label="${esc(t.mainNav)}">
       <a class="site-brand" href="${HOME}" lang="gcf">${LOGO}Pyébwa a Konesans</a>
       <button type="button" class="site-menu-toggle" aria-expanded="${menuOpen}" aria-controls="site-menu" aria-label="${esc(menuOpen ? t.closeMenu : t.openMenu)}">${menuOpen ? ICON_CLOSE : ICON_MENU}</button>
-      <div class="site-menu" id="site-menu"${menuOpen ? " data-open" : ""}>${links}${langSwitch(lang, t.language)}</div>
+      <div class="site-menu" id="site-menu"${menuOpen ? " data-open" : ""}>${plain.join("")}${langSwitch(lang, t.language)}${primary.join("")}</div>
     </nav>`;
 }
 
-/** The footer shared by every page: the presenting line and one link per section. */
-export function siteFooter({ lang, sections = SECTIONS }: Chrome): string {
+/**
+ * The footer shared by every page, in columns: the brand and its presenting line, one link per
+ * section, and the tales, each leading to its card in the tree.
+ */
+export function siteFooter({ lang, sections = SECTIONS, tales = TALES }: Chrome): string {
+  const t = STRINGS[lang];
   const links = sections
-    .map((section) => `<a href="${section.route}">${esc(section.text[lang].nav)}</a>`)
+    .map((section) => `<li><a href="${section.route}">${esc(section.text[lang].nav)}</a></li>`)
+    .join("");
+  const taleLinks = [
+    ...tales.tales.map((tale) => ({ id: tale.id, title: tale.title, lang: tale.lang as string })),
+    { id: tales.next.id, title: tales.next.title, lang: "fr" },
+  ]
+    .map(
+      (tale) =>
+        `<li><a href="${treeHref(tale.id)}" lang="${tale.lang}">${esc(tale.title)}</a></li>`,
+    )
     .join("");
   return `
     <footer class="site-footer"><div class="wrap">
-      <p lang="gcf"><strong>tipunchlabs</strong> ka prézanté Kont Gwadloup</p>
-      <nav aria-label="${esc(STRINGS[lang].footerNav)}">${links}</nav>
+      <div class="footer-brand">
+        <a class="site-brand" href="${HOME}" lang="gcf">${LOGO}Pyébwa a Konesans</a>
+        <p lang="gcf"><strong>tipunchlabs</strong> ka prézanté Kont Gwadloup</p>
+      </div>
+      <nav class="footer-col" aria-label="${esc(t.footerNav)}">
+        <h2>${esc(t.sections)}</h2>
+        <ul>${links}</ul>
+      </nav>
+      <nav class="footer-col" aria-labelledby="pied-contes">
+        <h2 id="pied-contes" lang="gcf">Sé kont-la</h2>
+        <ul>${taleLinks}</ul>
+      </nav>
     </div></footer>`;
+}
+
+/**
+ * The band every page goes down through before its footer: under the lawn, among the
+ * flamboyant's roots. `content` sits in the earth (a tale to start with, a way to the tree).
+ */
+export function soil(content = ""): string {
+  return `<div class="soil${content ? "" : " is-bare"}">${soilArt()}${content ? `<div class="wrap soil-content">${content}</div>` : ""}</div>`;
 }
 
 /** Link jumping over the navigation, shown on keyboard focus. */
@@ -71,24 +113,24 @@ export function skipLink(lang: SiteLang): string {
   return `<a class="site-skip" href="#contenu">${esc(STRINGS[lang].skip)}</a>`;
 }
 
-const BAND = `<svg class="section-band" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90C120 40 260 30 420 70C560 20 700 16 860 56C1000 10 1180 0 1440 70V200H0Z" fill="#CDAFAA"/><path d="M0 130C200 96 420 104 600 120C800 96 1040 96 1240 112C1360 104 1440 108 1440 116V200H0Z" fill="#A9B47E"/><path d="M0 170C360 150 760 154 1100 160C1300 158 1440 162 1440 168V200H0Z" fill="#B5BC78"/></svg>`;
-
 /**
- * The template of a section page: shared navigation, heading on the pink sky above a strip of
- * hills, `content` on cream, shared footer. `lede` replaces the section's sentence under the title.
+ * The template of a section page, in the home's own landscape: shared navigation, heading on the
+ * sky above the hills, `content` on the cream page, then down through the earth (`closing` sits
+ * there) to the shared footer. `lede` replaces the section's sentence under the title.
  */
 export function sectionPage(
   section: Section,
   chrome: Chrome,
   content: string,
   lede?: string,
+  closing?: string,
 ): string {
   const { lang } = chrome;
   const text = section.text[lang];
   return `
     ${skipLink(lang)}
     <header class="section-head">
-      ${BAND}
+      ${sectionSky()}
       ${siteNav({ ...chrome, current: section.id })}
       <div class="wrap section-head-text">
         <p class="kicker">${esc(STRINGS[lang].section)}</p>
@@ -96,7 +138,7 @@ export function sectionPage(
         <p class="lede">${esc(lede ?? text.description)}</p>
       </div>
     </header>
-    <main id="contenu" class="section-content"><div class="wrap">${content}</div></main>
+    <main id="contenu" class="section-content"><div class="wrap">${content}</div>${soil(closing)}</main>
     ${siteFooter(chrome)}`;
 }
 

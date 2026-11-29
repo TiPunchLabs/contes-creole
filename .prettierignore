@@ -18,3 +18,4 @@ docs/missions/*/evidence/
 # the pilot correction briefs are kept as received
 docs/missions/*/correction-brief-*.md
 docs/missions/*/s5-brief.md
+docs/missions/2026-11-29-nouvel-accueil/revision-brief-*.md

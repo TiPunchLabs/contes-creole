@@ -23,6 +23,8 @@ export interface Section {
   route: string;
   /** Inner markup of a 36 × 36 stroked SVG icon. */
   icon: string;
+  /** The menu's one primary action, drawn as a button after the other links. */
+  primary?: boolean;
   text: Record<SiteLang, SectionText>;
 }
 
@@ -35,6 +37,7 @@ export const SECTIONS: readonly Section[] = [
   {
     id: "arbre",
     route: TREE_ROUTE,
+    primary: true,
     icon: '<ellipse cx="18" cy="12" rx="14" ry="6"/><path d="M18 18V33M18 24l-6-6M18 24l6-6"/>',
     text: {
       fr: {

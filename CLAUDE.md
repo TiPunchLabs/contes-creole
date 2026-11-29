@@ -24,8 +24,10 @@ design/                        # reference only — never edited, excluded from 
   v13/                         # extracted sources: template.html, scene13.js, kont-data.js, konteur.png
 docs/superpowers/              # spec + plan for the universes-per-book architecture
 src/
-  main.ts                      # boot of the tree page (/arbre/): wires the tree universe into the app shell, adds the site bar
-  site/                        # site pages around the tree (no Three.js): sections.ts (one entry per section: menu, home cards,
+  main.ts                      # boot of the tree page (/arbre/): bootTree (boot.ts: fonts, styles, shell + tree), the site bar
+  boot.ts                      # bootTree(root, { ambient }): shared by the tree page and the home's live hero (site/hero-tree.ts)
+  site/                        # site pages around the tree (no Three.js at first paint; hero-tree.ts brings the real tree into the
+                               # home's hero after load, as the tree's "quiet show", and grows it to full screen in place): sections.ts (one entry per section: menu, home cards,
                                # footer, build entries), tales.ts (tale list from the registry), lang.ts (global Kréyòl/Français),
                                # strings.ts, links.ts (/arbre/?conte=<id>&lire=<lang>), layout.ts (nav, footer, section template),
                                # landscape.ts + parallax.ts (hero), tree-bar.ts, pages/ (home, library, soon)

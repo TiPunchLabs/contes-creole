@@ -9,6 +9,19 @@ const STILL_QUERIES = [
   PHONE_QUERY,
 ];
 
+/** What the live tree in the hero needs: a mouse, motion welcome, a wide window. */
+const LIVE_QUERIES = [
+  "(pointer: fine)",
+  "(hover: hover)",
+  "(prefers-reduced-motion: no-preference)",
+  "(min-width: 1000px)",
+];
+
+/** Whether the home page may bring the real tree into its hero on this device. */
+export function liveTreeAllowed(match: (query: string) => boolean): boolean {
+  return LIVE_QUERIES.every(match);
+}
+
 /** Share of the horizontal slide the planes also move vertically. */
 const VERTICAL = 0.35;
 

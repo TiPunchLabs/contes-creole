@@ -120,6 +120,12 @@ a:hover > .btn-solid {
   background: var(--creme);
 }
 
+.btn-light,
+.btn-light:hover {
+  background: var(--creme);
+  color: var(--encre);
+}
+
 .btn-link {
   gap: 8px;
   padding: 0 12px;
@@ -138,7 +144,7 @@ a:hover > .btn-solid {
   margin-top: 8px;
 }
 
-/* Shared navigation. */
+/* Shared navigation: one sober bar, the tree as its single primary action. */
 .site-nav {
   position: relative;
   z-index: 20;
@@ -146,12 +152,16 @@ a:hover > .btn-solid {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 32px;
+  gap: 8px 24px;
   box-sizing: border-box;
   width: 90%;
   max-width: 1280px;
-  margin: 0 auto;
-  padding: 20px 0;
+  margin: 16px auto 0;
+  padding: 8px 10px 8px 22px;
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  background: rgb(249 246 236 / 0.92);
+  box-shadow: var(--ombre-carte);
 }
 
 .site-nav a:hover {
@@ -163,7 +173,7 @@ a:hover > .btn-solid {
   align-items: center;
   gap: 12px;
   min-height: 44px;
-  font: 700 22px/1.2 var(--font-titre);
+  font: 700 21px/1.2 var(--font-titre);
   text-decoration: none;
 }
 
@@ -175,11 +185,16 @@ a:hover > .btn-solid {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
+  gap: 4px 6px;
 }
 
 .site-menu > a {
-  padding: 12px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 14px;
   font-weight: 600;
   text-decoration: none;
 }
@@ -192,8 +207,20 @@ a:hover > .btn-solid {
   text-decoration-color: var(--flamboyant);
 }
 
+.site-menu > a.site-action,
+.site-menu > a.site-action:hover {
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--encre);
+  color: var(--creme);
+}
+
+.site-menu > a.site-action:hover {
+  background: var(--encre-douce);
+}
+
 .site-menu .site-lang {
-  margin-left: 8px;
+  margin: 0 6px;
 }
 
 /* Home: hero in stacked planes. */
@@ -216,6 +243,74 @@ a:hover > .btn-solid {
   transition: transform 0.6s ease-out;
 }
 
+/* The live tree: its stage sits between the landscape and its foreground, on the drawn
+   flamboyant, and only where `liveTreeAllowed` (parallax.ts) lets the scene come. */
+.hero-front {
+  pointer-events: none;
+}
+
+.hero-stage-slot {
+  display: none;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 36px;
+  width: 64%;
+  pointer-events: none;
+}
+
+.hero-tree-art {
+  transition: opacity 0.9s ease;
+}
+
+@media (min-width: 1000px) and (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero-stage-slot {
+    display: block;
+  }
+
+  .hero.is-live .hero-tree-art {
+    opacity: 0;
+  }
+}
+
+/* In the hero the scene has no frame: it fades into the drawn landscape on its left and below. */
+.hero-stage.app:not(.is-full) {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+  mask-image:
+    linear-gradient(to right, transparent 14%, #000 42%),
+    linear-gradient(to top, transparent 4%, #000 24%);
+  mask-composite: intersect;
+}
+
+.hero-stage.app.is-ready {
+  opacity: 1;
+}
+
+/* Grown to full screen: the tree page, in place. Same duration as GROW_MS in hero-tree.ts. */
+.hero-stage.app.is-full {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  right: auto;
+  bottom: auto;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-stage.is-moving {
+  transition:
+    top 0.7s cubic-bezier(0.3, 0.7, 0.2, 1),
+    left 0.7s cubic-bezier(0.3, 0.7, 0.2, 1),
+    width 0.7s cubic-bezier(0.3, 0.7, 0.2, 1),
+    height 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-layer {
     transform: none !important;
@@ -233,7 +328,7 @@ a:hover > .btn-solid {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding-top: 64px;
+  padding-top: 56px;
 }
 
 .hero-text > * {
@@ -246,7 +341,7 @@ a:hover > .btn-solid {
 }
 
 .hero h1 {
-  font-size: clamp(44px, 5.6vw, 80px);
+  font-size: var(--t-hero);
   line-height: 1.02;
   letter-spacing: -0.01em;
 }
@@ -283,6 +378,7 @@ a:hover > .btn-solid {
   border: 1px solid var(--bordure);
   border-radius: 30px;
   background: var(--creme);
+  box-shadow: var(--ombre-carte);
 }
 
 .shelf-label {
@@ -342,9 +438,56 @@ a:hover > .btn-solid {
   color: var(--encre-douce);
 }
 
-/* Home: section cards. */
+/* One card for the whole site: sections, tales, the tale to start with, a section to come. */
+.rubrique,
+.tale-card,
+.featured-tale,
+.soon,
+.tale-next {
+  box-sizing: border-box;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+  background: var(--carte);
+  box-shadow: var(--ombre-carte);
+}
+
+/* What is still to come keeps the card's shape, dashed. */
+.soon,
+.tale-next,
+.rubriques-grow {
+  border: 1.5px dashed var(--pointille);
+  box-shadow: none;
+}
+
+.rubrique h3,
+.tale-card h2,
+.tale-next h2 {
+  font-size: var(--t-card);
+  line-height: 1.2;
+}
+
+/* Home: the sections, on the meadow the hero's ground runs into. */
 .rubriques {
-  padding: 96px 0;
+  position: relative;
+  overflow-x: clip;
+  padding: 72px 0 104px;
+  background: linear-gradient(var(--pre), var(--pre-clair));
+}
+
+/* The meadow rises over the foot of the hero as one more hill. */
+.rubriques::before {
+  content: "";
+  position: absolute;
+  top: -26px;
+  left: -5%;
+  width: 110%;
+  height: 60px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: var(--pre);
+}
+
+.rubriques > .wrap {
+  position: relative;
 }
 
 .rubriques > .wrap {
@@ -360,34 +503,46 @@ a:hover > .btn-solid {
   max-width: 640px;
 }
 
+/* On the meadow the flamboyant red falls under 4.5:1: the label takes the ink. */
+.rubriques .kicker {
+  color: var(--encre);
+}
+
 .rubriques h2,
 .featured h2 {
-  font-size: clamp(32px, 3.6vw, 48px);
+  font-size: var(--t-section);
   line-height: 1.1;
 }
 
 .rubriques-list {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 20px;
 }
 
 .rubrique {
-  flex: 1 1 250px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  box-sizing: border-box;
   padding: 28px;
-  border: 1px solid var(--bordure);
-  border-radius: 22px;
-  background: var(--carte);
   text-decoration: none;
+  transition: transform 0.2s ease;
 }
 
 .rubrique:hover {
   border-color: var(--flamboyant);
   color: var(--encre);
+  transform: translateY(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rubrique {
+    transition: none;
+  }
+
+  .rubrique:hover {
+    transform: none;
+  }
 }
 
 .rubrique .icon-section {
@@ -399,11 +554,6 @@ a:hover > .btn-solid {
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-
-.rubrique h3 {
-  font-size: 24px;
-  line-height: 1.2;
 }
 
 .rubrique p {
@@ -420,18 +570,77 @@ a:hover > .btn-solid {
 
 .rubriques-grow {
   padding: 20px 28px;
-  border: 1.5px dashed var(--pointille);
-  border-radius: 22px;
-  color: var(--encre-douce);
+  border-radius: var(--rayon-carte);
+  color: var(--encre);
 }
 
-/* Home: a tale to start with. */
+/* The way down: under the lawn, the earth and the flamboyant's roots, then the footer's night.
+   `--dessus` is the colour of what lies above the lawn's edge. */
+.soil {
+  --dessus: var(--creme);
+  position: relative;
+  overflow: hidden;
+  padding: 150px 0 110px;
+  background: linear-gradient(var(--terre), var(--terre-profonde));
+  color: var(--creme);
+}
+
+.soil.is-bare {
+  padding: 0;
+  height: 230px;
+}
+
+.rubriques + .soil {
+  --dessus: var(--pre-clair);
+}
+
+.soil-edge {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 70px;
+}
+
+.soil-above {
+  fill: var(--dessus);
+}
+
+.soil-grass {
+  fill: #5e8a3e;
+}
+
+.soil-roots {
+  position: absolute;
+  top: 30px;
+  right: 3%;
+  width: min(520px, 60%);
+  height: calc(100% - 30px);
+  pointer-events: none;
+}
+
+.soil-content {
+  position: relative;
+}
+
+.soil .kicker {
+  color: var(--racine);
+}
+
+.soil a:not(.btn):hover {
+  color: var(--creme);
+}
+
+.soil :focus-visible {
+  outline-color: var(--creme);
+}
+
+.soil .featured-tale :focus-visible {
+  outline-color: var(--encre);
+}
+
+/* Home: a tale to start with, held among the roots. */
 .featured {
-  padding: 96px 0;
-  background: var(--sauge);
-}
-
-.featured > .wrap {
   display: flex;
   flex-wrap: wrap;
   align-items: stretch;
@@ -439,7 +648,7 @@ a:hover > .btn-solid {
 }
 
 .featured-intro {
-  flex: 1 1 360px;
+  flex: 1 1 340px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -448,7 +657,7 @@ a:hover > .btn-solid {
 
 .featured-intro > p:last-child {
   max-width: 460px;
-  color: var(--encre-douce);
+  color: var(--encre-claire);
 }
 
 .featured-tale {
@@ -456,11 +665,8 @@ a:hover > .btn-solid {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  box-sizing: border-box;
   padding: 36px;
-  border: 1px solid var(--bordure);
-  border-radius: 26px;
-  background: var(--carte);
+  color: var(--encre);
 }
 
 .featured-meta {
@@ -470,7 +676,7 @@ a:hover > .btn-solid {
 }
 
 .featured-tale h3 {
-  font-size: 36px;
+  font-size: 34px;
   line-height: 1.1;
 }
 
@@ -484,19 +690,28 @@ a:hover > .btn-solid {
   font-style: italic;
 }
 
-/* Shared footer. */
+/* Shared footer, in columns: the night under the earth. */
 .site-footer {
-  padding: 40px 0;
-  background: var(--encre);
+  padding: 56px 0 48px;
+  background: linear-gradient(var(--terre-profonde), var(--encre) 90px);
   color: var(--creme);
 }
 
 .site-footer > .wrap {
+  display: grid;
+  grid-template-columns: minmax(240px, 2fr) 1fr 1.4fr;
+  gap: 32px 48px;
+}
+
+.footer-brand {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 32px;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.site-footer .site-brand,
+.site-footer a {
+  color: var(--creme);
 }
 
 .site-footer p {
@@ -507,37 +722,47 @@ a:hover > .btn-solid {
   color: var(--creme);
 }
 
-.site-footer nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 8px;
+.site-footer h2 {
+  margin-bottom: 4px;
+  font: 600 14px/1.5 var(--font-texte);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--racine);
 }
 
-.site-footer a {
+.footer-col ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-col a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 12px;
-  color: var(--creme);
+  text-underline-offset: 4px;
+}
+
+.site-footer a:hover {
+  color: var(--racine);
 }
 
 .site-footer :focus-visible {
   outline-color: var(--creme);
 }
 
-/* Section pages: heading on the pink sky, content on cream. */
+/* Section pages: heading on the home's sky, content on cream. */
 .section-head {
   position: relative;
   overflow: hidden;
   background: var(--ciel-rubrique);
 }
 
-.section-band {
+.section-sky {
   position: absolute;
-  left: 0;
-  bottom: 0;
+  inset: 0;
   width: 100%;
-  height: 150px;
+  height: 100%;
 }
 
 .section-head-text {
@@ -545,28 +770,24 @@ a:hover > .btn-solid {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 48px 0 170px;
+  padding: 56px 0 210px;
 }
 
 .section-head h1 {
-  font-size: clamp(38px, 4.6vw, 64px);
+  font-size: var(--t-page);
   line-height: 1.02;
 }
 
 .section-head .lede {
   max-width: 560px;
   font-size: 19px;
-  color: var(--encre-douce);
-}
-
-.section-content {
-  padding: 48px 0 96px;
 }
 
 .section-content > .wrap {
   display: flex;
   flex-direction: column;
   gap: 28px;
+  padding: 48px 0 96px;
 }
 
 /* Library. */
@@ -649,9 +870,6 @@ a:hover > .btn-solid {
   flex-direction: column;
   gap: 12px;
   padding: 14px 14px 22px;
-  border: 1px solid var(--bordure);
-  border-radius: 22px;
-  background: var(--carte);
 }
 
 .tale-thumb {
@@ -685,11 +903,6 @@ a:hover > .btn-solid {
   color: var(--encre-douce);
 }
 
-.tale-card h2 {
-  font-size: 24px;
-  line-height: 1.15;
-}
-
 .tale-card .tale-hook {
   flex-grow: 1;
 }
@@ -706,8 +919,6 @@ a:hover > .btn-solid {
   justify-content: center;
   gap: 12px;
   padding: 32px;
-  border: 2px dashed var(--pointille);
-  border-radius: 22px;
 }
 
 .tale-next-kicker {
@@ -715,43 +926,38 @@ a:hover > .btn-solid {
   color: var(--encre-douce);
 }
 
-.tale-next h2 {
-  font-size: 28px;
-  line-height: 1.1;
-}
-
 .tale-next > p:not(.tale-next-kicker) {
   color: var(--encre-douce);
 }
 
+/* The way to the tree, closing the page in the earth. */
 .library-stroll {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 24px;
-  padding: 24px 28px;
-  border-radius: 22px;
-  background: var(--sauge);
+  gap: 16px 24px;
+  max-width: 860px;
+  color: var(--creme);
   text-decoration: none;
-}
-
-.library-stroll:hover {
-  color: var(--encre);
 }
 
 .library-stroll-text {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .library-stroll-text strong {
-  font: 700 24px/1.2 var(--font-titre);
+  font: 700 var(--t-section) / 1.1 var(--font-titre);
 }
 
 .library-stroll-text span {
-  color: var(--encre-douce);
+  color: var(--encre-claire);
+}
+
+.library-stroll:hover .btn-light {
+  background: var(--carte);
 }
 
 /* A section still to come. */
@@ -762,8 +968,6 @@ a:hover > .btn-solid {
   gap: 16px;
   max-width: 720px;
   padding: 36px;
-  border: 2px dashed var(--pointille);
-  border-radius: 22px;
 }
 
 .soon-badge {
@@ -787,7 +991,8 @@ a:hover > .btn-solid {
     flex-wrap: nowrap;
     gap: 12px;
     width: auto;
-    padding: 12px 16px 12px 20px;
+    margin: 10px 12px 0;
+    padding: 6px 6px 6px 16px;
   }
 
   .site-brand {
@@ -817,9 +1022,9 @@ a:hover > .btn-solid {
   .site-menu {
     display: none;
     position: absolute;
-    top: 72px;
-    left: 12px;
-    right: 12px;
+    top: 64px;
+    left: 0;
+    right: 0;
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: stretch;
@@ -841,6 +1046,13 @@ a:hover > .btn-solid {
     padding: 0 14px;
     border-radius: 12px;
     font: 700 20px/1.2 var(--font-titre);
+  }
+
+  .site-menu > a.site-action {
+    justify-content: center;
+    margin-top: 8px;
+    border-radius: 999px;
+    font: 600 17px/1 var(--font-texte);
   }
 
   .site-menu .site-lang {
@@ -940,8 +1152,7 @@ a:hover > .btn-solid {
   }
 
   .rubriques {
-    padding: 40px 0;
-    background: var(--sauge);
+    padding: 40px 0 72px;
   }
 
   .wrap {
@@ -953,24 +1164,16 @@ a:hover > .btn-solid {
     gap: 16px;
   }
 
-  .rubriques h2,
-  .featured h2 {
-    font-size: 26px;
-  }
-
   .rubriques-list {
-    flex-direction: column;
+    grid-template-columns: 1fr;
     gap: 12px;
   }
 
   .rubrique {
-    flex: none;
     flex-direction: row;
     align-items: center;
     min-height: 72px;
-    box-sizing: border-box;
     padding: 14px 18px;
-    border-radius: 18px;
   }
 
   .rubrique .icon-section,
@@ -990,9 +1193,22 @@ a:hover > .btn-solid {
     font-size: 15px;
   }
 
-  .featured {
-    padding: 40px 0;
-    background: var(--creme);
+  .soil {
+    padding: 110px 0 64px;
+  }
+
+  .soil.is-bare {
+    height: 150px;
+  }
+
+  .soil-roots {
+    width: 70%;
+    opacity: 0.4;
+  }
+
+  /* The phone's sky is cut on the middle of the landscape: its flamboyant would be cut too. */
+  .section-tree {
+    display: none;
   }
 
   .featured-tale {
@@ -1009,14 +1225,18 @@ a:hover > .btn-solid {
   }
 
   .site-footer {
-    padding: 28px 0 40px;
+    padding: 48px 0 40px;
+  }
+
+  .site-footer > .wrap {
+    grid-template-columns: 1fr;
   }
 
   .section-head-text {
-    padding: 28px 0 150px;
+    padding: 28px 0 170px;
   }
 
-  .section-content {
+  .section-content > .wrap {
     padding: 32px 0 56px;
   }
 

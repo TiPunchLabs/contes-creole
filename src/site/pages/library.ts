@@ -71,12 +71,13 @@ export function libraryView(chrome: Chrome, state: LibraryState): string {
         <p>${esc(t.nextText)}</p>
         <a class="btn btn-card btn-outline" href="${ABOUT_ROUTE}">${esc(t.propose)}</a>
       </article>
-    </div>
+    </div>`;
+  const closing = `
     <a class="library-stroll" href="${TREE_ROUTE}">
       <span class="library-stroll-text"><strong>${esc(t.strollTitle)}</strong><span>${esc(t.strollText)}</span></span>
-      <span class="btn btn-small btn-solid">${ICON_PLAY}${esc(t.exploreTree)}</span>
+      <span class="btn btn-small btn-light">${ICON_PLAY}${esc(t.exploreTree)}</span>
     </a>`;
-  return sectionPage(section, chrome, content, t.libraryLede);
+  return sectionPage(section, chrome, content, t.libraryLede, closing);
 }
 
 /** Shows the cards answering `query`, and the "no tale" line when none does. */

@@ -75,13 +75,14 @@ Each universe (the tree, every book) is isolated; the app shell drives them thro
 `src/app/contract.ts`. Full design: [`docs/superpowers/specs/2026-09-29-universes-per-book-design.md`](../docs/superpowers/specs/2026-09-29-universes-per-book-design.md).
 
 ```
-index.html ─ src/site/pages/home.entry.ts        home page (no Three.js)
+index.html ─ src/site/pages/home.entry.ts        home page (no Three.js at first paint)
+             └─ (after load, idle) site/hero-tree.ts ─ boot.ts   the real tree in the hero
 contes/index.html ─ …/library.entry.ts           library, the template of a section page
 src/site/section.html ─ …/soon.entry.ts         shared page of the sections without their own
                                                  (lexique, a-propos): served and emitted per route
 contes-des-classes/index.html ─ src/pages/…      "Les contes des classes" (static)
 arbre/index.html
-└─ src/main.ts ───────────── boot of the tree page (the only one loading Three.js)
+└─ src/main.ts ─ boot.ts ─── boot of the tree page (`bootTree`: fonts, styles, shell, tree)
    ├─ app/                   shell: state machine (tree | dive | book | rise), registry,
    │                         story parser, reading UI, transitions, WebGL fallback
    ├─ shared/                optional toolbox: createRng, lerp/clamp/smoothstep, three helpers
@@ -117,10 +118,29 @@ WebGL context released) and reloads if the browser brings it back from its cache
   tale's card (the tree reads the parameter, `askedSlot`); `&lire=gcf|fr` then dives into the book
   in that language (`app.open`), which is how "Lire le conte" works: there is no reading page
   outside the tree.
-- **Template** (`src/site/layout.ts`): `sectionPage` (navigation, heading on the pink sky, content,
-  footer) is what every section page renders into; `mountPage` wires the language switch and the
-  phone menu. The hero's landscape (`landscape.ts`) is an inline SVG in five planes; `parallax.ts`
-  slides them under the mouse, never under reduced motion, on touch screens or in the phone layout.
+- **Template** (`src/site/layout.ts`): `sectionPage` (navigation, heading on the sky, content, the
+  earth band, footer) is what every section page renders into; `mountPage` wires the language
+  switch and the phone menu. The hero's landscape (`landscape.ts`) is an inline SVG in five planes;
+  `parallax.ts` slides them under the mouse, never under reduced motion, on touch screens or in the
+  phone layout.
+- **One landscape for every page**: the pages share the tokens of `tokens.css` (palette, type
+  scale, one card radius and shadow) and the same frames, top to bottom: the navigation bar with
+  the tree as its single primary action (`Section.primary`), a sky framed left and right by the
+  same foreground plants (`landscape`, `sectionSky`), the content on cards of one shape, then the
+  way down under the lawn among the flamboyant's roots (`soil`, which holds the home's first tale
+  and the library's way to the tree) into the footer's night, in columns (brand, sections, tales).
+- **The real tree in the hero** (`src/site/hero-tree.ts`, loaded by `home.entry.ts`): the home
+  first paints with the drawn flamboyant. After `load`, the fonts and an idle moment, and only with
+  a mouse, motion welcome and a wide window (`liveTreeAllowed`), it imports the tree and starts it
+  in the hero as the **quiet show** (`bootTree(stage, { ambient: true })`): the tree's own camera
+  tours its landmarks, the HUD is hidden, and the tree takes no wheel, pointer or key
+  (`TreeHandle.setAmbient`), so the page scrolls as usual; out of sight it is not drawn
+  (`app.sleep`). A plain link to `/arbre/` then grows that same canvas to full screen instead of
+  loading the tree page: `history.pushState`, `setAmbient(false)`, the tree bar; Back (or the bar's
+  « Accueil ») shrinks it into the hero again. One WebGL context all along, released on
+  `pagehide`. Links naming a tale (`?conte=`), a reload at `/arbre/`, phones, touch screens and
+  reduced motion all get the tree page itself, unchanged. `src/style.css` is scoped by the
+  `tree-page` class on `<html>` so the home can load it.
 - **Fonts**: titles keep the tree's Newsreader, text is Figtree (the mockups' sans), self-hosted
   with `@fontsource`. The tree page keeps Andika and loads Figtree for its bar only.
 

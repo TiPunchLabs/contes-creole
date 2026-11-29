@@ -23,6 +23,19 @@
   --flamboyant: #b83a1e;
   --flamboyant-fonce: #8e2a15;
   --encre-claire: #dadceb;
+  --pre: #a3b169;
+  --pre-clair: #c6cd8f;
+  --terre: #7b4a36;
+  --terre-profonde: #4a2b33;
+  --racine: #f0b48c;
+
+  /* One type scale and one card for every page. */
+  --t-hero: clamp(44px, 5.6vw, 80px);
+  --t-page: clamp(38px, 4.6vw, 64px);
+  --t-section: clamp(30px, 3.4vw, 46px);
+  --t-card: 24px;
+  --rayon-carte: 22px;
+  --ombre-carte: 0 2px 0 rgb(35 38 74 / 0.06), 0 18px 32px -22px rgb(35 38 74 / 0.45);
 
   --font-titre: "Newsreader", georgia, serif;
   --font-texte: "Figtree", system-ui, sans-serif;

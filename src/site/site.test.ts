@@ -8,7 +8,7 @@ import { readRequest, treeHref, withoutRead } from "./links";
 import { homeView, sectionCards, taleShelf } from "./pages/home";
 import { applySearch, libraryView, matches } from "./pages/library";
 import { soonView } from "./pages/soon";
-import { bindParallax, depthAllowed } from "./parallax";
+import { bindParallax, depthAllowed, liveTreeAllowed } from "./parallax";
 import { SECTIONS, sectionAt, type Section } from "./sections";
 import { STRINGS } from "./strings";
 import { TALES, taleList } from "./tales";
@@ -45,14 +45,42 @@ describe("sections: one config entry", () => {
   it("puts an added section in the menu, the home cards and the footer", () => {
     const chrome = { lang: "fr" as const, sections };
     expect(hrefs(dom(siteNav(chrome)), ".site-menu a")).toContain("/demo/");
-    expect(hrefs(dom(siteFooter(chrome)), "footer nav a")).toContain("/demo/");
+    expect(hrefs(dom(siteFooter(chrome)), ".footer-col:first-of-type a")).toContain("/demo/");
     const cards = dom(sectionCards("fr", sections));
     expect(hrefs(cards, ".rubrique")).toContain("/demo/");
     expect(cards.textContent).toContain("Rubrique démo");
     const home = dom(homeView(chrome));
     expect(hrefs(home, ".rubrique")).toEqual(sections.map((s) => s.route));
-    expect(hrefs(home, ".site-menu a")).toEqual(sections.map((s) => s.route));
-    expect(hrefs(home, "footer nav a")).toEqual(sections.map((s) => s.route));
+    // The menu ends on its one primary action, the tree; the footer keeps the list's order.
+    expect(hrefs(home, ".site-menu a")).toEqual([
+      ...sections.filter((s) => !s.primary).map((s) => s.route),
+      "/arbre/",
+    ]);
+    expect(hrefs(home, ".site-menu a.site-action")).toEqual(["/arbre/"]);
+    expect(hrefs(home, "footer nav[aria-label] a")).toEqual(sections.map((s) => s.route));
+  });
+
+  it("lists the tales in the footer's own column, each leading to its card in the tree", () => {
+    const footer = dom(siteFooter({ lang: "fr" }));
+    expect(hrefs(footer, "nav[aria-labelledby] a")).toEqual([
+      ...TALES.tales.map((tale) => treeHref(tale.id)),
+      treeHref(TALES.next.id),
+    ]);
+  });
+
+  it("frames every section page with the same sky, earth band and footer as the home", () => {
+    const pages = [
+      dom(libraryView({ lang: "fr" }, { reading: "fr", query: "" })),
+      ...SECTIONS.filter((s) => s.id === "lexique" || s.id === "a-propos").map((section) =>
+        dom(soonView(section, { lang: "fr" })),
+      ),
+    ];
+    for (const page of pages) {
+      expect(page.querySelector(".section-sky")?.getAttribute("aria-hidden")).toBe("true");
+      expect(page.querySelectorAll("main .soil .soil-roots")).toHaveLength(1);
+      expect(page.querySelectorAll(".site-footer .footer-col")).toHaveLength(2);
+    }
+    expect(dom(homeView({ lang: "fr" })).querySelectorAll("main .soil .featured")).toHaveLength(1);
   });
 
   it("lists the four sections of the spec, each with both languages", () => {
@@ -258,7 +286,41 @@ describe("hero depth effect", () => {
   );
 
   it("hides the landscape from assistive technology", () => {
-    expect(hero().querySelector(".hero-art")?.getAttribute("aria-hidden")).toBe("true");
+    const arts = [...hero().querySelectorAll(".hero-art")];
+    expect(arts).toHaveLength(2);
+    for (const art of arts) expect(art.getAttribute("aria-hidden")).toBe("true");
+  });
+});
+
+describe("live tree in the hero", () => {
+  const WELCOME = [
+    "(pointer: fine)",
+    "(hover: hover)",
+    "(prefers-reduced-motion: no-preference)",
+    "(min-width: 1000px)",
+  ];
+
+  it("comes only with a mouse, motion welcome and a wide window", () => {
+    expect(liveTreeAllowed((query) => WELCOME.includes(query))).toBe(true);
+    for (const missing of WELCOME)
+      expect(liveTreeAllowed((query) => query !== missing && WELCOME.includes(query))).toBe(false);
+    // A phone, a touch screen, reduced motion: none of the four holds.
+    expect(liveTreeAllowed(() => false)).toBe(false);
+  });
+
+  it("keeps the drawn flamboyant as the hero, with a place for the scene between the planes", () => {
+    const el = dom(homeView({ lang: "fr" }));
+    expect(el.querySelector(".hero")?.classList.contains("is-live")).toBe(false);
+    expect(el.querySelectorAll(".hero-art .hero-tree-art")).toHaveLength(1);
+    const slot = el.querySelector(".hero-stage-slot");
+    expect(slot?.previousElementSibling?.classList.contains("hero-art")).toBe(true);
+    expect(slot?.nextElementSibling?.classList.contains("hero-front")).toBe(true);
+    expect(slot?.childElementCount).toBe(0);
+  });
+
+  it("marks the hero once the scene has taken the drawn tree's place", () => {
+    const el = dom(homeView({ lang: "fr" }, { live: true }));
+    expect(el.querySelector(".hero")?.classList.contains("is-live")).toBe(true);
   });
 });
 
