@@ -164,6 +164,39 @@ describe("language: global, stored, on <html lang>", () => {
   });
 });
 
+describe("language after a back navigation", () => {
+  /** What the browser fires when it shows a page again; `persisted`: from its back/forward cache. */
+  const pageshow = (persisted: boolean): void => {
+    window.dispatchEvent(Object.assign(new Event("pageshow"), { persisted }));
+  };
+
+  it("shows the home in Kréyòl when Kréyòl was chosen on the library before going back", () => {
+    const home = document.body.appendChild(document.createElement("div"));
+    mountPage(home, (chrome) => homeView(chrome));
+    expect(document.documentElement.lang).toBe("fr");
+    // The library, a page of its own, stores the choice; this page's memory still says French.
+    localStorage.setItem(LANG_KEY, "gcf");
+    pageshow(true);
+    expect(document.documentElement.lang).toBe("gcf");
+    expect(getLang()).toBe("gcf");
+    expect(home.querySelector(".hero-cta a")?.textContent).toContain(STRINGS.gcf.exploreTree);
+    expect(home.querySelector('[data-lang="gcf"]')?.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("keeps the page's other listeners informed, and leaves a first display alone", () => {
+    const root = document.body.appendChild(document.createElement("div"));
+    const seen: string[] = [];
+    onLang((lang) => seen.push(lang));
+    mountPage(root, (chrome) => homeView(chrome));
+    localStorage.setItem(LANG_KEY, "gcf");
+    pageshow(false);
+    expect(seen).toEqual([]);
+    pageshow(true);
+    pageshow(true);
+    expect(seen).toEqual(["gcf"]);
+  });
+});
+
 describe("mobile menu", () => {
   it("opens and closes with aria-expanded and a matching label; Escape closes it", () => {
     const root = document.body.appendChild(document.createElement("div"));

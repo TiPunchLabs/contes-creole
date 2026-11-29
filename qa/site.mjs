@@ -162,6 +162,27 @@ try {
       (await p.getAttribute("html", "lang")) === "fr" &&
         (await p.locator(".tree-bar-home").textContent())?.trim() === "Accueil",
     );
+    // Back to a page left in another language: it follows the choice, restored from the cache or not.
+    await p.addInitScript(() =>
+      addEventListener("pageshow", (e) => e.persisted && sessionStorage.setItem("qa:bfcache", "1")),
+    );
+    await p.goto(SITE);
+    await p.click('.site-menu a[href="/contes/"]');
+    await p.waitForURL("**/contes/");
+    await p.click('.site-nav [data-lang="gcf"]');
+    await p.goBack();
+    await p.waitForTimeout(300);
+    results.notes.backFromCache =
+      (await p.evaluate(() => sessionStorage.getItem("qa:bfcache"))) === "1";
+    check(
+      "language: Back to the home after choosing Kréyòl on the library shows it in Kréyòl",
+      new URL(p.url()).pathname === "/" &&
+        (await p.getAttribute("html", "lang")) === "gcf" &&
+        (await p.locator(".hero-cta a").first().textContent())?.includes("Dékouvè") &&
+        (await p.getAttribute('.site-nav [data-lang="gcf"]', "aria-pressed")) === "true",
+      `restored from the back/forward cache: ${results.notes.backFromCache}`,
+    );
+    await p.click('.site-nav [data-lang="fr"]');
     await p.goto(SITE);
     check("language: back in French on the home", (await p.getAttribute("html", "lang")) === "fr");
     await ctx.close();

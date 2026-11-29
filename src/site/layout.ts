@@ -1,4 +1,4 @@
-import { getLang, onLang, setLang } from "./lang";
+import { getLang, onLang, setLang, syncLang } from "./lang";
 import { HOME, SECTIONS, type Section, type SiteLang } from "./sections";
 import { LANG_LABELS, STRINGS } from "./strings";
 
@@ -101,8 +101,9 @@ export function sectionPage(
 }
 
 /**
- * Renders a page into `root` and again on every language change; wires the shared navigation
- * (language switch, mobile menu, Escape). `view` gets the current language and menu state, `bind`
+ * Renders a page into `root` and again on every language change (made here, or on another page
+ * before the browser brought this one back from its cache); wires the shared navigation (language
+ * switch, mobile menu, Escape). `view` gets the current language and menu state, `bind`
  * the fresh DOM. Returns `render`, for a page that redraws on its own state.
  */
 export function mountPage(
@@ -135,6 +136,10 @@ export function mountPage(
     root.querySelector<HTMLButtonElement>(".site-menu-toggle")?.focus();
   });
   onLang(render);
+  // A page restored from the back/forward cache kept its old texts: follow the stored language.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) syncLang();
+  });
   render();
   return { render };
 }

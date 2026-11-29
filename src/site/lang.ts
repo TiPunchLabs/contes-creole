@@ -39,6 +39,19 @@ export function setLang(lang: SiteLang): void {
   for (const listener of listeners) listener(lang);
 }
 
+/**
+ * Reads the stored choice again and applies it when it differs: `<html lang>` and every listener.
+ * For a page the browser shows again from its back/forward cache after the language was changed
+ * on another page.
+ */
+export function syncLang(): void {
+  const lang = stored();
+  if (lang === getLang()) return;
+  current = lang;
+  document.documentElement.lang = lang;
+  for (const listener of listeners) listener(lang);
+}
+
 /** Calls `listener` on every change; returns the way to stop. */
 export function onLang(listener: (lang: SiteLang) => void): () => void {
   listeners.add(listener);
