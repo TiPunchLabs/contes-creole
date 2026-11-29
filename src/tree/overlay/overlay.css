@@ -1,3 +1,8 @@
+/* The quiet show (home page hero): the scene alone. */
+[data-ambient] > .tree-overlay {
+  display: none;
+}
+
 .tree-overlay {
   --tree-paper: var(--color-paper);
   --tree-paper-warm: var(--color-paper-warm);

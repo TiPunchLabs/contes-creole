@@ -70,7 +70,13 @@ beforeEach(() => {
   vi.useFakeTimers();
   document.body.innerHTML = '<div id="app"></div>';
   root = document.querySelector<HTMLElement>("#app") as HTMLElement;
-  tree = { dive: vi.fn(async () => undefined), pause: vi.fn(), resume: vi.fn(), dispose: vi.fn() };
+  tree = {
+    dive: vi.fn(async () => undefined),
+    pause: vi.fn(),
+    resume: vi.fn(),
+    setAmbient: vi.fn(),
+    dispose: vi.fn(),
+  };
   handle = { setPage: vi.fn(), setStory: vi.fn(), dispose: vi.fn() };
   world = { mount: vi.fn(() => handle as unknown as BookHandle) };
   vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -778,6 +784,47 @@ describe("app language panel", () => {
       treeCtx.onEnter("liv");
       await vi.advanceTimersByTimeAsync(OPEN_MS);
       expect(world.mount).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("quiet show (the tree in the home page's hero)", () => {
+    it("starts the tree as the show when asked, and as the visitor's tree otherwise", () => {
+      start({ ambient: true });
+      expect(treeCtx.ambient).toBe(true);
+      expect(root.hasAttribute("data-ambient")).toBe(true);
+      start();
+      expect(treeCtx.ambient).toBe(false);
+    });
+
+    it("opens no book during the show, then hands the tree to the visitor", async () => {
+      start({ ambient: true });
+      treeCtx.onEnter("liv");
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      expect(tree.dive).not.toHaveBeenCalled();
+      expect(apps[0].setAmbient(false)).toBe(true);
+      expect(tree.setAmbient).toHaveBeenCalledWith(false);
+      expect(root.hasAttribute("data-ambient")).toBe(false);
+      treeCtx.onEnter("liv");
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      expect(world.mount).toHaveBeenCalledOnce();
+    });
+
+    it("refuses to go back to the show while a book is open", async () => {
+      start();
+      treeCtx.onEnter("liv");
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      expect(apps[0].setAmbient(true)).toBe(false);
+      expect(tree.setAmbient).not.toHaveBeenCalled();
+      expect(root.hasAttribute("data-ambient")).toBe(false);
+    });
+
+    it("stops drawing the tree out of sight and draws it again, once each", () => {
+      start({ ambient: true });
+      apps[0].sleep(true);
+      apps[0].sleep(true);
+      expect(tree.pause).toHaveBeenCalledOnce();
+      apps[0].sleep(false);
+      expect(tree.resume).toHaveBeenCalledOnce();
     });
   });
 });

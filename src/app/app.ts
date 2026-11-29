@@ -40,6 +40,8 @@ export interface AppDeps {
   loadStories(bookId: string): Promise<Stories>;
   /** The book's language notes; null when it has none. */
   loadNotes(bookId: string): Promise<LanguageNotes | null>;
+  /** Starts the tree as the quiet show (see `TreeHandle.setAmbient`). */
+  ambient?: boolean;
 }
 
 type Mode = "tree" | "dive" | "book" | "rise";
@@ -91,6 +93,13 @@ export function startApp(
 ): {
   /** Opens a book as a press on its card would, in `readingLang` when the book has it. */
   open(bookId: string, readingLang?: ReadingLang): Promise<void>;
+  /**
+   * Turns the tree's quiet show on or off (`TreeHandle.setAmbient`). False, and nothing changes,
+   * while a book is open or opening.
+   */
+  setAmbient(on: boolean): boolean;
+  /** Stops drawing the tree while it is out of sight, or draws it again; only on the tree itself. */
+  sleep(on: boolean): void;
   dispose(): void;
 } {
   root.classList.add("app");
@@ -117,6 +126,9 @@ export function startApp(
   const pager = createPager();
 
   let mode: Mode = "tree";
+  let ambient = deps.ambient ?? false;
+  let asleep = false;
+  root.toggleAttribute("data-ambient", ambient);
   let tree: TreeHandle | null = null;
   let book: OpenBook | null = null;
   let immersive: OpenImmersive | null = null;
@@ -157,7 +169,9 @@ export function startApp(
         books: deps.books,
         bubble,
         onEnter: (id) => void enter(id),
+        ambient,
       });
+      if (asleep) tree.pause();
     } catch (err) {
       console.warn(`WebGL unavailable, attempt ${attempt}`, err);
       treeLayer.replaceChildren();
@@ -293,7 +307,7 @@ export function startApp(
 
   async function enter(bookId: string): Promise<void> {
     const manifest = deps.books.find((b) => b.id === bookId);
-    if (mode !== "tree" || !tree || !manifest?.ready) return;
+    if (mode !== "tree" || ambient || !tree || !manifest?.ready) return;
     returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (manifest.immersive) return enterImmersive(manifest, tree);
     if (!manifest.world) return;
@@ -485,6 +499,19 @@ export function startApp(
     open(bookId, readingLang) {
       if (mode === "tree" && readingLang) lang = readingLang;
       return enter(bookId);
+    },
+    setAmbient(on) {
+      if (mode !== "tree") return false;
+      ambient = on;
+      root.toggleAttribute("data-ambient", on);
+      tree?.setAmbient?.(on);
+      return true;
+    },
+    sleep(on) {
+      if (mode !== "tree" || on === asleep) return;
+      asleep = on;
+      if (on) tree?.pause();
+      else tree?.resume();
     },
     dispose() {
       clearTimeout(retryTimer);

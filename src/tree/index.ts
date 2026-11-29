@@ -73,6 +73,10 @@ const DRAG_SPAN = 0.75;
 /** How fast the camera closes on its target (per second): at rest, and under a finger. */
 const EASE = 4.5;
 const EASE_DRAG = 18;
+/** Seconds the quiet show takes from one landmark of the tree to the next. */
+const AMBIENT_STOP_SECONDS = 8;
+/** Seconds the camera takes to pass from the quiet show to the visitor's view, or back. */
+const BLEND_SECONDS = 0.9;
 const CLIMB_KEYS_UP = ["ArrowUp", "ArrowLeft"];
 const CLIMB_KEYS_DOWN = ["ArrowDown", "ArrowRight", " "];
 
@@ -170,6 +174,14 @@ function buildTree(
     phone ? ringStop(index + 1, target, stops.length) : cardT(index, slots.length);
   let t = 0;
   let target = 0;
+  /** The quiet show: the camera walks the ring on its own (`turn`), nothing takes any input. */
+  let ambient = ctx.ambient ?? false;
+  let turn = 0;
+  /** The pose the camera leaves when the show starts or ends, and how far it has left it. */
+  const left = { angle: 0, radius: 0, y: 0, look: 0, shift: 0 };
+  let blend = 1;
+  let lastShift = 0;
+  container.toggleAttribute("data-ambient", ambient);
   /** The landmark a sideways touch under way started from. */
   let dragFrom: number | null = null;
   // Back from the classes page: open on the invitation, then drop the hash so a reload starts low.
@@ -339,14 +351,15 @@ function buildTree(
     e.target instanceof Element && e.target.closest("button, a, .tree-shelf") !== null;
 
   const onWheel = (e: WheelEvent): void => {
-    if (isShelfEvent(e.target)) return;
+    if (ambient || isShelfEvent(e.target)) return;
     e.preventDefault();
     if (active && !diving) climb(e.deltaY);
   };
   const onPointerDown = (e: PointerEvent): void => {
-    down = fromControl(e) ? null : { y: e.clientY, t: performance.now(), moved: 0 };
+    down = ambient || fromControl(e) ? null : { y: e.clientY, t: performance.now(), moved: 0 };
   };
   const onPointerMove = (e: PointerEvent): void => {
+    if (ambient) return;
     Object.assign(pointer, stage.pointer(e));
     if (!active || diving) return;
     if (phone && e.pointerType !== "mouse") return;
@@ -384,7 +397,7 @@ function buildTree(
     else if (!p && e.pointerType !== "mouse") setSpeaker(null);
   };
   const onKey = (e: KeyboardEvent): void => {
-    if (!active || diving) return;
+    if (!active || diving || ambient) return;
     if (
       (e.key === "Enter" || e.key === " ") &&
       e.target instanceof Element &&
@@ -425,11 +438,27 @@ function buildTree(
     /** The climb value the cards and the HUD read. */
     let at = t;
     let shift: number;
-    if (phone) ({ shift, t: at } = ringCam(t, stops, camera.aspect, cam, look, high));
+    if (ambient) {
+      turn += dt / AMBIENT_STOP_SECONDS;
+      ({ shift, t: at } = ringCam(turn, stops, camera.aspect, cam, look, high));
+    } else if (phone) ({ shift, t: at } = ringCam(t, stops, camera.aspect, cam, look, high));
     else {
       treeCam(t, camera.aspect, cam, look, high);
       shift = lensShift(t, camera.aspect, high);
     }
+    if (blend < 1) {
+      // Around the trunk, never through it: the two poses are blended as angle, radius and height.
+      blend = Math.min(1, blend + dt / BLEND_SECONDS);
+      const k = smoothstep(blend);
+      const angle = Math.atan2(cam.z, cam.x);
+      const delta = Math.atan2(Math.sin(angle - left.angle), Math.cos(angle - left.angle));
+      const a = left.angle + delta * k;
+      const r = lerp(left.radius, Math.hypot(cam.x, cam.z), k);
+      cam.set(Math.cos(a) * r, lerp(left.y, cam.y, k), Math.sin(a) * r);
+      look.y = lerp(left.look, look.y, k);
+      shift = lerp(left.shift, shift, k);
+    }
+    lastShift = shift;
     konteur.place(camera.aspect);
     const fov = fitFov(50, camera.aspect);
     if (diving) {
@@ -541,6 +570,26 @@ function buildTree(
       near = -1;
       active = true;
       stage.start(frame);
+    },
+    setAmbient(on) {
+      if (on === ambient) return;
+      left.angle = Math.atan2(cam.z, cam.x);
+      left.radius = Math.hypot(cam.x, cam.z);
+      left.y = cam.y;
+      left.look = look.y;
+      left.shift = lastShift;
+      blend = 0;
+      ambient = on;
+      container.toggleAttribute("data-ambient", on);
+      hover = null;
+      tellerHovered = false;
+      down = null;
+      pointer.x = pointer.y = 0;
+      container.style.cursor = "default";
+      setSpeaker(null);
+      // The show starts from the opening view; the visitor's view too, as on a fresh tree.
+      turn = 0;
+      if (!on) t = target = 0;
     },
     dispose() {
       setSpeaker(null);

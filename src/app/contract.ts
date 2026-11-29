@@ -165,6 +165,8 @@ export interface TreeContext {
   books: BookManifest[];
   bubble: Bubble;
   onEnter(bookId: string): void;
+  /** Starts as the quiet show (see `TreeHandle.setAmbient`). */
+  ambient?: boolean;
 }
 
 export interface TreeHandle {
@@ -173,6 +175,11 @@ export interface TreeHandle {
   pause(): void;
   /** Restarts the loop; with a book id, the camera is back at that book's card. */
   resume(fromBookId?: string): void;
+  /**
+   * The quiet show, on or off: the camera tours the tree on its own, the HUD is hidden and the
+   * tree takes no wheel, pointer or key, so the page around it scrolls and reads as usual.
+   */
+  setAmbient?(on: boolean): void;
   dispose(): void;
 }
 
