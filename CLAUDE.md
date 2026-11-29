@@ -52,7 +52,8 @@ src/
                                # pages.ts timelines, garden.ts, paint.ts, finish.ts)
     zanba/, konpe-lapen/       # manifest only (book.ts), ready: false — kept, not shown in the tree
 index.html                     # home page; arbre/index.html = the 3D tree (old home, with its loader);
-contes/, lexique/, a-propos/   # section pages (index.html each); one HTML entry per route, no client router
+contes/index.html              # the library's page; a section without its own index.html (lexique, a-propos) is served and
+                               # built from src/site/section.html by the section-pages plugin (vite.config.ts); no client router
 contes-des-classes/index.html  # that page's HTML (served at /contes-des-classes/)
 art/mila-calebassier/          # sources of that tale: bpy and painter scripts, README (rebuild); masters and .blend git-ignored
 doc/                           # architecture.md, development.md

@@ -77,7 +77,8 @@ Each universe (the tree, every book) is isolated; the app shell drives them thro
 ```
 index.html ─ src/site/pages/home.entry.ts        home page (no Three.js)
 contes/index.html ─ …/library.entry.ts           library, the template of a section page
-lexique/, a-propos/index.html ─ …/soon.entry.ts  sections still to come
+src/site/section.html ─ …/soon.entry.ts         shared page of the sections without their own
+                                                 (lexique, a-propos): served and emitted per route
 contes-des-classes/index.html ─ src/pages/…      "Les contes des classes" (static)
 arbre/index.html
 └─ src/main.ts ───────────── boot of the tree page (the only one loading Three.js)
@@ -99,15 +100,17 @@ Leaving a page unloads it: the tree page also disposes the app on `pagehide` (re
 WebGL context released) and reloads if the browser brings it back from its cache.
 
 - **Sections** (`src/site/sections.ts`): one entry (route, icon, texts in both languages) feeds the
-  menu, the home cards and the footer, and `vite.config.ts` reads the same list for the build
-  entries. A new section is one entry plus its `<route>/index.html`, a copy of `lexique/index.html`
-  (`soon.entry.ts` finds its section from the URL) until it has its own content.
+  menu, the home cards and the footer, and the `section-pages` plugin in `vite.config.ts` gives it
+  a page: its own `<route>/index.html` when there is one (the tree, the library), otherwise the
+  shared `src/site/section.html`, served at the route in dev and emitted as `<route>/index.html`
+  by the build (`soon.entry.ts` finds its section from the URL). A new section is one entry.
 - **Tales** (`src/site/tales.ts`): the home shelf, the library and the tree's "Sé kont-la" bar all
   read the registry's books through `treeSlots` (published books in order, then the invitation). A
   manifest's optional `card.hook` is the sentence shown in the lists; without it a bracketed
   placeholder shows.
 - **Language** (`src/site/lang.ts`): the Kréyòl / Français choice is stored in `localStorage`
-  (`pyebwa:lang`), set on `<html lang>` (`gcf` / `fr`) and re-renders the page. Interface texts live
+  (`pyebwa:lang`), set on `<html lang>` (`gcf` / `fr`) and re-renders the page; a page the browser
+  brings back from its back/forward cache reads the stored choice again (`syncLang`). Interface texts live
   in `src/site/strings.ts` and in each section entry. On the tree page it relabels the bar only: a
   tale's reading language stays the reading UI's own switch.
 - **Links into the tree** (`src/site/links.ts`): `/arbre/?conte=<id>` opens the tree resting on that
