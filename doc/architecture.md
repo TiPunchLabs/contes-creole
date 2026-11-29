@@ -40,26 +40,21 @@ that book's card, and a world whose mount ends afterwards is disposed, never sho
 - **Hub — Pyébwa a Konesans**: a tree of light on a tropical _morne_, drawn as a flamboyant whose
   leaf and flower sprays grow from its branches and twigs and sway with them in one wind
   (`src/tree/scene/canopy.ts`), turned about its foot so its fullest face meets the opening view
-  (`FACING`, ruling CANOPY-FACE). Scrolling climbs a camera spiral around it. Book-cards hang from
+  (`FACING`, ruling CANOPY-FACE). The camera turns round it without end, one landmark per gesture
+  (the opening view, then each card; see "Turning round the tree"). Book-cards hang from
   the branches, each one the way into its tale (click, tap, or keyboard focus on a transparent
   entry point over the near card; no fiche beside it). The Konteur sits at the foot of the tree;
   hovering him (or focusing his keyboard entry point) lights his lantern and shows his bubble, "Yé krik !…" then the hint « Cliquez ici pour accéder à un conte
   au hasard. » (ruling TREE-HOVER). Clicking or tapping him, or pressing Enter on his entry point,
-  opens one of the eligible tales (`src/tree/random-tale.ts`: ready, with a world, never the
-  invitation) at random, through the same dive as its card.
+  opens one of the eligible tales (`src/tree/random-tale.ts`: ready, with a world) at random, through the same dive as its card.
 - **World — Larivyè Klè**: a night river. Each page moves the camera along the water and
   interpolates `env`: sky, water level, moon, stars, rain, calabash count, dam / spring / tank.
-- **Invitation to classes** (M2): the tree shows the published books (`ready: true`), then one
-  invitation slot at the top of the climb (`src/tree/invitation.ts`, `treeSlots`). Pending books
-  stay in `src/books/` but are not shown. The invitation's card and shelf entry lead to
-  the **"Les contes des classes" page** (`/contes-des-classes/`), which explains the collaboration
-  and links to the owner's existing contact form; nothing is collected or stored by the site.
-- **Classes page**: a second Vite HTML entry (`contes-des-classes/index.html`, listed in
-  `vite.config.ts` `build.rolldownOptions.input`), with its own script and styles in
-  `src/pages/contes-des-classes/`. It loads tokens and fonts only (no Three.js, no app shell); ESLint
-  keeps `src/pages/` off `@app`, `@tree` and `@books`. Its way back is `/#invitation`: the tree reads
-  that hash at mount, starts on the invitation slot and removes it. A future page about how a class
-  tale was made is a sibling folder (`contes-des-classes/<tale>/index.html`) reusing `page.css`.
+- **Invitation to classes** (M2, moved in R2): the tree shows the published books only
+  (`ready: true`, `src/tree/slots.ts`); pending books stay in `src/books/` but are not shown. The
+  invitation to teachers is a section of the home page (`src/site/pages/classes.ts`,
+  `/#contes-des-classes`): it explains the collaboration and links to the owner's existing contact
+  form; nothing is collected or stored by the site. Its old address `/contes-des-classes/` answers
+  301 to that anchor (`netlify.toml`; the dev and preview servers do the same in `vite.config.ts`).
 - **A class tale later**: it is an ordinary book folder (`book.ts` with `ready: true`, `story/`,
   `cover.ts`, a world in 2D or 3D). Its class credit fits the card texts and the story file; no
   school or author model is needed until a real tale asks for one.
@@ -80,7 +75,6 @@ index.html ─ src/site/pages/home.entry.ts        home page (no Three.js at fir
 contes/index.html ─ …/library.entry.ts           library, the template of a section page
 src/site/section.html ─ …/soon.entry.ts         shared page of the sections without their own
                                                  (lexique, a-propos): served and emitted per route
-contes-des-classes/index.html ─ src/pages/…      "Les contes des classes" (static)
 arbre/index.html
 └─ src/main.ts ─ boot.ts ─── boot of the tree page (`bootTree`: fonts, styles, shell, tree)
    ├─ app/                   shell: state machine (tree | dive | book | rise), registry,
@@ -106,7 +100,7 @@ WebGL context released) and reloads if the browser brings it back from its cache
   shared `src/site/section.html`, served at the route in dev and emitted as `<route>/index.html`
   by the build (`soon.entry.ts` finds its section from the URL). A new section is one entry.
 - **Tales** (`src/site/tales.ts`): the home shelf, the library and the tree's "Sé kont-la" bar all
-  read the registry's books through `treeSlots` (published books in order, then the invitation). A
+  read the registry's books through `treeSlots` (`src/tree/slots.ts`: the published books in order). A
   manifest's optional `card.hook` is the sentence shown in the lists; without it a bracketed
   placeholder shows.
 - **Language** (`src/site/lang.ts`): the Kréyòl / Français choice is stored in `localStorage`
@@ -120,46 +114,53 @@ WebGL context released) and reloads if the browser brings it back from its cache
   outside the tree.
 - **Template** (`src/site/layout.ts`): `sectionPage` (navigation, heading on the sky, content, the
   earth band, footer) is what every section page renders into; `mountPage` wires the language
-  switch and the phone menu. The hero's landscape (`landscape.ts`) is an inline SVG in five planes;
-  `parallax.ts` slides them under the mouse, never under reduced motion, on touch screens or in the
-  phone layout.
-- **One landscape for every page**: the pages share the tokens of `tokens.css` (palette, type
-  scale, one card radius and shadow) and the same frames, top to bottom: the navigation bar with
-  the tree as its single primary action (`Section.primary`), a sky framed left and right by the
-  same foreground plants (`landscape`, `sectionSky`), the content on cards of one shape, then the
-  way down under the lawn among the flamboyant's roots (`soil`, which holds the home's first tale
-  and the library's way to the tree) into the footer's night, in columns (brand, sections, tales).
-- **The real tree in the hero** (`src/site/hero-tree.ts`, loaded by `home.entry.ts`): the home
-  first paints with the drawn flamboyant. After `load`, the fonts and an idle moment, and only with
-  a mouse, motion welcome and a wide window (`liveTreeAllowed`), it imports the tree and starts it
-  in the hero as the **quiet show** (`bootTree(stage, { ambient: true })`): the tree's opening
-  view turns slowly about the trunk, the HUD is hidden, and the tree takes no wheel, pointer or key
+  switch and the phone menu.
+- **One picture for every page**: the pages share the tokens of `tokens.css` (palette, type scale,
+  one card radius and shadow) and the same frames, top to bottom: the navigation bar with the tree
+  as its single primary action (`Section.primary`), a head on the tree scene itself (the home's
+  hero; on section pages a band of the same still picture), the content on cards of one shape,
+  then the way down through the earth (`soil`, which holds the home's first tale and the library's
+  way to the tree) into the footer's night, in columns (brand, sections, tales). No drawn (SVG)
+  landscape is left: icons and the logo are the only SVG.
+- **The hero: a still of the scene, then the scene** (`src/site/hero.ts`, `hero-tree.ts`): the home
+  first paints with a still render of the real tree scene (`public/hero/tree-{wide,tall}-*.{avif,webp}`,
+  made by `qa/hero-still.mjs` in a GPU Chrome; rerun it after any change to the scene, its cards or
+  `showCam`). A landscape window gets the wide still, covering the hero at 16:9 with the text over
+  its left; a phone or a portrait window (`TALL_QUERY`) gets the text first, then the square still.
+  After `load`, the fonts and an idle moment, and only with a mouse, motion welcome and a wide
+  window (`liveTreeAllowed`), `home.entry.ts` imports the tree and starts it in the still's own
+  frame as the **quiet show** (`bootTree(stage, { ambient: true })`): its camera (`showCam`)
+  depends on the stage's aspect alone, so the live scene draws the very picture of the still; once
+  drawn it starts the show over and fades in over the still, holds that first picture, then eases
+  into a slow turn about the trunk. The HUD is hidden and the tree takes no wheel, pointer or key
   (`TreeHandle.setAmbient`), so the page scrolls as usual; out of sight it is not drawn
   (`app.sleep`). A plain link to `/arbre/` then grows that same canvas to full screen instead of
   loading the tree page: `history.pushState`, `setAmbient(false)`, the tree bar; Back (or the bar's
   « Accueil ») shrinks it into the hero again. One WebGL context all along, released on
   `pagehide`. Links naming a tale (`?conte=`), a reload at `/arbre/`, phones, touch screens and
-  reduced motion all get the tree page itself, unchanged. `src/style.css` is scoped by the
-  `tree-page` class on `<html>` so the home can load it.
+  reduced motion all get the tree page itself. `src/style.css` is scoped by the `tree-page` class
+  on `<html>` so the home can load it.
 - **Fonts**: titles keep the tree's Newsreader, text is Figtree (the mockups' sans), self-hosted
   with `@fontsource`. The tree page keeps Andika and loads Figtree for its bar only.
 
 Isolation is enforced by ESLint `no-restricted-imports`: universes import only their own files,
 `@shared/*` and `@app/contract`.
 
-### Input on smartphones
+### Turning round the tree, and input on smartphones
 
-Wheel, keyboard and vertical finger drags drive the tree's climb and the tales' pages on computers
-and tablets. On a smartphone (`isPhone()` in `src/shared/gesture.ts`: a touch screen whose short side
-is under 600 CSS px; never the window's width) the same
-progress answers horizontal touches instead, and a mostly vertical move only scrolls a long passage.
-`bindSwipe()` reads the touches for the three places that own progress:
+On every screen the tree's climb is closed into a ring (`ringCam()` in `src/tree/scene/camera.ts`:
+the climb's own path between the opening view and the last card, then round the back of the tree
+down to the opening view), walked one landmark per gesture, without end either way: a swipe or a
+mouse drag (the scene follows the finger or the pointer while it is down; `bindSwipe()` with its
+`mouse` option), one gesture of the wheel whatever its length, an arrow key, or a press on the
+shelf. The bar on the right shows how far round the view is; on a smartphone it is unseen and the
+shelf has no scrollbar.
 
-- the tree (`src/tree/index.ts`): the climb is closed into a ring (`ringCam()` in
-  `src/tree/scene/camera.ts`: the climb's own path between the opening view and the last card, then
-  round the back of the tree down to the opening view). The scene follows the finger while it is
-  down, and a swipe rests on the next landmark that way, one per gesture, without end either way.
-  The climb bar is unseen there and the shelf has no scrollbar;
+A tale's pages answer the wheel, the keyboard and vertical finger drags on computers and tablets.
+On a smartphone (`isPhone()` in `src/shared/gesture.ts`: a touch screen whose short side is under
+600 CSS px; never the window's width) they answer horizontal touches instead, and a mostly
+vertical move only scrolls a long passage. `bindSwipe()` reads the touches there too:
+
 - the shell for books with a `world` (`src/app/app.ts`, `goPage`) and Mila's own reading interface
   (`src/books/mila/world/index.ts`, `go`): right to left is one page forward, left to right one
   back, within the tale's first and last page.
