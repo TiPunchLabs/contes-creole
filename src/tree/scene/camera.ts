@@ -382,6 +382,41 @@ export function treeCam(t: number, aspect: number, out: Spot, look: Spot, height
   return a;
 }
 
+/** Screen height the quiet show is composed for, so its framing depends on the aspect alone. */
+const SHOW_HEIGHT = 900;
+
+/**
+ * Sideways slide of the quiet show's picture, in half-widths (see `OpeningShot.shift`): the tree
+ * right of the centre on a wide stage, where the home page's text sits on the left; in the middle
+ * on a square or tall one.
+ */
+export function showShift(aspect: number): number {
+  return keyed(aspect, [
+    [1, 0],
+    [1.6, 0.42],
+  ]);
+}
+
+/** How much further than the opening view the quiet show stands: back on a wide stage. */
+const showBack = (aspect: number): number =>
+  keyed(aspect, [
+    [1, 1],
+    [1.6, 1.25],
+  ]);
+
+/**
+ * The camera of the quiet show before it starts to turn: the opening view composed for a nominal
+ * screen, so a stage of a given aspect always shows the same picture, whatever its size (the home
+ * page's still images are that picture). On a wide stage it stands further back, the tree and its
+ * cards on the right half. Same outputs as `treeCam`; returns the lens shift.
+ */
+export function showCam(aspect: number, out: Spot, look: Spot): number {
+  treeCam(0, aspect, out, look, SHOW_HEIGHT);
+  const back = showBack(aspect);
+  out.set(out.x * back, out.y, out.z * back);
+  return showShift(aspect);
+}
+
 /** What the ring shows at a position: the lens shift, and the climb value the cards and HUD read. */
 export interface RingShot {
   shift: number;

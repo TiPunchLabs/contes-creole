@@ -1,5 +1,4 @@
 import { getLang, onLang, setLang, syncLang } from "./lang";
-import { sectionSky, soilArt } from "./landscape";
 import { treeHref } from "./links";
 import { HOME, SECTIONS, type Section, type SiteLang } from "./sections";
 import { TALES, type TaleList } from "./tales";
@@ -98,11 +97,11 @@ export function siteFooter({ lang, sections = SECTIONS, tales = TALES }: Chrome)
 }
 
 /**
- * The band every page goes down through before its footer: under the lawn, among the
- * flamboyant's roots. `content` sits in the earth (a tale to start with, a way to the tree).
+ * The band every page goes down through before its footer: the earth under the lawn. `content`
+ * sits in it (a tale to start with, a way to the tree).
  */
 export function soil(content = ""): string {
-  return `<div class="soil${content ? "" : " is-bare"}">${soilArt()}${content ? `<div class="wrap soil-content">${content}</div>` : ""}</div>`;
+  return `<div class="soil${content ? "" : " is-bare"}">${content ? `<div class="wrap soil-content">${content}</div>` : ""}</div>`;
 }
 
 /** Link jumping over the navigation, shown on keyboard focus. */
@@ -111,9 +110,9 @@ export function skipLink(lang: SiteLang): string {
 }
 
 /**
- * The template of a section page, in the home's own landscape: shared navigation, heading on the
- * sky above the hills, `content` on the cream page, then down through the earth (`closing` sits
- * there) to the shared footer. `lede` replaces the section's sentence under the title.
+ * The template of a section page, in the home's own picture: shared navigation, heading on the
+ * sky of the tree scene (the home's still, as a band), `content` on the cream page, then down
+ * through the earth (`closing` sits there) to the shared footer. `lede` replaces the section's sentence under the title.
  */
 export function sectionPage(
   section: Section,
@@ -127,7 +126,6 @@ export function sectionPage(
   return `
     ${skipLink(lang)}
     <header class="section-head">
-      ${sectionSky()}
       ${siteNav({ ...chrome, current: section.id })}
       <div class="wrap section-head-text">
         <p class="kicker">${esc(STRINGS[lang].section)}</p>

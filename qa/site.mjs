@@ -1,7 +1,10 @@
 // Site pages around the tree (home, sections, the tree page's bar), on the GPU: what loads on the
-// home, routes on direct access and browser back, the global language, the hero's depth effect,
-// keyboard path, touch targets, the mobile menu, links into the tree and the release on leaving.
-// The home's live tree: asked for after `load` only, grown to full screen in place and back.
+// home, routes on direct access and browser back, the global language, keyboard path, touch
+// targets, the mobile menu, links into the tree and the release on leaving.
+// The home's hero: a still picture of the scene first (no drawn decor at any moment), the live
+// tree asked for after `load` only, matching the still, grown to full screen in place and back.
+// The tree: no intro block, no invitation, the endless turn on every width (wheel, drag, keys,
+// touch). The old classes page: redirected to its section of the home; no dead link.
 // Usage: [SITE=url] [OUT=dir] [QA_CHANNEL=chrome] [HEADED=1] node qa/site.mjs
 //        (SITE: site root, `pnpm preview`; HEADED=1 shows the browser window)
 import { chromium } from "@playwright/test";
@@ -26,7 +29,39 @@ const PHONE = {
   isMobile: true,
   hasTouch: true,
 };
+const TABLET = {
+  viewport: { width: 768, height: 1024 },
+  deviceScaleFactor: 2,
+  isMobile: true,
+  hasTouch: true,
+};
 const PAGES = ["", "contes/", "lexique/", "a-propos/"];
+
+/** How far round the tree the view is (0 to 1), read off the HUD's bar, and the near card. */
+const ring = (p) =>
+  p.evaluate(() => {
+    const thumb = document.querySelector(".tree-climb-thumb");
+    const books = [...document.querySelectorAll(".tree-shelf-book")];
+    const room = thumb.parentElement.clientHeight - thumb.offsetHeight;
+    return {
+      turn: Math.round((thumb.offsetTop / room) * 100) / 100,
+      near: books.findIndex((b) => b.classList.contains("is-near")),
+      count: books.length,
+    };
+  });
+
+/** Drawn decor on a page: every visible SVG larger than an icon, every element of the old hero. */
+const decor = (p) =>
+  p.evaluate(() => {
+    const big = [...document.querySelectorAll("svg")].filter((svg) => {
+      const box = svg.getBoundingClientRect();
+      return box.width > 48 && box.height > 48 && getComputedStyle(svg).display !== "none";
+    }).length;
+    const old = document.querySelectorAll(
+      ".hero-art, .hero-layer, .hero-front, .hero-tree-art, .section-sky, .soil-edge, .soil-roots",
+    ).length;
+    return big + old;
+  });
 const results = { site: SITE, renderer: "", checks: [], notes: {} };
 
 /** Records one check; `pass` false fails the run. */
@@ -87,7 +122,11 @@ try {
         const body = await (await ctx.request.get(SITE + u.slice(1))).text();
         if (/WebGLRenderer/.test(body)) three.push(u);
       }
-      const heavy = own.filter((u) => /\.(glb|gltf|ktx2|hdr|webp|png|jpe?g|bin)(\?|$)/.test(u));
+      // The hero's still pictures of the scene are the page's own first paint, not a model.
+      const heavy = own.filter(
+        (u) =>
+          /\.(glb|gltf|ktx2|hdr|webp|avif|png|jpe?g|bin)(\?|$)/.test(u) && !u.startsWith("/hero/"),
+      );
       return { own, three, heavy };
     };
     {
@@ -103,9 +142,18 @@ try {
       const atLoad = await loaded(ctx, [...requests]);
       check("home: no Three.js script requested by the time of `load`", atLoad.three.length === 0);
       check(
-        "home: no model, texture or image requested by the time of `load`",
+        "home: no model or texture requested by the time of `load`",
         atLoad.heavy.length === 0,
         atLoad.heavy.join(", "),
+      );
+      const still = await p.evaluate(() => {
+        const img = document.querySelector(".hero-still");
+        return { src: new URL(img.currentSrc).pathname, drawn: img.complete && img.naturalWidth };
+      });
+      check(
+        "home (desktop): the hero's picture is the wide still of the scene, loaded by `load`",
+        /^\/hero\/tree-wide-\d+\.(avif|webp)$/.test(still.src) && still.drawn > 0,
+        JSON.stringify(still),
       );
       await p.waitForSelector(".hero-stage.is-ready", { timeout: 30000 });
       const after = await loaded(ctx, requests);
@@ -140,13 +188,21 @@ try {
       await p.waitForTimeout(2500);
       const { three, heavy } = await loaded(ctx, requests);
       check(
-        `home (${name}): no Three.js, no model, no canvas — the drawn tree stays`,
+        `home (${name}): no Three.js, no model, no canvas — the still picture stays`,
         three.length === 0 &&
           heavy.length === 0 &&
           (await p.locator("canvas").count()) === 0 &&
-          (await p.locator(".hero.is-live").count()) === 0 &&
-          (await p.locator(".hero-tree-art").isVisible()),
+          (await p.locator(".hero-stage").count()) === 0 &&
+          (await p.locator(".hero-still").isVisible()),
         [...three, ...heavy].join(", "),
+      );
+      const src = await p.evaluate(
+        () => new URL(document.querySelector(".hero-still").currentSrc).pathname,
+      );
+      check(
+        `home (${name}): the ${name === "phone" ? "square" : "wide"} still`,
+        src.startsWith(name === "phone" ? "/hero/tree-tall-" : "/hero/tree-wide-"),
+        src,
       );
       if (name === "phone") {
         const fonts = await p.evaluate(() => [
@@ -230,15 +286,15 @@ try {
     );
     let s = await state();
     check(
-      "hero: the live tree sits in the hero, inert, without HUD or bar; the drawn tree has faded",
+      "hero: the live tree sits in the hero's frame, over the still, inert, without HUD or bar",
       s.inSlot &&
         !s.full &&
         s.inert &&
         !s.hud &&
         s.bar === 0 &&
         s.canvases === 1 &&
-        (await p.locator(".hero.is-live").count()) === 1 &&
-        (await p.locator(".hero-tree-art").evaluate((g) => getComputedStyle(g).opacity)) === "0",
+        (await p.locator(".hero-frame .hero-still").count()) === 1 &&
+        (await p.locator(".hero-stage").evaluate((g) => getComputedStyle(g).opacity)) === "1",
       JSON.stringify(s),
     );
     await p.screenshot({ path: `${OUT}hero-live.png` });
@@ -304,14 +360,16 @@ try {
       );
       if (trip === 1) {
         await p.screenshot({ path: `${OUT}hero-full.png` });
-        // The tree takes its usual input there: the wheel climbs it.
+        // The tree takes its usual input there: one turn of the wheel, one tale further.
         await p.mouse.move(700, 450);
-        for (let i = 0; i < 6; i += 1) await p.mouse.wheel(0, 300);
-        await p.waitForTimeout(1500);
-        const climbed = await p.evaluate(() =>
-          Number(document.querySelector(".tree-intro").style.opacity),
+        await p.mouse.wheel(0, 300);
+        await p.waitForTimeout(1800);
+        const turned = await ring(p);
+        check(
+          "full screen: the wheel turns the tree to its first tale",
+          turned.near === 0,
+          JSON.stringify(turned),
         );
-        check("full screen: the wheel climbs the tree", climbed < 0.5, climbed);
       }
       if (trip === 2) await p.click(".tree-bar-home");
       else await p.goBack();
@@ -396,7 +454,7 @@ try {
   // AC3 — direct access and reload of every route, without and with the closing slash; back.
   {
     const { ctx, p } = await open(browser, DESKTOP, null);
-    for (const path of ["arbre", "contes", "lexique", "a-propos", "contes-des-classes"]) {
+    for (const path of ["arbre", "contes", "lexique", "a-propos"]) {
       for (const url of [path, `${path}/`]) {
         const response = await p.goto(SITE + url);
         const first = await p.locator("h1").first().textContent();
@@ -483,37 +541,63 @@ try {
     await ctx.close();
   }
 
-  // AC7 — the depth effect: on with a mouse, off under reduced motion and on touch screens.
-  {
-    const moved = async (p) => {
-      await p.mouse.move(1300, 700);
-      await p.waitForTimeout(900);
-      return p.evaluate(() =>
-        [...document.querySelectorAll(".hero-layer")].map((l) => getComputedStyle(l).transform),
+  // AC16 — no drawn decor at any moment of the home's loading, on a desktop and on a phone; the
+  // still picture and the live scene that replaces it are the same picture.
+  for (const [name, options] of [
+    ["desktop", DESKTOP],
+    ["phone", PHONE],
+  ]) {
+    const { ctx, p } = await open(browser, options, null);
+    const started = Date.now();
+    await p.goto(SITE, { waitUntil: "commit" });
+    const seen = [];
+    for (const at of [0, 500, 2000, 5000]) {
+      await p.waitForTimeout(Math.max(0, at - (Date.now() - started)));
+      await p.screenshot({ path: `${OUT}home-${name}-${at}ms.png` });
+      seen.push(await p.evaluate(() => (document.querySelector(".hero") ? 1 : 0)));
+      seen.push(await decor(p));
+    }
+    check(
+      `home (${name}): no drawn decor at 0, 0.5, 2 and 5 s`,
+      seen.filter((_, i) => i % 2 === 1).every((n) => n === 0) && seen[6] === 1,
+      seen.join(","),
+    );
+    if (name === "desktop") {
+      // Side by side: the still alone, then the live scene alone, in the same frame.
+      await p.waitForSelector(".hero-stage.is-ready", { timeout: 30000 });
+      const frame = p.locator(".hero-frame");
+      await p.addStyleTag({
+        content: ".hero-top, .hero-cta, .hero-shelf { visibility: hidden !important; }",
+      });
+      await p.evaluate(() => (document.querySelector(".hero-stage").style.visibility = "hidden"));
+      await frame.screenshot({ path: `${OUT}match-still.png` });
+      await p.evaluate(() => {
+        document.querySelector(".hero-stage").style.visibility = "";
+        document.querySelector(".hero-still").style.visibility = "hidden";
+      });
+      await frame.screenshot({ path: `${OUT}match-live.png` });
+      const boxes = await p.evaluate(() => {
+        const box = (el) => {
+          const b = el.getBoundingClientRect();
+          return [b.left, b.top, b.width, b.height].map(Math.round).join(" ");
+        };
+        return [
+          box(document.querySelector(".hero-still")),
+          box(document.querySelector(".hero-stage canvas")),
+        ];
+      });
+      check(
+        "hero: the still and the live canvas have the same box",
+        boxes[0] === boxes[1],
+        boxes.join(" | "),
       );
-    };
-    const mouse = await open(browser, DESKTOP, "");
-    const on = await moved(mouse.p);
-    check(
-      "depth effect: planes slide under the mouse",
-      on.every((t) => t !== "none"),
-      on[4],
-    );
-    await mouse.ctx.close();
-    const calm = await open(browser, DESKTOP, "", { reducedMotion: "reduce" });
-    const off = await moved(calm.p);
-    check(
-      "depth effect: off under prefers-reduced-motion",
-      off.every((t) => t === "none"),
-    );
-    await calm.ctx.close();
-    const touch = await open(browser, { ...DESKTOP, hasTouch: true, isMobile: true }, "");
-    const still = await moved(touch.p);
-    check(
-      "depth effect: off on a touch screen",
-      still.every((t) => t === "none"),
-    );
-    await touch.ctx.close();
+    }
+    await ctx.close();
+  }
+  for (const path of ["contes/", "lexique/", "a-propos/"]) {
+    const { ctx, p } = await open(browser, DESKTOP, path);
+    check(`/${path}: no drawn decor`, (await decor(p)) === 0);
+    await ctx.close();
   }
 
   // AC9 — keyboard path, visible focus, touch targets, mobile menu.
@@ -630,10 +714,14 @@ try {
       !/swiftshader|llvmpipe/i.test(results.renderer),
       results.renderer,
     );
+    // AC14 — no intro block, no invitation: the heading is kept for screen readers only.
     check(
-      "tree: title block, shelf and scene as before",
-      (await p.locator(".tree-intro-title").textContent()) === "Pyébwa a Konesans" &&
-        (await p.locator(".tree-shelf-book").count()) === 4 &&
+      "tree: no intro block; heading read but not shown; three tales on the shelf, no invitation",
+      (await p.locator("[class*=tree-intro]").count()) === 0 &&
+        (await p.locator("h1.tree-sr").textContent()) === "Pyébwa a Konesans" &&
+        (await p.locator(".tree-shelf-book").count()) === 3 &&
+        (await p.locator(".is-invitation, .tree-book-invite").count()) === 0 &&
+        !(await p.locator(".tree-overlay").textContent()).includes("prochain conte") &&
         (await p.locator(".app-tree canvas").count()) === 1,
     );
     check(
@@ -647,16 +735,18 @@ try {
     );
     check("tree: the bar lets the scene take the pointer between its controls", through);
     await p.screenshot({ path: `${OUT}arbre-desktop.png` });
-    // The wheel climbs the tree even with the pointer resting on the bar, then comes back down.
+    // The wheel turns the tree even with the pointer resting on the bar, then comes back.
     await p.hover(".tree-bar-home");
-    for (let i = 0; i < 6; i += 1) await p.mouse.wheel(0, 300);
-    await p.waitForTimeout(1500);
-    const climbed = await p.evaluate(() =>
-      Number(document.querySelector(".tree-intro").style.opacity),
+    await p.mouse.wheel(0, 300);
+    await p.waitForTimeout(1800);
+    const turned = await ring(p);
+    check(
+      "tree: the wheel turns the tree with the pointer over the bar",
+      turned.near === 0,
+      JSON.stringify(turned),
     );
-    check("tree: the wheel climbs with the pointer over the bar", climbed < 0.5, climbed);
-    for (let i = 0; i < 12; i += 1) await p.mouse.wheel(0, -300);
-    await p.waitForTimeout(1500);
+    await p.mouse.wheel(0, -300);
+    await p.waitForTimeout(1800);
     // Shelf: first press brings the camera, second opens the tale; Escape comes back.
     const shelf = p.locator(".tree-shelf-book").nth(1);
     await shelf.click();
@@ -733,30 +823,223 @@ try {
     await ctx.close();
   }
   {
-    const { ctx, p } = await open(browser, PHONE, "arbre/");
+    const { ctx, p } = await open(browser, DESKTOP, "arbre/?conte=invitation");
     await treeReady(p);
-    const bar = await p.locator(".tree-bar").boundingBox();
-    const intro = await p.locator(".tree-intro-kicker").boundingBox();
+    const at = await ring(p);
     check(
-      "tree on a phone: the title block starts under the bar",
-      intro.y >= bar.y + bar.height - 12,
-      `${Math.round(intro.y)} vs ${Math.round(bar.height)}`,
+      "old deep link ?conte=invitation: the tree opens on its opening view",
+      at.near === -1 && at.turn === 0,
+      JSON.stringify(at),
     );
-    await p.screenshot({ path: `${OUT}arbre-phone.png` });
     await ctx.close();
   }
-  // The classes page still works and comes back to the tree's invitation.
-  {
-    const { ctx, p } = await open(browser, DESKTOP, "contes-des-classes/");
-    await p.locator(".cc-back").first().click();
-    await p.waitForURL("**/arbre/");
+
+  // AC17 — the endless turn round the tree, one landmark per gesture, on every width.
+  for (const [name, options, touch] of [
+    ["390 (touch)", PHONE, true],
+    ["768 (touch)", TABLET, true],
+    ["1024", { viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 }, false],
+    ["1440", DESKTOP, false],
+  ]) {
+    const { ctx, p, errors } = await open(browser, options, "arbre/");
     await treeReady(p);
+    const { width, height } = options.viewport;
+    const mid = { x: Math.round(width / 2), y: Math.round(height * 0.45) };
+    /** The near cards met by repeating one gesture `times` times. */
+    const walk = async (gesture, times) => {
+      const met = [];
+      for (let i = 0; i < times; i += 1) {
+        await gesture();
+        await p.waitForTimeout(1700);
+        met.push((await ring(p)).near);
+      }
+      return met.join(",");
+    };
+    const start = await ring(p);
     check(
-      "classes page: its way back opens the tree on the invitation",
-      await p
-        .locator(".tree-shelf-book")
-        .nth(3)
-        .evaluate((b) => b.classList.contains("is-near")),
+      `ring ${name}: opens on the opening view, three tales`,
+      start.near === -1 && start.count === 3,
+      JSON.stringify(start),
+    );
+    if (touch) {
+      const client = await ctx.newCDPSession(p);
+      /** One finger across the scene; the scene follows it: to the right brings the next landmark. */
+      const swipe = (dx) => async () => {
+        const from = { x: mid.x - dx / 2, y: mid.y };
+        const point = (x) => [{ x, y: from.y, id: 1 }];
+        await client.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: point(from.x),
+        });
+        for (let i = 1; i <= 6; i += 1)
+          await client.send("Input.dispatchTouchEvent", {
+            type: "touchMove",
+            touchPoints: point(from.x + (dx * i) / 6),
+          });
+        await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      };
+      const there = await walk(swipe(Math.round(width * 0.5)), 5);
+      check(
+        `ring ${name}: touch swipes go round without end, one landmark each`,
+        there === "0,1,2,-1,0",
+        there,
+      );
+      const back = await walk(swipe(-Math.round(width * 0.5)), 2);
+      check(`ring ${name}: a swipe the other way comes back`, back === "-1,2", back);
+    } else {
+      await p.mouse.move(mid.x, mid.y);
+      const wheeled = await walk(() => p.mouse.wheel(0, 300), 5);
+      check(
+        `ring ${name}: the wheel goes round without end, one landmark per turn`,
+        wheeled === "0,1,2,-1,0",
+        wheeled,
+      );
+      const wheeledBack = await walk(() => p.mouse.wheel(0, -300), 2);
+      check(
+        `ring ${name}: the wheel the other way comes back`,
+        wheeledBack === "-1,2",
+        wheeledBack,
+      );
+      // A long glide (a trackpad) is still one landmark.
+      const glide = await walk(async () => {
+        for (let i = 0; i < 12; i += 1) {
+          await p.mouse.wheel(0, 60);
+          await p.waitForTimeout(16);
+        }
+      }, 1);
+      check(`ring ${name}: a long wheel gesture is one landmark`, glide === "-1", glide);
+      const keyed = await walk(() => p.keyboard.press("ArrowRight"), 5);
+      check(`ring ${name}: the arrow keys go round without end`, keyed === "0,1,2,-1,0", keyed);
+      const keyedBack = await walk(() => p.keyboard.press("ArrowLeft"), 2);
+      check(`ring ${name}: the other arrow comes back`, keyedBack === "-1,2", keyedBack);
+      /** A mouse drag across the scene, clear of the cards. */
+      const drag = (dx) => async () => {
+        const y = Math.round(height * 0.12);
+        await p.mouse.move(mid.x - dx / 2, y);
+        await p.mouse.down();
+        await p.mouse.move(mid.x + dx / 2, y, { steps: 8 });
+        await p.mouse.up();
+      };
+      const dragged = await walk(drag(Math.round(width * 0.4)), 2);
+      check(
+        `ring ${name}: a mouse drag turns the tree, one landmark each`,
+        dragged === "-1,0",
+        dragged,
+      );
+      const draggedBack = await walk(drag(-Math.round(width * 0.4)), 4);
+      check(
+        `ring ${name}: dragging the other way goes round without end`,
+        draggedBack === "-1,2,1,0",
+        draggedBack,
+      );
+    }
+    // The shelf and the keyboard path still lead to a tale.
+    // A slot that is not the near one: a press on the near one would open its tale.
+    const slot = touch ? 0 : 2;
+    const shelf = p.locator(".tree-shelf-book").nth(slot);
+    await shelf.click();
+    await p.waitForTimeout(2200);
+    check(`ring ${name}: the shelf brings the camera to its tale`, (await ring(p)).near === slot);
+    if (!touch) {
+      await p.keyboard.press("Tab");
+      const focusable = await p.evaluate(() => {
+        const card = document.querySelector("button.tree-book");
+        card.focus();
+        return (
+          document.activeElement === card &&
+          !card.hidden &&
+          card.textContent.includes("Antré adan kont-la")
+        );
+      });
+      check(`ring ${name}: the near card is a focusable, named entry point`, focusable);
+    }
+    await p.screenshot({ path: `${OUT}ring-${width}.png` });
+    check(`ring ${name}: no console error`, errors.length === 0, errors.join(" | "));
+    await ctx.close();
+  }
+
+  // AC15 — the classes' invitation is a section of the home; its old address leads there.
+  {
+    const { ctx, p } = await open(browser, DESKTOP, null);
+    for (const old of ["contes-des-classes/", "contes-des-classes"]) {
+      const first = await ctx.request.get(SITE + old, { maxRedirects: 0 });
+      check(
+        `old /${old}: 301 to the home's section`,
+        first.status() === 301 && first.headers().location === "/#contes-des-classes",
+        `${first.status()} ${first.headers().location}`,
+      );
+    }
+    await p.goto(SITE + "contes-des-classes/");
+    await p.waitForTimeout(600);
+    const landed = await p.evaluate(() => {
+      const section = document.querySelector("#contes-des-classes");
+      const top = section.getBoundingClientRect().top;
+      return {
+        url: location.pathname + location.hash,
+        top: Math.round(top),
+        h2: section.querySelector("h2").textContent,
+      };
+    });
+    check(
+      "old classes address: lands on the section, scrolled to it",
+      landed.url === "/#contes-des-classes" &&
+        Math.abs(landed.top) < 40 &&
+        landed.h2.includes("votre classe"),
+      JSON.stringify(landed),
+    );
+    await p.locator("#contes-des-classes").screenshot({ path: `${OUT}classes-desktop.png` });
+    await p.goto(SITE + "a-propos/");
+    await p.click('a[href="/#contes-des-classes"]');
+    await p.waitForURL("**/#contes-des-classes");
+    check("about page: its classes link leads to the home's section", true);
+    await ctx.close();
+    const phone = await open(browser, PHONE, "#contes-des-classes");
+    await phone.p.waitForTimeout(500);
+    await phone.p.locator("#contes-des-classes").screenshot({ path: `${OUT}classes-phone.png` });
+    check(
+      "classes section on a phone: no horizontal scroll",
+      await phone.p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    );
+    await phone.ctx.close();
+  }
+
+  // AC14 — no dead link: every address a page links to answers, and every anchor exists.
+  {
+    const { ctx, p } = await open(browser, DESKTOP, null);
+    const dead = [];
+    let count = 0;
+    for (const path of PAGES) {
+      await p.goto(SITE + path, { waitUntil: "load" });
+      const hrefs = await p.evaluate(() =>
+        [...new Set([...document.querySelectorAll("a[href]")].map((a) => a.href))].filter((h) =>
+          h.startsWith(location.origin),
+        ),
+      );
+      for (const href of hrefs) {
+        count += 1;
+        const url = new URL(href);
+        const response = await ctx.request.get(url.origin + url.pathname + url.search, {
+          maxRedirects: 0,
+        });
+        if (response.status() !== 200) dead.push(`${path || "/"} → ${href} (${response.status()})`);
+        else if (url.hash) {
+          const body = await response.text();
+          const id = url.hash.slice(1);
+          // The home's sections are rendered by its script: look for the id in the page it serves.
+          const onPage =
+            url.pathname === new URL(SITE + path).pathname
+              ? await p.evaluate((x) => Boolean(document.getElementById(x)), id)
+              : body.includes(`id="${id}"`) || url.pathname === "/";
+          if (!onPage) dead.push(`${path || "/"} → ${href} (no #${id})`);
+        }
+        if (href.includes("contes-des-classes/") || href.includes("conte=invitation"))
+          dead.push(`${path || "/"} → ${href} (old address)`);
+      }
+    }
+    check(
+      `links: ${count} internal links, none dead, none to an old address`,
+      dead.length === 0,
+      dead.join(" ; "),
     );
     await ctx.close();
   }

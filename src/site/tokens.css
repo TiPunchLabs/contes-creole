@@ -28,6 +28,10 @@
   --terre: #7b4a36;
   --terre-profonde: #4a2b33;
   --racine: #f0b48c;
+  /* Read off the still pictures of the tree scene: its sky (zenith, horizon) and its lawn. */
+  --ciel-scene-haut: #d0bedc;
+  --ciel-scene-bas: #f3c9c4;
+  --pelouse: #8a9a49;
 
   /* One type scale and one card for every page. */
   --t-hero: clamp(44px, 5.6vw, 80px);

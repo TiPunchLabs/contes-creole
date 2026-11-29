@@ -2,8 +2,8 @@ import "../fonts";
 import "../tokens.css";
 import "../site.css";
 import type { LiveTree } from "../hero-tree";
+import { liveTreeAllowed } from "../hero";
 import { mountPage } from "../layout";
-import { PHONE_QUERY, bindParallax, liveTreeAllowed } from "../parallax";
 import { enhanceCopy } from "./classes";
 import { homeView } from "./home";
 
@@ -12,33 +12,24 @@ const AFTER_LOAD_MS = 600;
 
 const root = document.querySelector<HTMLElement>("#page");
 if (root) {
-  const phone = window.matchMedia(PHONE_QUERY);
   const slot = (): HTMLElement | null => root.querySelector<HTMLElement>(".hero-stage-slot");
   let live: LiveTree | null = null;
-  const page = mountPage(
+  mountPage(
     root,
-    (chrome) =>
-      homeView(chrome, {
-        phone: phone.matches,
-        growSlot: import.meta.env.DEV,
-        live: live?.ready ?? false,
-      }),
+    (chrome) => homeView(chrome, { growSlot: import.meta.env.DEV }),
     (el) => {
-      const hero = el.querySelector<HTMLElement>(".hero");
-      if (hero) bindParallax(hero);
       live?.attach(slot());
       enhanceCopy(el, navigator.clipboard);
     },
   );
-  phone.addEventListener("change", page.render);
 
   // The real tree comes after the page: once everything has loaded, the fonts are in, the page
   // has been painted with them and the browser is idle, and only where it is welcome. Until
-  // then, and everywhere else, the drawn flamboyant is the hero.
+  // then, and everywhere else, the still picture of the scene is the hero.
   const bringTree = (): void => {
     if (!liveTreeAllowed((query) => window.matchMedia(query).matches)) return;
     void import("../hero-tree").then(({ startLiveTree }) => {
-      live = startLiveTree(root, slot, () => root.querySelector(".hero")?.classList.add("is-live"));
+      live = startLiveTree(root, slot);
     });
   };
   const whenIdle = (): void => {

@@ -1,4 +1,4 @@
-import { landscape } from "../landscape";
+import { heroScene } from "../hero";
 import {
   ICON_ARROW,
   ICON_PLAY,
@@ -17,13 +17,9 @@ import { TALES, type TaleList } from "../tales";
 import { classesSection } from "./classes";
 
 export interface HomeOptions {
-  /** Phone layout: the landscape is cropped on the flamboyant. */
-  phone?: boolean;
   /** Shows the "a new section grows here" slot (development only). */
   growSlot?: boolean;
   tales?: TaleList;
-  /** The live tree has taken the drawn flamboyant's place in the hero. */
-  live?: boolean;
 }
 
 /** "Sé kont-la": every tale, each leading to its card in the tree. */
@@ -83,8 +79,8 @@ export function homeView(chrome: Chrome, options: HomeOptions = {}): string {
     : "";
   return `
     ${skipLink(lang)}
-    <header class="hero${options.live ? " is-live" : ""}">
-      ${landscape(options.phone ?? false)}
+    <header class="hero">
+      ${heroScene()}
       <div class="hero-top">
         ${siteNav(chrome)}
         <div class="wrap hero-text">

@@ -234,68 +234,77 @@ a:hover > .btn-solid {
   margin: 0 6px;
 }
 
-/* Home: hero in stacked planes. */
+/*
+ * Home: the hero is the tree scene itself. A still picture of it (hero.ts) is the first paint; the
+ * live scene, where it is welcome, takes the picture's place in the same frame. On a landscape
+ * window the frame covers the hero at 16:9 and the text sits over its left; on a phone or a
+ * portrait window (TALL_QUERY) the text comes first and the square frame follows it.
+ */
 .hero {
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 900px;
+  min-height: clamp(700px, 100svh, 1100px);
   overflow: hidden;
+  background: linear-gradient(
+    var(--ciel-scene-haut),
+    var(--ciel-scene-bas) 55%,
+    var(--pelouse) 78%
+  );
 }
 
-.hero-art {
+.hero-scene {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+.hero-frame {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: max(100cqw, 100cqh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -30%);
+}
+
+.hero-still {
+  display: block;
   width: 100%;
   height: 100%;
 }
 
-.hero-layer {
-  transition: transform 0.6s ease-out;
-}
-
-/* The live tree: its stage sits between the landscape and its foreground, on the drawn
-   flamboyant, and only where `liveTreeAllowed` (parallax.ts) lets the scene come. */
-.hero-front {
+/* Over the picture and the live scene alike: a light veil under the text, so the ink keeps its
+   contrast over the hills, and the lawn running into the page below. */
+.hero-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, var(--pelouse), rgb(138 154 73 / 0) 14%),
+    linear-gradient(
+      to right,
+      rgb(252 240 232 / 0.84),
+      rgb(252 240 232 / 0.56) 28%,
+      rgb(252 240 232 / 0) 46%
+    );
   pointer-events: none;
 }
 
 .hero-stage-slot {
-  display: none;
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 36px;
-  width: 64%;
+  inset: 0;
   pointer-events: none;
 }
 
-.hero-tree-art {
-  transition: opacity 0.9s ease;
-}
-
-@media (min-width: 1000px) and (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .hero-stage-slot {
-    display: block;
-  }
-
-  .hero.is-live .hero-tree-art {
-    opacity: 0;
-  }
-}
-
-/* In the hero the scene has no frame: it fades into the drawn landscape on its left and below. */
+/* The live scene fades in over the still picture it matches. */
 .hero-stage.app:not(.is-full) {
   position: absolute;
   inset: 0;
-  background: transparent;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.9s ease;
-  mask-image:
-    linear-gradient(to right, transparent 14%, #000 42%),
-    linear-gradient(to top, transparent 4%, #000 24%);
-  mask-composite: intersect;
 }
 
 .hero-stage.app.is-ready {
@@ -320,13 +329,6 @@ a:hover > .btn-solid {
     left 0.7s cubic-bezier(0.3, 0.7, 0.2, 1),
     width 0.7s cubic-bezier(0.3, 0.7, 0.2, 1),
     height 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-layer {
-    transform: none !important;
-    transition: none;
-  }
 }
 
 .hero-top,
@@ -361,7 +363,7 @@ a:hover > .btn-solid {
   font: italic 500 clamp(22px, 2.2vw, 30px) / 1.5 var(--font-titre);
 }
 
-/* Over the far hills the softer ink falls under 4.5:1: the sentence keeps the full ink. */
+/* Over the scene the softer ink falls under 4.5:1: the sentence keeps the full ink. */
 .hero .lede {
   max-width: 480px;
   font-size: 19px;
@@ -470,28 +472,10 @@ a:hover > .btn-solid {
   line-height: 1.2;
 }
 
-/* Home: the sections, on the meadow the hero's ground runs into. */
+/* Home: the sections, on the lawn of the scene. */
 .rubriques {
-  position: relative;
-  overflow-x: clip;
   padding: 72px 0 104px;
-  background: linear-gradient(var(--pre), var(--pre-clair));
-}
-
-/* The meadow rises over the foot of the hero as one more hill. */
-.rubriques::before {
-  content: "";
-  position: absolute;
-  top: -26px;
-  left: -5%;
-  width: 110%;
-  height: 60px;
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  background: var(--pre);
-}
-
-.rubriques > .wrap {
-  position: relative;
+  background: linear-gradient(var(--pelouse), var(--pre) 180px, var(--pre-clair));
 }
 
 .rubriques > .wrap {
@@ -693,53 +677,23 @@ a:hover > .btn-solid {
 }
 
 .classes-sign a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-weight: 600;
   text-underline-offset: 4px;
 }
 
-/* The way down: under the lawn, the earth and the flamboyant's roots, then the footer's night.
-   `--dessus` is the colour of what lies above the lawn's edge. */
+/* The way down: the earth under the lawn, then the footer's night. */
 .soil {
-  --dessus: var(--creme);
-  position: relative;
-  overflow: hidden;
-  padding: 150px 0 110px;
+  padding: 104px 0;
   background: linear-gradient(var(--terre), var(--terre-profonde));
   color: var(--creme);
 }
 
 .soil.is-bare {
   padding: 0;
-  height: 230px;
-}
-
-.rubriques + .soil {
-  --dessus: var(--pre-clair);
-}
-
-.soil-edge {
-  position: absolute;
-  top: -1px;
-  left: 0;
-  width: 100%;
-  height: 70px;
-}
-
-.soil-above {
-  fill: var(--dessus);
-}
-
-.soil-grass {
-  fill: #5e8a3e;
-}
-
-.soil-roots {
-  position: absolute;
-  top: 30px;
-  right: 3%;
-  width: min(520px, 60%);
-  height: calc(100% - 30px);
-  pointer-events: none;
+  height: 120px;
 }
 
 .soil-content {
@@ -762,7 +716,7 @@ a:hover > .btn-solid {
   outline-color: var(--encre);
 }
 
-/* Home: a tale to start with, held among the roots. */
+/* Home: a tale to start with, held in the earth. */
 .featured {
   display: flex;
   flex-wrap: wrap;
@@ -874,18 +828,25 @@ a:hover > .btn-solid {
   outline-color: var(--creme);
 }
 
-/* Section pages: heading on the home's sky, content on cream. */
+/* Section pages: heading on the sky of the tree scene (the home's still), content on cream. */
 .section-head {
   position: relative;
   overflow: hidden;
-  background: var(--ciel-rubrique);
-}
-
-.section-sky {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  background-color: var(--ciel-scene-bas);
+  background-image:
+    linear-gradient(to bottom, rgb(249 246 236 / 0) 62%, var(--creme)),
+    linear-gradient(
+      to right,
+      rgb(252 240 232 / 0.88),
+      rgb(252 240 232 / 0.62) 45%,
+      rgb(252 240 232 / 0) 78%
+    ),
+    image-set(
+      url("/hero/tree-wide-1440.avif") type("image/avif"),
+      url("/hero/tree-wide-1440.webp") type("image/webp")
+    );
+  background-size: cover;
+  background-position: 50% 10%;
 }
 
 .section-head-text {
@@ -893,7 +854,7 @@ a:hover > .btn-solid {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 56px 0 210px;
+  padding: 56px 0 150px;
 }
 
 .section-head h1 {
@@ -1104,10 +1065,74 @@ a:hover > .btn-solid {
   color: var(--encre-douce);
 }
 
-/* Phone: one column (reference width 390 px). Same query as PHONE_QUERY in parallax.ts. */
+/*
+ * Phone and portrait windows (TALL_QUERY in hero.ts): the hero stacks, text first, then the square
+ * frame of the scene, whose top fades into the sky above it.
+ */
+@media (max-width: 720px), (orientation: portrait) {
+  .hero {
+    min-height: 0;
+    background: var(--ciel-scene-haut);
+  }
+
+  /* Painted in visual order: the text stays over the top of the frame. */
+  .hero-top {
+    order: 1;
+    z-index: 1;
+  }
+
+  .hero-scene {
+    order: 2;
+    position: relative;
+    inset: auto;
+    margin-top: -36px;
+    container-type: normal;
+  }
+
+  .hero-scene::after {
+    background:
+      linear-gradient(to top, var(--pelouse), rgb(138 154 73 / 0) 10%),
+      linear-gradient(var(--ciel-scene-haut), rgb(208 190 220 / 0) 20%);
+  }
+
+  .hero-frame {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    aspect-ratio: 1;
+    transform: none;
+  }
+
+  .hero-cta {
+    order: 3;
+  }
+
+  .hero-shelf {
+    order: 4;
+  }
+
+  .hero-text {
+    padding-bottom: 8px;
+  }
+}
+
+/* Phone: one column (reference width 390 px). */
 @media (max-width: 720px) {
   body {
     font-size: 16px;
+  }
+
+  /* A narrow head shows the middle of the picture, under the text: the veil covers it all. */
+  .section-head {
+    background-image:
+      linear-gradient(to bottom, rgb(249 246 236 / 0) 62%, var(--creme)),
+      linear-gradient(rgb(252 240 232 / 0.82), rgb(252 240 232 / 0.82)),
+      image-set(
+        url("/hero/tree-wide-960.avif") type("image/avif"),
+        url("/hero/tree-wide-960.webp") type("image/webp")
+      );
+    background-position: 62% 10%;
   }
 
   .site-nav {
@@ -1188,20 +1213,6 @@ a:hover > .btn-solid {
     font-size: 16px;
   }
 
-  .hero {
-    min-height: 0;
-    overflow: visible;
-  }
-
-  .hero-art,
-  .hero-top {
-    height: 820px;
-  }
-
-  .hero-top {
-    box-sizing: border-box;
-  }
-
   .hero-text {
     gap: 10px;
     width: auto;
@@ -1231,8 +1242,8 @@ a:hover > .btn-solid {
     width: auto;
     max-width: none;
     margin: 0;
-    padding: 4px 20px 32px;
-    background: var(--sol);
+    padding: 20px 20px 32px;
+    background: var(--pelouse);
   }
 
   .hero-shelf {
@@ -1342,21 +1353,11 @@ a:hover > .btn-solid {
   }
 
   .soil {
-    padding: 110px 0 64px;
+    padding: 64px 0;
   }
 
   .soil.is-bare {
-    height: 150px;
-  }
-
-  .soil-roots {
-    width: 70%;
-    opacity: 0.4;
-  }
-
-  /* The phone's sky is cut on the middle of the landscape: its flamboyant would be cut too. */
-  .section-tree {
-    display: none;
+    height: 80px;
   }
 
   .featured-tale {
@@ -1381,7 +1382,7 @@ a:hover > .btn-solid {
   }
 
   .section-head-text {
-    padding: 28px 0 170px;
+    padding: 28px 0 110px;
   }
 
   .section-content > .wrap {

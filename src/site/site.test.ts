@@ -2,13 +2,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { registry } from "@app/registry";
 import { treeSlots } from "@tree/slots";
+import { STILLS, TALL_QUERY, heroScene, liveTreeAllowed } from "./hero";
 import { LANG_KEY, getLang, onLang, resetLang, setLang } from "./lang";
 import { mountPage, siteFooter, siteNav } from "./layout";
 import { readRequest, treeHref, withoutRead } from "./links";
 import { homeView, sectionCards, taleShelf } from "./pages/home";
 import { applySearch, libraryView, matches } from "./pages/library";
 import { soonView } from "./pages/soon";
-import { bindParallax, depthAllowed, liveTreeAllowed } from "./parallax";
 import { SECTIONS, sectionAt, type Section } from "./sections";
 import { STRINGS } from "./strings";
 import { TALES, taleList } from "./tales";
@@ -67,7 +67,7 @@ describe("sections: one config entry", () => {
     );
   });
 
-  it("frames every section page with the same sky, earth band and footer as the home", () => {
+  it("frames every section page with the same head, earth band and footer", () => {
     const pages = [
       dom(libraryView({ lang: "fr" }, { reading: "fr", query: "" })),
       ...SECTIONS.filter((s) => s.id === "lexique" || s.id === "a-propos").map((section) =>
@@ -75,8 +75,8 @@ describe("sections: one config entry", () => {
       ),
     ];
     for (const page of pages) {
-      expect(page.querySelector(".section-sky")?.getAttribute("aria-hidden")).toBe("true");
-      expect(page.querySelectorAll("main .soil .soil-roots")).toHaveLength(1);
+      expect(page.querySelectorAll("header.section-head")).toHaveLength(1);
+      expect(page.querySelectorAll("main .soil")).toHaveLength(1);
       expect(page.querySelectorAll(".site-footer .footer-col")).toHaveLength(2);
     }
     expect(dom(homeView({ lang: "fr" })).querySelectorAll("main .soil .featured")).toHaveLength(1);
@@ -245,53 +245,7 @@ describe("mobile menu", () => {
   });
 });
 
-describe("hero depth effect", () => {
-  const hero = (): HTMLElement => {
-    const el = dom(homeView({ lang: "fr" })).querySelector<HTMLElement>(".hero");
-    if (!el) throw new Error("no hero");
-    el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1000, height: 500 }) as DOMRect;
-    return el;
-  };
-  const move = (el: HTMLElement): void => {
-    el.dispatchEvent(new MouseEvent("mousemove", { clientX: 1000, clientY: 500 }));
-  };
-  const transforms = (el: HTMLElement): string[] =>
-    [...el.querySelectorAll<SVGElement>("[data-depth]")].map((layer) => layer.style.transform);
-
-  it("slides each plane by its depth, the closer the further, and comes back", () => {
-    const el = hero();
-    bindParallax(el, () => false);
-    move(el);
-    expect(transforms(el)).toEqual([
-      "translate(-6.0px, -2.1px)",
-      "translate(-12.0px, -4.2px)",
-      "translate(-18.0px, -6.3px)",
-      "translate(-28.0px, -9.8px)",
-      "translate(-46.0px, -16.1px)",
-    ]);
-    el.dispatchEvent(new MouseEvent("mouseleave"));
-    expect(transforms(el)).toEqual(["", "", "", "", ""]);
-  });
-
-  it.each(["(prefers-reduced-motion: reduce)", "(hover: none)", "(pointer: coarse)"])(
-    "stays still under %s",
-    (query) => {
-      const el = hero();
-      bindParallax(el, (asked) => asked === query);
-      move(el);
-      expect(transforms(el)).toEqual(["", "", "", "", ""]);
-      expect(depthAllowed((asked) => asked === query)).toBe(false);
-    },
-  );
-
-  it("hides the landscape from assistive technology", () => {
-    const arts = [...hero().querySelectorAll(".hero-art")];
-    expect(arts).toHaveLength(2);
-    for (const art of arts) expect(art.getAttribute("aria-hidden")).toBe("true");
-  });
-});
-
-describe("live tree in the hero", () => {
+describe("hero: the tree scene, still then live", () => {
   const WELCOME = [
     "(pointer: fine)",
     "(hover: hover)",
@@ -299,7 +253,7 @@ describe("live tree in the hero", () => {
     "(min-width: 1000px)",
   ];
 
-  it("comes only with a mouse, motion welcome and a wide window", () => {
+  it("brings the live tree only with a mouse, motion welcome and a wide window", () => {
     expect(liveTreeAllowed((query) => WELCOME.includes(query))).toBe(true);
     for (const missing of WELCOME)
       expect(liveTreeAllowed((query) => query !== missing && WELCOME.includes(query))).toBe(false);
@@ -307,19 +261,43 @@ describe("live tree in the hero", () => {
     expect(liveTreeAllowed(() => false)).toBe(false);
   });
 
-  it("keeps the drawn flamboyant as the hero, with a place for the scene between the planes", () => {
-    const el = dom(homeView({ lang: "fr" }));
-    expect(el.querySelector(".hero")?.classList.contains("is-live")).toBe(false);
-    expect(el.querySelectorAll(".hero-art .hero-tree-art")).toHaveLength(1);
-    const slot = el.querySelector(".hero-stage-slot");
-    expect(slot?.previousElementSibling?.classList.contains("hero-art")).toBe(true);
-    expect(slot?.nextElementSibling?.classList.contains("hero-front")).toBe(true);
-    expect(slot?.childElementCount).toBe(0);
+  it("opens on a still picture of the scene, with the live tree's slot in the same frame", () => {
+    const frame = dom(homeView({ lang: "fr" })).querySelector(".hero-scene .hero-frame");
+    const still = frame?.querySelector<HTMLImageElement>("picture img.hero-still");
+    expect(still?.getAttribute("alt")).toBe("");
+    expect(still?.getAttribute("fetchpriority")).toBe("high");
+    expect(frame?.querySelector(".hero-stage-slot")?.childElementCount).toBe(0);
   });
 
-  it("marks the hero once the scene has taken the drawn tree's place", () => {
-    const el = dom(homeView({ lang: "fr" }, { live: true }));
-    expect(el.querySelector(".hero")?.classList.contains("is-live")).toBe(true);
+  it("serves the square picture to phones and portrait windows, the wide one elsewhere", () => {
+    const sources = [...dom(heroScene()).querySelectorAll("source")];
+    expect(sources.map((source) => [source.media, source.type])).toEqual([
+      [TALL_QUERY, "image/avif"],
+      [TALL_QUERY, "image/webp"],
+      ["", "image/avif"],
+      ["", "image/webp"],
+    ]);
+    expect(sources[0].getAttribute("srcset")).toBe(
+      STILLS.tall.widths.map((w) => `/hero/tree-tall-${w}.avif ${w}w`).join(", "),
+    );
+    expect(sources[3].getAttribute("srcset")).toBe(
+      STILLS.wide.widths.map((w) => `/hero/tree-wide-${w}.webp ${w}w`).join(", "),
+    );
+  });
+
+  it("draws no landscape of its own any more: no SVG decor on any page", () => {
+    const about = SECTIONS.find((section) => section.id === "a-propos") as Section;
+    const pages = [
+      homeView({ lang: "fr" }),
+      libraryView({ lang: "fr" }, { reading: "fr", query: "" }),
+      soonView(about, { lang: "fr" }),
+    ];
+    for (const page of pages) {
+      const decor = [...dom(page).querySelectorAll("svg")].filter(
+        (svg) => Number(svg.getAttribute("width") ?? 999) > 36,
+      );
+      expect(decor).toHaveLength(0);
+    }
   });
 });
 

@@ -9,24 +9,19 @@ const GROW_MS = 700;
 const TREE_TITLE = "L'arbre des contes — Pyébwa a Konesans";
 
 export interface LiveTree {
-  /** Whether the scene is drawn and has taken the place of the hero's drawn tree. */
-  readonly ready: boolean;
   /** Puts the scene back in the hero after the page was rendered again. */
   attach(slot: HTMLElement | null): void;
 }
 
 /**
- * The real tree in the home page's hero. The scene starts as the quiet show in `slotOf()`; once
- * drawn, `onReady` lets the page fade its drawn tree out. A plain link to the tree page then grows
+ * The real tree in the home page's hero. The scene starts as the quiet show in `slotOf()`, over
+ * the still picture of that same show's first picture; once drawn, it starts the show over and
+ * fades in, so the picture comes alive in place. A plain link to the tree page then grows
  * this same scene to full screen instead of loading that page: the address becomes the tree's,
  * the tree takes its usual input and gets its bar, and going back shrinks it into the hero again.
  * One canvas all along; it is released when the page is left.
  */
-export function startLiveTree(
-  page: HTMLElement,
-  slotOf: () => HTMLElement | null,
-  onReady: () => void,
-): LiveTree {
+export function startLiveTree(page: HTMLElement, slotOf: () => HTMLElement | null): LiveTree {
   const stage = document.createElement("div");
   stage.className = "hero-stage";
   stage.inert = true;
@@ -125,7 +120,7 @@ export function startLiveTree(
 
   void drawn.then(() => {
     if (gone) return;
-    // No canvas: WebGL is not available here, the drawn tree stays.
+    // No canvas: WebGL is not available here, the still picture stays.
     if (!stage.querySelector("canvas")) {
       gone = true;
       app.dispose();
@@ -133,8 +128,9 @@ export function startLiveTree(
       return;
     }
     ready = true;
+    // The show starts over, so the scene fades in on the very picture it covers.
+    app.setAmbient(true);
     stage.classList.add("is-ready");
-    onReady();
   });
 
   // Out of sight (the page scrolled, a narrow window hiding the stage), the scene is not drawn.
@@ -171,9 +167,6 @@ export function startLiveTree(
   });
 
   return {
-    get ready() {
-      return ready;
-    },
     attach(slot) {
       if (!gone && !full && slot && stage.parentElement !== slot) slot.append(stage);
     },

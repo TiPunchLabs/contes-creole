@@ -14,12 +14,11 @@ import { RANDOM_TALE_ACTION, RANDOM_TALE_NONE, eligibleTales, pickRandomTale } f
 import {
   climbStops,
   konteurSpot,
-  lensShift,
   openingStage,
   ringCam,
   ringStop,
   shiftLens,
-  treeCam,
+  showCam,
 } from "./scene/camera";
 import { createCards, type CardView } from "./scene/cards";
 import { createLapen } from "./scene/critters/lapen";
@@ -72,15 +71,20 @@ const EASE = 4.5;
 const EASE_DRAG = 18;
 /** Seconds the quiet show takes to turn once around the tree. */
 const AMBIENT_TURN_SECONDS = 80;
+/**
+ * Seconds the quiet show keeps its first picture (the one of the home page's still image, which
+ * it takes over from), then takes to reach its pace.
+ */
+const SHOW_HOLD_SECONDS = 1.6;
+const SHOW_EASE_SECONDS = 3;
 /** Seconds the camera takes to pass from the quiet show to the visitor's view, or back. */
 const BLEND_SECONDS = 0.9;
 const KEYS_PREVIOUS = ["ArrowUp", "ArrowLeft"];
 const KEYS_NEXT = ["ArrowDown", "ArrowRight", " "];
 /** Wheel travel (px) that turns the tree by one landmark. */
 const WHEEL_STEP = 50;
-/** A wheel gesture ends after this silence (ms); a long one turns again after `WHEEL_AGAIN_MS`. */
+/** A wheel gesture ends after this silence (ms). */
 const WHEEL_REST_MS = 160;
-const WHEEL_AGAIN_MS = 600;
 
 type Pick =
   | { type: "teller" }
@@ -181,6 +185,8 @@ function buildTree(
    */
   let ambient = ctx.ambient ?? false;
   let turn = 0;
+  /** Seconds since the show (re)started. */
+  let shown = 0;
   /** The pose the camera leaves when the show starts or ends, and how far it has left it. */
   const left = { angle: 0, radius: 0, y: 0, look: 0, shift: 0 };
   let blend = 1;
@@ -203,8 +209,8 @@ function buildTree(
   let tellerHovered = false;
   let active = true;
   let diving: { index: number; progress: number; resolve: (() => void) | null } | null = null;
-  /** The wheel gesture under way: its travel since the last turn, when it turned, its last event. */
-  const wheel = { sum: 0, turned: -Infinity, last: -Infinity };
+  /** The wheel gesture under way: its travel, whether it has turned the tree, its last event. */
+  const wheel = { sum: 0, turned: false, last: -Infinity };
   const pointer = { x: 0, y: 0 };
   const cam = new THREE.Vector3();
   const look = new THREE.Vector3();
@@ -345,23 +351,24 @@ function buildTree(
 
   /**
    * The wheel turns the tree one landmark per gesture, whatever its length (a trackpad's glide
-   * included); held on, it turns again every `WHEEL_AGAIN_MS`.
+   * included): the next turn waits for the wheel to rest.
    */
   const onWheel = (e: WheelEvent): void => {
     if (ambient || isShelfEvent(e.target)) return;
     e.preventDefault();
     if (!active || diving) return;
     const now = performance.now();
-    const resting = now - wheel.last > WHEEL_REST_MS;
+    if (now - wheel.last > WHEEL_REST_MS) {
+      wheel.sum = 0;
+      wheel.turned = false;
+    }
     wheel.last = now;
-    if (!resting && now - wheel.turned < WHEEL_AGAIN_MS) return;
-    if (resting) wheel.sum = 0;
+    if (wheel.turned) return;
     const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
     wheel.sum += delta * (e.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? 1 : 40);
     if (Math.abs(wheel.sum) < WHEEL_STEP) return;
     step(wheel.sum > 0 ? 1 : -1);
-    wheel.sum = 0;
-    wheel.turned = now;
+    wheel.turned = true;
   };
   const onPointerMove = (e: PointerEvent): void => {
     if (ambient) return;
@@ -427,9 +434,10 @@ function buildTree(
     let at: number;
     let shift: number;
     if (ambient) {
-      turn += (dt * Math.PI * 2) / AMBIENT_TURN_SECONDS;
-      treeCam(0, camera.aspect, cam, look, high);
-      shift = lensShift(0, camera.aspect, high);
+      shown += dt;
+      const pace = smoothstep(clamp((shown - SHOW_HOLD_SECONDS) / SHOW_EASE_SECONDS, 0, 1));
+      turn += (dt * pace * Math.PI * 2) / AMBIENT_TURN_SECONDS;
+      shift = showCam(camera.aspect, cam, look);
       at = 0;
       const angle = Math.atan2(cam.z, cam.x) + turn;
       const radius = Math.hypot(cam.x, cam.z);
@@ -558,7 +566,12 @@ function buildTree(
       stage.start(frame);
     },
     setAmbient(on) {
-      if (on === ambient) return;
+      if (on === ambient) {
+        // Asked again for the show: it starts over, from its first picture.
+        if (on) turn = shown = 0;
+        return;
+      }
+      shown = 0;
       left.angle = Math.atan2(cam.z, cam.x);
       left.radius = Math.hypot(cam.x, cam.z);
       left.y = cam.y;
