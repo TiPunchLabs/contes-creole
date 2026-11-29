@@ -17,3 +17,4 @@ docs/missions/*/spec.md
 docs/missions/*/evidence/
 # the pilot correction briefs are kept as received
 docs/missions/*/correction-brief-*.md
+docs/missions/*/s5-brief.md
