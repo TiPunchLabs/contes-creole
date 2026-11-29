@@ -222,6 +222,45 @@ describe("bindSwipe", () => {
     expect(handlers.onTap).not.toHaveBeenCalled();
   });
 
+  it("reads the main mouse button as a finger when asked: click, drag, release", () => {
+    const el = document.createElement("div");
+    const handlers = { onSwipe: vi.fn(), onTap: vi.fn(), onDrag: vi.fn(), onDrop: vi.fn() };
+    bindSwipe(el, handlers, { mouse: true });
+    const mouse = (type: string, x: number, buttons: number, button = 0): void => {
+      el.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          pointerId: 1,
+          isPrimary: true,
+          pointerType: "mouse",
+          clientX: x,
+          clientY: 400,
+          buttons,
+          button,
+        }),
+      );
+    };
+    mouse("pointerdown", 300, 1);
+    mouse("pointerup", 302, 0);
+    expect(handlers.onTap).toHaveBeenCalledOnce();
+    mouse("pointerdown", 300, 1);
+    mouse("pointermove", 180, 1);
+    expect(handlers.onDrag).toHaveBeenLastCalledWith(-120);
+    mouse("pointerup", 180, 0);
+    expect(handlers.onSwipe).toHaveBeenCalledExactlyOnceWith(1);
+    // A plain move (no button held) is never a drag; a release missed outside drops the drag.
+    mouse("pointermove", 100, 0);
+    expect(handlers.onDrag).toHaveBeenCalledOnce();
+    mouse("pointerdown", 300, 1);
+    mouse("pointermove", 200, 1);
+    mouse("pointermove", 190, 0);
+    expect(handlers.onDrop).toHaveBeenCalledOnce();
+    // The other buttons are left alone.
+    mouse("pointerdown", 300, 2, 2);
+    mouse("pointerup", 300, 0, 2);
+    expect(handlers.onTap).toHaveBeenCalledOnce();
+  });
+
   it("stops listening once unbound", () => {
     const { el, handlers, unbind } = setup();
     unbind();

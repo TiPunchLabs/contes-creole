@@ -120,8 +120,16 @@ export interface SwipeHandlers {
   onDrop?(): void;
 }
 
-/** Listens to the touches on `el` and reports them as taps, swipes and vertical moves; returns the unbinder. */
-export function bindSwipe(el: HTMLElement, handlers: SwipeHandlers): () => void {
+/**
+ * Listens to the touches on `el` and reports them as taps, swipes and vertical moves; returns the
+ * unbinder. With `mouse`, a press of the main mouse button counts as a finger: a click is a tap, a
+ * sideways drag a swipe.
+ */
+export function bindSwipe(
+  el: HTMLElement,
+  handlers: SwipeHandlers,
+  options: { mouse?: boolean } = {},
+): () => void {
   const tracker = createSwipeTracker();
   let dragging = false;
   const drop = (): void => {
@@ -129,12 +137,18 @@ export function bindSwipe(el: HTMLElement, handlers: SwipeHandlers): () => void 
     dragging = false;
   };
   const onDown = (e: PointerEvent): void => {
-    if (e.pointerType === "mouse") return;
+    if (e.pointerType === "mouse" && (!options.mouse || e.button !== 0)) return;
     drop();
     if (e.isPrimary && handlers.ignore?.(e.target)) tracker.cancel(e.pointerId);
     else tracker.down(e.pointerId, e.clientX, e.clientY, e.timeStamp, e.isPrimary);
   };
+  const onCancel = (e: PointerEvent): void => {
+    tracker.cancel(e.pointerId);
+    drop();
+  };
   const onMove = (e: PointerEvent): void => {
+    // A mouse button released outside the element never reported its release here.
+    if (e.pointerType === "mouse" && e.buttons === 0) return onCancel(e);
     const dy = tracker.move(e.pointerId, e.clientX, e.clientY);
     if (dy !== 0) handlers.onVertical?.(dy, e);
     const dx = tracker.sideways();
@@ -151,10 +165,6 @@ export function bindSwipe(el: HTMLElement, handlers: SwipeHandlers): () => void 
     }
     drop();
     if (gesture === "tap") handlers.onTap?.(e);
-  };
-  const onCancel = (e: PointerEvent): void => {
-    tracker.cancel(e.pointerId);
-    drop();
   };
   el.addEventListener("pointerdown", onDown);
   el.addEventListener("pointermove", onMove);

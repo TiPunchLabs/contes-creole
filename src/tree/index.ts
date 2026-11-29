@@ -12,7 +12,6 @@ import { isShelfEvent, type ShelfAction } from "./overlay/shelf";
 import { askedSlot, treeSlots } from "./slots";
 import { RANDOM_TALE_ACTION, RANDOM_TALE_NONE, eligibleTales, pickRandomTale } from "./random-tale";
 import {
-  cardT,
   climbStops,
   konteurSpot,
   lensShift,
@@ -61,8 +60,6 @@ const SAY: Record<Speaker, BubbleSegment[]> = {
   ],
 };
 const DIVE_SECONDS = 1.7;
-const TAP_DISTANCE = 8;
-const TAP_MS = 600;
 const BUBBLE_HOLD_MS = 4500;
 /** Reach of the Konteur's lantern and fill light on the lawn, in metres. */
 const LAMP_REACH = 4.2;
@@ -77,8 +74,13 @@ const EASE_DRAG = 18;
 const AMBIENT_TURN_SECONDS = 80;
 /** Seconds the camera takes to pass from the quiet show to the visitor's view, or back. */
 const BLEND_SECONDS = 0.9;
-const CLIMB_KEYS_UP = ["ArrowUp", "ArrowLeft"];
-const CLIMB_KEYS_DOWN = ["ArrowDown", "ArrowRight", " "];
+const KEYS_PREVIOUS = ["ArrowUp", "ArrowLeft"];
+const KEYS_NEXT = ["ArrowDown", "ArrowRight", " "];
+/** Wheel travel (px) that turns the tree by one landmark. */
+const WHEEL_STEP = 50;
+/** A wheel gesture ends after this silence (ms); a long one turns again after `WHEEL_AGAIN_MS`. */
+const WHEEL_REST_MS = 160;
+const WHEEL_AGAIN_MS = 600;
 
 type Pick =
   | { type: "teller" }
@@ -164,14 +166,13 @@ function buildTree(
   };
 
   /**
-   * On a smartphone the climb is a ring walked sideways (see `ringCam`): `t` and `target` then count
-   * landmarks, without bounds; elsewhere they are the climb's progress, from 0 to 1.
+   * On every screen the climb is a ring walked sideways (see `ringCam`): `t` and `target` count
+   * landmarks (the opening view, then each card), without bounds. One landmark per gesture: a
+   * swipe or a drag, a turn of the wheel, an arrow key.
    */
-  const phone = isPhone();
   const stops = climbStops(slots.length);
-  /** Where the card of slot `index` rests, in the unit of `t`. */
-  const restAt = (index: number): number =>
-    phone ? ringStop(index + 1, target, stops.length) : cardT(index, slots.length);
+  /** Where the card of slot `index` rests on the ring, nearest to where the view is. */
+  const restAt = (index: number): number => ringStop(index + 1, target, stops.length);
   let t = 0;
   let target = 0;
   /**
@@ -202,7 +203,8 @@ function buildTree(
   let tellerHovered = false;
   let active = true;
   let diving: { index: number; progress: number; resolve: (() => void) | null } | null = null;
-  let down: { y: number; t: number; moved: number } | null = null;
+  /** The wheel gesture under way: its travel since the last turn, when it turned, its last event. */
+  const wheel = { sum: 0, turned: -Infinity, last: -Infinity };
   const pointer = { x: 0, y: 0 };
   const cam = new THREE.Vector3();
   const look = new THREE.Vector3();
@@ -214,10 +216,12 @@ function buildTree(
   const ndc = new THREE.Vector2();
   const pickable = [...cards.planes, konteur.plane, views.lapen.group, views.zanba.group];
 
-  const climb = (dy: number): void => {
-    target = phone ? target + dy * 0.0016 : clamp(target + dy * 0.00055, 0, 1);
+  /** Rests on the next landmark (1) or the one before (-1), without end. */
+  const step = (direction: 1 | -1): void => {
+    target = Math.round(target) + direction;
+    dragFrom = null;
   };
-  /** A sideways finger turns the tree with it: the scene follows the finger. */
+  /** A sideways finger, or a mouse drag, turns the tree with it: the scene follows it. */
   const turnBy = (dx: number): void => {
     dragFrom ??= Math.round(target);
     target = dragFrom + clamp(dx / (container.clientWidth * DRAG_SPAN), -1, 1);
@@ -265,7 +269,7 @@ function buildTree(
     else target = restAt(index);
   };
   const overlay = createTreeOverlay(container, slots, {
-    swipe: phone,
+    swipe: isPhone(),
     onEnter: ctx.onEnter,
     onShelf,
     onCardFocus: (focused) => {
@@ -335,31 +339,34 @@ function buildTree(
     around.lapen.calm = around.zanba.calm = calm;
   };
 
-  /** Whether an input event comes from the HUD's own controls (buttons, links, shelf). */
-  const fromControl = (e: Event): boolean =>
-    e.target instanceof Element && e.target.closest("button, a, .tree-shelf") !== null;
+  /** Whether an input starts on one of the HUD's own controls (buttons, links, shelf). */
+  const fromControl = (target: EventTarget | null): boolean =>
+    target instanceof Element && target.closest("button, a, .tree-shelf") !== null;
 
+  /**
+   * The wheel turns the tree one landmark per gesture, whatever its length (a trackpad's glide
+   * included); held on, it turns again every `WHEEL_AGAIN_MS`.
+   */
   const onWheel = (e: WheelEvent): void => {
     if (ambient || isShelfEvent(e.target)) return;
     e.preventDefault();
-    if (active && !diving) climb(e.deltaY);
-  };
-  const onPointerDown = (e: PointerEvent): void => {
-    down = ambient || fromControl(e) ? null : { y: e.clientY, t: performance.now(), moved: 0 };
+    if (!active || diving) return;
+    const now = performance.now();
+    const resting = now - wheel.last > WHEEL_REST_MS;
+    wheel.last = now;
+    if (!resting && now - wheel.turned < WHEEL_AGAIN_MS) return;
+    if (resting) wheel.sum = 0;
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    wheel.sum += delta * (e.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? 1 : 40);
+    if (Math.abs(wheel.sum) < WHEEL_STEP) return;
+    step(wheel.sum > 0 ? 1 : -1);
+    wheel.sum = 0;
+    wheel.turned = now;
   };
   const onPointerMove = (e: PointerEvent): void => {
     if (ambient) return;
     Object.assign(pointer, stage.pointer(e));
-    if (!active || diving) return;
-    if (phone && e.pointerType !== "mouse") return;
-    if (down && e.pointerType !== "mouse") {
-      const dy = down.y - e.clientY;
-      down.y = e.clientY;
-      down.moved += Math.abs(dy);
-      climb(dy * 2.2);
-      return;
-    }
-    if (e.pointerType !== "mouse") return;
+    if (!active || diving || e.pointerType !== "mouse" || dragFrom !== null) return;
     const p = pick();
     hover = p?.type === "card" ? p.index : null;
     tellerHovered = p?.type === "teller";
@@ -367,14 +374,6 @@ function buildTree(
     const who = speakerOf(p);
     if (who) setSpeaker(who);
     else if (!held && !tellerFocused) setSpeaker(null);
-  };
-  const onPointerUp = (e: PointerEvent): void => {
-    const d = down;
-    down = null;
-    if (!d || !active || diving) return;
-    if (phone && e.pointerType !== "mouse") return;
-    if (d.moved > TAP_DISTANCE || performance.now() - d.t > TAP_MS) return;
-    tap(e);
   };
   /** A press on the scene: opens a card, asks the storyteller for a tale, or makes a critter speak. */
   const tap = (e: PointerEvent): void => {
@@ -393,12 +392,12 @@ function buildTree(
       e.target.closest("button, a")
     )
       return;
-    if (CLIMB_KEYS_DOWN.includes(e.key)) {
+    if (KEYS_NEXT.includes(e.key)) {
       e.preventDefault();
-      climb(140);
-    } else if (CLIMB_KEYS_UP.includes(e.key)) {
+      step(1);
+    } else if (KEYS_PREVIOUS.includes(e.key)) {
       e.preventDefault();
-      climb(-140);
+      step(-1);
     } else if (e.key === "Enter" && near >= 0) {
       enter(near);
     }
@@ -425,7 +424,7 @@ function buildTree(
     t += (target - t) * (1 - Math.exp(-dt * (dragFrom === null ? EASE : EASE_DRAG)));
     const high = stage.canvas.clientHeight;
     /** The climb value the cards and the HUD read. */
-    let at = t;
+    let at: number;
     let shift: number;
     if (ambient) {
       turn += (dt * Math.PI * 2) / AMBIENT_TURN_SECONDS;
@@ -435,11 +434,7 @@ function buildTree(
       const angle = Math.atan2(cam.z, cam.x) + turn;
       const radius = Math.hypot(cam.x, cam.z);
       cam.set(Math.cos(angle) * radius, cam.y, Math.sin(angle) * radius);
-    } else if (phone) ({ shift, t: at } = ringCam(t, stops, camera.aspect, cam, look, high));
-    else {
-      treeCam(t, camera.aspect, cam, look, high);
-      shift = lensShift(t, camera.aspect, high);
-    }
+    } else ({ shift, t: at } = ringCam(t, stops, camera.aspect, cam, look, high));
     if (blend < 1) {
       // Around the trunk, never through it: the two poses are blended as angle, radius and height.
       blend = Math.min(1, blend + dt / BLEND_SECONDS);
@@ -496,7 +491,7 @@ function buildTree(
     // the one that opened the tale on return.
     if (!diving)
       overlay.update(
-        clamp(Math.abs(at), 0, 1),
+        ambient ? 0 : (((t % stops.length) + stops.length) % stops.length) / stops.length,
         best && book
           ? {
               index: best.index,
@@ -517,23 +512,20 @@ function buildTree(
   };
 
   container.addEventListener("wheel", onWheel, { passive: false });
-  container.addEventListener("pointerdown", onPointerDown);
   container.addEventListener("pointermove", onPointerMove);
-  container.addEventListener("pointerup", onPointerUp);
   window.addEventListener("keydown", onKey);
   motion?.addEventListener("change", onMotion);
-  const unbindSwipe = phone
-    ? bindSwipe(container, {
-        ignore: (target) =>
-          !active ||
-          diving !== null ||
-          (target instanceof Element && target.closest("button, a, .tree-shelf") !== null),
-        onSwipe: stride,
-        onTap: tap,
-        onDrag: turnBy,
-        onDrop: settle,
-      })
-    : null;
+  const unbindSwipe = bindSwipe(
+    container,
+    {
+      ignore: (target) => !active || ambient || diving !== null || fromControl(target),
+      onSwipe: stride,
+      onTap: tap,
+      onDrag: turnBy,
+      onDrop: settle,
+    },
+    { mouse: true },
+  );
   stage.start(frame);
 
   return {
@@ -577,7 +569,7 @@ function buildTree(
       container.toggleAttribute("data-ambient", on);
       hover = null;
       tellerHovered = false;
-      down = null;
+      dragFrom = null;
       pointer.x = pointer.y = 0;
       container.style.cursor = "default";
       setSpeaker(null);
@@ -589,12 +581,10 @@ function buildTree(
       setSpeaker(null);
       clearTimeout(holdTimer);
       container.removeEventListener("wheel", onWheel);
-      container.removeEventListener("pointerdown", onPointerDown);
       container.removeEventListener("pointermove", onPointerMove);
-      container.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("keydown", onKey);
       motion?.removeEventListener("change", onMotion);
-      unbindSwipe?.();
+      unbindSwipe();
       overlay.dispose();
       stage.dispose();
     },
