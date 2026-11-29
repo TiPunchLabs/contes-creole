@@ -40,7 +40,7 @@ describe("universe isolation", () => {
     ["src/app/app.ts", 'import "./contract";'],
     ["src/main.ts", 'import "@tree/index";'],
     ["src/site/tales.ts", 'import "@app/registry";'],
-    ["src/site/links.ts", 'import "@tree/invitation";'],
+    ["src/site/links.ts", 'import "@tree/slots";'],
     ["src/pages/contes-des-classes/main.ts", 'import "@shared/theme/tokens.css";'],
   ])("%s allows %s", async (file, code) => {
     expect(await violations(file, code)).toHaveLength(0);

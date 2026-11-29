@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from "vitest";
 import type { BookManifest } from "@app/contract";
-import { INVITATION } from "../invitation";
 import { createShelf, isShelfEvent, shelfAction } from "./shelf";
 
 const book = (id: string, title: string): BookManifest => ({
@@ -10,7 +9,7 @@ const book = (id: string, title: string): BookManifest => ({
   ready: true,
   card: { title, sub: "Dlo · L'eau", theme: "Kont pou lékòl" },
 });
-const BOOKS = [book("a", "Ti Kannot"), INVITATION];
+const BOOKS = [book("a", "Ti Kannot"), book("b", "Mila")];
 
 describe("shelfAction", () => {
   it("climbs to a slot that is not the highlighted one", () => {
@@ -38,9 +37,9 @@ describe("createShelf", () => {
       ...book("m", "Mila"),
       card: { ...book("m", "").card, title: "Mila", lang: "fr" },
     };
-    createShelf(parent, [book("a", "Ti Kannot"), french, INVITATION], vi.fn());
+    createShelf(parent, [book("a", "Ti Kannot"), french], vi.fn());
     const buttons = [...parent.querySelectorAll<HTMLButtonElement>("button")];
-    expect(buttons.map((b) => b.lang)).toEqual(["gcf", "fr", "fr"]);
+    expect(buttons.map((b) => b.lang)).toEqual(["gcf", "fr"]);
     expect(buttons[1].getAttribute("aria-label")).toBe("Mila");
   });
 
@@ -57,16 +56,11 @@ describe("createShelf", () => {
     expect(buttons[0].querySelector(".tree-shelf-dot")?.textContent).toBe("1");
   });
 
-  it("shows the invitation in French, dashed and numberless, never as a locked book", () => {
-    const { buttons } = mount();
-    const invite = buttons[1];
-    expect(invite.lang).toBe("fr");
-    expect(invite.classList.contains("is-invitation")).toBe(true);
-    expect(invite.textContent).toContain("Le prochain conte");
-    expect(invite.textContent).toContain("Histoire à inventer");
-    expect(invite.textContent).not.toMatch(/Talè|bientôt/);
-    expect(invite.querySelector(".tree-shelf-dot")?.getAttribute("aria-hidden")).toBe("true");
-    expect(invite.getAttribute("aria-label")).toBe("Le prochain conte, invitation aux classes");
+  it("numbers every slot: no invitation among the books", () => {
+    const { parent, buttons } = mount();
+    expect(buttons.map((b) => b.querySelector(".tree-shelf-dot")?.textContent)).toEqual(["1", "2"]);
+    expect(parent.querySelector(".is-invitation")).toBeNull();
+    expect(parent.textContent).not.toContain("Le prochain conte");
   });
 
   it("marks the near book as current", () => {
@@ -90,14 +84,6 @@ describe("createShelf", () => {
     expect(buttons[0].getAttribute("aria-label")).toContain("touche encore pour ouvrir");
     buttons[0].click();
     expect(onSelect).toHaveBeenCalledWith(0, "enter");
-  });
-
-  it("opens the highlighted invitation, as its label promises", () => {
-    const { shelf, buttons, onSelect } = mount();
-    shelf.setNear(1);
-    expect(buttons[1].getAttribute("aria-label")).toContain("touche encore pour ouvrir");
-    buttons[1].click();
-    expect(onSelect).toHaveBeenCalledWith(1, "enter");
   });
 
   it("renders book titles as text, never as HTML", () => {

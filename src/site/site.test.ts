@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from "vitest";
 import { registry } from "@app/registry";
-import { treeSlots } from "@tree/invitation";
+import { treeSlots } from "@tree/slots";
 import { LANG_KEY, getLang, onLang, resetLang, setLang } from "./lang";
 import { mountPage, siteFooter, siteNav } from "./layout";
 import { readRequest, treeHref, withoutRead } from "./links";
@@ -62,10 +62,9 @@ describe("sections: one config entry", () => {
 
   it("lists the tales in the footer's own column, each leading to its card in the tree", () => {
     const footer = dom(siteFooter({ lang: "fr" }));
-    expect(hrefs(footer, "nav[aria-labelledby] a")).toEqual([
-      ...TALES.tales.map((tale) => treeHref(tale.id)),
-      treeHref(TALES.next.id),
-    ]);
+    expect(hrefs(footer, "nav[aria-labelledby] a")).toEqual(
+      TALES.tales.map((tale) => treeHref(tale.id)),
+    );
   });
 
   it("frames every section page with the same sky, earth band and footer as the home", () => {
@@ -111,20 +110,20 @@ describe("sections: one config entry", () => {
 });
 
 describe("tales: one source", () => {
-  it("lists the tree's own slots: the published books in order, then the invitation", () => {
+  it("lists the tree's own slots: the published books in order, and no invitation", () => {
     const slots = treeSlots(registry.books);
-    expect([...TALES.tales.map((t) => t.id), TALES.next.id]).toEqual(slots.map((s) => s.id));
+    expect(TALES.tales.map((t) => t.id)).toEqual(slots.map((s) => s.id));
     expect(TALES.tales.map((t) => t.number)).toEqual(TALES.tales.map((_, i) => i + 1));
     expect(TALES.tales.map((t) => t.title)).toEqual([
       "Ti Kannot é Gwo Rako",
       "Mila et le lambi qui avait perdu son chant",
       "Mila et le calebassier magique",
     ]);
-    expect(TALES.next.title).toBe("Le prochain conte");
+    expect(dom(taleShelf(TALES)).textContent).not.toContain("Le prochain conte");
   });
 
   it("feeds the home shelf and the library with that list", () => {
-    const ids = [...TALES.tales.map((t) => t.id), TALES.next.id];
+    const ids = TALES.tales.map((t) => t.id);
     expect(hrefs(dom(taleShelf(TALES)), ".shelf-tale")).toEqual(ids.map((id) => treeHref(id)));
     const library = dom(libraryView({ lang: "fr" }, { reading: "fr", query: "" }));
     expect(

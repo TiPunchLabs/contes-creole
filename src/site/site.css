@@ -401,10 +401,6 @@ a:hover > .btn-solid {
   text-decoration: none;
 }
 
-.shelf-tale.is-next {
-  border-style: dashed;
-}
-
 .shelf-num {
   flex: 0 0 34px;
   display: flex;
@@ -416,11 +412,6 @@ a:hover > .btn-solid {
   color: var(--creme);
   font-size: 15px;
   font-weight: 700;
-}
-
-.is-next .shelf-num {
-  background: var(--bordure);
-  color: var(--encre);
 }
 
 .shelf-text {

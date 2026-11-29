@@ -1,4 +1,4 @@
-import { TALE_PARAM } from "@tree/invitation";
+import { TALE_PARAM } from "@tree/slots";
 import { TREE_ROUTE, type SiteLang } from "./sections";
 
 /** Query parameter asking the tree page to open the tale, with the reading language as value. */

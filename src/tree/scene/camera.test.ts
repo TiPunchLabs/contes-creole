@@ -334,7 +334,7 @@ describe("treeCam", () => {
     expect(worst).toBeLessThan(0.3);
   });
 
-  it("keeps the crown under the intro and the Konteur's feet above the shelf, at any size", () => {
+  it("keeps the crown under the site bar and the Konteur's feet above the shelf, at any size", () => {
     const sizes: [number, number][] = [
       [1440, 900],
       [1920, 1080],
@@ -372,8 +372,10 @@ describe("treeCam", () => {
       expect(feet).toBeLessThan(shelfTop - 10);
       expect(feet).toBeCloseTo((1 - free.bottom) * height, 0);
       expect(top).toBeGreaterThan(free.top * height - 1);
-      // No more distant than it needs to be: something of the crown touches its limit.
-      expect(top).toBeLessThan(free.top * height + height * 0.12);
+      // No more distant than it needs to be: something of the crown touches its limit, unless
+      // the camera is already as close as the climb's own path (tall screens).
+      if (openingShot(aspect, height).back > 1e-6)
+        expect(top).toBeLessThan(free.top * height + height * 0.12);
     }
   });
 

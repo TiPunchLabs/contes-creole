@@ -3,9 +3,7 @@ import type { BookManifest } from "@app/contract";
 import { clamp, lerp } from "@shared/math";
 import type { ScreenPoint } from "@shared/three/stage";
 import { CARD_RADIUS, CARD_RISE, cardT, hubCam } from "./camera";
-import { isInvitation } from "../invitation";
 import { fitTitle } from "./card-title";
-import { paintInvitationCover } from "./invitation-cover";
 import { CARD } from "./palette";
 
 const COVER_W = 512;
@@ -45,13 +43,11 @@ const TITLE_SIZE = 50;
 
 /**
  * Paints the tree-owned part of every card, the same for every tale (Mila's layout): a rounded
- * paper card around the cover window, the theme label above it, sub-title and title below. Books
- * get a lamp frame; the invitation an unlit dashed frame and a dashed window, so "to write" never
- * rests on colour alone (with the blank page).
+ * paper card around the cover window, in a lamp frame, the theme label above it, sub-title and
+ * title below.
  */
 function paintFrame(c: CanvasRenderingContext2D, book: BookManifest, W: number, H: number): void {
   const { card } = book;
-  const ready = !isInvitation(book);
   const bottom = Math.round(H * 0.66);
   const win = [MARGIN, HEADER, W - MARGIN * 2, bottom - HEADER] as const;
   // Round the card's corners with an opaque mask: the cover may leave a translucent fill style.
@@ -67,24 +63,13 @@ function paintFrame(c: CanvasRenderingContext2D, book: BookManifest, W: number, 
   c.roundRect(0, 0, W, H, 30);
   c.roundRect(...win, 18);
   c.fill("evenodd");
-  c.strokeStyle = ready ? CARD.ready : CARD.locked;
+  c.strokeStyle = CARD.ready;
   c.lineWidth = 10;
-  if (!ready) c.setLineDash([26, 14]);
   c.beginPath();
   c.roundRect(5, 5, W - 10, H - 10, 26);
   c.stroke();
-  c.setLineDash([]);
-  if (!ready) {
-    c.strokeStyle = CARD.inkSoft;
-    c.lineWidth = 3;
-    c.setLineDash([12, 9]);
-    c.beginPath();
-    c.roundRect(...win, 18);
-    c.stroke();
-    c.setLineDash([]);
-  }
   c.textAlign = "left";
-  c.fillStyle = ready ? CARD.ink : CARD.inkSoft;
+  c.fillStyle = CARD.ink;
   c.font = `700 22px 'Andika', sans-serif`;
   c.letterSpacing = "3px";
   // fillText's max width narrows an unusually long theme or sub-title instead of cutting it.
@@ -113,9 +98,7 @@ function coverTexture(book: BookManifest): THREE.CanvasTexture {
   const ctx = canvas.getContext("2d");
   if (!ctx) return texture;
   const draw = (): void => {
-    let pending: void | Promise<void> = undefined;
-    if (isInvitation(book)) paintInvitationCover(ctx, COVER_W, COVER_H);
-    else pending = book.cover?.(ctx, COVER_W, COVER_H);
+    const pending = book.cover?.(ctx, COVER_W, COVER_H);
     paintFrame(ctx, book, COVER_W, COVER_H);
     texture.needsUpdate = true;
     if (pending) void pending.then(draw, () => undefined);
@@ -170,7 +153,7 @@ export function createCards(books: BookManifest[], tips: THREE.Vector3[]): Cards
       new THREE.PlaneGeometry(2.8, 3.4),
       new THREE.MeshBasicMaterial({
         map: haloMap,
-        color: isInvitation(book) ? "#fff0d8" : "#ffe08a",
+        color: "#ffe08a",
         transparent: true,
         opacity: 0,
         depthWrite: false,

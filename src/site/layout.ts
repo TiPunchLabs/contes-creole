@@ -74,10 +74,7 @@ export function siteFooter({ lang, sections = SECTIONS, tales = TALES }: Chrome)
   const links = sections
     .map((section) => `<li><a href="${section.route}">${esc(section.text[lang].nav)}</a></li>`)
     .join("");
-  const taleLinks = [
-    ...tales.tales.map((tale) => ({ id: tale.id, title: tale.title, lang: tale.lang as string })),
-    { id: tales.next.id, title: tales.next.title, lang: "fr" },
-  ]
+  const taleLinks = tales.tales
     .map(
       (tale) =>
         `<li><a href="${treeHref(tale.id)}" lang="${tale.lang}">${esc(tale.title)}</a></li>`,

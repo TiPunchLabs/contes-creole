@@ -6,10 +6,10 @@ import { bindSwipe, isPhone } from "@shared/gesture";
 import { clamp, lerp, smoothstep } from "@shared/math";
 import { createRng } from "@shared/random";
 import { createStage, fitFov, type Stage } from "@shared/three/stage";
-import { CLASSES_PAGE, RETURN_HASH, askedSlot, isInvitation, treeSlots } from "./invitation";
 import { detectLite, readLiteEnv, scaleCount } from "./lite";
 import { createTreeOverlay, type TellerBox } from "./overlay/overlay";
 import { isShelfEvent, type ShelfAction } from "./overlay/shelf";
+import { askedSlot, treeSlots } from "./slots";
 import { RANDOM_TALE_ACTION, RANDOM_TALE_NONE, eligibleTales, pickRandomTale } from "./random-tale";
 import {
   cardT,
@@ -87,8 +87,8 @@ type Pick =
   | null;
 
 /**
- * Mounts the Pyébwa a Konesans universe (v14): climb, hover, pick a card or the shelf, dive into a
- * book, or follow the invitation to classes from its slot at the top to the classes page.
+ * Mounts the Pyébwa a Konesans universe (v14): turn round the tree, hover, pick a card or the
+ * shelf, dive into a book.
  */
 export const mountTree: MountTree = (container, ctx) => {
   const lite = detectLite(readLiteEnv());
@@ -187,11 +187,6 @@ function buildTree(
   container.toggleAttribute("data-ambient", ambient);
   /** The landmark a sideways touch under way started from. */
   let dragFrom: number | null = null;
-  // Back from the classes page: open on the invitation, then drop the hash so a reload starts low.
-  if (location.hash === RETURN_HASH) {
-    t = target = restAt(slots.length - 1);
-    history.replaceState(null, "", location.pathname + location.search);
-  }
   // A link from the site pages names its tale: open resting on that card.
   const asked = askedSlot(slots, location.search);
   if (asked >= 0) t = target = restAt(asked);
@@ -231,18 +226,11 @@ function buildTree(
   const stride = (direction: 1 | -1): void => {
     target = (dragFrom ?? Math.round(target)) - direction;
     dragFrom = null;
-    overlay.dismissHint();
   };
   /** A sideways touch that ends without a swipe gives the tree back to where it was. */
   const settle = (): void => {
     if (dragFrom !== null) target = dragFrom;
     dragFrom = null;
-  };
-  /** Leaves a quiet tree (no hovered card, no bubble) for the classes page. */
-  const invite = (): void => {
-    hover = null;
-    setSpeaker(null);
-    location.assign(CLASSES_PAGE);
   };
   const tales = eligibleTales(slots);
   /**
@@ -266,12 +254,10 @@ function buildTree(
     ...SAY.teller,
     { lang: "fr", text: `\n${tales.length ? RANDOM_TALE_ACTION : RANDOM_TALE_NONE}` },
   ];
-  /** Opens a slot: dives into its book, or goes to the classes page (the invitation never dives). */
+  /** Opens a slot: dives into its book. */
   const enter = (index: number): void => {
     const slot = slots[index];
-    if (!slot) return;
-    if (isInvitation(slot)) invite();
-    else ctx.onEnter(slot.id);
+    if (slot) ctx.onEnter(slot.id);
   };
   const onShelf = (index: number, action: ShelfAction): void => {
     if (!active || diving) return;

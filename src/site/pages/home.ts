@@ -25,10 +25,10 @@ export interface HomeOptions {
   live?: boolean;
 }
 
-/** "Sé kont-la": every tale, then the one still to invent; each leads to its card in the tree. */
-export function taleShelf({ tales, next }: TaleList): string {
+/** "Sé kont-la": every tale, each leading to its card in the tree. */
+export function taleShelf({ tales }: TaleList): string {
   const item = (id: string, num: string, title: string, lang: string, theme: string): string => `
-    <a class="shelf-tale${id === next.id ? " is-next" : ""}" href="${treeHref(id)}">
+    <a class="shelf-tale" href="${treeHref(id)}">
       <span class="shelf-num" aria-hidden="true">${num}</span>
       <span class="shelf-text"><span class="shelf-title" lang="${lang}">${esc(title)}</span><span class="shelf-theme" lang="fr">${esc(theme)}</span></span>
     </a>`;
@@ -36,7 +36,6 @@ export function taleShelf({ tales, next }: TaleList): string {
     <div class="hero-shelf">
       <h2 class="shelf-label" lang="gcf">Sé kont-la</h2>
       ${tales.map((tale) => item(tale.id, String(tale.number), tale.title, tale.lang, tale.theme)).join("")}
-      ${item(next.id, "+", next.title, "fr", next.theme)}
     </div>`;
 }
 
