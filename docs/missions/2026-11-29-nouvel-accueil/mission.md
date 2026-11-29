@@ -128,3 +128,79 @@ Criteria changed by R1 (replace AC1 and AC8; the others stay):
 | AC8'  | One coherent visual language on `/`, `/arbre` bar, `/contes`, `/lexique`, `/a-propos` (tokens, type, layered landscape frames, cards); the inspiration recipe is visibly applied: layered landscape with light depth and a « descent » into the décor (cmem.ai), left/right foreground plants framing the scene, homogeneous section cards, sober nav with one primary action, column footer (depi.security) | captures 1440/390 of every route + a short table « inspiration element → where » in `report.md` |
 | AC13  | Hero → full screen: clicking « Explorer l'arbre en 3D » grows the live hero scene to full screen without reload, URL `/arbre`, back returns to `/` with the hero restored; direct access to `/arbre` unchanged (AC2); no WebGL context leak after 3 round trips                                                                                                                                              | GPU headed Chrome check recorded + `renderer.info`/context count                                |
 | AC10' | Lighthouse mobile on `/` ≥ 90 perf and a11y still holds (mobile gets SVG); desktop Lighthouse on `/` recorded                                                                                                                                                                                                                                                                                                | Lighthouse JSON                                                                                 |
+
+## Revision R2 (owner, 2026-11-29)
+
+Owner request after looking at R1 (verbatim):
+« commit ce qui a déjà été fait ; enlève [Image #2] de la version 3d elle n'est plus nécessaire
+puisque ces informations ; enlève cette entrée de l'arbre [Image #3] ; supprimer cette page
+[Image #4] et intégrer son contenu dans l'accueil (respecte le design de l'accueil lors de cette
+intégration) ; [Image #5] au chargement et après on a encore des éléments de l'ancien design qui
+apparaissent ; remplacer le fond par un visuel de l'arbre 3d ; améliorer aussi la transition entre
+l'image de la page d'accueil et l'arbre 3d ; appliquer la mécanique de rotation infinie autour de
+l'arbre 3d qui a été mise en place pour l'affichage mobile lorsqu'on veut choisir un conte à toutes
+tailles d'affichage mobile et aussi l'affichage desktop ».
+
+Screenshots: Image #3 = `evidence/owner-feedback/r2-tree-invitation-card.png` (tree card « Histoire
+à inventer — Le prochain conte »); Image #4 = `r2-contes-des-classes-page.png` (page
+`/contes-des-classes/`); Image #5 = `r2-home-loading-old-design.png` (home hero: live 3D tree with
+the R1 SVG hills, side plants and red triangles still around it). Image #2 did not reach the pilot.
+
+Pilot assumption (reversible, owner may correct): Image #2 = the tree page's intro block
+(`tree-intro`: « Pyébwa a Konesans », « Chak fèy sé on kont. », « Tourne autour de l'arbre… »),
+whose information is now on the home.
+
+"Commit": R1 is already committed locally (08a1e2c code, c318d0c report); nothing uncommitted.
+
+Requirements R2:
+
+- R2.1 Remove the tree page's intro block (assumption above) on all sizes; keep the climb bar,
+  shelf and the « ← Accueil / Voir en liste » bar.
+- R2.2 Remove the « Le prochain conte / Histoire à inventer » invitation slot from the tree
+  (`treeSlots` / `invitation.ts`), its overlay link and its `?conte=invitation` deep link; the
+  home's « Sé kont-la » bar loses its « + Le prochain conte » item too (one source).
+- R2.3 Delete the page `/contes-des-classes/` (entry, code, tests, QA check) and integrate its
+  content as a section of the home, in the home's design (cards, tokens, type), with an anchor
+  (`/#contes-des-classes` or similar). Old URL: Netlify 301 to that anchor. Update every link
+  (À propos, footer, nav) to the new anchor. Content text unchanged (no rewriting).
+- R2.4 Home background = a visual of the 3D tree, not the R1 SVG landscape: first paint shows a
+  still render of the real scene (same framing as the live hero, optimised AVIF/WebP with
+  responsive sizes) instead of SVG hills, side plants and red triangles; the live 3D replaces the
+  still in place without any old-design element showing before, during or after loading. Mobile,
+  touch and reduced-motion keep the still (no live 3D). The rest of the site follows the same
+  visual family (no leftover R1 SVG décor that clashes); executor states what changed per page.
+- R2.5 Transition still → live → full screen: no jump in framing, colour or scale; a cross-fade
+  from the still to the live canvas at identical camera; then the R1 grow to full screen.
+- R2.6 The phone « ring » climb (endless sideways rotation around the tree, `ringCam` /
+  `ringStop`, one landmark per gesture) becomes the tale-choosing mechanic on every size: tablets
+  and desktop too. Desktop inputs: wheel, drag, arrow keys and the shelf move to the next/previous
+  tale without end; keyboard and screen-reader access kept (AC9).
+
+Criteria added/changed by R2 (others stay): AC14 intro block gone, invitation slot gone, no dead
+link (`qa/site.mjs` + link check); AC15 classes content on the home, old URL 301 → anchor
+(preview curl), page removed from the build; AC16 no SVG décor visible at 0 / 0.5 / 2 / 5 s
+on desktop and on phone (timed captures); still and live frames match (side-by-side capture);
+AC17 ring rotation on 390, 768, 1024, 1440 widths with wheel, drag, keys and touch (functional
+headless checks + one GPU headed check, browser hygiene); AC10' still holds (Lighthouse mobile
+≥ 90 on `/` with the still image).
+
+Review: one Codex review (cycle 3) covers R1 + R2 together.
+
+## Consolidated acceptance criteria and Definition of Done (after R2, pilot 2026-11-29)
+
+In force: AC1' (replaces AC1), AC2–AC7, AC8' (replaces AC8), AC9, AC10' (replaces AC10), AC11,
+AC12, AC13 (R1), AC14–AC17 (R2). AC2 now reads « `/arbre` keeps the tale interactions (rotate,
+click a card, dive into a tale and back, Sé kont-la bar, « ← Accueil / Voir en liste ») », minus
+what R2 removes (intro block, invitation slot) and with the ring rotation of AC17 on every size.
+AC11 drops the `/contes-des-classes/` page check (page removed by R2; AC15 covers its content).
+
+Definition of Done (replaces the original):
+
+1. Every criterion above VERIFIED with evidence in `report.md` on one named version, except AC8'
+   and AC12 which are the owner's judgement.
+2. One Codex review (cycle 3) of R1 + R2: PASS or PASS_WITH_RESERVATIONS; a CHANGES_REQUESTED uses
+   cycles 4–5 at most.
+3. Pushed to PR #56; Netlify preview checked by the executor (routes, 301, Lighthouse mobile).
+4. Owner checks the preview (AC8') and the Kréyòl strings (AC12), or accepts placeholders.
+5. Owner decides the merge; after merge: production URL checked, tabs (executor, reviewer, server)
+   closed, base worktree removed with the owner's OK, branch kept.
