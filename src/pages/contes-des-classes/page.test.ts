@@ -70,7 +70,7 @@ describe("Les contes des classes page", () => {
   it("goes back to the tree, opened on the invitation", () => {
     const backs = [...document.querySelectorAll<HTMLAnchorElement>(".cc-back")];
     expect(backs).toHaveLength(2);
-    for (const back of backs) expect(back.getAttribute("href")).toBe("/#invitation");
+    for (const back of backs) expect(back.getAttribute("href")).toBe("/arbre/#invitation");
   });
 
   it("has one h1, French as its language, and the tree's name marked as Kréyòl", () => {

@@ -1,0 +1,114 @@
+@import "./controls.css";
+
+/* Site bar over the tree: only its own controls take the pointer, the scene keeps the rest. */
+.tree-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* Under the dive's flash (35), so the bar is covered with the scene. */
+  z-index: 34;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px 24px;
+  pointer-events: none;
+  font: 600 17px/1.5 var(--font-texte);
+  user-select: none;
+}
+
+.tree-bar > * {
+  pointer-events: auto;
+}
+
+.tree-bar-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tree-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: var(--creme);
+  color: var(--encre);
+  text-decoration: none;
+}
+
+.tree-bar a.tree-bar-home {
+  border-color: var(--encre);
+}
+
+.tree-bar a:hover {
+  color: var(--flamboyant-fonce);
+}
+
+.tree-bar a:focus-visible {
+  outline: 3px solid var(--encre);
+  outline-offset: 2px;
+}
+
+.tree-bar .site-lang {
+  background: var(--creme);
+}
+
+/* A book has its own way back and language switch. */
+.app[data-book] .tree-bar {
+  display: none;
+}
+
+/* Without WebGL the fallback screen covers the tree: the way back to the site stays above it. */
+.app:has(.app-fallback) .tree-bar {
+  z-index: 51;
+}
+
+/* Where the tree's title block sits at the top of the screen, it starts under the bar. */
+@media (min-height: 501px) and (max-aspect-ratio: 6/5) {
+  .tree-intro {
+    padding-top: 80px;
+  }
+}
+
+@media (max-width: 600px) {
+  .tree-bar {
+    gap: 8px;
+    padding: 12px;
+    font-size: 15px;
+  }
+
+  .tree-bar-links {
+    gap: 6px;
+  }
+
+  .tree-bar a {
+    gap: 6px;
+    padding: 0 12px;
+  }
+
+  .tree-bar .site-lang button {
+    padding: 0 10px;
+  }
+}
+
+/* Too narrow for one row: the bar wraps on two and the title block starts lower still. */
+@media (max-width: 374px) and (min-height: 501px) {
+  .tree-intro {
+    padding-top: 132px;
+  }
+}
+
+/* Low landscape screens: the title block sits in the top right corner, under the language switch. */
+@media (max-height: 500px) {
+  .tree-intro {
+    top: 68px;
+  }
+}
