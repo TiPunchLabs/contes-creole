@@ -1,0 +1,42 @@
+PASS gpu.renderer ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)
+PASS tree.webgl-canvas
+PASS j1.wheel-climbs 365 -> 423
+PASS j1.arrow-keys-climb
+FAIL j1.shelf-lists-books-and-invitation count=4 invitationLast=true
+PASS j1.invitation-card-entry Et si le prochain conte venait de votre classe ? — Comment participer
+PASS j1.shelf-brings-near-card title="Ti Kannot é Gwo Rako"
+PASS j1.shelf-aria-current
+PASS j2.enter-key-opens-book
+PASS j2.next-button 1 / 12 -> 2 / 12
+PASS j2.arrow-key-pages
+PASS j2.wheel-pages-back
+PASS j2.bileng-gloss
+PASS j2.french
+PASS j2.no-language-panel
+PASS j2.escape-leaves-book
+PASS j2.shelf-press-on-near-opens
+PASS j2.back-button-and-no-canvas-leak canvases=1
+PASS j3.no-bubble-at-rest
+PASS j3.konteur-hover-bubble at 279,727
+PASS j3.bubble-hides-on-leave
+PASS j4.tab-reaches-shelf-with-focus-ring {"visible":true,"coverage":1.93,"focused":true,"outline":"solid 3px rgba(0, 0, 0, 0)","shadow":"oklch(0.985 0.012 85) 0px 0px 0px 2px, oklch(0.78 0.14 70) 0px 0px 0px 5px, oklch(0.27 0.045 280) 0px 0px 0px 7px"}
+BASELINE j4.lang-state {"root":"fr","tagged":37,"pageButtons":["Page précédente","Page suivante"]}
+PASS j5.invitation-shelf-name Le prochain conte, invitation aux classes, sélectionné — touche encore pour ouvrir
+PASS j5.press-again-opens-classes-page http://localhost:4198/contes-des-classes/
+PASS j5.page-cta-links-existing-contact {"h1":"Et si le prochain conte venait de votre classe ?","href":"https://xgueret.tipunchlabs.fr/#tp-contact","target":"_blank","hScroll":false,"nested":0,"three":false,"scripts":["https://cloud.umami.is/script.js","/assets/contes-des-classes-CF0FY7Kt.js","/assets/500-italic-CNIgMDZI.js"]}
+PASS j5.page-one-scroll-no-tree-bundle {"h1":"Et si le prochain conte venait de votre classe ?","href":"https://xgueret.tipunchlabs.fr/#tp-contact","target":"_blank","hScroll":false,"nested":0,"three":false,"scripts":["https://cloud.umami.is/script.js","/assets/contes-des-classes-CF0FY7Kt.js","/assets/500-italic-CNIgMDZI.js"]}
+PASS j5.tab-starts-on-way-back
+PASS j5.tab-reaches-cta-scrolled-into-view focused=true inView=true
+PASS j5.way-back-opens-tree-on-invitation http://localhost:4198/arbre/
+PASS j1-j4.no-console-errors-desktop
+PASS j3.konteur-tap-opens-random-tale-mobile at 73,679: ti-kannot
+PASS j5.mobile-invitation-card-entry
+PASS j5.mobile-page-title-in-first-screen {"h1Top":213.6875,"h1Bottom":328.015625,"hScroll":false}
+PASS j5.mobile-swipe-scrolls-page-to-cta {"scrollY":1745,"ctaSeen":true}
+PASS j1.mobile-shelf-near-card
+PASS j2.mobile-open-book
+PASS j1-j4.no-console-errors-mobile
+PASS j4.reduced-motion-media-active
+PASS j4.reduced-motion-lite-tree-usable
+PASS j5.reduced-motion-page-no-smooth-scroll auto
+INFO fps 60.3

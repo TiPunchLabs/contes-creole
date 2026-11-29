@@ -1,0 +1,450 @@
+{
+  "site": "http://localhost:4198/",
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "checks": [
+    {
+      "name": "home: no Three.js script",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home: no model, texture or image request",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home: no canvas",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home: no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home: at most two font families loaded",
+      "pass": true,
+      "detail": "Newsreader, Figtree"
+    },
+    {
+      "name": "route /arbre: direct access and reload",
+      "pass": true,
+      "detail": "200 /arbre/ h1=\"Pyébwa a Konesans\""
+    },
+    {
+      "name": "route /arbre/: direct access and reload",
+      "pass": true,
+      "detail": "200 /arbre/ h1=\"Pyébwa a Konesans\""
+    },
+    {
+      "name": "route /contes: direct access and reload",
+      "pass": true,
+      "detail": "200 /contes/ h1=\"Bibliothèque de contes\""
+    },
+    {
+      "name": "route /contes/: direct access and reload",
+      "pass": true,
+      "detail": "200 /contes/ h1=\"Bibliothèque de contes\""
+    },
+    {
+      "name": "route /lexique: direct access and reload",
+      "pass": true,
+      "detail": "200 /lexique/ h1=\"Lexique et proverbes\""
+    },
+    {
+      "name": "route /lexique/: direct access and reload",
+      "pass": true,
+      "detail": "200 /lexique/ h1=\"Lexique et proverbes\""
+    },
+    {
+      "name": "route /a-propos: direct access and reload",
+      "pass": true,
+      "detail": "200 /a-propos/ h1=\"À propos et contribuer\""
+    },
+    {
+      "name": "route /a-propos/: direct access and reload",
+      "pass": true,
+      "detail": "200 /a-propos/ h1=\"À propos et contribuer\""
+    },
+    {
+      "name": "route /contes-des-classes: direct access and reload",
+      "pass": true,
+      "detail": "200 /contes-des-classes/ h1=\"Et si le prochain conte venait de votre classe ?\""
+    },
+    {
+      "name": "route /contes-des-classes/: direct access and reload",
+      "pass": true,
+      "detail": "200 /contes-des-classes/ h1=\"Et si le prochain conte venait de votre classe ?\""
+    },
+    {
+      "name": "back from the tree returns to the library",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "back from the library returns to the home",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "language: French by default",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "language: stored",
+      "pass": true,
+      "detail": "gcf"
+    },
+    {
+      "name": "language: <html lang=gcf>",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "language: home labels in Kréyòl",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "language: kept on /contes/",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "language: kept on /lexique/",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "language: kept on /a-propos/",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "language: kept on the tree page, bar in Kréyòl",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "language: changed from the tree page's bar",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "language: back in French on the home",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "depth effect: planes slide under the mouse",
+      "pass": true,
+      "detail": "matrix(1, 0, 0, 1, -37.1, -8.9)"
+    },
+    {
+      "name": "depth effect: off under prefers-reduced-motion",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "depth effect: off on a touch screen",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard /: every control is reached by Tab, in order",
+      "pass": true,
+      "detail": "25/25"
+    },
+    {
+      "name": "keyboard /: each focused control shows an outline",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "phone /: touch targets at least 44 px high",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "phone /: no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard /contes/: every control is reached by Tab, in order",
+      "pass": true,
+      "detail": "23/23"
+    },
+    {
+      "name": "keyboard /contes/: each focused control shows an outline",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "phone /contes/: touch targets at least 44 px high",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "phone /contes/: no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard /lexique/: every control is reached by Tab, in order",
+      "pass": true,
+      "detail": "14/14"
+    },
+    {
+      "name": "keyboard /lexique/: each focused control shows an outline",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "phone /lexique/: touch targets at least 44 px high",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "phone /lexique/: no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard /a-propos/: every control is reached by Tab, in order",
+      "pass": true,
+      "detail": "15/15"
+    },
+    {
+      "name": "keyboard /a-propos/: each focused control shows an outline",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "phone /a-propos/: touch targets at least 44 px high",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "phone /a-propos/: no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "phone menu: 48 px round button",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "phone menu: closed, labelled 'Ouvrir le menu'",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "phone menu: open, labelled 'Fermer le menu', four sections and the language",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "phone menu: Escape closes it",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "library: search keeps the two Mila tales",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "library: says when nothing matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "library: Kréyòl reading language relabels and retargets the button",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tree: GPU renderer (not SwiftShader)",
+      "pass": true,
+      "detail": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+    },
+    {
+      "name": "tree: title block, shelf and scene as before",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tree: bar leads home and to the list",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tree: the bar lets the scene take the pointer between its controls",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tree: the wheel climbs with the pointer over the bar",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "tree: a shelf press brings the camera to the tale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tree: second press dives into the tale; the bar steps aside",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tree: back on the tree, bar shown again",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tree: no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tree: leaving stops the loop and releases WebGL",
+      "pass": true,
+      "detail": "{\"lost\":true,\"attached\":false,\"frames\":0}"
+    },
+    {
+      "name": "deep link: /arbre/?conte=<id> rests on that tale's card",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reading link: 'Lire le conte' opens the tale in the chosen language",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reading link: the request leaves the URL",
+      "pass": true,
+      "detail": "http://localhost:4198/arbre/?conte=ti-kannot"
+    },
+    {
+      "name": "tree on a phone: the title block starts under the bar",
+      "pass": true,
+      "detail": "80 vs 70"
+    },
+    {
+      "name": "classes page: its way back opens the tree on the invitation",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "notes": {
+    "homeRequests": [
+      "/",
+      "/assets/main-DyjupexW.js",
+      "/assets/layout-B96SOOyU.js",
+      "/assets/registry-m9qSg9iX.js",
+      "/assets/500-italic-CNIgMDZI.js",
+      "/assets/site-Dc4k4750.js",
+      "/assets/tales-CSJIMsEt.js",
+      "/assets/layout-7I9wWDsC.css",
+      "/assets/500-italic-B6luAEZA.css",
+      "/assets/site-DOl11Sdd.css",
+      "/assets/figtree-latin-700-normal-th6qEP7c.woff2",
+      "/assets/figtree-latin-400-normal-g7Dtegnw.woff2",
+      "/assets/figtree-latin-600-normal-Cv_xCTDl.woff2",
+      "/assets/newsreader-latin-700-normal-rIgV_oaK.woff2",
+      "/assets/newsreader-latin-500-italic-Bsgye1qA.woff2"
+    ],
+    "keyboard /": [
+      "Aller au contenu",
+      "Pyébwa a Konesans",
+      "L'arbre",
+      "Contes",
+      "Lexique",
+      "À propos",
+      "Kréyòl",
+      "Français",
+      "Explorer l'arbre en 3D",
+      "Lire un conte",
+      "1\n      Ti Kannot é Gwo RakoDlo · L’eau",
+      "2\n      Mila et le lambi qui avait perdu",
+      "3\n      Mila et le calebassier magiqueLe",
+      "+\n      Le prochain conteHistoire à inve",
+      "L'arbre des contesL'animation 3D en plei",
+      "Bibliothèque de contesTous les contes en",
+      "Lexique et proverbesLes mots et les expr",
+      "À propos et contribuerLe projet, tipunch",
+      "Lire en kréyòl",
+      "Lire en français",
+      "Le voir dans l'arbre",
+      "L'arbre",
+      "Contes",
+      "Lexique",
+      "À propos"
+    ],
+    "keyboard /contes/": [
+      "Aller au contenu",
+      "Pyébwa a Konesans",
+      "L'arbre",
+      "Contes",
+      "Lexique",
+      "À propos",
+      "Kréyòl",
+      "Français",
+      "recherche-conte",
+      "Kréyòl",
+      "Français",
+      "Lire le conte",
+      "Dans l'arbre",
+      "Lire le conte",
+      "Dans l'arbre",
+      "Lire le conte",
+      "Dans l'arbre",
+      "Proposer un conte",
+      "Envie de vous promener plutôt ?Les mêmes",
+      "L'arbre",
+      "Contes",
+      "Lexique",
+      "À propos"
+    ],
+    "keyboard /lexique/": [
+      "Aller au contenu",
+      "Pyébwa a Konesans",
+      "L'arbre",
+      "Contes",
+      "Lexique",
+      "À propos",
+      "Kréyòl",
+      "Français",
+      "Lire un conte",
+      "Explorer l'arbre en 3D",
+      "L'arbre",
+      "Contes",
+      "Lexique",
+      "À propos"
+    ],
+    "keyboard /a-propos/": [
+      "Aller au contenu",
+      "Pyébwa a Konesans",
+      "L'arbre",
+      "Contes",
+      "Lexique",
+      "À propos",
+      "Kréyòl",
+      "Français",
+      "Les contes des classes : comment partici",
+      "Lire un conte",
+      "Explorer l'arbre en 3D",
+      "L'arbre",
+      "Contes",
+      "Lexique",
+      "À propos"
+    ]
+  }
+}
