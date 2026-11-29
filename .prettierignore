@@ -15,3 +15,5 @@ docs/missions/*/design-ref/
 # the owner specification is a faithful copy; evidence files are kept as produced
 docs/missions/*/spec.md
 docs/missions/*/evidence/
+# the pilot correction briefs are kept as received
+docs/missions/*/correction-brief-*.md

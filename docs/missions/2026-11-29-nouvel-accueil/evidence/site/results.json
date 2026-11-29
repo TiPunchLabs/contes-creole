@@ -133,6 +133,11 @@
       "detail": ""
     },
     {
+      "name": "language: Back to the home after choosing Kréyòl on the library shows it in Kréyòl",
+      "pass": true,
+      "detail": "restored from the back/forward cache: false"
+    },
+    {
       "name": "language: back in French on the home",
       "pass": true,
       "detail": ""
@@ -346,12 +351,12 @@
   "notes": {
     "homeRequests": [
       "/",
-      "/assets/main-DyjupexW.js",
-      "/assets/layout-B96SOOyU.js",
-      "/assets/registry-m9qSg9iX.js",
+      "/assets/main-CyeFbY8m.js",
+      "/assets/layout-k93HAerr.js",
+      "/assets/registry-M4eS4rtL.js",
       "/assets/500-italic-CNIgMDZI.js",
-      "/assets/site-Dc4k4750.js",
-      "/assets/tales-CSJIMsEt.js",
+      "/assets/site-GF5j30lA.js",
+      "/assets/tales-BPwXeBIl.js",
       "/assets/layout-7I9wWDsC.css",
       "/assets/500-italic-B6luAEZA.css",
       "/assets/site-DOl11Sdd.css",
@@ -361,6 +366,7 @@
       "/assets/newsreader-latin-700-normal-rIgV_oaK.woff2",
       "/assets/newsreader-latin-500-italic-Bsgye1qA.woff2"
     ],
+    "backFromCache": false,
     "keyboard /": [
       "Aller au contenu",
       "Pyébwa a Konesans",
