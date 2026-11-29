@@ -8,7 +8,7 @@ import { chromium } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 
-const SITE = process.env.SITE ?? "http://localhost:4199/";
+const SITE = process.env.SITE ?? "http://localhost:4199/arbre/";
 const OUT = (process.env.OUT ?? new URL("./out/mila-motion/", import.meta.url).pathname).replace(
   /\/?$/,
   "/",

@@ -240,7 +240,7 @@ try {
       const ctx = await browser.newContext({ ...VIEWPORTS[vp], reducedMotion: "no-preference" });
       const p = await ctx.newPage();
       watch(p, `gesture-${vp}`);
-      await p.goto(SITE);
+      await p.goto(`${SITE}arbre/`);
       await p.waitForSelector(".loader.is-done", { state: "attached", timeout: 30000 });
       await p.waitForTimeout(2500);
       const dir = `${OUT}gesture-${vp}/`;
@@ -284,7 +284,7 @@ try {
       const ctx = await browser.newContext({ ...opts, reducedMotion: "no-preference" });
       const p = await ctx.newPage();
       watch(p, `app-${vp}`);
-      await p.goto(SITE);
+      await p.goto(`${SITE}arbre/`);
       await p.waitForSelector(".loader.is-done", { state: "attached", timeout: 30000 });
       await p.waitForTimeout(2500);
       const { width: w, height: h } = opts.viewport;

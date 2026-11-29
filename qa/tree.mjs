@@ -6,7 +6,7 @@ import { chromium } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { focusIndicator } from "./focus.mjs";
 
-const SITE = process.env.SITE ?? "http://localhost:4199/";
+const SITE = process.env.SITE ?? "http://localhost:4199/arbre/";
 const OUT = (process.env.OUT ?? new URL("./out/tree/", import.meta.url).pathname).replace(
   /\/?$/,
   "/",
@@ -53,7 +53,8 @@ async function newPage(browser, vp, path = "") {
   const errors = [];
   p.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   p.on("console", (m) => m.type() === "error" && errors.push("console: " + m.text()));
-  await p.goto(SITE + path);
+  // SITE is the tree page; any other page is a sibling of it.
+  await p.goto(path ? new URL(`../${path}`, SITE).href : SITE);
   // Negative controls: a style injected into the page under test, never into the app.
   if (process.env.QA_INJECT_CSS) await p.addStyleTag({ content: process.env.QA_INJECT_CSS });
   if (!path) {
@@ -388,7 +389,11 @@ async function runFooter(browser, vp) {
   await ctx.close();
 }
 
-const browser = await chromium.launch({ args: GPU, env: GPU_ENV });
+const browser = await chromium.launch({
+  channel: process.env.QA_CHANNEL || undefined,
+  args: GPU,
+  env: GPU_ENV,
+});
 try {
   const probe = await browser.newPage();
   const renderer = await probe.evaluate(() => {

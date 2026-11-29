@@ -1,6 +1,6 @@
 // M1 baseline: 4 critical journeys (+ J5 invitation to classes, M2) + reference screenshots, GPU Chromium only.
 import { chromium } from "@playwright/test";
-const SITE = process.env.SITE ?? "http://localhost:4199/";
+const SITE = process.env.SITE ?? "http://localhost:4199/arbre/";
 // OUT: evidence folder (default qa/out/m1/, git-ignored); point it at the mission evidence folder.
 const OUT = (process.env.OUT ?? new URL("./out/m1/", import.meta.url).pathname).replace(
   /\/?$/,
@@ -317,7 +317,9 @@ try {
     await wait(600);
     await p.focus(".cc-top .cc-back");
     await p.keyboard.press("Enter");
-    await p.waitForURL((u) => new URL(u).pathname === "/", { timeout: 10000 }).catch(() => {});
+    await p
+      .waitForURL((u) => new URL(u).pathname === "/arbre/", { timeout: 10000 })
+      .catch(() => {});
     await p.waitForSelector(".loader.is-done", { state: "attached", timeout: 20000 });
     await wait(2200);
     check(

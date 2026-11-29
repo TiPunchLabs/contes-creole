@@ -114,7 +114,7 @@ export async function focusIndicator(page, locator) {
 
 // ---------- Self-test: the check must pass on the real UI and fail when the ring is removed ----------
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const SITE = process.env.SITE ?? "http://localhost:4199/";
+  const SITE = process.env.SITE ?? "http://localhost:4199/arbre/";
   const browser = await chromium.launch({
     args: [
       "--enable-gpu",

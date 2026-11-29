@@ -27,7 +27,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { clearanceGeometry } from "./mila-clearance-gap.mjs";
 
-const SITE = process.env.SITE ?? "http://localhost:4196/";
+const SITE = process.env.SITE ?? "http://localhost:4196/arbre/";
 const OUT = (process.env.OUT ?? new URL("./out/mila-clearance/", import.meta.url).pathname).replace(
   /\/?$/,
   "/",

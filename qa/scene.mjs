@@ -6,7 +6,7 @@ import { chromium } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { focusIndicator } from "./focus.mjs";
 
-const SITE = process.env.SITE ?? "http://localhost:4199/";
+const SITE = process.env.SITE ?? "http://localhost:4199/arbre/";
 const OUT = (process.env.OUT ?? new URL("./out/scene/", import.meta.url).pathname).replace(
   /\/?$/,
   "/",
