@@ -98,6 +98,8 @@ export function startApp(
    * while a book is open or opening.
    */
   setAmbient(on: boolean): boolean;
+  /** Turns the tree to the card of a book (`TreeHandle.rest`); only on the tree itself. */
+  rest(bookId: string): void;
   /** Stops drawing the tree while it is out of sight, or draws it again; only on the tree itself. */
   sleep(on: boolean): void;
   dispose(): void;
@@ -506,6 +508,9 @@ export function startApp(
       root.toggleAttribute("data-ambient", on);
       tree?.setAmbient?.(on);
       return true;
+    },
+    rest(bookId) {
+      if (mode === "tree") tree?.rest?.(bookId);
     },
     sleep(on) {
       if (mode !== "tree" || on === asleep) return;

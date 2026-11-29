@@ -590,6 +590,10 @@ function buildTree(
       turn = 0;
       if (!on) t = target = 0;
     },
+    rest(bookId) {
+      const index = slots.findIndex((b) => b.id === bookId);
+      if (index >= 0 && !diving) target = restAt(index);
+    },
     dispose() {
       setSpeaker(null);
       clearTimeout(holdTimer);

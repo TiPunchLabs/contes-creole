@@ -75,6 +75,7 @@ beforeEach(() => {
     pause: vi.fn(),
     resume: vi.fn(),
     setAmbient: vi.fn(),
+    rest: vi.fn(),
     dispose: vi.fn(),
   };
   handle = { setPage: vi.fn(), setStory: vi.fn(), dispose: vi.fn() };
@@ -788,6 +789,13 @@ describe("app language panel", () => {
   });
 
   describe("quiet show (the tree in the home page's hero)", () => {
+    it("turns the tree to a tale's card when asked, on the tree only", () => {
+      start({ ambient: true });
+      apps[0].setAmbient(false);
+      apps[0].rest("liv");
+      expect(tree.rest).toHaveBeenCalledExactlyOnceWith("liv");
+    });
+
     it("starts the tree as the show when asked, and as the visitor's tree otherwise", () => {
       start({ ambient: true });
       expect(treeCtx.ambient).toBe(true);

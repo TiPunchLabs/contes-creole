@@ -5,7 +5,7 @@ import { treeSlots } from "@tree/slots";
 import { STILLS, TALL_QUERY, heroScene, liveTreeAllowed } from "./hero";
 import { LANG_KEY, getLang, onLang, resetLang, setLang } from "./lang";
 import { mountPage, siteFooter, siteNav } from "./layout";
-import { readRequest, treeHref, withoutRead } from "./links";
+import { readRequest, taleOf, treeHref, withoutRead } from "./links";
 import { homeView, sectionCards, taleShelf } from "./pages/home";
 import { applySearch, libraryView, matches } from "./pages/library";
 import { soonView } from "./pages/soon";
@@ -302,6 +302,22 @@ describe("hero: the tree scene, still then live", () => {
 });
 
 describe("links to the tree", () => {
+  it("tells the links the home's live tree answers in place: plain, or resting on a tale", () => {
+    expect(taleOf(new URL(treeHref(), "http://x").search)).toBeNull();
+    expect(taleOf(new URL(treeHref("mila"), "http://x").search)).toBe("mila");
+    // A link that opens a tale to read it is the tree page's own to answer.
+    expect(taleOf(new URL(treeHref("mila", "fr"), "http://x").search)).toBeUndefined();
+    expect(taleOf("?lite=1")).toBeUndefined();
+  });
+
+  it("gives every « Sé kont-la » tale of the home a link the live tree answers like the plain one", () => {
+    const home = dom(homeView({ lang: "fr" }));
+    const ways = [...home.querySelectorAll<HTMLAnchorElement>(".hero-shelf .shelf-tale")];
+    expect(ways.map((a) => taleOf(new URL(a.href, "http://x").search))).toEqual(
+      TALES.tales.map((tale) => tale.id),
+    );
+  });
+
   it("builds the plain, centred and reading links", () => {
     expect(treeHref()).toBe("/arbre/");
     expect(treeHref("mila")).toBe("/arbre/?conte=mila");

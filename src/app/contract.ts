@@ -181,6 +181,8 @@ export interface TreeHandle {
    * scrolls and reads as usual. Asked for again while on, the show starts over.
    */
   setAmbient?(on: boolean): void;
+  /** Turns the view to the card of a book, as a press on its shelf entry would. */
+  rest?(bookId: string): void;
   dispose(): void;
 }
 

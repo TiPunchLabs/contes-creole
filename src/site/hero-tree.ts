@@ -1,5 +1,6 @@
 import { bootTree } from "../boot";
 import { plainClick } from "./layout";
+import { taleOf } from "./links";
 import { TREE_ROUTE, sectionAt } from "./sections";
 import { createTreeBar } from "./tree-bar";
 
@@ -16,9 +17,11 @@ export interface LiveTree {
 /**
  * The real tree in the home page's hero. The scene starts as the quiet show in `slotOf()`, over
  * the still picture of that same show's first picture; once drawn, it starts the show over and
- * fades in, so the picture comes alive in place. A plain link to the tree page then grows
- * this same scene to full screen instead of loading that page: the address becomes the tree's,
- * the tree takes its usual input and gets its bar, and going back shrinks it into the hero again.
+ * fades in, so the picture comes alive in place. A plain link to the tree page, or to a tale's
+ * card in it (« Explorer l'arbre en 3D », a « Sé kont-la » tale: the one way, `expand`), then
+ * grows this same scene to full screen instead of loading that page: the address becomes the
+ * link's, the tree takes its usual input and gets its bar, turning to the tale the link names,
+ * and going back shrinks it into the hero again.
  * One canvas all along; it is released when the page is left.
  */
 export function startLiveTree(page: HTMLElement, slotOf: () => HTMLElement | null): LiveTree {
@@ -66,11 +69,19 @@ export function startLiveTree(page: HTMLElement, slotOf: () => HTMLElement | nul
   };
   const windowBox = (): DOMRect => new DOMRect(0, 0, window.innerWidth, window.innerHeight);
 
-  /** Grows the scene to full screen and hands it to the visitor. False when it cannot. */
-  const expand = (): boolean => {
-    if (!ready || gone || full) return full;
+  /**
+   * Grows the scene to full screen and hands it to the visitor, turned to the card of `taleId`
+   * when one is named. False when it cannot.
+   */
+  const expand = (taleId: string | null = null): boolean => {
+    if (!ready || gone) return false;
+    if (full) {
+      if (taleId) app.rest(taleId);
+      return true;
+    }
     finish();
     if (!app.setAmbient(false)) return false;
+    if (taleId) app.rest(taleId);
     full = true;
     const from = stage.getBoundingClientRect();
     scrollY = window.scrollY;
@@ -144,15 +155,16 @@ export function startLiveTree(page: HTMLElement, slotOf: () => HTMLElement | nul
     if (!ready || gone || full || event.defaultPrevented || !plainClick(event)) return;
     const link = event.target instanceof Element ? event.target.closest("a") : null;
     if (!link || link.target || link.origin !== location.origin) return;
-    if (link.pathname !== TREE_ROUTE || link.search || link.hash) return;
-    if (!expand()) return;
+    if (link.pathname !== TREE_ROUTE || link.hash) return;
+    const tale = taleOf(link.search);
+    if (tale === undefined || !expand(tale)) return;
     event.preventDefault();
-    history.pushState({ tree: true }, "", TREE_ROUTE);
+    history.pushState({ tree: true }, "", link.pathname + link.search);
   });
   window.addEventListener("popstate", () => {
     if (gone) return;
     if (!onTreeRoute()) shrink();
-    else if (!expand()) location.reload();
+    else if (!expand(taleOf(location.search) ?? null)) location.reload();
   });
   // Leaving the page releases the scene; a page the browser brings back from its cache has
   // nothing left to show there, so it loads again (at the tree's address: the tree page).

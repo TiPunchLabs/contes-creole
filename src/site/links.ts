@@ -31,3 +31,13 @@ export function withoutRead(search: string): string {
   const rest = query.toString();
   return rest ? `?${rest}` : "";
 }
+
+/**
+ * The tale a tree link rests on: its id, null for the plain link, undefined for a link that asks
+ * for more (to read a tale), which the tree page itself answers.
+ */
+export function taleOf(search: string): string | null | undefined {
+  const query = new URLSearchParams(search);
+  if ([...query.keys()].some((key) => key !== TALE_PARAM)) return undefined;
+  return query.get(TALE_PARAM);
+}
