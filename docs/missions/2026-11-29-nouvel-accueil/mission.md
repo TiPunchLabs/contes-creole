@@ -422,3 +422,15 @@ Owner (verbatim): « supprimer [capture] dans la vision 3D », capture
 `overlay.css:67-120,194-205`). R4.11: remove it on every size, with its CSS, its update code and its
 tests; the climb itself (wheel, keys, swipe, ring rotation) is unchanged. AC28: bar absent at
 390/1440, climb still works (keyboard + wheel), tests green.
+
+## Revision R5 — hero zone and mobile parity (owner, 2026-11-30)
+
+Owner (verbatim), with `evidence/owner-feedback/r5-hero-zone.png` (home hero frame with the live tree, « Explorer l'arbre en 3D » button at its lower right): « rendre la zone cliquable en plus du bouton » and « pourquoi dans l'affichage mobile on n'a pas la même anime et le même effet de transition ? À la place on a une photo fixe et zéro transition comparé à la version desktop ».
+
+Pilot reading: the mobile still comes from R1 AC1' (`src/site/hero.ts` `LIVE_QUERIES`: fine pointer, hover, no reduced motion, ≥ 1000 px), chosen by the pilot for Lighthouse mobile and battery, never an owner decision. R4 addendum already required R4.5/R4.6 at every width, touch included; the mobile open transition is missing.
+
+- R5.1 The whole hero frame (the scene area) opens the tree like the button: same handler, one accessible control (no nested interactive elements; the button stays the labelled control, the frame is a pointer/tap target with `cursor: pointer`; keyboard path unchanged). A drag/rotation gesture on the frame, if any, must not trigger opening (tap/click only).
+- R5.2 Mobile and touch get the same live hero scene and the same open/close transition as desktop. Gate only on `prefers-reduced-motion` (reduced motion keeps the still + a simple fade) and on WebGL unavailability; remove the pointer/hover/width conditions. Keep the 3D chunk after `load` + idle (first paint still the still image, cross-fade to live). Touch on the home hero must not capture page scroll.
+- R5.3 Budget: Lighthouse mobile on `/` ≥ 90 perf (supersedes AC1' « never on touch/mobile » and AC10' « mobile gets SVG »). If live-on-mobile cannot keep ≥ 90 or stutters on a GPU-backed mobile emulation, keep the still on mobile **but** run the same grow-to-full-screen transition from the still into `/arbre`, and say so in the report (fallback, not a silent choice).
+- AC29 Click/tap anywhere on the hero frame opens `/arbre` with the transition (390 and 1440); a drag does not; button and keyboard unchanged; a11y (axe/Lighthouse a11y) unchanged.
+- AC30 At 390 (touch emulation) and 1440: live hero scene (or documented R5.3 fallback) and continuous open/close transition, recordings or timed captures in `evidence/r5/`; GPU renderer recorded; Lighthouse mobile ≥ 90 JSON; reduced motion shown; no WebGL context leak after 3 round trips on mobile.
