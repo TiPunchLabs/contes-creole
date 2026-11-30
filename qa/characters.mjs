@@ -1,7 +1,8 @@
-// Makes the site's pictures of Konpè Lapen and Konpè Zanba (public/characters/) from their 3D
+// Makes the pictures of Konpè Lapen and Konpè Zanba (qa/characters/pictures/) from their 3D
 // models in the tree scene, through the QA viewer qa/characters/ (needs the `vite` dev server), on
 // the GPU, in a headed Chrome. Transparent background; AVIF and WebP at three widths.
-// It also writes src/site/character-pictures.ts (names and sizes).
+// It also writes qa/characters/site/character-pictures.ts (names and sizes).
+// No page shows them since R4: they are kept out of the published site (see qa/characters/README.md).
 // Usage: pnpm dev (in another shell), then
 //        [SITE=http://localhost:5173/] [QA_CHANNEL=chrome] [KEEP=dir] node qa/characters.mjs
 // Needs ImageMagick 7 (`magick`) with AVIF and WebP. Rerun after a change to the characters'
@@ -13,7 +14,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const SITE = (process.env.SITE ?? "http://localhost:5173/").replace(/\/?$/, "/");
-const OUT = new URL("../public/characters/", import.meta.url).pathname;
+const OUT = new URL("./characters/pictures/", import.meta.url).pathname;
 const GPU = ["--enable-gpu", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=gl-egl"];
 const env = {
   ...process.env,
@@ -29,7 +30,7 @@ const POSES = [
   { name: "zanba-cheer", who: "zanba", turn: 0.4, side: 0.3, react: 0.5 },
 ];
 
-const MANIFEST = new URL("../src/site/character-pictures.ts", import.meta.url).pathname;
+const MANIFEST = new URL("./characters/site/character-pictures.ts", import.meta.url).pathname;
 const sizes = {};
 mkdirSync(OUT, { recursive: true });
 const work = process.env.KEEP ?? mkdtempSync(join(tmpdir(), "characters-"));
@@ -70,7 +71,7 @@ try {
   }
   writeFileSync(
     MANIFEST,
-    `// Made by qa/characters.mjs: the pictures of public/characters/ and their size at the largest width.\nexport const WIDTHS = ${JSON.stringify(WIDTHS)} as const;\n\nexport const PICTURES = ${JSON.stringify(sizes, null, 2)} as const;\n`,
+    `// Made by qa/characters.mjs: the pictures of qa/characters/pictures/ and their size at the largest width.\nexport const WIDTHS = ${JSON.stringify(WIDTHS)} as const;\n\nexport const PICTURES = ${JSON.stringify(sizes, null, 2)} as const;\n`,
   );
   execFileSync("pnpm", ["exec", "prettier", "--write", MANIFEST]);
 } finally {

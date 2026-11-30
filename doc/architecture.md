@@ -137,9 +137,10 @@ WebGL context released) and reloads if the browser brings it back from its cache
   wait for their script before their first render (`blocking="render"`, the `first-render` plugin
   in `vite.config.ts`, which also preloads the display face), so the transition shows the page
   itself. Only opacity and `translate` move. Under `prefers-reduced-motion` none of it runs.
-- **Konpè Lapen and Konpè Zanba** (`src/site/characters.ts`, `public/characters/`): renders of
-  their 3D models, made by `qa/characters.mjs` through the dev-only viewer `qa/characters/`. The
-  R4 mockups show no character, so no page uses them now; the files stay until the owner decides.
+- **Konpè Lapen and Konpè Zanba**: renders of their 3D models were the pages' guides until R4.
+  The R4 mockups show no character, so no page uses them; the pictures, the site module that drew
+  them and their generator are kept outside the published site in `qa/characters/` (its README
+  says how to bring them back) until the owner decides.
 - **The framed scene: a still, then the scene** (`src/site/hero.ts`, `hero-tree.ts`): the home
   shows the tree scene in a rounded peach frame under the motto. It first paints with a still
   render of the real scene (`public/hero/tree-{wide,tall}-*.{avif,webp}`, made by

@@ -1,4 +1,4 @@
-// Made by qa/characters.mjs: the pictures of public/characters/ and their size at the largest width.
+// Made by qa/characters.mjs: the pictures of qa/characters/pictures/ and their size at the largest width.
 export const WIDTHS = [240, 480, 720] as const;
 
 export const PICTURES = {

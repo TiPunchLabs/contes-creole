@@ -11,7 +11,8 @@ const srcset = (name: CharacterPicture, format: "avif" | "webp"): string =>
 
 /**
  * One of the two characters as a guide on a page: the picture `name` (made by
- * `qa/characters.mjs` from the models of `src/tree/scene/critters/`), shown about `sizes` wide.
+ * `qa/characters.mjs` from the models of `src/tree/scene/critters/`; the pictures must be published
+ * at `/characters/` for these addresses to answer, see ../README.md), shown about `sizes` wide.
  * Decorative: the page's text does not depend on it. `eager` for the one at the top of a page.
  */
 export function character(name: CharacterPicture, sizes: string, eager = false): string {

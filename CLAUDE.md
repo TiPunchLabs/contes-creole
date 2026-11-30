@@ -35,8 +35,7 @@ src/
                                # motion.ts (text and blocks rising in; page changes are view transitions, site.css), drawings.ts
                                # (inline SVG line drawings), hero.ts (the still pictures of the scene, public/hero/, made by
                                # qa/hero-still.mjs), tree-bar.ts, site.css + home.css + pages.css,
-                               # characters.ts + character-pictures.ts + public/characters/ (renders of Konpè Lapen and Konpè Zanba,
-                               # made by qa/characters.mjs; on no page since R4, kept until the owner decides),
+                               # (the renders of Konpè Lapen and Konpè Zanba are on no page since R4: kept in qa/characters/)
                                # pages/ (home, library, lexicon, classes: "En classe", about, soon: a section still to come)
   app/                         # shell shared by every universe
     app.ts                     # state machine tree | dive | book | rise, transitions, global keys
