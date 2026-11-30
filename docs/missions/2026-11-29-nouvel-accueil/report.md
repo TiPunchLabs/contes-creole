@@ -2,14 +2,56 @@
 
 Mission: contes-creole/2026-11-29-nouvel-accueil
 Verdict: PARTIAL
-Version: d414055 (last code commit, R5 addendum 2; local only). R5 is ab421e0, its footer addendum b259f07. Review-4 passed bc2b9f8 with reservations; R4 was reviewed on bbd3bd4. Pushed so far: 5b52933 (code 7c74ead).
+Version: a9795de (last code commit, R5 addendum 3; local only). R5 is ab421e0, its addenda b259f07 (footer), d414055 (tree shelf, tales), a9795de (proverbs). Review-4 passed bc2b9f8 with reservations; R4 was reviewed on bbd3bd4. Pushed so far: 5b52933 (code 7c74ead).
 Branch: feat/nouvel-accueil (from origin/main cbae7f5); origin/feat/nouvel-accueil is at 5b52933; R1 to R4 and the review-3 corrections are ahead of it, not pushed
 PR: https://github.com/TiPunchLabs/contes-creole/pull/56 (draft, not merged; shows none of R1 to R4 yet)
 Preview: https://deploy-preview-56--contes-creoles.netlify.app (Netlify deploy preview of the pushed version, before R1)
-Reviews: review-1 CHANGES_REQUESTED on 815e59d (F1, F2 fixed); review-2 PASS_WITH_RESERVATIONS on 7c74ead; review-3 CHANGES_REQUESTED on bbd3bd4 (F3 major, F4 minor: both corrected on bc2b9f8); review-4 PASS_WITH_RESERVATIONS on bc2b9f8; R5 (ab421e0) and its two addenda (b259f07, d414055) not reviewed
+Reviews: review-1 CHANGES_REQUESTED on 815e59d (F1, F2 fixed); review-2 PASS_WITH_RESERVATIONS on 7c74ead; review-3 CHANGES_REQUESTED on bbd3bd4 (F3 major, F4 minor: both corrected on bc2b9f8); review-4 PASS_WITH_RESERVATIONS on bc2b9f8; R5 (ab421e0) and its three addenda (b259f07, d414055, a9795de) not reviewed
 Scope done: S1 to S5, owner revisions R1, R2, « R3 corrected », R4 with its three addenda, then the review-3 corrections and revision R5, local commits only. Next: the pilot's call on a further review, then the go to push to PR #56.
 
 Why PARTIAL: unchanged by the corrections. Every criterion that tooling can verify is verified on the local production build. Not verified: the Netlify 301 to `/en-classe/` (nothing of R2 to R4 is pushed), and what only the owner can judge: the likeness to the mockups (AC22, AC24), the motion (AC27), the new Kréyòl interface strings (AC12) and the assumptions listed under R4.
+
+## R5 addendum 3 (owner, 2026-11-30) — proverbs in the Lexique
+
+Verdict: PARTIAL
+Version: a9795de (code), local only. Commits: 8e9021b (pilot's file), a9795de (code), then this report with its evidence.
+
+Why PARTIAL: R5.12 and R5.13 are done and AC34 is verified locally. Left to the owner: the reading of the Kréyòl below (proverbs and the two new labels).
+
+What changed
+
+- R5.12 / R5.13 the existing « Proverbes » tab of `/lexique/` is filled (no second tab): three rows in the word list's design, Kréyòl first in the display face, a rule, then the literal translation and the moral, each under a small label. On a phone the three stack. Tabs and keyboard are as before (Tab to the tabs, arrows between them).
+- Content files: `content/lexique/mots.yaml` and `content/lexique/proverbes.yaml`, with `content/lexique/README.md` in French (how to add a word or a proverb, the rules). YAML, as preferred: it is the easier of the two to edit by hand (no quotes, no commas, comments allowed). The loader is the `yaml` package (2.9.1, no known advisory in `pnpm audit`), a development dependency used only while building: the files are turned into plain data by a small plugin in `vite.config.ts`, so the browser gets no parser and makes no fetch.
+- Validation (`src/site/lexicon-content.ts`): a list; each entry with exactly its fields, none missing or empty; no entry twice (case aside); unknown fields refused. It runs at build time and in the tests, and names the file and the entry.
+- The search field still searches the words: typing in it returns to « Mots », as before.
+
+Kréyòl, for the owner's reading
+
+- Proverbs, as shown (sentence case, no accent added by me): « Se an lanmen ka lave lot », « Kabrit aw ka fè bèf » (the owner's corrected spelling), « Lanmou a pa zaboka ».
+- French, verbatim apart from the two typos named in the mission: « c'est une main qui lave l'autre » / « Il faut savoir s'aider les uns les autres ! »; « ton cabri fait des bœufs » / « les choses avancent ! »; « l'amour n'est pas un avocat » / « le vrai amour ne meurt pas ». Capitals and punctuation are the owner's.
+- New interface strings: French « Traduction littérale », « Morale »; Kréyòl « Mo pou mo », « Sans a-y ». The two Kréyòl labels are mine, without a source above my own knowledge: recorded with the proverbs in `docs/kreyol/variants.md` § 3 (entries 19 and 20) for a speaker's validation. The tab's own label (« Proverbes » / « Pwovèb ») existed.
+
+AC34
+
+| Point                                                                | Status           | Evidence (under `evidence/r5/lexique/` unless said)                                                                                                                                                                                                                                                      |
+| -------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Proverbes tab at 390 and 1440 with the 3 proverbs, texts as required | VERIFIED locally | `proverbes-fr-{1440,390}.png`, `proverbes-panel-{fr,gcf}-{1440,390}.png`; unit test « lists the owner's three proverbs, letter for letter »; `site-qa.log` check « lexicon: Tab reaches the tabs… » compares the three proverbs and their six French lines exactly. No horizontal scroll at either width |
+| Tab reachable and switchable by keyboard                             | VERIFIED locally | same check: Tab reaches the tabs, the right arrow selects « Proverbes » with a visible focus; the left arrow returns to « Mots »                                                                                                                                                                         |
+| a11y unchanged                                                       | VERIFIED         | Lighthouse accessibility 100, performance 98 on `/lexique/` (`../lighthouse/lexique-mobile-proverbes.json`)                                                                                                                                                                                              |
+| Content files, README, validation test present                       | DONE             | `content/lexique/{mots.yaml,proverbes.yaml,README.md}`; tests « content files (content/lexique/*.yaml) » in `src/site/site.test.ts` (3 tests)                                                                                                                                                            |
+| Adding an entry to the YAML and rebuilding shows it                  | VERIFIED         | a word `dlo` / `eau` appended to `mots.yaml`, site rebuilt: `/lexique/` listed fèy, kont, pyébwa, dlo (`added-word-after-rebuild-1440.png`); the file was then restored. A duplicate appended the same way stopped the build with « content/lexique/mots.yaml, entry 4: « fèy » is there twice »         |
+
+Checks on a9795de: `format:check`, `lint`, `typecheck`, `test` (542 tests in 60 files), `build`: pass. `qa/site.mjs` 315/315 on that build, headless on the RTX 4060.
+
+Deviations and limits
+
+- During this work the machine ran out of memory (RAM full, swap 100 % used by other applications of the desktop, none started by me). `pnpm test` with its default workers then timed out on one to three slow tests unrelated to the change, different ones each time; with three workers (`vitest run --maxWorkers=3`) the 542 tests pass, and that is the run reported. The browser QA ran once memory had eased and passed.
+- `mission.md` did not pass the repository's formatting hook: I ran Prettier on it before committing it. Checked: the change is spacing only.
+- The motion QA was not rerun: the addendum adds no motion beyond the reveal the word rows already have.
+- The first word of « Mots » is put forward on a blue tile; the proverbs are not, their text being sentences.
+- Validation messages are in English, like the rest of the code; the README is in French.
+
+Delegations: none. One site QA run, one Lighthouse run and two capture runs, run directly; browsers and the preview server are stopped.
 
 ## R5 addendum 2 (owner, 2026-11-30) — tree shelf and direct tale opening
 
