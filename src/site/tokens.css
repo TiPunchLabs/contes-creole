@@ -1,0 +1,34 @@
+/*
+ * Palette and type of the site pages, after the owner's mockup (R4): cream paper, navy ink and
+ * outlines, a crimson accent, peach and light-blue panels, a heavy condensed display face. The
+ * tree page keeps its own tokens (src/shared/theme/tokens.css); only its site bar reads these.
+ */
+:root {
+  --encre: #23264a;
+  --encre-douce: #4a4e6e;
+  --encre-claire: #dadceb;
+  --creme: #f9f6ec;
+  --papier: #fbf3e3;
+  --carte: #fffdf7;
+  --rouge: #c00f38;
+  --rouge-fonce: #970c2c;
+  --peche: #fcd9b3;
+  --peche-forte: #f6c391;
+  --bleu: #d5e7f6;
+  /* The tree bar's hover ink. */
+  --flamboyant-fonce: #8e2a15;
+
+  /* One type scale, one outline, one card for every page. */
+  --t-hero: clamp(64px, 10.4vw, 168px);
+  --t-page: clamp(46px, 6.4vw, 104px);
+  --t-section: clamp(38px, 4.6vw, 72px);
+  --t-card: 28px;
+  --trait: 2px solid var(--encre);
+  --rayon-carte: 22px;
+  --rayon-bouton: 14px;
+  --ombre-dure: 4px 4px 0 var(--encre);
+  --ombre-carte: 0 2px 0 rgb(35 38 74 / 0.06), 0 18px 32px -22px rgb(35 38 74 / 0.45);
+
+  --font-titre: "Bricolage Grotesque Variable", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --font-texte: "Figtree", system-ui, sans-serif;
+}

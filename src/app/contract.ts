@@ -91,6 +91,8 @@ export interface BookCard {
   theme: string;
   /** Language of the card texts; Kréyòl when absent. */
   lang?: Lang;
+  /** One sentence that makes one want to read the tale, for the site's lists; optional. */
+  hook?: string;
 }
 
 export interface BookContext {
@@ -163,6 +165,8 @@ export interface TreeContext {
   books: BookManifest[];
   bubble: Bubble;
   onEnter(bookId: string): void;
+  /** Starts as the quiet show (see `TreeHandle.setAmbient`). */
+  ambient?: boolean;
 }
 
 export interface TreeHandle {
@@ -171,6 +175,14 @@ export interface TreeHandle {
   pause(): void;
   /** Restarts the loop; with a book id, the camera is back at that book's card. */
   resume(fromBookId?: string): void;
+  /**
+   * The quiet show, on or off: the camera holds its first picture, then turns slowly around the
+   * tree; the HUD is hidden and the tree takes no wheel, pointer or key, so the page around it
+   * scrolls and reads as usual. Asked for again while on, the show starts over.
+   */
+  setAmbient?(on: boolean): void;
+  /** Turns the view to the card of a book, as a press on its shelf entry would. */
+  rest?(bookId: string): void;
   dispose(): void;
 }
 

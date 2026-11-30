@@ -1,5 +1,4 @@
 import type { BookManifest } from "@app/contract";
-import { isInvitation } from "./invitation";
 
 /**
  * The storyteller's hint, shown in his bubble on hover: a click on him opens a tale at random
@@ -11,13 +10,11 @@ export const RANDOM_TALE_ACTION = "Cliquez ici pour accéder à un conte au hasa
 export const RANDOM_TALE_NONE = "Aucun conte n'est disponible pour le moment.";
 
 /**
- * The tales the storyteller may open: ready books with a universe to enter. The invitation
- * ("Histoire à inventer"), pending books and anything without a world never qualify.
+ * The tales the storyteller may open: ready books with a universe to enter. Pending books and
+ * anything without a world never qualify.
  */
 export function eligibleTales(books: readonly BookManifest[]): BookManifest[] {
-  return books.filter(
-    (book) => book.ready && !isInvitation(book) && Boolean(book.world ?? book.immersive),
-  );
+  return books.filter((book) => book.ready && Boolean(book.world ?? book.immersive));
 }
 
 /**

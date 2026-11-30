@@ -24,7 +24,20 @@ design/                        # reference only — never edited, excluded from 
   v13/                         # extracted sources: template.html, scene13.js, kont-data.js, konteur.png
 docs/superpowers/              # spec + plan for the universes-per-book architecture
 src/
-  main.ts                      # boot: wires the tree universe into the app shell
+  main.ts                      # boot of the tree page (/arbre/): bootTree (boot.ts: fonts, styles, shell + tree), the site bar
+  boot.ts                      # bootTree(root, { ambient }): shared by the tree page and the home's live hero (site/hero-tree.ts)
+  site/                        # site pages around the tree, after the owner's mockups (R4): cream paper, navy outlines, the heavy
+                               # display face Bricolage Grotesque (OFL, fonts.ts). No Three.js at first paint; hero-tree.ts brings the
+                               # real tree into the home's framed scene after load, as the tree's "quiet show", and grows it to full
+                               # screen in place (on touch screens the still grows and the tree starts then; the frame is a tap target; a tale chosen on
+                               # the home or in the library grows it from that tale's tile or cover and opens the book). sections.ts (one entry per section: menu, footer, build entries), tales.ts (tale list
+                               # from the registry), lexicon.ts (the lexicon's words), lang.ts (global Kréyòl/Français), strings.ts,
+                               # links.ts (/arbre/?conte=<id>&lire=<lang>), layout.ts (nav, footer, page template, closing band),
+                               # motion.ts (text and blocks rising in; page changes are view transitions, site.css), drawings.ts
+                               # (inline SVG line drawings), hero.ts (the still pictures of the scene, public/hero/, made by
+                               # qa/hero-still.mjs), tree-bar.ts, site.css + home.css + pages.css,
+                               # (the renders of Konpè Lapen and Konpè Zanba are on no page since R4: kept in qa/characters/)
+                               # pages/ (home, library, lexicon, classes: "En classe", about, soon: a section still to come)
   app/                         # shell shared by every universe
     app.ts                     # state machine tree | dive | book | rise, transitions, global keys
     contract.ts                # TreeUniverse, BookManifest, BookWorld, Story types + defineBook()
@@ -36,8 +49,7 @@ src/
     transition.ts, backdrop.ts, bubble.ts, fallback.ts, languages.ts, notice.ts
   shared/                      # optional toolbox: random.ts (createRng), math.ts, paging.ts (createPager), gesture.ts (isPhone, bindSwipe: smartphone swipes), cover.ts (imageCover), three/ helpers
                                # mila/ (Mila's procedural figure, arm IK and texture painters, shared by her two tales)
-  pages/contes-des-classes/    # script + styles of the static "Les contes des classes" page (no Three.js)
-  tree/                        # tree universe: index.ts (mountTree), invitation.ts (class invitation slot), random-tale.ts (Konteur),
+  tree/                        # tree universe: index.ts (mountTree), slots.ts (the published books, ?conte=<id>), random-tale.ts (Konteur),
                                # scene/, overlay/, assets/konteur.png
   books/
     ti-kannot/                 # book.ts, cover.ts (owner's poster cropped, assets/cover.webp), staging.ts, theme.css, story/{gcf,fr}.md, world/
@@ -47,7 +59,12 @@ src/
                                # story/{gcf,fr}.md (gcf = owner-corrected over time), assets/{glb,tex}, world/ (layout.json,
                                # pages.ts timelines, garden.ts, paint.ts, finish.ts)
     zanba/, konpe-lapen/       # manifest only (book.ts), ready: false — kept, not shown in the tree
-contes-des-classes/index.html  # that page's HTML (second Vite entry, served at /contes-des-classes/)
+index.html                     # home page; arbre/index.html = the 3D tree (old home, with its loader);
+contes/index.html              # the library's page; a section without its own index.html (lexique, en-classe, a-propos) is served and
+                               # built from src/site/section.html by the section-pages plugin (vite.config.ts); no client router
+content/lexique/               # the lexicon's words and proverbs, hand-edited YAML (mots.yaml, proverbes.yaml, README in French);
+                               # parsed and checked at build time (vite.config.ts yamlContent, src/site/lexicon-content.ts)
+public/hero/                   # still renders of the tree scene (AVIF, WebP); /contes-des-classes/ is a 301 to /en-classe/ (netlify.toml)
 art/mila-calebassier/          # sources of that tale: bpy and painter scripts, README (rebuild); masters and .blend git-ignored
 doc/                           # architecture.md, development.md
 ```

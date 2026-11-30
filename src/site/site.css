@@ -1,0 +1,658 @@
+@import "./controls.css";
+
+/*
+ * Site pages (home and sections), after the owner's mockup: striped cream paper, navy outlines,
+ * heavy display type, peach and blue panels. This file holds what every page shares; home.css and
+ * pages.css add their own. The tree page never loads these files.
+ */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 31px, rgb(35 38 74 / 0.035) 31px 32px),
+    var(--papier);
+  color: var(--encre);
+  font: 400 17px/1.5 var(--font-texte);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+/* The display face: heavy and condensed, set tight. */
+h1,
+h2,
+h3,
+.site-brand {
+  font-family: var(--font-titre);
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+
+.accent {
+  color: var(--rouge);
+}
+
+a {
+  color: var(--encre);
+}
+
+a:hover {
+  color: var(--rouge-fonce);
+}
+
+:focus-visible {
+  outline: 3px solid var(--encre);
+  outline-offset: 3px;
+}
+
+.wrap {
+  box-sizing: border-box;
+  width: 90%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.kicker {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rouge);
+}
+
+.icon-arrow {
+  flex: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.site-skip {
+  position: absolute;
+  left: 16px;
+  top: -80px;
+  z-index: 30;
+  padding: 12px 18px;
+  border-radius: var(--rayon-bouton);
+  background: var(--encre);
+  color: var(--creme);
+  font-weight: 600;
+}
+
+.site-skip:focus {
+  top: 12px;
+  color: var(--creme);
+}
+
+/* Buttons: links drawn as stickers, outlined, with a hard shadow. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  box-sizing: border-box;
+  padding: 0 24px;
+  border: var(--trait);
+  border-radius: var(--rayon-bouton);
+  background: var(--carte);
+  box-shadow: var(--ombre-dure);
+  color: var(--encre);
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.btn:hover {
+  color: var(--encre);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--encre);
+}
+
+.btn-small {
+  min-height: 48px;
+  padding: 0 20px;
+  font-size: 16px;
+}
+
+.btn-card {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 16px;
+}
+
+.btn-solid,
+.btn-solid:hover {
+  background: var(--encre);
+  color: var(--creme);
+  box-shadow: 4px 4px 0 var(--peche-forte);
+}
+
+.btn-link,
+.btn-link:hover {
+  gap: 8px;
+  padding: 0 10px;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--rouge);
+  transform: none;
+}
+
+.btn-link:hover {
+  color: var(--rouge-fonce);
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+
+  .btn:hover {
+    transform: none;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+/* Shared navigation: one rounded, outlined bar; the name, the menu between two rules, the switch. */
+.site-nav {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  box-sizing: border-box;
+  width: 90%;
+  max-width: 1280px;
+  margin: 20px auto 0;
+  padding: 8px 12px 8px 26px;
+  border: var(--trait);
+  border-radius: 20px;
+  background: var(--carte);
+}
+
+.site-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  min-height: 44px;
+  font-size: 28px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.site-brand:hover {
+  color: var(--encre);
+}
+
+.site-menu-toggle {
+  display: none;
+}
+
+.site-menu {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+.site-links {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 0 8px;
+  margin: 4px 0;
+  padding: 0 16px;
+  border-left: var(--trait);
+  border-right: var(--trait);
+}
+
+.site-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-links a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 7px;
+  text-decoration-color: var(--rouge);
+}
+
+/* The closing band of a page: peach, a display sentence, a rule, one button. */
+.band {
+  display: flex;
+  align-items: center;
+  gap: 28px 44px;
+  margin: 72px 0 96px;
+  padding: 40px 52px;
+  border-radius: 30px;
+  background: var(--peche);
+}
+
+.band h2 {
+  flex: 1;
+  font-size: var(--t-section);
+}
+
+.band-rule {
+  align-self: stretch;
+  border-left: var(--trait);
+}
+
+.band .btn {
+  flex: none;
+}
+
+/* Shared footer, in columns: a navy panel closing the paper. */
+.site-footer {
+  padding: 56px 0 48px;
+  background: var(--encre);
+  color: var(--creme);
+}
+
+.site-footer > .wrap {
+  display: grid;
+  grid-template-columns: minmax(240px, 2fr) 1fr 1.4fr;
+  gap: 32px 48px;
+}
+
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.site-footer .site-brand,
+.site-footer a {
+  color: var(--creme);
+}
+
+.site-footer .accent {
+  color: var(--peche);
+}
+
+.site-footer p {
+  color: var(--encre-claire);
+}
+
+.site-footer strong {
+  color: var(--creme);
+}
+
+/* The credit: the TiPunchLabs mark and name, one link, in the footer's own colours. */
+.footer-credit a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  text-underline-offset: 4px;
+}
+
+.footer-credit img {
+  flex: none;
+  width: 40px;
+  height: 32px;
+}
+
+.footer-credit a:hover strong {
+  color: var(--peche);
+}
+
+.site-footer h2 {
+  margin-bottom: 4px;
+  font: 700 14px/1.5 var(--font-texte);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--peche);
+}
+
+.footer-col ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-col a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-underline-offset: 4px;
+}
+
+.site-footer a:hover {
+  color: var(--peche);
+}
+
+.site-footer :focus-visible {
+  outline-color: var(--creme);
+}
+
+/*
+ * The stage of the tree's scene (hero-tree.ts), on the home page and the library: in the hero's
+ * frame, or grown to the window from the frame, a tale's tile or its cover.
+ */
+/* The live scene fades in over the still picture it matches. */
+.hero-stage:not(.is-full) {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+}
+
+.hero-stage.is-ready {
+  opacity: 1;
+}
+
+/* Grown to full screen: the tree page, in place. Same duration as GROW_MS in hero-tree.ts. */
+.hero-stage.is-full {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  right: auto;
+  bottom: auto;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * Where the tree starts only when asked for (hero-tree.ts, `eager: false`), the stage first holds
+ * the still picture itself: it grows like the live scene, waits under a turning mark while the
+ * tree is built, and the scene then fades in over it.
+ */
+.hero-stage {
+  outline: none;
+}
+
+.hero-stage.is-waking > * {
+  transition: opacity 0.6s ease;
+}
+
+.hero-stage.is-still > * {
+  opacity: 0;
+}
+
+.hero-stage.is-still.is-full:not(.is-moving)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  width: 40px;
+  height: 40px;
+  margin-left: -20px;
+  border: 4px solid rgb(255 255 255 / 0.55);
+  border-top-color: var(--trait);
+  border-radius: 50%;
+  animation: stage-wait 0.9s linear infinite;
+}
+
+@keyframes stage-wait {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Leaving the frame and joining it again, the stage keeps the frame's own window (`clip-path`). */
+.hero-stage.is-moving {
+  transition:
+    top 0.7s cubic-bezier(0.45, 0, 0.15, 1),
+    left 0.7s cubic-bezier(0.45, 0, 0.15, 1),
+    width 0.7s cubic-bezier(0.45, 0, 0.15, 1),
+    height 0.7s cubic-bezier(0.45, 0, 0.15, 1),
+    clip-path 0.7s cubic-bezier(0.45, 0, 0.15, 1);
+}
+
+/* The tree's own interface comes after the scene has grown, and goes before it shrinks. */
+.hero-stage .tree-overlay,
+.hero-stage .tree-bar {
+  transition: opacity 0.3s ease;
+}
+
+.hero-stage.is-veiled .tree-overlay,
+.hero-stage.is-veiled .tree-bar {
+  opacity: 0;
+}
+
+/*
+ * Motion, with the effects of depi.security and this site's own style. Text rises in on a page's
+ * first display (`data-enter`, motion.ts), one block after the other; each `[data-reveal]` block
+ * rises in as it enters the window; going from one page to another, the old one lifts away and the
+ * new one rises in while the navigation bar stays in place (cross-document view transition).
+ * Only opacity and `translate` move: no layout shifts. Under reduced motion none of it runs.
+ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    translate: 0 28px;
+  }
+}
+
+@keyframes page-leave {
+  to {
+    opacity: 0;
+    translate: 0 -14px;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .site-nav {
+    view-transition-name: site-nav;
+  }
+
+  ::view-transition-old(root) {
+    animation: 0.18s ease-in both page-leave;
+  }
+
+  ::view-transition-new(root) {
+    animation: 0.3s cubic-bezier(0.22, 0.68, 0.28, 1) 0.12s both page-enter;
+  }
+
+  [data-enter] :is(.hero h1, .page-head h1) {
+    animation: 0.5s cubic-bezier(0.25, 0, 0.2, 1) both rise;
+  }
+
+  [data-enter] :is(.hero h1, .page-head h1) .accent {
+    animation: 0.5s cubic-bezier(0.25, 0, 0.2, 1) 0.1s both rise;
+  }
+
+  [data-enter] :is(.hero-gloss, .page-side, .page-head .search) {
+    animation: 0.5s cubic-bezier(0.25, 0, 0.2, 1) 0.2s both rise;
+  }
+
+  /* The scene holds the page's largest picture: it rises without fading, so it paints at once. */
+  [data-enter] .hero-view {
+    animation: 0.65s cubic-bezier(0.22, 0.68, 0.28, 1) both slide-up;
+  }
+
+  html.has-motion [data-reveal] {
+    opacity: 0;
+    translate: 0 30px;
+    transition:
+      opacity 0.55s ease-out,
+      translate 0.65s cubic-bezier(0.22, 0.68, 0.28, 1),
+      transform 0.15s ease;
+  }
+
+  html.has-motion [data-reveal][data-revealed] {
+    opacity: 1;
+    translate: none;
+  }
+
+  /* Blocks of one group come one after the other. */
+  html.has-motion [data-reveal]:nth-child(2) {
+    transition-delay: 0.08s, 0.08s, 0s;
+  }
+
+  html.has-motion [data-reveal]:nth-child(3) {
+    transition-delay: 0.16s, 0.16s, 0s;
+  }
+
+  html.has-motion [data-reveal]:nth-child(n + 4) {
+    transition-delay: 0.24s, 0.24s, 0s;
+  }
+}
+
+/* Narrow windows: the band stacks. */
+@media (max-width: 900px) {
+  .band {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 32px;
+  }
+
+  .band-rule {
+    display: none;
+  }
+}
+
+/* Phone: one column (reference width 390 px); the menu folds under a button. */
+@media (max-width: 720px) {
+  body {
+    font-size: 16px;
+  }
+
+  .wrap {
+    width: auto;
+    margin: 0 20px;
+  }
+
+  .site-nav {
+    gap: 12px;
+    width: auto;
+    margin: 12px 12px 0;
+    padding: 6px 6px 6px 16px;
+  }
+
+  .site-brand {
+    font-size: 24px;
+  }
+
+  .site-menu-toggle {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: var(--trait);
+    border-radius: 14px;
+    background: var(--papier);
+    color: var(--encre);
+    cursor: pointer;
+  }
+
+  .site-menu {
+    display: none;
+    position: absolute;
+    top: 68px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 12px;
+    border: var(--trait);
+    border-radius: 20px;
+    background: var(--carte);
+    box-shadow: var(--ombre-dure);
+  }
+
+  .site-menu[data-open] {
+    display: flex;
+  }
+
+  .site-links {
+    flex-direction: column;
+    align-items: stretch;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .site-links a {
+    min-height: 52px;
+    font: 800 26px/1 var(--font-titre);
+    font-stretch: 75%;
+  }
+
+  .site-menu .site-lang {
+    margin: 8px 0 0;
+  }
+
+  .site-menu .site-lang button {
+    flex: 1 1 0;
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .band {
+    margin: 48px 0 64px;
+    padding: 28px 24px;
+    border-radius: 24px;
+  }
+
+  .site-footer {
+    padding: 48px 0 40px;
+  }
+
+  .site-footer > .wrap {
+    grid-template-columns: 1fr;
+  }
+}

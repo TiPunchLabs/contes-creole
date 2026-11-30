@@ -1,0 +1,4 @@
+qa/hero-still.mjs, 2026-11-29, local production build of the R2 working tree (code committed as 10bb841)
+renderer: ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)
+tree-wide: stage 1920 x 1080
+tree-tall: stage 1200 x 1200

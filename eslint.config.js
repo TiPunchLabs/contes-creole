@@ -61,10 +61,10 @@ export default tseslint.config(
     ["tree", "books"],
     "The app reaches books only through the registry glob.",
   ),
-  layer(["src/shared/**/*.ts"], ["app", "tree", "books"], "src/shared is a leaf toolbox."),
   layer(
-    ["src/pages/**/*.ts"],
-    ["app", "tree", "books"],
-    "A page stands alone: its own files and @shared only, no app shell or Three.js scene.",
+    ["src/site/**/*.ts"],
+    ["books"],
+    "The site pages reach books only through the registry (src/site/tales.ts).",
   ),
+  layer(["src/shared/**/*.ts"], ["app", "tree", "books"], "src/shared is a leaf toolbox."),
 );

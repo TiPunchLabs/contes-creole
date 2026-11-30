@@ -1,0 +1,339 @@
+{
+  "site": "http://localhost:4199/",
+  "checks": [
+    {
+      "name": "1440: on the first display the motto, its accent, the French line and the scene rise in, one after the other",
+      "pass": true,
+      "detail": "{\"enter\":true,\"h1\":[\"rise\"],\"accent\":[\"rise\"],\"gloss\":[\"rise\"],\"view\":[\"slide-up\"]}"
+    },
+    {
+      "name": "1440: blocks below the window wait, unseen",
+      "pass": true,
+      "detail": "6 of 6"
+    },
+    {
+      "name": "1440: every block has risen in once the page is scrolled through",
+      "pass": true,
+      "detail": "6 of 6"
+    },
+    {
+      "name": "1440: scrolling is the browser's own (the page reaches its foot)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440: drawn again for another language, the page shows everything at once",
+      "pass": true,
+      "detail": "{\"enter\":false,\"hidden\":0}"
+    },
+    {
+      "name": "1440: to /contes/ — a view transition over a page already drawn, the navigation bar as its own part",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":true,\"parts\":[\"::view-transition-group(root)\",\"::view-transition-group(site-nav)\",\"::view-transition-new(root)\",\"::view-transition-old(root)\",\"::view-transition-old(scene)\",\"::view-transition-new(site-nav)\",\"::view-transition-old(site-nav)\"]}"
+    },
+    {
+      "name": "1440: to /lexique/ — a view transition over a page already drawn, the navigation bar as its own part",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":true,\"parts\":[\"::view-transition-group(root)\",\"::view-transition-group(site-nav)\",\"::view-transition-new(root)\",\"::view-transition-old(root)\",\"::view-transition-new(site-nav)\",\"::view-transition-old(site-nav)\"]}"
+    },
+    {
+      "name": "1440: to /en-classe/ — a view transition over a page already drawn, the navigation bar as its own part",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":true,\"parts\":[\"::view-transition-group(root)\",\"::view-transition-group(site-nav)\",\"::view-transition-new(root)\",\"::view-transition-old(root)\",\"::view-transition-new(site-nav)\",\"::view-transition-old(site-nav)\"]}"
+    },
+    {
+      "name": "1440: back to the home — a view transition over a page already drawn",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":true,\"parts\":[\"::view-transition-group(root)\",\"::view-transition-group(site-nav)\",\"::view-transition-new(root)\",\"::view-transition-old(root)\",\"::view-transition-new(site-nav)\",\"::view-transition-old(site-nav)\",\"::view-transition-new(scene)\"]}"
+    },
+    {
+      "name": "1440: opening — the scene grows without a step back, from the frame's own window to the whole one",
+      "pass": true,
+      "detail": "1252 → 1440 px in 39 frames; first clip 39.8281px 0px 95.3438px round (frame 1280×597)"
+    },
+    {
+      "name": "1440: opening — no jump: the largest step between two frames stays small",
+      "pass": true,
+      "detail": "largest step 14 px"
+    },
+    {
+      "name": "1440: opening — the tree's interface is unseen while the scene grows, then fades in; the page behind stays the home until it is covered",
+      "pass": true,
+      "detail": "[[51,1252,0,0],[218,1286,0,0],[387,1395,0,0],[556,1431,0,0],[719,1440,0,0],[886,1440,0.346122,0.346122],[1052,1440,0.969751,0.969751],[1218,1440,1,1]]"
+    },
+    {
+      "name": "1440: closing — the interface fades out first, then the scene shrinks without a step back into the frame's window",
+      "pass": true,
+      "detail": "1440 → 1252 px; shrink starts at 296 ms"
+    },
+    {
+      "name": "1440: closing — it lands on the frame's own window: no snap at the end",
+      "pass": true,
+      "detail": "clip top 39.8281px for a frame window at 40px"
+    },
+    {
+      "name": "1440: no layout shift from the motion on any page (CLS below 0.02)",
+      "pass": true,
+      "detail": "{\"/\":0,\"/contes/\":0,\"/lexique/\":0,\"/en-classe/\":0,\"/a-propos/\":0}"
+    },
+    {
+      "name": "1440: no page error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024: on the first display the motto, its accent, the French line and the scene rise in, one after the other",
+      "pass": true,
+      "detail": "{\"enter\":true,\"h1\":[\"rise\"],\"accent\":[\"rise\"],\"gloss\":[\"rise\"],\"view\":[\"slide-up\"]}"
+    },
+    {
+      "name": "1024: blocks below the window wait, unseen",
+      "pass": true,
+      "detail": "6 of 6"
+    },
+    {
+      "name": "1024: every block has risen in once the page is scrolled through",
+      "pass": true,
+      "detail": "6 of 6"
+    },
+    {
+      "name": "1024: scrolling is the browser's own (the page reaches its foot)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1024: drawn again for another language, the page shows everything at once",
+      "pass": true,
+      "detail": "{\"enter\":false,\"hidden\":0}"
+    },
+    {
+      "name": "1024: to /contes/ — a view transition over a page already drawn, the navigation bar as its own part",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":true,\"parts\":[\"::view-transition-group(site-nav)\",\"::view-transition-group(root)\",\"::view-transition-new(root)\",\"::view-transition-old(root)\",\"::view-transition-old(scene)\",\"::view-transition-new(site-nav)\",\"::view-transition-old(site-nav)\"]}"
+    },
+    {
+      "name": "1024: to /lexique/ — a view transition over a page already drawn, the navigation bar as its own part",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":true,\"parts\":[\"::view-transition-group(site-nav)\",\"::view-transition-group(root)\",\"::view-transition-new(root)\",\"::view-transition-old(root)\",\"::view-transition-new(site-nav)\",\"::view-transition-old(site-nav)\"]}"
+    },
+    {
+      "name": "1024: to /en-classe/ — a view transition over a page already drawn, the navigation bar as its own part",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":true,\"parts\":[\"::view-transition-group(root)\",\"::view-transition-group(site-nav)\",\"::view-transition-new(root)\",\"::view-transition-old(root)\",\"::view-transition-new(site-nav)\",\"::view-transition-old(site-nav)\"]}"
+    },
+    {
+      "name": "1024: back to the home — a view transition over a page already drawn",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":true,\"parts\":[\"::view-transition-group(root)\",\"::view-transition-group(site-nav)\",\"::view-transition-new(root)\",\"::view-transition-old(root)\",\"::view-transition-new(site-nav)\",\"::view-transition-old(site-nav)\",\"::view-transition-new(scene)\"]}"
+    },
+    {
+      "name": "1024: opening — the scene grows without a step back, from the frame's own window to the whole one",
+      "pass": true,
+      "detail": "880 → 1024 px in 39 frames; first clip 28px 0px 67.0156px round (frame 908×428)"
+    },
+    {
+      "name": "1024: opening — no jump: the largest step between two frames stays small",
+      "pass": true,
+      "detail": "largest step 11 px"
+    },
+    {
+      "name": "1024: opening — the tree's interface is unseen while the scene grows, then fades in; the page behind stays the home until it is covered",
+      "pass": true,
+      "detail": "[[44,880,0,0],[216,907,0,0],[386,990,0,0],[549,1017,0,0],[716,1024,0,0],[880,1024,0.467564,0.467564],[1046,1024,0.98357,0.98357],[1213,1024,1,1]]"
+    },
+    {
+      "name": "1024: closing — the interface fades out first, then the scene shrinks without a step back into the frame's window",
+      "pass": true,
+      "detail": "1024 → 880 px; shrink starts at 277 ms"
+    },
+    {
+      "name": "1024: closing — it lands on the frame's own window: no snap at the end",
+      "pass": true,
+      "detail": "clip top 28px for a frame window at 28px"
+    },
+    {
+      "name": "1024: no layout shift from the motion on any page (CLS below 0.02)",
+      "pass": true,
+      "detail": "{\"/\":0,\"/contes/\":0,\"/lexique/\":0,\"/en-classe/\":0,\"/a-propos/\":0}"
+    },
+    {
+      "name": "1024: no page error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "768: on the first display the motto, its accent, the French line and the scene rise in, one after the other",
+      "pass": true,
+      "detail": "{\"enter\":true,\"h1\":[\"rise\"],\"accent\":[\"rise\"],\"gloss\":[\"rise\"],\"view\":[\"slide-up\"]}"
+    },
+    {
+      "name": "768: blocks below the window wait, unseen",
+      "pass": true,
+      "detail": "6 of 6"
+    },
+    {
+      "name": "768: every block has risen in once the page is scrolled through",
+      "pass": true,
+      "detail": "6 of 6"
+    },
+    {
+      "name": "768: scrolling is the browser's own (the page reaches its foot)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "768: drawn again for another language, the page shows everything at once",
+      "pass": true,
+      "detail": "{\"enter\":false,\"hidden\":0}"
+    },
+    {
+      "name": "768: to /contes/ — a view transition over a page already drawn, the navigation bar as its own part",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":true,\"parts\":[\"::view-transition-group(root)\",\"::view-transition-group(site-nav)\",\"::view-transition-new(root)\",\"::view-transition-old(root)\",\"::view-transition-old(scene)\",\"::view-transition-new(site-nav)\",\"::view-transition-old(site-nav)\"]}"
+    },
+    {
+      "name": "768: to /lexique/ — a view transition over a page already drawn, the navigation bar as its own part",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":true,\"parts\":[\"::view-transition-group(site-nav)\",\"::view-transition-group(root)\",\"::view-transition-new(root)\",\"::view-transition-old(root)\",\"::view-transition-new(site-nav)\",\"::view-transition-old(site-nav)\"]}"
+    },
+    {
+      "name": "768: to /en-classe/ — a view transition over a page already drawn, the navigation bar as its own part",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":true,\"parts\":[\"::view-transition-group(root)\",\"::view-transition-group(site-nav)\",\"::view-transition-new(root)\",\"::view-transition-old(root)\",\"::view-transition-new(site-nav)\",\"::view-transition-old(site-nav)\"]}"
+    },
+    {
+      "name": "768: back to the home — a view transition over a page already drawn",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":true,\"parts\":[\"::view-transition-group(root)\",\"::view-transition-group(site-nav)\",\"::view-transition-new(root)\",\"::view-transition-old(root)\",\"::view-transition-new(site-nav)\",\"::view-transition-old(site-nav)\",\"::view-transition-new(scene)\"]}"
+    },
+    {
+      "name": "768: opening — a change of page where the framed picture grows to the window (a part named « scene »)",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":false,\"parts\":[\"::view-transition-group(scene)\",\"::view-transition-group(root)\",\"::view-transition-new(scene)\",\"::view-transition-old(scene)\",\"::view-transition-old(site-nav)\"]}"
+    },
+    {
+      "name": "768: closing — the tree's picture shrinks back into the frame (a part named « scene »), over a home already drawn",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":true,\"parts\":[\"::view-transition-group(scene)\",\"::view-transition-group(root)\",\"::view-transition-new(root)\",\"::view-transition-old(root)\",\"::view-transition-new(scene)\",\"::view-transition-old(scene)\",\"::view-transition-new(site-nav)\"]}"
+    },
+    {
+      "name": "768: no layout shift from the motion on any page (CLS below 0.02)",
+      "pass": true,
+      "detail": "{\"/\":0,\"/contes/\":0,\"/lexique/\":0,\"/en-classe/\":0,\"/a-propos/\":0}"
+    },
+    {
+      "name": "768: no page error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390: on the first display the motto, its accent, the French line and the scene rise in, one after the other",
+      "pass": true,
+      "detail": "{\"enter\":true,\"h1\":[\"rise\"],\"accent\":[\"rise\"],\"gloss\":[\"rise\"],\"view\":[\"slide-up\"]}"
+    },
+    {
+      "name": "390: blocks below the window wait, unseen",
+      "pass": true,
+      "detail": "4 of 6"
+    },
+    {
+      "name": "390: every block has risen in once the page is scrolled through",
+      "pass": true,
+      "detail": "6 of 6"
+    },
+    {
+      "name": "390: scrolling is the browser's own (the page reaches its foot)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "390: drawn again for another language, the page shows everything at once",
+      "pass": true,
+      "detail": "{\"enter\":false,\"hidden\":0}"
+    },
+    {
+      "name": "390: to /contes/ — a view transition over a page already drawn, the navigation bar as its own part",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":true,\"parts\":[\"::view-transition-group(root)\",\"::view-transition-group(site-nav)\",\"::view-transition-new(root)\",\"::view-transition-old(root)\",\"::view-transition-old(scene)\",\"::view-transition-new(site-nav)\",\"::view-transition-old(site-nav)\"]}"
+    },
+    {
+      "name": "390: to /lexique/ — a view transition over a page already drawn, the navigation bar as its own part",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":true,\"parts\":[\"::view-transition-group(site-nav)\",\"::view-transition-group(root)\",\"::view-transition-new(root)\",\"::view-transition-old(root)\",\"::view-transition-new(site-nav)\",\"::view-transition-old(site-nav)\"]}"
+    },
+    {
+      "name": "390: to /en-classe/ — a view transition over a page already drawn, the navigation bar as its own part",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":true,\"parts\":[\"::view-transition-group(site-nav)\",\"::view-transition-group(root)\",\"::view-transition-new(root)\",\"::view-transition-old(root)\",\"::view-transition-new(site-nav)\",\"::view-transition-old(site-nav)\"]}"
+    },
+    {
+      "name": "390: back to the home — a view transition over a page already drawn",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":true,\"parts\":[\"::view-transition-group(root)\",\"::view-transition-group(site-nav)\",\"::view-transition-new(root)\",\"::view-transition-old(root)\",\"::view-transition-new(site-nav)\",\"::view-transition-old(site-nav)\",\"::view-transition-new(scene)\"]}"
+    },
+    {
+      "name": "390: opening — a change of page where the framed picture grows to the window (a part named « scene »)",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":false,\"parts\":[\"::view-transition-group(root)\",\"::view-transition-group(scene)\",\"::view-transition-new(scene)\",\"::view-transition-old(scene)\",\"::view-transition-old(site-nav)\"]}"
+    },
+    {
+      "name": "390: closing — the tree's picture shrinks back into the frame (a part named « scene »), over a home already drawn",
+      "pass": true,
+      "detail": "{\"transition\":true,\"filled\":true,\"parts\":[\"::view-transition-group(root)\",\"::view-transition-group(scene)\",\"::view-transition-new(root)\",\"::view-transition-old(root)\",\"::view-transition-new(scene)\",\"::view-transition-old(scene)\",\"::view-transition-new(site-nav)\"]}"
+    },
+    {
+      "name": "390: no layout shift from the motion on any page (CLS below 0.02)",
+      "pass": true,
+      "detail": "{\"/\":0,\"/contes/\":0,\"/lexique/\":0,\"/en-classe/\":0,\"/a-propos/\":0}"
+    },
+    {
+      "name": "390: no page error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1440, reduced motion: every block shown at once, no animation, no transition between pages",
+      "pass": true,
+      "detail": "{\"hidden\":0,\"running\":0} {\"transition\":false,\"filled\":true,\"parts\":[]}"
+    },
+    {
+      "name": "390, reduced motion: every block shown at once, no animation, no transition between pages",
+      "pass": true,
+      "detail": "{\"hidden\":0,\"running\":0} {\"transition\":false,\"filled\":true,\"parts\":[]}"
+    }
+  ],
+  "notes": {
+    "1440 live scene": true,
+    "1440 layout shift": {
+      "/": 0,
+      "/contes/": 0,
+      "/lexique/": 0,
+      "/en-classe/": 0,
+      "/a-propos/": 0
+    },
+    "1024 live scene": true,
+    "1024 layout shift": {
+      "/": 0,
+      "/contes/": 0,
+      "/lexique/": 0,
+      "/en-classe/": 0,
+      "/a-propos/": 0
+    },
+    "768 live scene": false,
+    "768 layout shift": {
+      "/": 0,
+      "/contes/": 0,
+      "/lexique/": 0,
+      "/en-classe/": 0,
+      "/a-propos/": 0
+    },
+    "390 live scene": false,
+    "390 layout shift": {
+      "/": 0,
+      "/contes/": 0,
+      "/lexique/": 0,
+      "/en-classe/": 0,
+      "/a-propos/": 0
+    }
+  }
+}

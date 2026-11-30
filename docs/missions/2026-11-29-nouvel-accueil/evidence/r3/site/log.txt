@@ -1,0 +1,167 @@
+PASS home: no Three.js script requested by the time of `load`
+PASS home: no model or texture requested by the time of `load`
+PASS home (desktop): the hero's picture is the wide still of the scene, loaded by `load` — {"src":"/hero/tree-wide-1920.avif","drawn":1602}
+PASS home (desktop): the 3D chunk comes afterwards
+PASS home (desktop): the 3D chunk is requested after `load` and after the largest paint — {"loadEnd":378.5,"lcp":400,"first3d":980.1000000238419}
+PASS home: its HTML names no Three.js chunk (no script, no preload)
+PASS home: no console error
+PASS home (phone): no Three.js, no model, no canvas — the still picture stays
+PASS home (phone): the square still — /hero/tree-tall-800.avif
+PASS home (phone): at most two font families loaded — Newsreader, Figtree
+PASS home (reduced motion): no Three.js, no model, no canvas — the still picture stays
+PASS home (reduced motion): the wide still — /hero/tree-wide-1920.avif
+PASS hero: GPU renderer (not SwiftShader) — ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)
+PASS hero: the live tree sits in the hero's frame, over the still, inert, without HUD or bar — {"path":"/","mark":true,"full":false,"inSlot":true,"fills":false,"inert":true,"pageInert":false,"bar":0,"hud":false,"locked":false,"title":"Pyébwa a Konesans — Kont Gwadloup","canvases":1}
+PASS hero: the scene moves on its own
+PASS hero: wheel and arrow keys over the scene scroll the page — 400 then 440
+PASS hero: out of sight, the scene is not drawn
+PASS hero: the scene survives a change of language
+PASS round trip 1: the hero scene fills the screen in place, at /arbre/, with HUD and bar — {"path":"/arbre/","mark":true,"full":true,"inSlot":false,"fills":true,"inert":false,"pageInert":true,"bar":1,"hud":true,"locked":true,"title":"L'arbre des contes — Pyébwa a Konesans","canvases":1}
+PASS full screen: the wheel turns the tree to its first tale — {"turn":0.25,"near":0,"count":3}
+PASS round trip 1: back at / with the scene in the hero again (browser back) — {"path":"/","mark":true,"full":false,"inSlot":true,"fills":false,"inert":true,"pageInert":false,"bar":0,"hud":false,"locked":false,"title":"Pyébwa a Konesans — Kont Gwadloup","canvases":1}
+PASS round trip 2: the hero scene fills the screen in place, at /arbre/, with HUD and bar — {"path":"/arbre/","mark":true,"full":true,"inSlot":false,"fills":true,"inert":false,"pageInert":true,"bar":1,"hud":true,"locked":true,"title":"L'arbre des contes — Pyébwa a Konesans","canvases":1}
+PASS round trip 2: back at / with the scene in the hero again (Accueil) — {"path":"/","mark":true,"full":false,"inSlot":true,"fills":false,"inert":true,"pageInert":false,"bar":0,"hud":false,"locked":false,"title":"Pyébwa a Konesans — Kont Gwadloup","canvases":1}
+PASS round trip 3: the hero scene fills the screen in place, at /arbre/, with HUD and bar — {"path":"/arbre/","mark":true,"full":true,"inSlot":false,"fills":true,"inert":false,"pageInert":true,"bar":1,"hud":true,"locked":true,"title":"L'arbre des contes — Pyébwa a Konesans","canvases":1}
+PASS round trip 3: back at / with the scene in the hero again (browser back) — {"path":"/","mark":true,"full":false,"inSlot":true,"fills":false,"inert":true,"pageInert":false,"bar":0,"hud":false,"locked":false,"title":"Pyébwa a Konesans — Kont Gwadloup","canvases":1}
+PASS after 3 round trips: one WebGL context, not lost, holding no more than after the first — [[{"lost":false,"tex":31,"buf":656}],[{"lost":false,"tex":31,"buf":656}],[{"lost":false,"tex":31,"buf":656}]]
+PASS tale button: the hero scene fills the screen in place, at /arbre/?conte=mila, on that tale — {"path":"/arbre/","mark":true,"full":true,"inSlot":false,"fills":true,"inert":false,"pageInert":true,"bar":1,"hud":true,"locked":true,"title":"L'arbre des contes — Pyébwa a Konesans","canvases":1} {"turn":0.5,"near":1,"count":3}
+PASS tale button: back at / with the scene in the hero again — {"path":"/","mark":true,"full":false,"inSlot":true,"fills":false,"inert":true,"pageInert":false,"bar":0,"hud":false,"locked":false,"title":"Pyébwa a Konesans — Kont Gwadloup","canvases":1}
+PASS footer tale link: the same growth, on that tale — {"turn":0.75,"near":2,"count":3}
+PASS read links of the home still name a page of their own — /arbre/?conte=ti-kannot&lire=gcf
+PASS tale links: one WebGL context, not lost, holding no more after two more trips to tales — [{"lost":false,"tex":32,"buf":806}] then [{"lost":false,"tex":32,"buf":806}]
+PASS forward grows the scene again
+PASS full screen: a tale opens from the shelf
+PASS back with a tale open: the home page, loaded afresh
+PASS reload at /arbre/ after growing: the tree page itself
+PASS leaving the home releases the scene — {"lost":true,"attached":false}
+PASS hero: no console error
+PASS route /arbre: direct access and reload — 200 /arbre/ h1="Pyébwa a Konesans"
+PASS route /arbre/: direct access and reload — 200 /arbre/ h1="Pyébwa a Konesans"
+PASS route /contes: direct access and reload — 200 /contes/ h1="Bibliothèque de contes"
+PASS route /contes/: direct access and reload — 200 /contes/ h1="Bibliothèque de contes"
+PASS route /lexique: direct access and reload — 200 /lexique/ h1="Lexique et proverbes"
+PASS route /lexique/: direct access and reload — 200 /lexique/ h1="Lexique et proverbes"
+PASS route /a-propos: direct access and reload — 200 /a-propos/ h1="À propos et contribuer"
+PASS route /a-propos/: direct access and reload — 200 /a-propos/ h1="À propos et contribuer"
+PASS back from the tree returns to the library
+PASS back from the library returns to the home
+PASS language: French by default
+PASS language: stored — gcf
+PASS language: <html lang=gcf>
+PASS language: home labels in Kréyòl
+PASS language: kept on /contes/
+PASS language: kept on /lexique/
+PASS language: kept on /a-propos/
+PASS language: kept on the tree page, bar in Kréyòl
+PASS language: changed from the tree page's bar
+PASS language: Back to the home after choosing Kréyòl on the library shows it in Kréyòl — restored from the back/forward cache: false
+PASS language: back in French on the home
+PASS home (desktop): no drawn decor at 0, 0.5, 2 and 5 s — 0,0,1,0,1,0,1,0
+PASS hero: the still and the live canvas have the same box — -80 0 1600 900 | -80 0 1600 900
+PASS home (phone): no drawn decor at 0, 0.5, 2 and 5 s — 0,0,1,0,1,0,1,0
+PASS home sections (desktop): Lapen, Zanba and Lapen guide the three sections, drawn; two landscape edges — {"guides":["lapen-hello","zanba-hello","lapen-cheer"],"edges":2,"cards":["22px","22px","22px"],"hero":0,"overflow":false}
+PASS home sections (desktop): one card shape, nothing added to the hero, no horizontal scroll — ["22px","22px","22px"]
+PASS home sections (desktop): no console error
+PASS home sections (phone): Lapen, Zanba and Lapen guide the three sections, drawn; two landscape edges — {"guides":["lapen-hello","zanba-hello","lapen-cheer"],"edges":2,"cards":["22px","22px","22px"],"hero":0,"overflow":false}
+PASS home sections (phone): one card shape, nothing added to the hero, no horizontal scroll — ["22px","22px","22px"]
+PASS home sections (phone): no console error
+PASS /contes/ (desktop): landscape, lapen-hello in the head, zanba-hello at the foot, drawn — [{"name":"lapen-hello","format":"avif","ok":true,"hidden":true},{"name":"zanba-hello","format":"avif","ok":true,"hidden":true}]
+PASS /contes/ (desktop): no picture of the tree (no /hero/ request, no image background), no overflow — linear-gradient(rgb(201, 189, 224), rgb(236, 198, 204) 58%,
+PASS /contes/ (desktop): the characters come as AVIF, no Three.js, no canvas — avif,avif
+PASS /contes/ (desktop): no console error
+PASS /contes/ (phone): landscape, lapen-hello in the head, zanba-hello at the foot, drawn — [{"name":"lapen-hello","format":"avif","ok":true,"hidden":true},{"name":"zanba-hello","format":"avif","ok":true,"hidden":true}]
+PASS /contes/ (phone): no picture of the tree (no /hero/ request, no image background), no overflow — linear-gradient(rgb(201, 189, 224), rgb(236, 198, 204) 58%,
+PASS /contes/ (phone): the characters come as AVIF, no Three.js, no canvas — avif,avif
+PASS /contes/ (phone): no console error
+PASS /lexique/ (desktop): landscape, zanba-cheer in the head, lapen-cheer at the foot, drawn — [{"name":"zanba-cheer","format":"avif","ok":true,"hidden":true},{"name":"lapen-cheer","format":"avif","ok":true,"hidden":true}]
+PASS /lexique/ (desktop): no picture of the tree (no /hero/ request, no image background), no overflow — linear-gradient(rgb(201, 189, 224), rgb(236, 198, 204) 58%,
+PASS /lexique/ (desktop): the characters come as AVIF, no Three.js, no canvas — avif,avif
+PASS /lexique/ (desktop): no console error
+PASS /lexique/ (phone): landscape, zanba-cheer in the head, lapen-cheer at the foot, drawn — [{"name":"zanba-cheer","format":"avif","ok":true,"hidden":true},{"name":"lapen-cheer","format":"avif","ok":true,"hidden":true}]
+PASS /lexique/ (phone): no picture of the tree (no /hero/ request, no image background), no overflow — linear-gradient(rgb(201, 189, 224), rgb(236, 198, 204) 58%,
+PASS /lexique/ (phone): the characters come as AVIF, no Three.js, no canvas — avif,avif
+PASS /lexique/ (phone): no console error
+PASS /a-propos/ (desktop): landscape, zanba-hello and lapen-hello in the head, zanba-cheer at the foot, drawn — [{"name":"zanba-hello","format":"avif","ok":true,"hidden":true},{"name":"lapen-hello","format":"avif","ok":true,"hidden":true},{"name":"zanba-cheer","format":"avif","ok":true,"hidden":true}]
+PASS /a-propos/ (desktop): no picture of the tree (no /hero/ request, no image background), no overflow — linear-gradient(rgb(201, 189, 224), rgb(236, 198, 204) 58%,
+PASS /a-propos/ (desktop): the characters come as AVIF, no Three.js, no canvas — avif,avif,avif
+PASS /a-propos/ (desktop): no console error
+PASS /a-propos/ (phone): landscape, zanba-hello and lapen-hello in the head, zanba-cheer at the foot, drawn — [{"name":"zanba-hello","format":"avif","ok":true,"hidden":true},{"name":"lapen-hello","format":"avif","ok":true,"hidden":true},{"name":"zanba-cheer","format":"avif","ok":true,"hidden":true}]
+PASS /a-propos/ (phone): no picture of the tree (no /hero/ request, no image background), no overflow — linear-gradient(rgb(201, 189, 224), rgb(236, 198, 204) 58%,
+PASS /a-propos/ (phone): the characters come as AVIF, no Three.js, no canvas — avif,avif,avif
+PASS /a-propos/ (phone): no console error
+PASS keyboard /: every control is reached by Tab, in order — 32/32
+PASS keyboard /: each focused control shows an outline
+PASS phone /: touch targets at least 44 px high
+PASS phone /: no horizontal scroll
+PASS keyboard /contes/: every control is reached by Tab, in order — 27/27
+PASS keyboard /contes/: each focused control shows an outline
+PASS phone /contes/: touch targets at least 44 px high
+PASS phone /contes/: no horizontal scroll
+PASS keyboard /lexique/: every control is reached by Tab, in order — 18/18
+PASS keyboard /lexique/: each focused control shows an outline
+PASS phone /lexique/: touch targets at least 44 px high
+PASS phone /lexique/: no horizontal scroll
+PASS keyboard /a-propos/: every control is reached by Tab, in order — 19/19
+PASS keyboard /a-propos/: each focused control shows an outline
+PASS phone /a-propos/: touch targets at least 44 px high
+PASS phone /a-propos/: no horizontal scroll
+PASS phone menu: 48 px round button
+PASS phone menu: closed, labelled 'Ouvrir le menu'
+PASS phone menu: open, labelled 'Fermer le menu', four sections and the language
+PASS phone menu: Escape closes it
+PASS library: search keeps the two Mila tales
+PASS library: says when nothing matches
+PASS library: Kréyòl reading language relabels and retargets the button
+PASS tree: GPU renderer (not SwiftShader) — ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)
+PASS tree: no intro block; heading read but not shown; three tales on the shelf, no invitation
+PASS tree: bar leads home and to the list
+PASS tree: the bar lets the scene take the pointer between its controls
+PASS tree: the wheel turns the tree with the pointer over the bar — {"turn":0.25,"near":0,"count":3}
+PASS tree: a shelf press brings the camera to the tale
+PASS tree: second press dives into the tale; the bar steps aside
+PASS tree: back on the tree, bar shown again
+PASS tree: no console error
+PASS tree: leaving stops the loop and releases WebGL — {"lost":true,"attached":false,"frames":0}
+PASS deep link: /arbre/?conte=<id> rests on that tale's card
+PASS reading link: 'Lire le conte' opens the tale in the chosen language
+PASS reading link: the request leaves the URL — http://localhost:4199/arbre/?conte=ti-kannot
+PASS old deep link ?conte=invitation: the tree opens on its opening view — {"turn":0,"near":-1,"count":3}
+PASS ring 390 (touch): opens on the opening view, three tales — {"turn":0,"near":-1,"count":3}
+PASS ring 390 (touch): touch swipes go round without end, one landmark each — 0,1,2,-1,0
+PASS ring 390 (touch): a swipe the other way comes back — -1,2
+PASS ring 390 (touch): the shelf brings the camera to its tale
+PASS ring 390 (touch): no console error
+PASS ring 768 (touch): opens on the opening view, three tales — {"turn":0,"near":-1,"count":3}
+PASS ring 768 (touch): touch swipes go round without end, one landmark each — 0,1,2,-1,0
+PASS ring 768 (touch): a swipe the other way comes back — -1,2
+PASS ring 768 (touch): the shelf brings the camera to its tale
+PASS ring 768 (touch): no console error
+PASS ring 1024: opens on the opening view, three tales — {"turn":0,"near":-1,"count":3}
+PASS ring 1024: the wheel goes round without end, one landmark per turn — 0,1,2,-1,0
+PASS ring 1024: the wheel the other way comes back — -1,2
+PASS ring 1024: a long wheel gesture is one landmark — -1
+PASS ring 1024: the arrow keys go round without end — 0,1,2,-1,0
+PASS ring 1024: the other arrow comes back — -1,2
+PASS ring 1024: a mouse drag turns the tree, one landmark each — -1,0
+PASS ring 1024: dragging the other way goes round without end — -1,2,1,0
+PASS ring 1024: the shelf brings the camera to its tale
+PASS ring 1024: the near card is a focusable, named entry point
+PASS ring 1024: no console error
+PASS ring 1440: opens on the opening view, three tales — {"turn":0,"near":-1,"count":3}
+PASS ring 1440: the wheel goes round without end, one landmark per turn — 0,1,2,-1,0
+PASS ring 1440: the wheel the other way comes back — -1,2
+PASS ring 1440: a long wheel gesture is one landmark — -1
+PASS ring 1440: the arrow keys go round without end — 0,1,2,-1,0
+PASS ring 1440: the other arrow comes back — -1,2
+PASS ring 1440: a mouse drag turns the tree, one landmark each — -1,0
+PASS ring 1440: dragging the other way goes round without end — -1,2,1,0
+PASS ring 1440: the shelf brings the camera to its tale
+PASS ring 1440: the near card is a focusable, named entry point
+PASS ring 1440: no console error
+PASS old /contes-des-classes/: 301 to the home's section — 301 /#contes-des-classes
+PASS old /contes-des-classes: 301 to the home's section — 301 /#contes-des-classes
+PASS old classes address: lands on the section, scrolled to it — {"url":"/#contes-des-classes","top":16,"h2":"Et si le prochain conte venait de votre classe ?"}
+PASS about page: its classes link leads to the home's section
+PASS classes section on a phone: no horizontal scroll
+PASS links: 43 internal links, none dead, none to an old address
+166/166 checks passed

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { BookManifest } from "@app/contract";
 import { createRng } from "@shared/random";
-import { INVITATION, treeSlots } from "./invitation";
+import { treeSlots } from "./slots";
 import { eligibleTales, pickRandomTale } from "./random-tale";
 
 /** A minimal book manifest for the tests. */
@@ -17,14 +17,10 @@ const pending = book("zanba", { ready: false });
 const noWorld = book("cover-only");
 
 describe("eligibleTales", () => {
-  it("keeps only ready books with a universe, never the invitation or pending books", () => {
+  it("keeps only ready books with a universe, never pending books", () => {
     const slots = treeSlots([ti, pending, mila, noWorld]);
-    expect(slots).toContain(INVITATION);
     expect(eligibleTales(slots).map((b) => b.id)).toEqual(["ti-kannot", "mila"]);
-  });
-
-  it("never takes a ready-flagged invitation for a tale", () => {
-    expect(eligibleTales([{ ...INVITATION, ready: true }, INVITATION])).toEqual([]);
+    expect(eligibleTales([pending, noWorld])).toEqual([]);
   });
 });
 

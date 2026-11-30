@@ -31,7 +31,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { cropped, required, under } from "./calebassier-subjects.mjs";
 
-const SITE = process.env.SITE ?? "http://localhost:4199/";
+const SITE = process.env.SITE ?? "http://localhost:4199/arbre/";
 const OUT = (
   process.env.OUT ?? new URL("./out/calebassier-run/", import.meta.url).pathname
 ).replace(/\/?$/, "/");

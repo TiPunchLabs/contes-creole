@@ -11,3 +11,14 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# The classes' page was first at /contes-des-classes/; it is now "En classe".
+[[redirects]]
+  from = "/contes-des-classes"
+  to = "/en-classe/"
+  status = 301
+
+[[redirects]]
+  from = "/contes-des-classes/*"
+  to = "/en-classe/"
+  status = 301

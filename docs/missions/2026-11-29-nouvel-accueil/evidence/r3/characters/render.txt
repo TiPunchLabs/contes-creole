@@ -1,0 +1,3 @@
+qa/characters.mjs, 2026-11-29, vite dev server, headed Chrome
+renderer: ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)
+source: createLapen / createZanba of src/tree/scene/critters, lights and tone mapping of the tree scene, transparent background

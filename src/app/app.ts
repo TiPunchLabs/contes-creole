@@ -40,6 +40,8 @@ export interface AppDeps {
   loadStories(bookId: string): Promise<Stories>;
   /** The book's language notes; null when it has none. */
   loadNotes(bookId: string): Promise<LanguageNotes | null>;
+  /** Starts the tree as the quiet show (see `TreeHandle.setAmbient`). */
+  ambient?: boolean;
 }
 
 type Mode = "tree" | "dive" | "book" | "rise";
@@ -85,7 +87,23 @@ interface OpenImmersive {
 }
 
 /** Shell: mounts the tree, runs tree ⇄ book transitions, owns reading UI, language panel and book-mode input. */
-export function startApp(root: HTMLElement, deps: AppDeps): { dispose(): void } {
+export function startApp(
+  root: HTMLElement,
+  deps: AppDeps,
+): {
+  /** Opens a book as a press on its card would, in `readingLang` when the book has it. */
+  open(bookId: string, readingLang?: ReadingLang): Promise<void>;
+  /**
+   * Turns the tree's quiet show on or off (`TreeHandle.setAmbient`). False, and nothing changes,
+   * while a book is open or opening.
+   */
+  setAmbient(on: boolean): boolean;
+  /** Turns the tree to the card of a book (`TreeHandle.rest`); only on the tree itself. */
+  rest(bookId: string): void;
+  /** Stops drawing the tree while it is out of sight, or draws it again; only on the tree itself. */
+  sleep(on: boolean): void;
+  dispose(): void;
+} {
   root.classList.add("app");
   const treeLayer = addLayer("app-tree");
   const bookLayer = addLayer("app-book");
@@ -110,6 +128,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): { dispose(): void } 
   const pager = createPager();
 
   let mode: Mode = "tree";
+  let ambient = deps.ambient ?? false;
+  let asleep = false;
+  root.toggleAttribute("data-ambient", ambient);
   let tree: TreeHandle | null = null;
   let book: OpenBook | null = null;
   let immersive: OpenImmersive | null = null;
@@ -127,6 +148,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): { dispose(): void } 
   /** Time the wheel last scrolled a long passage; the page turns only once it has rested. */
   let wheelScrolledAt = -Infinity;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Set by `dispose`, for good: nothing is mounted, resumed or shown again after it. */
+  let disposed = false;
   /** The book's bubble stays silent in "scène seule": its lines come from the hidden text. */
   const bookBubble: Bubble = {
     show: (text, anchor) => {
@@ -150,7 +173,9 @@ export function startApp(root: HTMLElement, deps: AppDeps): { dispose(): void } 
         books: deps.books,
         bubble,
         onEnter: (id) => void enter(id),
+        ambient,
       });
+      if (asleep) tree.pause();
     } catch (err) {
       console.warn(`WebGL unavailable, attempt ${attempt}`, err);
       treeLayer.replaceChildren();
@@ -215,6 +240,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): { dispose(): void } 
   /**
    * Ends an opening that was cancelled or failed: back on the tree at the book's card. A cancelled
    * one covers the screen first and shows no notice; a world still mounting is disposed when it ends.
+   * After `dispose` (which cancels an opening) only that late world is left to release.
    */
   async function abandon(
     bookId: string,
@@ -225,10 +251,15 @@ export function startApp(root: HTMLElement, deps: AppDeps): { dispose(): void } 
   ): Promise<void> {
     opening = null;
     const cancelled = cancel.signal.aborted;
+    if (disposed) {
+      discardLate(mounting);
+      return;
+    }
     if (cancelled) {
       discardLate(mounting);
       mode = "rise";
       await flash.to(1, TIMING.cancel);
+      if (disposed) return;
     } else console.error(`Book "${bookId}" failed to open`, err);
     closeBook();
     activeTree.resume(bookId);
@@ -281,12 +312,12 @@ export function startApp(root: HTMLElement, deps: AppDeps): { dispose(): void } 
     } catch (err) {
       await abandon(manifest.id, activeTree, cancel, mounting, err);
     }
-    await flash.to(0, TIMING.fade);
+    if (!disposed) await flash.to(0, TIMING.fade);
   }
 
   async function enter(bookId: string): Promise<void> {
     const manifest = deps.books.find((b) => b.id === bookId);
-    if (mode !== "tree" || !tree || !manifest?.ready) return;
+    if (disposed || mode !== "tree" || ambient || !tree || !manifest?.ready) return;
     returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (manifest.immersive) return enterImmersive(manifest, tree);
     if (!manifest.world) return;
@@ -330,7 +361,7 @@ export function startApp(root: HTMLElement, deps: AppDeps): { dispose(): void } 
     } catch (err) {
       await abandon(bookId, activeTree, cancel, mounting, err);
     }
-    await flash.to(0, TIMING.fade);
+    if (!disposed) await flash.to(0, TIMING.fade);
   }
 
   async function leave(): Promise<void> {
@@ -339,6 +370,8 @@ export function startApp(root: HTMLElement, deps: AppDeps): { dispose(): void } 
     mode = "rise";
     bubble.hide();
     await flash.to(1, TIMING.rise);
+    // Disposed while the screen was being covered: the book is already released.
+    if (disposed) return;
     closeBook();
     tree?.resume(bookId);
     mode = "tree";
@@ -475,7 +508,33 @@ export function startApp(root: HTMLElement, deps: AppDeps): { dispose(): void } 
   mountTree(1);
 
   return {
+    open(bookId, readingLang) {
+      if (mode === "tree" && readingLang) lang = readingLang;
+      return enter(bookId);
+    },
+    setAmbient(on) {
+      if (disposed || mode !== "tree") return false;
+      ambient = on;
+      root.toggleAttribute("data-ambient", on);
+      tree?.setAmbient?.(on);
+      return true;
+    },
+    rest(bookId) {
+      if (!disposed && mode === "tree") tree?.rest?.(bookId);
+    },
+    sleep(on) {
+      if (disposed || mode !== "tree" || on === asleep) return;
+      asleep = on;
+      if (on) tree?.pause();
+      else tree?.resume();
+    },
     dispose() {
+      if (disposed) return;
+      disposed = true;
+      // A book still opening is cancelled: its continuation mounts nothing, and a world whose
+      // mount ends later is disposed as it arrives (`abandon`).
+      opening?.abort();
+      opening = null;
       clearTimeout(retryTimer);
       root.removeEventListener("wheel", onWheel);
       root.removeEventListener("pointerdown", onPointerDown);
@@ -485,10 +544,16 @@ export function startApp(root: HTMLElement, deps: AppDeps): { dispose(): void } 
       unbindSwipe?.();
       book?.handle.dispose();
       immersive?.handle.dispose();
+      book = null;
+      immersive = null;
       tree?.dispose();
+      tree = null;
       bubble.dispose();
       panel.dispose();
       root.replaceChildren();
+      delete root.dataset.book;
+      delete root.dataset.immersive;
+      delete root.dataset.sceneOnly;
     },
   };
 }

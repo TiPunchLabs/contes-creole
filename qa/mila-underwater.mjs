@@ -40,7 +40,7 @@ import { homedir } from "node:os";
 import { join, relative } from "node:path";
 
 const expand = (p) => (p.startsWith("~/") ? join(homedir(), p.slice(2)) : p);
-const SITE = process.env.SITE ?? "http://localhost:4199/";
+const SITE = process.env.SITE ?? "http://localhost:4199/arbre/";
 const OUT = expand(
   process.env.OUT ?? new URL("./out/mila-underwater/", import.meta.url).pathname,
 ).replace(/\/?$/, "/");
@@ -552,8 +552,8 @@ async function longframes() {
   const variants = (process.env.LF_VARIANTS ?? "B1,B2,B3,B4").split(",");
   const runs = Number(process.env.LF_RUNS ?? 3);
   const sites = {
-    old: process.env.LF_SITE_OLD ?? "http://localhost:4198/",
-    new: process.env.LF_SITE_NEW ?? "http://localhost:4197/",
+    old: process.env.LF_SITE_OLD ?? "http://localhost:4198/arbre/",
+    new: process.env.LF_SITE_NEW ?? "http://localhost:4197/arbre/",
   };
   const slowMs = Number(process.env.LF_SLOW_MS ?? 0.4);
   const smallWin = (process.env.LF_WIN ?? "960x600").split("x").map(Number);

@@ -1,0 +1,94 @@
+PASS home: no Three.js script requested by the time of `load`
+PASS home: no model, texture or image requested by the time of `load`
+PASS home (desktop): the 3D chunk comes afterwards
+PASS home (desktop): the 3D chunk is requested after `load` and after the largest paint — {"loadEnd":220,"lcp":348,"first3d":822.3999999761581}
+PASS home: its HTML names no Three.js chunk (no script, no preload)
+PASS home: no console error
+PASS home (phone): no Three.js, no model, no canvas — the drawn tree stays
+PASS home (phone): at most two font families loaded — Newsreader, Figtree
+PASS home (reduced motion): no Three.js, no model, no canvas — the drawn tree stays
+PASS hero: GPU renderer (not SwiftShader) — ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)
+PASS hero: the live tree sits in the hero, inert, without HUD or bar; the drawn tree has faded — {"path":"/","mark":true,"full":false,"inSlot":true,"fills":false,"inert":true,"pageInert":false,"bar":0,"hud":false,"locked":false,"title":"Pyébwa a Konesans — Kont Gwadloup","canvases":1}
+PASS hero: the scene moves on its own
+PASS hero: wheel and arrow keys over the scene scroll the page — 400 then 440
+PASS hero: out of sight, the scene is not drawn
+PASS hero: the scene survives a change of language
+PASS round trip 1: the hero scene fills the screen in place, at /arbre/, with HUD and bar — {"path":"/arbre/","mark":true,"full":true,"inSlot":false,"fills":true,"inert":false,"pageInert":true,"bar":1,"hud":true,"locked":true,"title":"L'arbre des contes — Pyébwa a Konesans","canvases":1}
+PASS full screen: the wheel climbs the tree
+PASS round trip 1: back at / with the scene in the hero again (browser back) — {"path":"/","mark":true,"full":false,"inSlot":true,"fills":false,"inert":true,"pageInert":false,"bar":0,"hud":false,"locked":false,"title":"Pyébwa a Konesans — Kont Gwadloup","canvases":1}
+PASS round trip 2: the hero scene fills the screen in place, at /arbre/, with HUD and bar — {"path":"/arbre/","mark":true,"full":true,"inSlot":false,"fills":true,"inert":false,"pageInert":true,"bar":1,"hud":true,"locked":true,"title":"L'arbre des contes — Pyébwa a Konesans","canvases":1}
+PASS round trip 2: back at / with the scene in the hero again (Accueil) — {"path":"/","mark":true,"full":false,"inSlot":true,"fills":false,"inert":true,"pageInert":false,"bar":0,"hud":false,"locked":false,"title":"Pyébwa a Konesans — Kont Gwadloup","canvases":1}
+PASS round trip 3: the hero scene fills the screen in place, at /arbre/, with HUD and bar — {"path":"/arbre/","mark":true,"full":true,"inSlot":false,"fills":true,"inert":false,"pageInert":true,"bar":1,"hud":true,"locked":true,"title":"L'arbre des contes — Pyébwa a Konesans","canvases":1}
+PASS round trip 3: back at / with the scene in the hero again (browser back) — {"path":"/","mark":true,"full":false,"inSlot":true,"fills":false,"inert":true,"pageInert":false,"bar":0,"hud":false,"locked":false,"title":"Pyébwa a Konesans — Kont Gwadloup","canvases":1}
+PASS after 3 round trips: one WebGL context, not lost, holding no more than after the first — [[{"lost":false,"tex":33,"buf":819}],[{"lost":false,"tex":33,"buf":819}],[{"lost":false,"tex":33,"buf":819}]]
+PASS forward grows the scene again
+PASS full screen: a tale opens from the shelf
+PASS back with a tale open: the home page, loaded afresh
+PASS reload at /arbre/ after growing: the tree page itself
+PASS leaving the home releases the scene — {"lost":true,"attached":false}
+PASS hero: no console error
+PASS route /arbre: direct access and reload — 200 /arbre/ h1="Pyébwa a Konesans"
+PASS route /arbre/: direct access and reload — 200 /arbre/ h1="Pyébwa a Konesans"
+PASS route /contes: direct access and reload — 200 /contes/ h1="Bibliothèque de contes"
+PASS route /contes/: direct access and reload — 200 /contes/ h1="Bibliothèque de contes"
+PASS route /lexique: direct access and reload — 200 /lexique/ h1="Lexique et proverbes"
+PASS route /lexique/: direct access and reload — 200 /lexique/ h1="Lexique et proverbes"
+PASS route /a-propos: direct access and reload — 200 /a-propos/ h1="À propos et contribuer"
+PASS route /a-propos/: direct access and reload — 200 /a-propos/ h1="À propos et contribuer"
+PASS route /contes-des-classes: direct access and reload — 200 /contes-des-classes/ h1="Et si le prochain conte venait de votre classe ?"
+PASS route /contes-des-classes/: direct access and reload — 200 /contes-des-classes/ h1="Et si le prochain conte venait de votre classe ?"
+PASS back from the tree returns to the library
+PASS back from the library returns to the home
+PASS language: French by default
+PASS language: stored — gcf
+PASS language: <html lang=gcf>
+PASS language: home labels in Kréyòl
+PASS language: kept on /contes/
+PASS language: kept on /lexique/
+PASS language: kept on /a-propos/
+PASS language: kept on the tree page, bar in Kréyòl
+PASS language: changed from the tree page's bar
+PASS language: Back to the home after choosing Kréyòl on the library shows it in Kréyòl — restored from the back/forward cache: false
+PASS language: back in French on the home
+PASS depth effect: planes slide under the mouse — matrix(1, 0, 0, 1, -37.9, -8.9)
+PASS depth effect: off under prefers-reduced-motion
+PASS depth effect: off on a touch screen
+PASS keyboard /: every control is reached by Tab, in order — 30/30
+PASS keyboard /: each focused control shows an outline
+PASS phone /: touch targets at least 44 px high
+PASS phone /: no horizontal scroll
+PASS keyboard /contes/: every control is reached by Tab, in order — 28/28
+PASS keyboard /contes/: each focused control shows an outline
+PASS phone /contes/: touch targets at least 44 px high
+PASS phone /contes/: no horizontal scroll
+PASS keyboard /lexique/: every control is reached by Tab, in order — 19/19
+PASS keyboard /lexique/: each focused control shows an outline
+PASS phone /lexique/: touch targets at least 44 px high
+PASS phone /lexique/: no horizontal scroll
+PASS keyboard /a-propos/: every control is reached by Tab, in order — 20/20
+PASS keyboard /a-propos/: each focused control shows an outline
+PASS phone /a-propos/: touch targets at least 44 px high
+PASS phone /a-propos/: no horizontal scroll
+PASS phone menu: 48 px round button
+PASS phone menu: closed, labelled 'Ouvrir le menu'
+PASS phone menu: open, labelled 'Fermer le menu', four sections and the language
+PASS phone menu: Escape closes it
+PASS library: search keeps the two Mila tales
+PASS library: says when nothing matches
+PASS library: Kréyòl reading language relabels and retargets the button
+PASS tree: GPU renderer (not SwiftShader) — ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)
+PASS tree: title block, shelf and scene as before
+PASS tree: bar leads home and to the list
+PASS tree: the bar lets the scene take the pointer between its controls
+PASS tree: the wheel climbs with the pointer over the bar
+PASS tree: a shelf press brings the camera to the tale
+PASS tree: second press dives into the tale; the bar steps aside
+PASS tree: back on the tree, bar shown again
+PASS tree: no console error
+PASS tree: leaving stops the loop and releases WebGL — {"lost":true,"attached":false,"frames":0}
+PASS deep link: /arbre/?conte=<id> rests on that tale's card
+PASS reading link: 'Lire le conte' opens the tale in the chosen language
+PASS reading link: the request leaves the URL — http://localhost:4199/arbre/?conte=ti-kannot
+PASS tree on a phone: the title block starts under the bar — 80 vs 70
+PASS classes page: its way back opens the tree on the invitation
+93/93 checks passed

@@ -31,7 +31,7 @@ const OPEN_MS = TIMING.dive + TIMING.fade + 100;
 const CLOSE_MS = TIMING.rise + TIMING.fade + 100;
 
 let root: HTMLElement;
-let apps: { dispose(): void }[] = [];
+let apps: ReturnType<typeof startApp>[] = [];
 let tree: { [K in keyof TreeHandle]: ReturnType<typeof vi.fn> };
 let treeCtx: TreeContext;
 let handle: { [K in keyof BookHandle]: ReturnType<typeof vi.fn> };
@@ -70,7 +70,14 @@ beforeEach(() => {
   vi.useFakeTimers();
   document.body.innerHTML = '<div id="app"></div>';
   root = document.querySelector<HTMLElement>("#app") as HTMLElement;
-  tree = { dive: vi.fn(async () => undefined), pause: vi.fn(), resume: vi.fn(), dispose: vi.fn() };
+  tree = {
+    dive: vi.fn(async () => undefined),
+    pause: vi.fn(),
+    resume: vi.fn(),
+    setAmbient: vi.fn(),
+    rest: vi.fn(),
+    dispose: vi.fn(),
+  };
   handle = { setPage: vi.fn(), setStory: vi.fn(), dispose: vi.fn() };
   world = { mount: vi.fn(() => handle as unknown as BookHandle) };
   vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -186,6 +193,22 @@ describe("app", () => {
     expect($(".reading-title")?.textContent).toBe("Paj en");
   });
 
+  it("opens a book on request in the asked language, as a press on its card would", async () => {
+    start();
+    void apps[0].open("liv", "fr");
+    await vi.advanceTimersByTimeAsync(OPEN_MS);
+    expect(tree.dive).toHaveBeenCalledWith("liv");
+    expect(world.mount.mock.calls[0][1]).toMatchObject({ page: 0, story: { lang: "fr" } });
+    expect($(".reading-title")?.textContent).toBe("Page un");
+  });
+
+  it("ignores a request for a locked or unknown book", async () => {
+    start();
+    await apps[0].open("lock", "fr");
+    await apps[0].open("nope");
+    expect(tree.dive).not.toHaveBeenCalled();
+  });
+
   it("ignores locked books and repeated entries", async () => {
     start();
     treeCtx.onEnter("lock");
@@ -273,6 +296,104 @@ describe("app", () => {
     expect($(".app-notice")).toBeNull();
     expect(console.error).not.toHaveBeenCalled();
     expect(tree.resume).toHaveBeenCalledOnce();
+  });
+
+  describe("dispose is terminal", () => {
+    /** What must hold once the app is disposed and every pending step has run. */
+    const expectGone = (): void => {
+      expect(tree.dispose).toHaveBeenCalledOnce();
+      expect(tree.resume).not.toHaveBeenCalled();
+      expect(root.childElementCount).toBe(0);
+      expect(root.dataset.book).toBeUndefined();
+      expect(console.error).not.toHaveBeenCalled();
+    };
+
+    it("cancels an opening disposed during the dive: nothing is mounted afterwards", async () => {
+      start();
+      treeCtx.onEnter("liv");
+      await vi.advanceTimersByTimeAsync(100);
+      apps[0].dispose();
+      await vi.advanceTimersByTimeAsync(OPEN_MS + TIMING.cancel);
+      expect(world.mount).not.toHaveBeenCalled();
+      expect(tree.pause).not.toHaveBeenCalled();
+      expectGone();
+    });
+
+    it("cancels an opening disposed while its data loads: the late data mounts nothing", async () => {
+      let deliver: (stories: Stories) => void = () => undefined;
+      const loadStories = vi.fn(() => new Promise<Stories>((resolve) => void (deliver = resolve)));
+      start({ loadStories });
+      treeCtx.onEnter("liv");
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      expect(world.mount).not.toHaveBeenCalled();
+      apps[0].dispose();
+      deliver(STORIES);
+      await vi.advanceTimersByTimeAsync(OPEN_MS + TIMING.cancel);
+      expect(world.mount).not.toHaveBeenCalled();
+      expectGone();
+    });
+
+    it("disposes a world whose mount ends after the app was disposed", async () => {
+      let finish: (h: BookHandle) => void = () => undefined;
+      world.mount.mockImplementationOnce(
+        () => new Promise<BookHandle>((resolve) => void (finish = resolve)),
+      );
+      start();
+      treeCtx.onEnter("liv");
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      expect(world.mount).toHaveBeenCalledOnce();
+      apps[0].dispose();
+      expect(handle.dispose).not.toHaveBeenCalled();
+      finish(handle as unknown as BookHandle);
+      await vi.advanceTimersByTimeAsync(OPEN_MS + TIMING.cancel);
+      expect(handle.dispose).toHaveBeenCalledOnce();
+      expect(handle.setPage).not.toHaveBeenCalled();
+      expectGone();
+    });
+
+    it("stays quiet when a mount pending at dispose fails later", async () => {
+      let fail: (err: Error) => void = () => undefined;
+      world.mount.mockImplementationOnce(
+        () => new Promise<BookHandle>((_resolve, reject) => void (fail = reject)),
+      );
+      start();
+      treeCtx.onEnter("liv");
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      apps[0].dispose();
+      fail(new Error("late 404"));
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      expect($(".app-notice")).toBeNull();
+      expectGone();
+    });
+
+    it("releases an open book once, even disposed while it is being left", async () => {
+      start();
+      treeCtx.onEnter("liv");
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      key("Escape");
+      await vi.advanceTimersByTimeAsync(TIMING.rise / 2);
+      apps[0].dispose();
+      await vi.advanceTimersByTimeAsync(CLOSE_MS);
+      expect(handle.dispose).toHaveBeenCalledOnce();
+      expectGone();
+    });
+
+    it("answers nothing afterwards, and may be disposed again", async () => {
+      start();
+      const app = apps[0];
+      app.dispose();
+      app.dispose();
+      expect(tree.dispose).toHaveBeenCalledOnce();
+      await app.open("liv");
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      expect(tree.dive).not.toHaveBeenCalled();
+      expect(world.mount).not.toHaveBeenCalled();
+      expect(app.setAmbient(true)).toBe(false);
+      app.rest("liv");
+      app.sleep(true);
+      expect(tree.rest).not.toHaveBeenCalled();
+      expect(tree.pause).not.toHaveBeenCalled();
+    });
   });
 
   it("scrolls a long passage with the wheel or a swipe before turning the page", async () => {
@@ -723,6 +844,32 @@ describe("app language panel", () => {
       expect($(".app-notice")).toBeNull();
     });
 
+    it("mounts nothing when disposed during its dive, and disposes a world mounted after dispose", async () => {
+      startBoth();
+      treeCtx.onEnter("mila");
+      await vi.advanceTimersByTimeAsync(100);
+      apps[0].dispose();
+      await vi.advanceTimersByTimeAsync(OPEN_MS + TIMING.cancel);
+      expect(ownWorld.mount).not.toHaveBeenCalled();
+      expect(tree.resume).not.toHaveBeenCalled();
+
+      let finish: (h: ImmersiveHandle) => void = () => undefined;
+      ownWorld.mount.mockImplementationOnce(
+        () => new Promise<ImmersiveHandle>((resolve) => void (finish = resolve)),
+      );
+      startBoth();
+      treeCtx.onEnter("mila");
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      expect(ownWorld.mount).toHaveBeenCalledOnce();
+      apps[1].dispose();
+      finish(own as unknown as ImmersiveHandle);
+      await vi.advanceTimersByTimeAsync(OPEN_MS + TIMING.cancel);
+      expect(own.dispose).toHaveBeenCalledOnce();
+      expect(tree.resume).not.toHaveBeenCalled();
+      expect(root.hasAttribute("data-immersive")).toBe(false);
+      expect(root.childElementCount).toBe(0);
+    });
+
     it("leaves page keys and wheel to the world", async () => {
       startBoth();
       treeCtx.onEnter("mila");
@@ -762,6 +909,54 @@ describe("app language panel", () => {
       treeCtx.onEnter("liv");
       await vi.advanceTimersByTimeAsync(OPEN_MS);
       expect(world.mount).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("quiet show (the tree in the home page's hero)", () => {
+    it("turns the tree to a tale's card when asked, on the tree only", () => {
+      start({ ambient: true });
+      apps[0].setAmbient(false);
+      apps[0].rest("liv");
+      expect(tree.rest).toHaveBeenCalledExactlyOnceWith("liv");
+    });
+
+    it("starts the tree as the show when asked, and as the visitor's tree otherwise", () => {
+      start({ ambient: true });
+      expect(treeCtx.ambient).toBe(true);
+      expect(root.hasAttribute("data-ambient")).toBe(true);
+      start();
+      expect(treeCtx.ambient).toBe(false);
+    });
+
+    it("opens no book during the show, then hands the tree to the visitor", async () => {
+      start({ ambient: true });
+      treeCtx.onEnter("liv");
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      expect(tree.dive).not.toHaveBeenCalled();
+      expect(apps[0].setAmbient(false)).toBe(true);
+      expect(tree.setAmbient).toHaveBeenCalledWith(false);
+      expect(root.hasAttribute("data-ambient")).toBe(false);
+      treeCtx.onEnter("liv");
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      expect(world.mount).toHaveBeenCalledOnce();
+    });
+
+    it("refuses to go back to the show while a book is open", async () => {
+      start();
+      treeCtx.onEnter("liv");
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      expect(apps[0].setAmbient(true)).toBe(false);
+      expect(tree.setAmbient).not.toHaveBeenCalled();
+      expect(root.hasAttribute("data-ambient")).toBe(false);
+    });
+
+    it("stops drawing the tree out of sight and draws it again, once each", () => {
+      start({ ambient: true });
+      apps[0].sleep(true);
+      apps[0].sleep(true);
+      expect(tree.pause).toHaveBeenCalledOnce();
+      apps[0].sleep(false);
+      expect(tree.resume).toHaveBeenCalledOnce();
     });
   });
 });

@@ -61,13 +61,16 @@ export interface OpeningShot {
   lookLift: number;
   /**
    * The picture slid sideways by the lens, in half-widths of the screen; negative puts the tree
-   * left of the centre. The camera itself keeps looking at the trunk axis.
+   * left of the centre. The camera itself keeps looking at the trunk axis. The visitor's view and
+   * the quiet show keep the tree in the middle (0).
    */
   shift: number;
 }
 
-/** Same limit as the intro band's media query in overlay.css. */
+/** Aspect under which the camera stops moving towards the Konteur's side: narrow screens. */
 export const BAND_ASPECT = 1.2;
+/** Height of the site bar over the scene, with its margin, in CSS px. */
+const BAR_HEIGHT = 88;
 /** Climb value from which the camera is back on the spiral (the first card hangs at 0.2). */
 export const OPENING_END = 0.14;
 
@@ -97,12 +100,10 @@ export function shortness(aspect: number, height: number): number {
 
 /**
  * Share of the screen's height kept clear above the crown and below the Konteur's feet. Above:
- * the intro band (about 270 px) up to `BAND_ASPECT`, then less and less as the column layout
- * widens, so the two layouts agree where they meet. Below: the shelf, its margin and a gap.
+ * the site bar, on every screen. Below: the shelf, its margin and a gap.
  */
-export function clearances(aspect: number, height: number): { top: number; bottom: number } {
-  const band = Math.min(0.42, 270 / height);
-  const top = lerp(band, 0.05, clamp((aspect - BAND_ASPECT) / 0.25, 0, 1));
+export function clearances(_aspect: number, height: number): { top: number; bottom: number } {
+  const top = clamp(BAR_HEIGHT / height, 0.05, 0.24);
   const bottom = Math.min(0.4, (66 + clamp(height * 0.03, 12, 26) + 18) / height);
   return { top, bottom };
 }
@@ -167,12 +168,11 @@ function screenY(
 let solved: { aspect: number; height: number; shot: OpeningShot } | null = null;
 
 /**
- * The opening composition for a screen (aspect, height in CSS px). The sideways placement is keyed
- * on the aspect: centred under the band, left of the column; it is a shift of the lens, so the
- * camera looks at the trunk axis from the first frame on. Distance and tilt are solved: the
- * camera backs off until the whole crown fits under what the intro needs, with the Konteur's feet
- * resting just above the shelf. Everything is continuous in width and height, so resizing a
- * window never makes the camera jump, across the change of layout included.
+ * The opening composition for a screen (aspect, height in CSS px): the tree in the middle, the
+ * camera a little towards the Konteur's side on wide screens, looking at the trunk axis from the
+ * first frame on. Distance and tilt are solved: the camera backs off (never closer than the
+ * climb's own path) until the whole crown fits under the site bar, with the Konteur's feet resting just above the shelf. Everything is
+ * continuous in width and height, so resizing a window never makes the camera jump.
  */
 export function openingShot(aspect: number, height = 900): OpeningShot {
   if (solved && solved.aspect === aspect && solved.height === height) return solved.shot;
@@ -186,16 +186,6 @@ export function openingShot(aspect: number, height = 900): OpeningShot {
       [1.6, 1.5],
     ]),
     1.5,
-    short,
-  );
-  const pan = lerp(
-    keyed(aspect, [
-      [1, 0],
-      [BAND_ASPECT, -1.8],
-      [1.3, -2.4],
-      [1.6, -2.8],
-    ]),
-    -3.2,
     short,
   );
   const { top, bottom } = clearances(aspect, height);
@@ -221,16 +211,14 @@ export function openingShot(aspect: number, height = 900): OpeningShot {
     const look: [number, number, number] = [0, 3.5 + tilt(back), 0];
     return CROWN.every((p) => screenY(p, cam, look, tanHalf) >= top);
   };
-  let near = -4;
+  let near = 0;
   let far = 60;
   for (let i = 0; i < 26; i++) {
     const mid = (near + far) / 2;
     if (fits(mid)) far = mid;
     else near = mid;
   }
-  // `pan` metres beside the trunk, seen from the camera's distance, as a share of the half-width.
-  const shift = pan / ((20 + far) * tanHalf * aspect);
-  const shot: OpeningShot = { back: far, lift, truck, lookLift: tilt(far), shift };
+  const shot: OpeningShot = { back: far, lift, truck, lookLift: tilt(far), shift: 0 };
   solved = { aspect, height, shot };
   return shot;
 }
@@ -392,6 +380,30 @@ export function treeCam(t: number, aspect: number, out: Spot, look: Spot, height
   const a = stagedCam(t, aspect, out, look, height);
   look.y = out.y + Math.tan(climbPitch(t, aspect, height)) * Math.hypot(out.x, out.z);
   return a;
+}
+
+/** Screen height the quiet show is composed for, so its framing depends on the aspect alone. */
+const SHOW_HEIGHT = 900;
+
+/** How much further than the opening view the quiet show stands: back on a wide stage. */
+const showBack = (aspect: number): number =>
+  keyed(aspect, [
+    [1, 1],
+    [1.6, 1.25],
+  ]);
+
+/**
+ * The camera of the quiet show before it starts to turn: the opening view composed for a nominal
+ * screen, so a stage of a given aspect always shows the same picture, whatever its size (the home
+ * page's still images are that picture). The tree stands in the middle of the picture, as in the
+ * frame the home page shows it in; on a wide stage the camera stands further back. Same outputs
+ * as `treeCam`; returns the lens shift.
+ */
+export function showCam(aspect: number, out: Spot, look: Spot): number {
+  treeCam(0, aspect, out, look, SHOW_HEIGHT);
+  const back = showBack(aspect);
+  out.set(out.x * back, out.y, out.z * back);
+  return 0;
 }
 
 /** What the ring shows at a position: the lens shift, and the climb value the cards and HUD read. */

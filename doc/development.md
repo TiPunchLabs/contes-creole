@@ -18,7 +18,7 @@ pre-commit install
 ## Running locally
 
 ```bash
-pnpm dev        # http://localhost:5173, HMR
+pnpm dev        # http://localhost:5173 (home), /arbre/ (the 3D tree), /contes/ …, HMR
 pnpm build      # tsc -b && vite build → dist/
 pnpm preview    # serve dist/
 ```
@@ -52,6 +52,19 @@ Visual and accessibility checks of the redesign run by hand on a local GPU, neve
 
 - Conventional Commits, GitHub Flow (`feat/…`, `fix/…` branches + PR to `main`).
 - Tale text is authored content: keep it byte-identical when moving it around.
+
+## Adding a section
+
+Add one entry to `SECTIONS` in `src/site/sections.ts` (route, icon, texts in French and Kréyòl):
+that is all. The menu, the home cards and the footer list it, and the section gets a working page
+at its route in `pnpm dev`, `pnpm preview` and the production build: the `section-pages` plugin in
+`vite.config.ts` serves and emits the shared page `src/site/section.html` (the « bientôt » page on
+the section template, titled from the entry) for every section that has no `<route>/index.html` of
+its own. `src/site/build.test.mjs` builds the site with a demo entry to guard it.
+
+When the section gets real content, give it its own `<route>/index.html` and entry script (as
+`contes/index.html` and `src/site/pages/library.entry.ts`); the plugin then builds that file
+instead. Kréyòl texts follow `docs/kreyol/AGENT_RULES.md`.
 
 ## Language notes
 

@@ -2,8 +2,12 @@
   display: none !important;
 }
 
-html,
-body {
+/*
+ * The tree takes the whole window: on its own page, and on the home page once its hero scene has
+ * grown to full screen. The home page loads this file too, so nothing here is unscoped.
+ */
+html.tree-page,
+html.tree-page body {
   margin: 0;
   padding: 0;
   height: 100%;
@@ -44,7 +48,10 @@ body {
   background-size: 256px 256px;
 }
 
-/* An immersive book paints its own vignette and grain: the shell's would double them. */
+/* An immersive book paints its own vignette and grain: the shell's would double them. The quiet
+   show blends into the page around it: no frame of its own. */
+.app[data-ambient] .app-vignette,
+.app[data-ambient] .app-grain,
 .app[data-immersive] .app-vignette,
 .app[data-immersive] .app-grain {
   display: none;

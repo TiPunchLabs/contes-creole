@@ -1,0 +1,30 @@
+# Deploy preview route checks — https://deploy-preview-56--contes-creoles.netlify.app (commit 2e5064f)
+# columns: pass, requested path, first status, redirect target, final status, final URL, <title>
+1 | / | 200  | 200 https://deploy-preview-56--contes-creoles.netlify.app/ | Pyébwa a Konesans — Kont Gwadloup
+2 | / | 200  | 200 https://deploy-preview-56--contes-creoles.netlify.app/ | Pyébwa a Konesans — Kont Gwadloup
+1 | /arbre | 301 https://deploy-preview-56--contes-creoles.netlify.app/arbre/ | 200 https://deploy-preview-56--contes-creoles.netlify.app/arbre/ | L'arbre des contes — Pyébwa a Konesans
+2 | /arbre | 301 https://deploy-preview-56--contes-creoles.netlify.app/arbre/ | 200 https://deploy-preview-56--contes-creoles.netlify.app/arbre/ | L'arbre des contes — Pyébwa a Konesans
+1 | /arbre/ | 200  | 200 https://deploy-preview-56--contes-creoles.netlify.app/arbre/ | L'arbre des contes — Pyébwa a Konesans
+2 | /arbre/ | 200  | 200 https://deploy-preview-56--contes-creoles.netlify.app/arbre/ | L'arbre des contes — Pyébwa a Konesans
+1 | /arbre?conte=mila | 301 https://deploy-preview-56--contes-creoles.netlify.app/arbre/?conte=mila | 200 https://deploy-preview-56--contes-creoles.netlify.app/arbre/?conte=mila | L'arbre des contes — Pyébwa a Konesans
+2 | /arbre?conte=mila | 301 https://deploy-preview-56--contes-creoles.netlify.app/arbre/?conte=mila | 200 https://deploy-preview-56--contes-creoles.netlify.app/arbre/?conte=mila | L'arbre des contes — Pyébwa a Konesans
+1 | /arbre/?conte=mila | 200  | 200 https://deploy-preview-56--contes-creoles.netlify.app/arbre/?conte=mila | L'arbre des contes — Pyébwa a Konesans
+2 | /arbre/?conte=mila | 200  | 200 https://deploy-preview-56--contes-creoles.netlify.app/arbre/?conte=mila | L'arbre des contes — Pyébwa a Konesans
+1 | /arbre/?conte=ti-kannot&lire=fr | 200  | 200 https://deploy-preview-56--contes-creoles.netlify.app/arbre/?conte=ti-kannot&lire=fr | L'arbre des contes — Pyébwa a Konesans
+2 | /arbre/?conte=ti-kannot&lire=fr | 200  | 200 https://deploy-preview-56--contes-creoles.netlify.app/arbre/?conte=ti-kannot&lire=fr | L'arbre des contes — Pyébwa a Konesans
+1 | /contes | 301 https://deploy-preview-56--contes-creoles.netlify.app/contes/ | 200 https://deploy-preview-56--contes-creoles.netlify.app/contes/ | Bibliothèque de contes — Pyébwa a Konesans
+2 | /contes | 301 https://deploy-preview-56--contes-creoles.netlify.app/contes/ | 200 https://deploy-preview-56--contes-creoles.netlify.app/contes/ | Bibliothèque de contes — Pyébwa a Konesans
+1 | /contes/ | 200  | 200 https://deploy-preview-56--contes-creoles.netlify.app/contes/ | Bibliothèque de contes — Pyébwa a Konesans
+2 | /contes/ | 200  | 200 https://deploy-preview-56--contes-creoles.netlify.app/contes/ | Bibliothèque de contes — Pyébwa a Konesans
+1 | /lexique | 301 https://deploy-preview-56--contes-creoles.netlify.app/lexique/ | 200 https://deploy-preview-56--contes-creoles.netlify.app/lexique/ | Lexique et proverbes — Pyébwa a Konesans
+2 | /lexique | 301 https://deploy-preview-56--contes-creoles.netlify.app/lexique/ | 200 https://deploy-preview-56--contes-creoles.netlify.app/lexique/ | Lexique et proverbes — Pyébwa a Konesans
+1 | /lexique/ | 200  | 200 https://deploy-preview-56--contes-creoles.netlify.app/lexique/ | Lexique et proverbes — Pyébwa a Konesans
+2 | /lexique/ | 200  | 200 https://deploy-preview-56--contes-creoles.netlify.app/lexique/ | Lexique et proverbes — Pyébwa a Konesans
+1 | /a-propos | 301 https://deploy-preview-56--contes-creoles.netlify.app/a-propos/ | 200 https://deploy-preview-56--contes-creoles.netlify.app/a-propos/ | À propos et contribuer — Pyébwa a Konesans
+2 | /a-propos | 301 https://deploy-preview-56--contes-creoles.netlify.app/a-propos/ | 200 https://deploy-preview-56--contes-creoles.netlify.app/a-propos/ | À propos et contribuer — Pyébwa a Konesans
+1 | /a-propos/ | 200  | 200 https://deploy-preview-56--contes-creoles.netlify.app/a-propos/ | À propos et contribuer — Pyébwa a Konesans
+2 | /a-propos/ | 200  | 200 https://deploy-preview-56--contes-creoles.netlify.app/a-propos/ | À propos et contribuer — Pyébwa a Konesans
+1 | /contes-des-classes/ | 200  | 200 https://deploy-preview-56--contes-creoles.netlify.app/contes-des-classes/ | Les contes des classes — Pyébwa a Konesans
+2 | /contes-des-classes/ | 200  | 200 https://deploy-preview-56--contes-creoles.netlify.app/contes-des-classes/ | Les contes des classes — Pyébwa a Konesans
+1 | /nope | 404  | 404 https://deploy-preview-56--contes-creoles.netlify.app/nope | Page not found
+2 | /nope | 404  | 404 https://deploy-preview-56--contes-creoles.netlify.app/nope | Page not found

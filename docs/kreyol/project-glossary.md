@@ -48,4 +48,26 @@
 | brouillon                      | bwouyon                         | —                                       | A (règle r/w)      | badge du panneau, masqué (plus aucun texte en `draft`) |
 | présenter                      | prézanté                        | —                                       | A (graphie)        | `ka prézanté kont gwadloup` (écran de chargement)      |
 
+### Interface du site (nouvel accueil, 2026-11-29) — À VALIDER
+
+Mots introduits par l'agent pour les libellés du site (`src/site/strings.ts`, `src/site/sections.ts`).
+Aucune source A/B consultée : **À VALIDER PAR UN LOCUTEUR / RÉVISEUR CRÉOLOPHONE** (liste complète des
+phrases dans `docs/missions/2026-11-29-nouvel-accueil/report.md`).
+
+| Français            | Créole proposé | Source | Notes                                    |
+| ------------------- | -------------- | ------ | ---------------------------------------- |
+| lire                | li             | —      | `Li kont-la` (donné par le propriétaire) |
+| accueil             | lakèy          | —      | barre de l'arbre                         |
+| rubrique            | ribrik         | —      |                                          |
+| bibliothèque        | bibliyotèk     | —      | `Bibliyotèk a kont`                      |
+| mot / proverbe      | mo / pwovèb    | —      | `Mo é pwovèb`                            |
+| projet              | pwojé          | —      | `Pwojé-la`                               |
+| chercher            | chèché         | —      | `Chèché on kont`                         |
+| découvrir, explorer | dékouvè        | —      | `Dékouvè pyébwa-la an 3D`                |
+| regarder, parcourir | gadé           | —      | `Gadé sé kont-la`                        |
+| voir                | vwè            | —      | `Vwè an lis`                             |
+| proposer            | pwopozé        | —      | `Pwopozé on kont`                        |
+| flamboyant          | flanbwayan     | —      |                                          |
+| menu                | meni           | —      | `Ouvè meni-la` / `Fèmé meni-la`          |
+
 > **Mise à jour** : ajouter une ligne par mot récurrent du projet (conte, notes, interface), avec la source (niveau A–E, voir [sources.md](sources.md)).
