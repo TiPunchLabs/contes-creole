@@ -1,4 +1,4 @@
-import { character, type CharacterPicture } from "./characters";
+import { ICON_SEARCH } from "./drawings";
 import { getLang, onLang, setLang, syncLang } from "./lang";
 import { treeHref } from "./links";
 import { CLASSES_ROUTE, HOME, SECTIONS, type Section, type SiteLang } from "./sections";
@@ -26,11 +26,26 @@ const ICON_CLOSE = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" 
 /** The site's name as its logo: display type, "Konesans" in the accent colour. */
 const BRAND = `<a class="site-brand" href="${HOME}" lang="gcf">Pyébwa a <span class="accent">Konesans</span></a>`;
 
-/** A heading's text with its last word in the accent colour. */
-export function accent(text: string): string {
-  const cut = text.trimEnd().lastIndexOf(" ");
-  if (cut < 0) return `<span class="accent">${esc(text)}</span>`;
-  return `${esc(text.slice(0, cut))} <span class="accent">${esc(text.slice(cut + 1))}</span>`;
+/**
+ * A heading's text with its end in the accent colour: `tail` when the text ends with it, its last
+ * word otherwise.
+ */
+export function accent(text: string, tail?: string): string {
+  const clean = text.trimEnd();
+  const cut =
+    tail && clean.endsWith(tail) ? clean.length - tail.length : clean.lastIndexOf(" ") + 1;
+  const head = clean.slice(0, cut).trimEnd();
+  return `${head ? `${esc(head)} ` : ""}<span class="accent">${esc(clean.slice(cut))}</span>`;
+}
+
+/** A search field as on the mockups: a magnifier, the label as its placeholder. */
+export function searchField(id: string, label: string, value: string): string {
+  return `
+    <div class="search">
+      <label class="sr-only" for="${id}">${esc(label)}</label>
+      ${ICON_SEARCH}
+      <input id="${id}" type="search" placeholder="${esc(label)}" value="${esc(value)}" autocomplete="off">
+    </div>`;
 }
 
 /** The two-position Kréyòl / Français switch; `pressed` is the language shown as chosen. */
@@ -126,52 +141,47 @@ export function classesBand(): string {
   );
 }
 
-/** A page's guide beside its heading: Konpè Lapen or Konpè Zanba on a peach round. Decorative. */
-export function pageGuide(guide: CharacterPicture): string {
-  return `<div class="page-guide" aria-hidden="true">${character(guide, "(max-width: 720px) 110px, 220px", true)}</div>`;
-}
-
 /** Link jumping over the navigation, shown on keyboard focus. */
 export function skipLink(lang: SiteLang): string {
   return `<a class="site-skip" href="#contenu">${esc(STRINGS[lang].skip)}</a>`;
 }
 
-export interface PageParts {
-  /** Replaces the section's sentence under the title. */
-  lede?: string;
-  /** The character standing beside the heading. */
-  guide?: CharacterPicture;
-  /** Replaces the classes' band that closes the page. */
-  closing?: string;
+/**
+ * A page in the family of the home: the skip link, the shared navigation with `current` marked,
+ * `head` (the display heading and what stands beside it), `main`, the shared footer.
+ */
+export function page(chrome: Chrome, current: string, head: string, main: string): string {
+  return `
+    ${skipLink(chrome.lang)}
+    <header class="page-head">
+      ${siteNav({ ...chrome, current })}
+      ${head}
+    </header>
+    ${main}
+    ${siteFooter(chrome)}`;
+}
+
+/** A section's display heading: its title, the end in the accent colour on a line of its own. */
+export function sectionTitle(section: Section, lang: SiteLang): string {
+  const text = section.text[lang];
+  return `<h1>${accent(text.title, text.accent)}</h1>`;
 }
 
 /**
- * The template of a section page, in the family of the home: the shared navigation, a display
- * heading with its guide, `content`, a closing band (the classes' invitation unless `closing`),
- * the shared footer.
+ * The template of a section that has no page written for it: its heading, its sentence,
+ * `content`, the classes' band.
  */
-export function sectionPage(
-  section: Section,
-  chrome: Chrome,
-  content: string,
-  { lede, guide, closing }: PageParts = {},
-): string {
+export function sectionPage(section: Section, chrome: Chrome, content: string): string {
   const { lang } = chrome;
-  const text = section.text[lang];
-  return `
-    ${skipLink(lang)}
-    <header class="page-head">
-      ${siteNav({ ...chrome, current: section.id })}
-      <div class="wrap page-head-in">
-        <div class="page-head-text">
-          <h1>${accent(text.title)}</h1>
-          <p class="lede">${esc(lede ?? text.description)}</p>
-        </div>
-        ${guide ? pageGuide(guide) : ""}
-      </div>
-    </header>
-    <main id="contenu" class="page-content"><div class="wrap">${content}${closing ?? classesBand()}</div></main>
-    ${siteFooter(chrome)}`;
+  return page(
+    chrome,
+    section.id,
+    `<div class="wrap page-head-in">
+      ${sectionTitle(section, lang)}
+      <p class="page-side lede">${esc(section.text[lang].description)}</p>
+    </div>`,
+    `<main id="contenu" class="page-content"><div class="wrap">${content}${classesBand()}</div></main>`,
+  );
 }
 
 /**

@@ -1,4 +1,14 @@
-import { ICON_ARROW, band, esc, sectionPage, type Chrome } from "../layout";
+import { SPARKS, taleDrawing } from "../drawings";
+import {
+  ICON_ARROW,
+  accent,
+  band,
+  esc,
+  page,
+  searchField,
+  sectionTitle,
+  type Chrome,
+} from "../layout";
 import { treeHref } from "../links";
 import { CLASSES_ROUTE, LIBRARY_ROUTE, TREE_ROUTE, sectionAt, type SiteLang } from "../sections";
 import { LANG_LABELS, STRINGS } from "../strings";
@@ -24,25 +34,49 @@ export interface LibraryState {
   tales?: TaleList;
 }
 
-/** One tale card: tinted thumbnail with the theme, number, title, hook, read and tree links. */
-function taleCard(tale: Tale, lang: SiteLang, reading: SiteLang): string {
+/** A tale's small line: its number and theme, and the way to its card in the tree. */
+function taleMeta(tale: Tale, lang: SiteLang): string {
   const t = STRINGS[lang];
+  return `<p class="tale-meta">${esc(t.taleNumber)} ${tale.number} · <span lang="fr">${esc(tale.theme)}</span> · <a class="tale-tree" href="${treeHref(tale.id)}">${esc(t.inTree)}${ICON_ARROW}</a></p>`;
+}
+
+/** The first tale, put forward: its book with the title and a drawing, the way to read it. */
+function featuredTale(tale: Tale, lang: SiteLang, reading: SiteLang): string {
   return `
-    <article class="tale-card" data-tale="${esc(tale.id)}">
-      <div class="tale-thumb" style="background:${tale.tint}"><span lang="fr">${esc(tale.theme)}</span></div>
-      <div class="tale-body">
-        <p class="tale-number">${esc(t.taleNumber)} ${tale.number}</p>
-        <h2 lang="${tale.lang}">${esc(tale.title)}</h2>
-        <p class="tale-hook${tale.hook ? "" : " is-missing"}" lang="fr">${esc(tale.hook ?? t.hookMissing)}</p>
-        <div class="actions">
-          <a class="btn btn-card btn-solid tale-read" href="${treeHref(tale.id, reading)}" lang="${reading}">${esc(STRINGS[reading].readTale)}</a>
-          <a class="btn btn-card btn-link" href="${treeHref(tale.id)}">${esc(t.inTree)}${ICON_ARROW}</a>
-        </div>
+    <article class="tale-feature" data-tale="${esc(tale.id)}" data-reveal>
+      <div class="book">
+        <h2 class="book-title" lang="${tale.lang}">${esc(tale.title)}</h2>
+        ${taleDrawing(tale.id)}
+        ${SPARKS}
+      </div>
+      <span class="tile-rule" aria-hidden="true"></span>
+      <div class="tale-feature-side">
+        <a class="btn btn-big tale-read" href="${treeHref(tale.id, reading)}" lang="${reading}">${esc(STRINGS[reading].readTale)}${ICON_ARROW}</a>
+        ${tale.hook ? `<p class="tale-hook" lang="fr">${esc(tale.hook)}</p>` : ""}
+        ${taleMeta(tale, lang)}
       </div>
     </article>`;
 }
 
-/** The library: search, reading language, tale cards, the next tale to propose, the band to the tree. */
+/** Another tale, as a row on a blue tile: its title (the way to read it), a rule, its drawing. */
+function taleRow(tale: Tale, lang: SiteLang, reading: SiteLang): string {
+  return `
+    <article class="tale-row" data-tale="${esc(tale.id)}" data-reveal>
+      <div class="tale-row-text">
+        <h2><a class="tale-read" href="${treeHref(tale.id, reading)}" lang="${tale.lang}">${accent(tale.title)}</a></h2>
+        ${tale.hook ? `<p class="tale-hook" lang="fr">${esc(tale.hook)}</p>` : ""}
+        ${taleMeta(tale, lang)}
+      </div>
+      <span class="tile-rule" aria-hidden="true"></span>
+      <div class="tale-row-art">${taleDrawing(tale.id)}</div>
+    </article>`;
+}
+
+/**
+ * The library, after the owner's mockup: the heading beside the search field, the first tale put
+ * forward, the others as rows; then the reading language, the next tale to propose and the band
+ * to the tree.
+ */
 export function libraryView(chrome: Chrome, state: LibraryState): string {
   const { lang } = chrome;
   const t = STRINGS[lang];
@@ -51,36 +85,32 @@ export function libraryView(chrome: Chrome, state: LibraryState): string {
   const { tales } = state.tales ?? TALES;
   const choice = (value: SiteLang): string =>
     `<button type="button" data-reading="${value}" lang="${value}" aria-pressed="${value === state.reading}">${LANG_LABELS[value]}</button>`;
-  const content = `
-    <div class="library-tools">
-      <div class="library-search">
-        <label for="recherche-conte">${esc(t.search)}</label>
-        <input id="recherche-conte" type="search" placeholder="${esc(t.searchHint)}" value="${esc(state.query)}" autocomplete="off">
-      </div>
-      <div class="library-reading">
-        <span id="langue-lecture">${esc(t.readingLanguage)}</span>
-        <div role="group" aria-labelledby="langue-lecture">${choice("gcf")}${choice("fr")}</div>
-      </div>
-    </div>
-    <p class="library-empty" role="status" hidden>${esc(t.noResult)}</p>
-    <div class="library-grid">
-      ${tales.map((tale) => taleCard(tale, lang, state.reading)).join("")}
-      <article class="tale-next">
-        <p class="tale-next-kicker">${esc(t.nextKicker)}</p>
-        <h2>${esc(t.nextTitle)}</h2>
-        <p>${esc(t.nextText)}</p>
-        <a class="btn btn-card btn-outline" href="${CLASSES_ROUTE}">${esc(t.propose)}</a>
-      </article>
+  const head = `
+    <div class="wrap page-head-in">
+      ${sectionTitle(section, lang)}
+      <div class="page-side">${searchField("recherche-conte", t.search, state.query)}</div>
     </div>`;
-  const closing = band(
-    esc(t.strollTitle),
-    `<a class="btn" href="${TREE_ROUTE}">${esc(t.exploreTree)}${ICON_ARROW}</a>`,
-  );
-  return sectionPage(section, chrome, content, {
-    lede: t.libraryLede,
-    guide: "lapen-hello",
-    closing,
-  });
+  const main = `
+    <main id="contenu" class="page-content"><div class="wrap">
+      <p class="library-empty" role="status" hidden>${esc(t.noResult)}</p>
+      <div class="library-list">
+        ${tales.map((tale, i) => (i === 0 ? featuredTale : taleRow)(tale, lang, state.reading)).join("")}
+      </div>
+      <div class="library-more">
+        <div class="library-reading" data-reveal>
+          <span id="langue-lecture">${esc(t.readingLanguage)}</span>
+          <div role="group" aria-labelledby="langue-lecture">${choice("gcf")}${choice("fr")}</div>
+        </div>
+        <article class="tale-next" data-reveal>
+          <p class="tale-next-kicker">${esc(t.nextKicker)}</p>
+          <h2>${esc(t.nextTitle)}</h2>
+          <p>${esc(t.nextText)}</p>
+          <a class="btn btn-small" href="${CLASSES_ROUTE}">${esc(t.propose)}${ICON_ARROW}</a>
+        </article>
+      </div>
+      ${band(esc(t.strollTitle), `<a class="btn" href="${TREE_ROUTE}">${esc(t.exploreTree)}${ICON_ARROW}</a>`)}
+    </div></main>`;
+  return page(chrome, section.id, head, main);
 }
 
 /** Shows the cards answering `query`, and the "no tale" line when none does. */

@@ -4,7 +4,7 @@ import TOML from "../../../netlify.toml?raw";
 import { CLASSES_ROUTE, SECTIONS, sectionAt } from "../sections";
 import { classesView, enhanceCopy } from "./classes";
 import { homeView } from "./home";
-import { soonView } from "./soon";
+import { aboutView } from "./about";
 
 const SUBJECT = "Projet Contes Créoles — Classe";
 const text = (el: Element | null | undefined): string | undefined =>
@@ -39,6 +39,18 @@ describe("En classe, the classes' page", () => {
     expect(document.querySelector(".classes-part, #proposer")).toBeNull();
   });
 
+  it("opens on the mockup's notebook: the invitation and three checked steps", () => {
+    expect(text(document.querySelector(".notebook-intro"))).toBe(
+      "Votre classe imagine une histoire. Construisons ensemble son adaptation.",
+    );
+    expect([...document.querySelectorAll(".notebook-steps li")].map(text)).toEqual([
+      "Imaginer le conte",
+      "Préparer le projet",
+      "Partager votre proposition",
+    ]);
+    expect(document.querySelectorAll(".notebook svg[aria-hidden=true]").length).toBeGreaterThan(3);
+  });
+
   it("keeps the page's text as it was written", () => {
     expect(text(document.querySelector(".classes-lead"))).toBe(
       "Vos élèves imaginent une histoire, en français, en créole guadeloupéen ou dans les deux langues. Contes Créoles peut lui donner vie dans le Pyébwa a Konesans, avec sa propre couverture, ses personnages et son univers.",
@@ -63,6 +75,10 @@ describe("En classe, the classes' page", () => {
   it("leads to the owner's existing contact form in a new tab, saying so", () => {
     const cta = document.querySelector<HTMLAnchorElement>(".classes-cta");
     expect(cta?.getAttribute("href")).toBe("https://xgueret.tipunchlabs.fr/#tp-contact");
+    const propose = document.querySelector<HTMLAnchorElement>(".classes-propose");
+    expect(propose?.getAttribute("href")).toBe(cta?.getAttribute("href"));
+    expect(propose?.target).toBe("_blank");
+    expect(text(propose)).toBe("Proposer un conte de classe (s'ouvre dans un nouvel onglet)");
     expect(cta?.target).toBe("_blank");
     expect(cta?.rel).toContain("noopener");
     expect(cta?.textContent).toContain("Proposer un projet de classe");
@@ -109,7 +125,7 @@ describe("En classe, the classes' page", () => {
   });
 
   it("jumps to its own way to propose, and has no way back to a tree slot", () => {
-    expect(document.querySelector(".classes-head a")?.getAttribute("href")).toBe("#proposer");
+    expect(document.querySelector(".classes-go .btn-link")?.getAttribute("href")).toBe("#proposer");
     expect(document.querySelector("#proposer")).not.toBeNull();
     expect(document.body.innerHTML).not.toContain("#invitation");
   });
@@ -119,13 +135,13 @@ describe("the old page's address", () => {
   it("is linked nowhere: the about page leads to the classes' page", () => {
     const about = SECTIONS.find((section) => section.id === "a-propos");
     if (!about) throw new Error("no about section");
-    for (const html of [soonView(about, { lang: "fr" }), homeView({ lang: "fr" })]) {
+    for (const html of [aboutView({ lang: "fr" }), homeView({ lang: "fr" })]) {
       document.body.innerHTML = html;
       const hrefs = [...document.querySelectorAll("a")].map((a) => a.getAttribute("href"));
       expect(hrefs.filter((href) => href?.includes("contes-des-classes/"))).toEqual([]);
     }
-    document.body.innerHTML = soonView(about, { lang: "fr" });
-    expect(document.querySelector(`.soon a[href="${CLASSES_ROUTE}"]`)).not.toBeNull();
+    document.body.innerHTML = aboutView({ lang: "fr" });
+    expect(document.querySelector(`.contribute a[href="${CLASSES_ROUTE}"]`)).not.toBeNull();
   });
 
   it("is redirected for good to the page by the host", () => {

@@ -1,28 +1,44 @@
 /*
- * Section pages (library, lexicon, about, "En classe"), in the family of the home: a display
- * heading with its guide (Konpè Lapen or Konpè Zanba, renders of their 3D models, on a peach
- * round), outlined cards on the paper, a closing band.
+ * Section pages (library, lexicon, "En classe", about), each after its mockup by the owner and in
+ * the family of the home: a display heading on two lines, peach and blue tiles, navy rules, line
+ * drawings (drawings.ts).
  */
 .page-head-in {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 32px;
-  padding: 56px 0 40px;
+  gap: 24px clamp(28px, 4.5vw, 72px);
+  padding: 60px 0 44px;
 }
 
-.page-head-text {
-  display: flex;
+.page-head-in.is-stacked {
   flex-direction: column;
-  align-items: flex-start;
-  gap: 22px;
-  max-width: 860px;
+  align-items: stretch;
+  gap: 40px;
 }
 
 .page-head h1 {
-  font-size: var(--t-page);
-  transform: rotate(-2deg);
+  flex: none;
+  font-size: var(--t-hero);
+  line-height: 0.88;
+  transform: rotate(-3deg);
   transform-origin: left bottom;
+}
+
+.page-head h1 .accent {
+  display: block;
+}
+
+.page-side {
+  flex: 1;
+  padding-left: clamp(24px, 3vw, 44px);
+  border-left: var(--trait);
+}
+
+.page-motto {
+  max-width: 9em;
+  font-size: clamp(22px, 2.5vw, 38px);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .lede {
@@ -32,40 +48,6 @@
   line-height: 1.4;
 }
 
-.page-guide {
-  flex: none;
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  width: 250px;
-  height: 250px;
-  margin-right: 24px;
-}
-
-.page-guide::before {
-  content: "";
-  position: absolute;
-  inset: 22% 0 0;
-  border: var(--trait);
-  border-radius: 50%;
-  background: var(--peche);
-  transform: rotate(-4deg);
-}
-
-.character {
-  position: relative;
-  display: block;
-  height: 92%;
-  margin-bottom: 6%;
-}
-
-.character img {
-  display: block;
-  width: auto;
-  height: 100%;
-}
-
 .page-content > .wrap {
   display: flex;
   flex-direction: column;
@@ -73,80 +55,239 @@
   padding-top: 16px;
 }
 
-/* One card for every page: tales, the classes' parts, a section to come. */
-.tale-card,
-.classes-card,
-.soon {
+.drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.drawing-sparks {
+  width: 46px;
+}
+
+.tile-rule {
+  align-self: stretch;
+  margin: 8px 0;
+  border-left: var(--trait);
+}
+
+/* A search field: a magnifier and the label as placeholder, in an outlined sticker. */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 68px;
   box-sizing: border-box;
+  padding: 0 26px;
   border: var(--trait);
-  border-radius: var(--rayon-carte);
+  border-radius: 22px;
   background: var(--carte);
   box-shadow: var(--ombre-dure);
 }
 
-/* What is still to come keeps the card's shape, dashed. */
-.tale-next {
-  border: 2px dashed var(--encre);
-  border-radius: var(--rayon-carte);
+.search:focus-within {
+  outline: 3px solid var(--encre);
+  outline-offset: 3px;
 }
 
-.tale-card h2,
-.classes-card h3,
-.tale-next h2 {
-  font-size: var(--t-card);
-  line-height: 1.05;
+.search .icon-search {
+  flex: none;
 }
 
-/* Library. */
-.library-tools {
+.search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--encre);
+  font: 600 clamp(19px, 1.9vw, 26px) / 1.2 var(--font-texte);
+}
+
+.search input::placeholder {
+  color: var(--encre);
+  opacity: 1;
+}
+
+.is-stacked .search input {
+  padding-left: 20px;
+  border-left: var(--trait);
+}
+
+.btn-big {
+  min-height: 76px;
+  padding: 0 32px;
+  border-radius: 20px;
+  font: 800 clamp(24px, 2.4vw, 36px) / 1 var(--font-titre);
+  font-stretch: 75%;
+}
+
+.btn-big .icon-arrow {
+  width: 0.8em;
+  height: 0.8em;
+}
+
+/* Library: the first tale put forward as a book on a peach tile, the others as blue rows. */
+.library-empty {
+  font-weight: 600;
+}
+
+.library-list {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px 24px;
+  flex-direction: column;
+  gap: 28px;
 }
 
-.library-search {
-  flex: 1 1 320px;
+.tale-feature,
+.tale-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.7fr auto 1fr;
+  align-items: center;
+  gap: 24px clamp(24px, 4vw, 56px);
+  border-radius: 34px;
+}
+
+.tale-feature {
+  padding: clamp(32px, 4.6vw, 64px);
+  background: var(--peche);
+}
+
+.book {
+  position: relative;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: min(100%, 560px);
+  box-sizing: border-box;
+  padding: clamp(28px, 4vw, 56px) clamp(24px, 3.4vw, 48px) clamp(24px, 3vw, 40px);
+  border: var(--trait);
+  border-left-width: 12px;
+  border-radius: 8px 20px 20px 8px;
+  background: var(--carte);
+  box-shadow:
+    5px 6px 0 -1px var(--carte),
+    5px 6px 0 1px var(--encre),
+    -14px 16px 0 var(--peche-forte);
+  transform: rotate(-4deg);
+}
+
+.book-title {
+  font-size: clamp(38px, 5.4vw, 88px);
+  text-align: center;
+  transform: skewX(-8deg);
+}
+
+.book .drawing {
+  width: 62%;
+}
+
+.book .drawing-sparks {
+  position: absolute;
+  top: -14px;
+  right: -64px;
+  width: 54px;
+  transform: rotate(18deg);
+}
+
+.tale-feature-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.tale-row {
+  padding: clamp(24px, 3vw, 40px) clamp(24px, 4vw, 56px);
+  background: var(--bleu);
+  transition: transform 0.15s ease;
+}
+
+.tale-row:hover {
+  transform: rotate(-0.6deg);
+}
+
+.tale-row-text {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.library-search label,
-.library-reading > span {
-  font-weight: 700;
+.tale-row h2 {
+  font-size: var(--t-section);
 }
 
-.library-search input {
-  min-height: 52px;
-  box-sizing: border-box;
-  padding: 0 16px;
-  border: var(--trait);
-  border-radius: var(--rayon-bouton);
-  background: var(--carte);
+.tale-row h2 a {
+  text-decoration: none;
+}
+
+.tale-row h2 a:hover {
   color: var(--encre);
-  font: inherit;
 }
 
-.library-search input::placeholder {
+/* The whole row follows its title's link; the way to the tree stays its own. */
+.tale-row h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 34px;
+}
+
+.tale-row-art {
+  justify-self: center;
+  width: min(100%, 250px);
+}
+
+.tale-meta {
+  font-size: 15px;
+  font-weight: 600;
   color: var(--encre-douce);
-  opacity: 1;
+}
+
+.tale-tree {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  text-underline-offset: 4px;
+}
+
+.tale-hook {
+  max-width: 34em;
+}
+
+.library-more {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  align-items: start;
+  gap: 28px;
+  margin-top: 16px;
 }
 
 .library-reading {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+}
+
+.library-reading > span {
+  font-weight: 700;
 }
 
 .library-reading [role="group"] {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
 
 .library-reading button {
   min-height: 52px;
-  padding: 0 18px;
+  padding: 0 20px;
   border: var(--trait);
   border-radius: var(--rayon-bouton);
   background: var(--carte);
@@ -161,82 +302,24 @@
   color: var(--creme);
 }
 
-.library-empty {
-  color: var(--encre-douce);
-}
-
-.library-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 28px;
-}
-
-.tale-card {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 14px 14px 22px;
-}
-
-.tale-thumb {
-  display: flex;
-  align-items: flex-end;
-  height: 150px;
+/* What is still to come keeps a card's shape, dashed. */
+.tale-next,
+.lexicon-soon {
   box-sizing: border-box;
-  padding: 12px;
-  border: var(--trait);
-  border-radius: 14px;
-}
-
-.tale-thumb span {
-  padding: 4px 12px;
-  border: var(--trait);
-  border-radius: 10px;
-  background: var(--carte);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.tale-body {
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 0 8px;
-}
-
-.tale-number {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--encre-douce);
-}
-
-.tale-hook {
-  color: var(--encre-douce);
-}
-
-/* A text still to come from the owner: shown as what it is. */
-.tale-hook.is-missing,
-.soon-missing {
-  font-style: italic;
-}
-
-.tale-card .tale-hook {
-  flex-grow: 1;
-}
-
-.tale-card .actions {
-  gap: 8px;
-  margin-top: 6px;
+  border: 2px dashed var(--encre);
+  border-radius: var(--rayon-carte);
 }
 
 .tale-next {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
   gap: 12px;
   padding: 32px;
+}
+
+.tale-next h2 {
+  font-size: var(--t-card);
 }
 
 .tale-next-kicker {
@@ -248,41 +331,257 @@
   color: var(--encre-douce);
 }
 
-/* A section still to come. */
-.soon {
+/* Lexicon: tabs, the first word put forward on a blue tile, the others on ruled lines. */
+.tabs {
+  display: flex;
+  justify-content: center;
+  margin-bottom: -8px;
+}
+
+.tabs button {
+  min-height: 72px;
+  padding: 0 clamp(28px, 6vw, 88px);
+  border: var(--trait);
+  border-radius: 18px 18px 0 0;
+  background: var(--carte);
+  color: var(--encre);
+  font: 800 clamp(24px, 2.6vw, 38px) / 1 var(--font-titre);
+  font-stretch: 75%;
+  cursor: pointer;
+}
+
+.tabs button + button {
+  margin-left: -2px;
+}
+
+.tabs button[aria-selected="true"] {
+  position: relative;
+  border-color: var(--rouge);
+  background: var(--rouge);
+  color: #fff;
+}
+
+[role="tabpanel"] {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  max-width: 760px;
-  padding: 36px;
+  gap: 20px;
 }
 
-.soon-badge {
-  padding: 4px 14px;
-  border: var(--trait);
-  border-radius: 10px;
+.lexicon {
+  margin: 0;
+}
+
+.word {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1.25fr;
+  align-items: center;
+  gap: 16px clamp(24px, 4vw, 56px);
+  padding: 24px clamp(20px, 3vw, 40px);
+  border-bottom: var(--trait);
+}
+
+.word:last-child {
+  border-bottom: 0;
+}
+
+.word dt {
+  font: 800 clamp(44px, 5.6vw, 84px) / 1 var(--font-titre);
+  font-stretch: 75%;
+}
+
+.word dd {
+  margin: 0;
+  font-size: clamp(26px, 3.2vw, 48px);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.word .tile-quote {
+  display: none;
+}
+
+.word.is-feature {
+  grid-template-columns: auto auto 1fr;
+  margin-bottom: 8px;
+  padding: clamp(36px, 5vw, 64px) clamp(28px, 5vw, 72px) clamp(28px, 4vw, 52px);
+  border: 0;
+  border-radius: 34px;
   background: var(--bleu);
-  font-weight: 700;
 }
 
-.soon-intro {
-  font-size: 19px;
+.word.is-feature dt {
+  padding-left: 0.42em;
+  font-size: clamp(96px, 17vw, 250px);
+  line-height: 0.9;
+}
+
+.word.is-feature dd {
+  font-size: clamp(32px, 4.6vw, 68px);
+}
+
+.word.is-feature .tile-quote {
+  display: block;
+  position: absolute;
+  top: clamp(14px, 2vw, 28px);
+  left: clamp(20px, 3.4vw, 52px);
+  height: 0.5em;
+  color: var(--rouge);
+  font: 800 clamp(90px, 12vw, 180px) / 1 var(--font-titre);
+}
+
+.lexicon-empty {
   font-weight: 600;
 }
 
-.soon-missing {
-  color: var(--encre-douce);
+.lexicon-all {
+  text-align: right;
 }
 
-/* "En classe": the invitation to teachers, in the page's own cards. */
+.lexicon-all a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--rouge);
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 700;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 8px;
+}
+
+.lexicon-all a:hover {
+  color: var(--rouge-fonce);
+}
+
+.lexicon-soon {
+  padding: 40px;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+/* "En classe": the question, an open notebook, the way to propose; then the details in cards. */
+.page-head h1#classes-title {
+  position: relative;
+  font-size: clamp(40px, 7.3vw, 112px);
+  line-height: 0.92;
+  transform: rotate(-2deg);
+}
+
+.page-head h1#classes-title .accent {
+  display: inline;
+}
+
+#classes-title .drawing-sparks {
+  display: inline-block;
+  width: 0.5em;
+  margin-left: 0.1em;
+  vertical-align: top;
+  color: var(--encre);
+  transform: rotate(24deg);
+}
+
+.notebook {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 6px 20px;
+  border: var(--trait);
+  border-radius: 30px;
+  background:
+    repeating-linear-gradient(transparent 0 70px, rgb(96 118 214 / 0.3) 70px 72px), #fff5e3;
+  box-shadow:
+    0 9px 0 -2px #fff5e3,
+    0 9px 0 0 var(--encre),
+    0 18px 0 -2px var(--peche),
+    0 18px 0 0 var(--encre);
+}
+
+.notebook-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: clamp(32px, 5vw, 76px) clamp(24px, 4vw, 60px);
+  list-style: none;
+}
+
+.notebook-page + .notebook-page {
+  justify-content: center;
+  gap: 0;
+  border-left: var(--trait);
+}
+
+.notebook-intro {
+  font: 800 clamp(28px, 3.6vw, 54px) / 1.08 var(--font-titre);
+  font-stretch: 75%;
+}
+
+.drawing-underline {
+  width: 62%;
+  height: 16px;
+  margin-left: 22%;
+}
+
+.drawing-pen {
+  width: min(78%, 360px);
+}
+
+.notebook-steps li {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 144px;
+  font: 800 clamp(28px, 3.5vw, 52px) / 1 var(--font-titre);
+  font-stretch: 75%;
+}
+
+.drawing-check {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+}
+
+.classes-go {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.classes-propose {
+  position: relative;
+  min-height: 96px;
+  padding: 0 clamp(28px, 5vw, 72px);
+  border-radius: 26px;
+  font-size: clamp(26px, 4vw, 56px);
+  box-shadow: 6px 8px 0 var(--peche-forte);
+}
+
+.classes-propose:hover {
+  box-shadow: 8px 10px 0 var(--peche-forte);
+}
+
+.classes-propose .drawing-sparks {
+  position: absolute;
+  top: -18px;
+  left: -62px;
+  width: 50px;
+  transform: rotate(-70deg);
+}
+
+.classes-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 40px;
+}
+
 .classes-audience,
 .classes-privacy {
   font-weight: 700;
 }
 
 .classes > .wrap {
-  gap: 64px;
   padding-bottom: 96px;
 }
 
@@ -290,6 +589,7 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  margin-top: 32px;
   scroll-margin-top: 16px;
 }
 
@@ -307,6 +607,16 @@
   gap: 28px;
 }
 
+/* One outlined card: the classes' parts, a section to come. */
+.classes-card,
+.soon {
+  box-sizing: border-box;
+  border: var(--trait);
+  border-radius: var(--rayon-carte);
+  background: var(--carte);
+  box-shadow: var(--ombre-dure);
+}
+
 .classes-card {
   display: flex;
   flex-direction: column;
@@ -316,6 +626,10 @@
 
 .classes-card:nth-child(even) {
   background: var(--bleu);
+}
+
+.classes-card h3 {
+  font-size: var(--t-card);
 }
 
 .classes-card ul {
@@ -376,60 +690,318 @@
   text-underline-offset: 4px;
 }
 
+/* About: what the site is on a peach tile, then the two tilted cards of « Contribuer ». */
+.about-tile {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  align-items: center;
+  gap: 24px 48px;
+  padding: clamp(32px, 5vw, 72px);
+  border-radius: 34px;
+  background: var(--peche);
+}
+
+.about-tile p {
+  font: 700 clamp(30px, 3.9vw, 58px) / 1.12 var(--font-titre);
+  font-stretch: 75%;
+}
+
+.about-tile strong {
+  display: block;
+  font-weight: 800;
+}
+
+.about-tile p::after {
+  content: "";
+  display: block;
+  width: 46%;
+  height: 5px;
+  margin: 18px 0 0 22%;
+  border-radius: 3px;
+  background: var(--rouge);
+  transform: rotate(-2deg);
+}
+
+.drawing-sheet {
+  justify-self: center;
+  max-width: 340px;
+}
+
+.about-more {
+  max-width: 760px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.contribute {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  margin: 40px 0 120px;
+}
+
+.contribute h2 {
+  font-size: var(--t-hero);
+}
+
+.contribute h2 .drawing-sparks {
+  display: inline-block;
+  width: 0.5em;
+  margin-left: 0.12em;
+  vertical-align: top;
+  transform: rotate(24deg);
+}
+
+.contribute-cards {
+  display: flex;
+  justify-content: center;
+  padding: 0 2%;
+}
+
+.contribute-card {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  max-width: 560px;
+  min-height: 250px;
+  box-sizing: border-box;
+  padding: 32px clamp(24px, 4vw, 64px);
+  border: var(--trait);
+  border-radius: 24px;
+  background: var(--carte);
+  box-shadow: -12px 14px 0 var(--peche-forte);
+  font: 800 clamp(34px, 5vw, 76px) / 0.98 var(--font-titre);
+  font-stretch: 75%;
+  text-decoration: none;
+  transform: rotate(-4deg);
+  transition: transform 0.15s ease;
+}
+
+.contribute-card.is-blue {
+  margin: 44px 0 0 -28px;
+  background: var(--bleu);
+  transform: rotate(3deg);
+}
+
+.contribute-card:hover {
+  position: relative;
+  z-index: 1;
+  color: var(--encre);
+  transform: rotate(-4deg) translateY(-6px);
+}
+
+.contribute-card.is-blue:hover {
+  transform: rotate(3deg) translateY(-6px);
+}
+
+.contribute-card .icon-arrow {
+  width: 0.5em;
+  height: 0.5em;
+}
+
+/* A section still to come. */
+.soon {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 760px;
+  padding: 36px;
+}
+
+.soon-badge {
+  padding: 4px 14px;
+  border: var(--trait);
+  border-radius: 10px;
+  background: var(--bleu);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tale-row,
+  .contribute-card {
+    transition: none;
+  }
+
+  .tale-row:hover {
+    transform: none;
+  }
+
+  .contribute-card:hover {
+    transform: rotate(-4deg);
+  }
+
+  .contribute-card.is-blue:hover {
+    transform: rotate(3deg);
+  }
+}
+
+/* Narrow windows: tiles and the notebook stack; the rules between their halves go. */
 @media (max-width: 900px) {
-  .page-guide {
-    width: 180px;
-    height: 180px;
-    margin-right: 0;
+  .page-head-in {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 32px;
+  }
+
+  .page-side {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .page-motto {
+    max-width: none;
+    padding-left: 18px;
+    border-left: var(--trait);
+  }
+
+  .tale-feature,
+  .tale-row,
+  .about-tile,
+  .library-more {
+    grid-template-columns: 1fr;
+  }
+
+  .tale-feature .tile-rule,
+  .tale-row .tile-rule {
+    display: none;
+  }
+
+  .tale-feature-side {
+    align-items: center;
+    margin-top: 20px;
+  }
+
+  .book .drawing-sparks {
+    right: -6px;
+    top: -52px;
+  }
+
+  .tale-row-art {
+    justify-self: start;
+    width: 170px;
+  }
+
+  .notebook {
+    grid-template-columns: 1fr;
+  }
+
+  .notebook-page + .notebook-page {
+    border-top: var(--trait);
+    border-left: 0;
+  }
+
+  .drawing-sheet {
+    max-width: 240px;
   }
 }
 
 @media (max-width: 720px) {
   .page-head-in {
-    align-items: flex-end;
-    gap: 8px;
-    padding: 32px 0 24px;
-  }
-
-  .page-head-text {
-    gap: 16px;
+    padding: 34px 0 28px;
   }
 
   .page-head h1 {
-    font-size: clamp(42px, 12.5vw, 64px);
+    font-size: clamp(52px, 17vw, 110px);
   }
 
-  .lede {
+  .page-head h1#classes-title {
+    font-size: clamp(38px, 11.6vw, 72px);
+  }
+
+  .lede,
+  .about-more {
     font-size: 18px;
   }
 
-  /* The guide stands at the heading's foot, small, out of the text's way. */
-  .page-head-in {
-    position: relative;
-    padding-bottom: 104px;
+  .search {
+    min-height: 60px;
+    padding: 0 18px;
   }
 
-  .page-guide {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 104px;
-    height: 104px;
+  .tale-feature,
+  .tale-row,
+  .about-tile,
+  .word.is-feature {
+    border-radius: 26px;
   }
 
-  .library-grid,
+  .book {
+    margin: 6px 0 0 10px;
+    width: calc(100% - 16px);
+  }
+
+  .tabs button {
+    flex: 1;
+    min-height: 60px;
+    padding: 0 12px;
+  }
+
+  .word {
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  .word.is-feature {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .word.is-feature .tile-rule {
+    display: none;
+  }
+
+  .notebook {
+    margin: 0 2px 20px;
+    background:
+      repeating-linear-gradient(transparent 0 54px, rgb(96 118 214 / 0.3) 54px 56px), #fff5e3;
+  }
+
+  .notebook-steps li {
+    min-height: 112px;
+  }
+
+  .classes-propose {
+    min-height: 76px;
+  }
+
+  .classes-propose .drawing-sparks {
+    display: none;
+  }
+
   .classes-cards {
     grid-template-columns: 1fr;
     gap: 22px;
   }
 
   .classes > .wrap {
-    gap: 48px;
     padding-bottom: 64px;
   }
 
   .classes-card,
-  .soon {
+  .soon,
+  .lexicon-soon {
     padding: 24px;
+  }
+
+  .contribute {
+    margin-bottom: 90px;
+  }
+
+  .contribute-cards {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 8px 0 16px;
+  }
+
+  .contribute-card {
+    flex: none;
+    min-height: 150px;
+  }
+
+  .contribute-card.is-blue {
+    margin: -10px 0 0;
   }
 }

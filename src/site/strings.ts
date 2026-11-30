@@ -14,10 +14,14 @@ export interface Strings {
   sections: string;
   footerNav: string;
   taleNumber: string;
-  hookMissing: string;
   libraryLede: string;
   search: string;
-  searchHint: string;
+  searchWord: string;
+  words: string;
+  proverbs: string;
+  allWords: string;
+  noWord: string;
+  proverbsSoon: string;
   readingLanguage: string;
   readTale: string;
   inTree: string;
@@ -29,18 +33,12 @@ export interface Strings {
   strollTitle: string;
   soon: string;
   soonText: string;
-  aboutMissing: string;
-  classesLink: string;
   home: string;
   listView: string;
 }
 
 /** The language switch's own labels: each language names itself. */
 export const LANG_LABELS: Record<SiteLang, string> = { gcf: "Kréyòl", fr: "Français" };
-
-/** Shown where the owner's text is still to come; the brackets mark it as a placeholder. */
-const HOOK_MISSING = "[Phrase d'accroche à fournir]";
-const ABOUT_MISSING = "[Texte de présentation du projet à fournir]";
 
 export const STRINGS: Record<SiteLang, Strings> = {
   fr: {
@@ -56,11 +54,15 @@ export const STRINGS: Record<SiteLang, Strings> = {
     sections: "Rubriques",
     footerNav: "Rubriques du site",
     taleNumber: "Conte n°",
-    hookMissing: HOOK_MISSING,
     libraryLede:
       "Tous les contes, à lire en kréyòl ou en français. Chacun a aussi sa feuille dans l'arbre.",
-    search: "Chercher un conte",
-    searchHint: "Titre, personnage, thème…",
+    search: "Rechercher un conte",
+    searchWord: "Rechercher un mot",
+    words: "Mots",
+    proverbs: "Proverbes",
+    allWords: "Voir tous les mots",
+    noWord: "Aucun mot ne correspond à cette recherche.",
+    proverbsSoon: "Les proverbes arrivent bientôt.",
     readingLanguage: "Langue de lecture",
     readTale: "Lire le conte",
     inTree: "Dans l'arbre",
@@ -72,8 +74,6 @@ export const STRINGS: Record<SiteLang, Strings> = {
     strollTitle: "Envie de vous promener plutôt ?",
     soon: "Bientôt",
     soonText: "Cette rubrique est en préparation. En attendant, les contes sont déjà là.",
-    aboutMissing: ABOUT_MISSING,
-    classesLink: "Les contes des classes : comment participer",
     home: "Accueil",
     listView: "Voir en liste",
   },
@@ -90,11 +90,15 @@ export const STRINGS: Record<SiteLang, Strings> = {
     sections: "Ribrik",
     footerNav: "Ribrik a sit-la",
     taleNumber: "Kont n°",
-    hookMissing: HOOK_MISSING,
     libraryLede:
       "Tout sé kont-la, pou li an kréyòl oben an fransé. Chak kont ni fèy a-y adan pyébwa-la osi.",
     search: "Chèché on kont",
-    searchHint: "Tit, pèsonaj, tèm…",
+    searchWord: "Chèché on mo",
+    words: "Mo",
+    proverbs: "Pwovèb",
+    allWords: "Vwè tout sé mo-la",
+    noWord: "Nou pa touvé pon mo.",
+    proverbsSoon: "Sé pwovèb-la ka vin talè.",
     readingLanguage: "Lang pou li",
     readTale: "Li kont-la",
     inTree: "Adan pyébwa-la",
@@ -106,8 +110,6 @@ export const STRINGS: Record<SiteLang, Strings> = {
     strollTitle: "Zòt simyé pwonmné ?",
     soon: "Talè",
     soonText: "Ribrik-lasa ka vin talè. Annatandan, sé kont-la ja la.",
-    aboutMissing: ABOUT_MISSING,
-    classesLink: "Kont a sé klas-la : kijan pou patisipé",
     home: "Lakèy",
     listView: "Vwè an lis",
   },

@@ -5,8 +5,10 @@ export type SiteLang = "gcf" | "fr";
 export interface SectionText {
   /** Short name, in the menu and the footer. */
   nav: string;
-  /** Full name: the section page's heading (its last word takes the accent colour). */
+  /** Full name: the section page's heading. */
   title: string;
+  /** The end of `title` set on a line of its own in the accent colour; its last word when absent. */
+  accent?: string;
   /** One sentence, under the section page's heading and in its description. */
   description: string;
 }
@@ -44,11 +46,13 @@ export const SECTIONS: readonly Section[] = [
       fr: {
         nav: "Bibliothèque",
         title: "Bibliothèque de contes",
+        accent: "de contes",
         description: "Tous les contes en liste, à lire en kréyòl ou en français.",
       },
       gcf: {
         nav: "Bibliyotèk",
         title: "Bibliyotèk a kont",
+        accent: "a kont",
         description: "Tout sé kont-la an lis, pou li an kréyòl oben an fransé.",
       },
     },
@@ -94,7 +98,8 @@ export const SECTIONS: readonly Section[] = [
     text: {
       fr: {
         nav: "À propos",
-        title: "À propos et contribuer",
+        title: "À propos du projet",
+        accent: "du projet",
         description:
           "Le projet, tipunchlabs, et comment votre classe peut écrire le prochain conte.",
       },
