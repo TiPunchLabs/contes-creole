@@ -298,6 +298,104 @@ describe("app", () => {
     expect(tree.resume).toHaveBeenCalledOnce();
   });
 
+  describe("dispose is terminal", () => {
+    /** What must hold once the app is disposed and every pending step has run. */
+    const expectGone = (): void => {
+      expect(tree.dispose).toHaveBeenCalledOnce();
+      expect(tree.resume).not.toHaveBeenCalled();
+      expect(root.childElementCount).toBe(0);
+      expect(root.dataset.book).toBeUndefined();
+      expect(console.error).not.toHaveBeenCalled();
+    };
+
+    it("cancels an opening disposed during the dive: nothing is mounted afterwards", async () => {
+      start();
+      treeCtx.onEnter("liv");
+      await vi.advanceTimersByTimeAsync(100);
+      apps[0].dispose();
+      await vi.advanceTimersByTimeAsync(OPEN_MS + TIMING.cancel);
+      expect(world.mount).not.toHaveBeenCalled();
+      expect(tree.pause).not.toHaveBeenCalled();
+      expectGone();
+    });
+
+    it("cancels an opening disposed while its data loads: the late data mounts nothing", async () => {
+      let deliver: (stories: Stories) => void = () => undefined;
+      const loadStories = vi.fn(() => new Promise<Stories>((resolve) => void (deliver = resolve)));
+      start({ loadStories });
+      treeCtx.onEnter("liv");
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      expect(world.mount).not.toHaveBeenCalled();
+      apps[0].dispose();
+      deliver(STORIES);
+      await vi.advanceTimersByTimeAsync(OPEN_MS + TIMING.cancel);
+      expect(world.mount).not.toHaveBeenCalled();
+      expectGone();
+    });
+
+    it("disposes a world whose mount ends after the app was disposed", async () => {
+      let finish: (h: BookHandle) => void = () => undefined;
+      world.mount.mockImplementationOnce(
+        () => new Promise<BookHandle>((resolve) => void (finish = resolve)),
+      );
+      start();
+      treeCtx.onEnter("liv");
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      expect(world.mount).toHaveBeenCalledOnce();
+      apps[0].dispose();
+      expect(handle.dispose).not.toHaveBeenCalled();
+      finish(handle as unknown as BookHandle);
+      await vi.advanceTimersByTimeAsync(OPEN_MS + TIMING.cancel);
+      expect(handle.dispose).toHaveBeenCalledOnce();
+      expect(handle.setPage).not.toHaveBeenCalled();
+      expectGone();
+    });
+
+    it("stays quiet when a mount pending at dispose fails later", async () => {
+      let fail: (err: Error) => void = () => undefined;
+      world.mount.mockImplementationOnce(
+        () => new Promise<BookHandle>((_resolve, reject) => void (fail = reject)),
+      );
+      start();
+      treeCtx.onEnter("liv");
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      apps[0].dispose();
+      fail(new Error("late 404"));
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      expect($(".app-notice")).toBeNull();
+      expectGone();
+    });
+
+    it("releases an open book once, even disposed while it is being left", async () => {
+      start();
+      treeCtx.onEnter("liv");
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      key("Escape");
+      await vi.advanceTimersByTimeAsync(TIMING.rise / 2);
+      apps[0].dispose();
+      await vi.advanceTimersByTimeAsync(CLOSE_MS);
+      expect(handle.dispose).toHaveBeenCalledOnce();
+      expectGone();
+    });
+
+    it("answers nothing afterwards, and may be disposed again", async () => {
+      start();
+      const app = apps[0];
+      app.dispose();
+      app.dispose();
+      expect(tree.dispose).toHaveBeenCalledOnce();
+      await app.open("liv");
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      expect(tree.dive).not.toHaveBeenCalled();
+      expect(world.mount).not.toHaveBeenCalled();
+      expect(app.setAmbient(true)).toBe(false);
+      app.rest("liv");
+      app.sleep(true);
+      expect(tree.rest).not.toHaveBeenCalled();
+      expect(tree.pause).not.toHaveBeenCalled();
+    });
+  });
+
   it("scrolls a long passage with the wheel or a swipe before turning the page", async () => {
     start();
     treeCtx.onEnter("liv");
@@ -744,6 +842,32 @@ describe("app language panel", () => {
       expect(own.dispose).toHaveBeenCalledOnce();
       expect($(".reading")?.hidden).toBe(true);
       expect($(".app-notice")).toBeNull();
+    });
+
+    it("mounts nothing when disposed during its dive, and disposes a world mounted after dispose", async () => {
+      startBoth();
+      treeCtx.onEnter("mila");
+      await vi.advanceTimersByTimeAsync(100);
+      apps[0].dispose();
+      await vi.advanceTimersByTimeAsync(OPEN_MS + TIMING.cancel);
+      expect(ownWorld.mount).not.toHaveBeenCalled();
+      expect(tree.resume).not.toHaveBeenCalled();
+
+      let finish: (h: ImmersiveHandle) => void = () => undefined;
+      ownWorld.mount.mockImplementationOnce(
+        () => new Promise<ImmersiveHandle>((resolve) => void (finish = resolve)),
+      );
+      startBoth();
+      treeCtx.onEnter("mila");
+      await vi.advanceTimersByTimeAsync(OPEN_MS);
+      expect(ownWorld.mount).toHaveBeenCalledOnce();
+      apps[1].dispose();
+      finish(own as unknown as ImmersiveHandle);
+      await vi.advanceTimersByTimeAsync(OPEN_MS + TIMING.cancel);
+      expect(own.dispose).toHaveBeenCalledOnce();
+      expect(tree.resume).not.toHaveBeenCalled();
+      expect(root.hasAttribute("data-immersive")).toBe(false);
+      expect(root.childElementCount).toBe(0);
     });
 
     it("leaves page keys and wheel to the world", async () => {

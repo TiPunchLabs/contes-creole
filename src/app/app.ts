@@ -148,6 +148,8 @@ export function startApp(
   /** Time the wheel last scrolled a long passage; the page turns only once it has rested. */
   let wheelScrolledAt = -Infinity;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Set by `dispose`, for good: nothing is mounted, resumed or shown again after it. */
+  let disposed = false;
   /** The book's bubble stays silent in "scène seule": its lines come from the hidden text. */
   const bookBubble: Bubble = {
     show: (text, anchor) => {
@@ -238,6 +240,7 @@ export function startApp(
   /**
    * Ends an opening that was cancelled or failed: back on the tree at the book's card. A cancelled
    * one covers the screen first and shows no notice; a world still mounting is disposed when it ends.
+   * After `dispose` (which cancels an opening) only that late world is left to release.
    */
   async function abandon(
     bookId: string,
@@ -248,10 +251,15 @@ export function startApp(
   ): Promise<void> {
     opening = null;
     const cancelled = cancel.signal.aborted;
+    if (disposed) {
+      discardLate(mounting);
+      return;
+    }
     if (cancelled) {
       discardLate(mounting);
       mode = "rise";
       await flash.to(1, TIMING.cancel);
+      if (disposed) return;
     } else console.error(`Book "${bookId}" failed to open`, err);
     closeBook();
     activeTree.resume(bookId);
@@ -304,12 +312,12 @@ export function startApp(
     } catch (err) {
       await abandon(manifest.id, activeTree, cancel, mounting, err);
     }
-    await flash.to(0, TIMING.fade);
+    if (!disposed) await flash.to(0, TIMING.fade);
   }
 
   async function enter(bookId: string): Promise<void> {
     const manifest = deps.books.find((b) => b.id === bookId);
-    if (mode !== "tree" || ambient || !tree || !manifest?.ready) return;
+    if (disposed || mode !== "tree" || ambient || !tree || !manifest?.ready) return;
     returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (manifest.immersive) return enterImmersive(manifest, tree);
     if (!manifest.world) return;
@@ -353,7 +361,7 @@ export function startApp(
     } catch (err) {
       await abandon(bookId, activeTree, cancel, mounting, err);
     }
-    await flash.to(0, TIMING.fade);
+    if (!disposed) await flash.to(0, TIMING.fade);
   }
 
   async function leave(): Promise<void> {
@@ -362,6 +370,8 @@ export function startApp(
     mode = "rise";
     bubble.hide();
     await flash.to(1, TIMING.rise);
+    // Disposed while the screen was being covered: the book is already released.
+    if (disposed) return;
     closeBook();
     tree?.resume(bookId);
     mode = "tree";
@@ -503,22 +513,28 @@ export function startApp(
       return enter(bookId);
     },
     setAmbient(on) {
-      if (mode !== "tree") return false;
+      if (disposed || mode !== "tree") return false;
       ambient = on;
       root.toggleAttribute("data-ambient", on);
       tree?.setAmbient?.(on);
       return true;
     },
     rest(bookId) {
-      if (mode === "tree") tree?.rest?.(bookId);
+      if (!disposed && mode === "tree") tree?.rest?.(bookId);
     },
     sleep(on) {
-      if (mode !== "tree" || on === asleep) return;
+      if (disposed || mode !== "tree" || on === asleep) return;
       asleep = on;
       if (on) tree?.pause();
       else tree?.resume();
     },
     dispose() {
+      if (disposed) return;
+      disposed = true;
+      // A book still opening is cancelled: its continuation mounts nothing, and a world whose
+      // mount ends later is disposed as it arrives (`abandon`).
+      opening?.abort();
+      opening = null;
       clearTimeout(retryTimer);
       root.removeEventListener("wheel", onWheel);
       root.removeEventListener("pointerdown", onPointerDown);
@@ -528,10 +544,16 @@ export function startApp(
       unbindSwipe?.();
       book?.handle.dispose();
       immersive?.handle.dispose();
+      book = null;
+      immersive = null;
       tree?.dispose();
+      tree = null;
       bubble.dispose();
       panel.dispose();
       root.replaceChildren();
+      delete root.dataset.book;
+      delete root.dataset.immersive;
+      delete root.dataset.sceneOnly;
     },
   };
 }
