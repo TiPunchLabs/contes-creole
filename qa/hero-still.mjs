@@ -18,14 +18,17 @@ const env = {
   __EGL_VENDOR_LIBRARY_FILENAMES:
     process.env.QA_EGL_VENDOR ?? "/usr/share/glvnd/egl_vendor.d/10_nvidia.json",
 };
-/** One still per stage: the window that gives the stage its box, and the widths published. */
+/** One still per stage: the window the stage fills, and the widths published. */
 const STILLS = [
   { name: "tree-wide", viewport: { width: 1920, height: 1080 }, widths: [960, 1440, 1920] },
-  { name: "tree-tall", viewport: { width: 1200, height: 1500 }, widths: [480, 800, 1200] },
+  { name: "tree-tall", viewport: { width: 1200, height: 1200 }, widths: [480, 800, 1200] },
 ];
-/** Everything of the page that lies over the stage, and the picture under it. */
-const BARE = `html { scrollbar-width: none !important; } .hero-top, .hero-cta, .hero-shelf { visibility: hidden !important; }
-  .hero-scene::after { display: none !important; } .hero-still { opacity: 0 !important; }`;
+/** The scene's box alone, filling the window: out of its frame, nothing over it, no picture under it. */
+const BARE = `html { scrollbar-width: none !important; }
+  .hero-scene { position: fixed !important; inset: 0 !important; z-index: 99 !important; border: 0 !important;
+    border-radius: 0 !important; aspect-ratio: auto !important; }
+  .hero-frame { inset: 0 !important; width: 100% !important; height: 100% !important; aspect-ratio: auto !important; }
+  .hero-cta { visibility: hidden !important; } .hero-still { opacity: 0 !important; }`;
 
 mkdirSync(OUT, { recursive: true });
 const work = mkdtempSync(join(tmpdir(), "hero-still-"));
