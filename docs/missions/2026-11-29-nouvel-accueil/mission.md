@@ -204,3 +204,100 @@ Definition of Done (replaces the original):
 4. Owner checks the preview (AC8') and the Kréyòl strings (AC12), or accepts placeholders.
 5. Owner decides the merge; after merge: production URL checked, tabs (executor, reviewer, server)
    closed, base worktree removed with the owner's OK, branch kept.
+
+## Revision R3 (owner, 2026-11-29)
+
+Owner after R2 (verbatim): « le rendu ne me convient pas : plutôt que d'utiliser un screenshot de
+l'arbre, intègre plutôt des personnages Kompé Lapin et Kompé Zamba, inspire-toi de https://cmem.ai/ ;
+utilise cette même inspiration pour le design général des pages ». (His screenshot did not reach
+the pilot; it is the R2 home with the tree still.)
+
+Owner decisions 2026-11-29:
+
+- « Hors de l'accueil »: the home hero no longer shows the tree (no still, no live 3D). It shows
+  Konpè Lapen and Konpè Zanba in the layered illustrated landscape. « Explorer l'arbre en 3D » goes
+  to `/arbre` with a polished transition (e.g. zoom or fade through the landscape). R1's in-hero live
+  scene and AC13 are withdrawn; `/arbre` itself keeps R2 (no intro block, no invitation, ring
+  rotation on every size).
+- « Illustration vectorielle »: flat vector characters in the cmem.ai manner, recognisable from the
+  existing 3D models (silhouettes, colours, Lapen small and clever, Zanba big and hungry, as in
+  `src/tree/index.ts` lines). SVG, light, accessible (`aria-hidden` decoration, or a short alt if
+  meaningful).
+
+Requirements R3:
+
+- R3.1 Study cmem.ai in a headed browser (reduced captures in `evidence/inspiration/`): its mascot
+  use, layered landscape, depth/« descent » between sections, section rhythm, cards, type, nav,
+  footer. Write a short « what we take / what we leave » table (no SaaS tone).
+- R3.2 Home hero = layered landscape + the two characters (posed, a light idle animation allowed,
+  off under reduced motion), slogan and buttons as now.
+- R3.3 Same inspiration across every page (`/`, `/contes`, `/lexique`, `/a-propos`, the `/arbre`
+  bar): characters may reappear as guides in sections (e.g. Lapen near « Un conte pour commencer »,
+  Zanba near the classes section), same landscape family, tokens, cards. Executor proposes, owner
+  judges (AC8').
+- R3.4 Transition home → `/arbre`: no blank or old-design flash; describe and capture it.
+- R3.5 Remove the R2 still-render pipeline and the in-hero 3D code that no longer serves (keep the
+  `/arbre` scene untouched beyond R2).
+
+Criteria after R3: AC13 withdrawn; AC16 becomes « no tree still or old SVG décor on the home; the
+landscape + characters show from first paint, no flash at 0 / 0.5 / 2 s »; AC18 « both characters
+present, recognisable (side-by-side with the 3D models), vector, Lighthouse mobile ≥ 90 kept »;
+AC19 « inspiration table and captures; same family on every route ». Others unchanged. DoD
+unchanged (one Codex review covers R1 + R2 + R3).
+
+### R3 addendum (owner, 2026-11-29)
+
+Owner, with a capture of the home's « Sé kont-la » bar (tales 1–3) and of « Explorer l'arbre en
+3D »: « ces boutons ne semblent pas attachés au même effet que [Explorer l'arbre en 3D] ».
+R3.6: every tale of the « Sé kont-la » bar (and every « Dans l'arbre → » link of the home) leaves
+for `/arbre?conte=<id>` through the SAME transition as « Explorer l'arbre en 3D » (R3.4), then the
+tree rests on that tale. One shared transition function; AC: captured frames for one tale button
+identical in kind to the Explore button's.
+
+## Revision R3 corrected (owner, 2026-11-29) — supersedes R3 and its decisions
+
+The pilot misread the owner's R3 request and had the home changed. Owner: « pourquoi l'accueil a
+été modifié, ce qu'il fallait modifier c'était les autres pages ». Executor interrupted; nothing of
+R3 committed (work in progress left uncommitted on top of `8e186af`).
+
+Owner decisions 2026-11-29:
+
+- Home: « Accueil de R2 tel quel » — keep the R2 home exactly (still of the tree, live scene in
+  place, grow to `/arbre`), plus only the R3 addendum: every « Sé kont-la » tale button (and
+  « Dans l'arbre → » link) leaves through the same transition as « Explorer l'arbre en 3D » and
+  rests on that tale. AC13 and AC16 are back as in R1/R2.
+- Other pages (`/contes`, `/lexique`, `/a-propos`): « oui mais il faudrait une modélisation 3D
+  lisse comme celle utilisée pour représenter Kompé Lapin et Kompé Zamba » — no tree picture as
+  background; Konpè Lapen and Konpè Zanba shown as smooth 3D renders of the EXISTING character
+  models of the tree scene (not flat vector), staged in the cmem.ai manner (mascot as guide in a
+  layered landscape, short sections, cards); the same inspiration drives these pages' design.
+
+Requirements R3' (replace R3.1–R3.5):
+
+- R3'.1 Study cmem.ai (keep the R3 inspiration captures/table if already made).
+- R3'.2 Render the existing Lapen and Zanba models from the scene (same materials, smooth shading,
+  transparent background, a few poses/angles), GPU-backed headed Chrome or the project's render
+  path, bounded runs; keep the generator script in the repo; optimised AVIF/WebP, responsive sizes.
+- R3'.3 `/contes`, `/lexique`, `/a-propos`: replace the tree background with a layered landscape and
+  the rendered characters as guides; cmem.ai-inspired sections, cards, type; same tokens as the home.
+- R3'.4 Home: back to the R2 state + R3.6 (shared transition for tale buttons). No other home change.
+- Criteria: AC13, AC16 as after R2; AC18 « Lapen and Zanba renders from the 3D models on the three
+  pages, recognisable, light (Lighthouse mobile ≥ 90 on each) »; AC19 « inspiration table; same
+  family on the three pages »; AC20 « home identical to R2 except the tale-button transition
+  (diff + captures) ».
+
+### R3 corrected — addendum 2 (owner, 2026-11-29)
+
+Owner (verbatim): « tout comme https://cmem.ai/ il faudrait créer la même harmonie entre les
+rubriques de la page d'accueil ; actuellement c'est assez fade, il faut créer un même style ».
+
+- R3'.5 Home sections below the hero (« Sé kont-la » bar area, section cards, « Un conte pour
+  commencer », the classes section, footer): one harmonious style in the cmem.ai manner — sections
+  that flow into each other through the landscape (layered transitions / « descent »), a short
+  affirmative title per section, one consistent card style, rhythm of colour and spacing, the
+  characters (Lapen/Zanba renders of R3'.2) as guides where it helps. Same family as `/contes`,
+  `/lexique`, `/a-propos`. Content and texts unchanged.
+- The hero stays exactly as after R2 (still → live tree, grow to `/arbre`) plus R3.6.
+- AC20 becomes « home hero identical to R2 except the tale-button transition »; new AC21 « home
+  sections share one cmem.ai-inspired style with the other pages (captures 1440/390 of the whole
+  home, before/after) ».
