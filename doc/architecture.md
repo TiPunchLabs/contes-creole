@@ -49,12 +49,12 @@ that book's card, and a world whose mount ends afterwards is disposed, never sho
   opens one of the eligible tales (`src/tree/random-tale.ts`: ready, with a world) at random, through the same dive as its card.
 - **World — Larivyè Klè**: a night river. Each page moves the camera along the water and
   interpolates `env`: sky, water level, moon, stars, rain, calabash count, dam / spring / tank.
-- **Invitation to classes** (M2, moved in R2): the tree shows the published books only
+- **Invitation to classes** (M2, a page again since R4): the tree shows the published books only
   (`ready: true`, `src/tree/slots.ts`); pending books stay in `src/books/` but are not shown. The
-  invitation to teachers is a section of the home page (`src/site/pages/classes.ts`,
-  `/#contes-des-classes`): it explains the collaboration and links to the owner's existing contact
-  form; nothing is collected or stored by the site. Its old address `/contes-des-classes/` answers
-  301 to that anchor (`netlify.toml`; the dev and preview servers do the same in `vite.config.ts`).
+  invitation to teachers is the page `/en-classe/` (`src/site/pages/classes.ts`, « En classe » in
+  the menu): it explains the collaboration and links to the owner's existing contact form; nothing
+  is collected or stored by the site. Its first address `/contes-des-classes/` answers 301 to it
+  (`netlify.toml`; the dev and preview servers do the same in `vite.config.ts`).
 - **A class tale later**: it is an ordinary book folder (`book.ts` with `ready: true`, `story/`,
   `cover.ts`, a world in 2D or 3D). Its class credit fits the card texts and the story file; no
   school or author model is needed until a real tale asks for one.
@@ -73,8 +73,8 @@ Each universe (the tree, every book) is isolated; the app shell drives them thro
 index.html ─ src/site/pages/home.entry.ts        home page (no Three.js at first paint)
              └─ (after load, idle) site/hero-tree.ts ─ boot.ts   the real tree in the hero
 contes/index.html ─ …/library.entry.ts           library, the template of a section page
-src/site/section.html ─ …/soon.entry.ts         shared page of the sections without their own
-                                                 (lexique, a-propos): served and emitted per route
+src/site/section.html ─ …/section.entry.ts      shared page of the sections without their own
+                                                 (lexique, en-classe, a-propos): served and emitted per route
 arbre/index.html
 └─ src/main.ts ─ boot.ts ─── boot of the tree page (`bootTree`: fonts, styles, shell, tree)
    ├─ app/                   shell: state machine (tree | dive | book | rise), registry,
@@ -94,15 +94,16 @@ reload need no redirect rule; `vite.config.ts` gives the dev and preview servers
 Leaving a page unloads it: the tree page also disposes the app on `pagehide` (render loop stopped,
 WebGL context released) and reloads if the browser brings it back from its cache.
 
-- **Sections** (`src/site/sections.ts`): one entry (route, icon, texts in both languages) feeds the
-  menu, the home cards and the footer, and the `section-pages` plugin in `vite.config.ts` gives it
-  a page: its own `<route>/index.html` when there is one (the tree, the library), otherwise the
+- **Sections** (`src/site/sections.ts`): one entry (route, texts in both languages, `menu` for the
+  top menu) feeds the menu and the footer, and the `section-pages` plugin in `vite.config.ts` gives
+  it a page: its own `<route>/index.html` when there is one (the tree, the library), otherwise the
   shared `src/site/section.html`, served at the route in dev and emitted as `<route>/index.html`
-  by the build (`soon.entry.ts` finds its section from the URL). A new section is one entry.
-- **Tales** (`src/site/tales.ts`): the home shelf, the library and the tree's "Sé kont-la" bar all
+  by the build (`section.entry.ts` finds its section from the URL and mounts its view: the
+  lexicon, the classes' page, the about page, or « soon » for an entry that has no view yet). A
+  new section is one entry.
+- **Tales** (`src/site/tales.ts`): the home's stack of tales, the library and the tree's "Sé kont-la" bar all
   read the registry's books through `treeSlots` (`src/tree/slots.ts`: the published books in order). A
-  manifest's optional `card.hook` is the sentence shown in the lists; without it a bracketed
-  placeholder shows.
+  manifest's optional `card.hook` is the sentence shown in the library once it exists.
 - **Language** (`src/site/lang.ts`): the Kréyòl / Français choice is stored in `localStorage`
   (`pyebwa:lang`), set on `<html lang>` (`gcf` / `fr`) and re-renders the page; a page the browser
   brings back from its back/forward cache reads the stored choice again (`syncLang`). Interface texts live
@@ -112,47 +113,63 @@ WebGL context released) and reloads if the browser brings it back from its cache
   tale's card (the tree reads the parameter, `askedSlot`); `&lire=gcf|fr` then dives into the book
   in that language (`app.open`), which is how "Lire le conte" works: there is no reading page
   outside the tree.
-- **Template** (`src/site/layout.ts`): `sectionPage` (navigation, heading on the sky, content, the
-  earth band, footer) is what every section page renders into; `mountPage` wires the language
-  switch and the phone menu.
-- **One way down on every page**: the pages share the tokens of `tokens.css` (palette, type scale,
-  one card radius and shadow) and the same frames, top to bottom: the navigation bar with the tree
-  as its single primary action (`Section.primary`), a head, the content on cards of one shape, the
-  lawn's rounded edge, the earth band (`soil`, which holds the home's first tale and the library's
-  way to the tree), then the footer's night, in columns (brand, sections, tales). The home's head
-  is the tree scene (below); under it the sections sit on the scene's lawn and the classes'
-  invitation in a cream clearing of it. A section page's head is a dusk sky over a layered
-  landscape in soft shaded planes (`src/site/landscape.ts`, inline SVG), with no picture of the
-  tree.
-- **Konpè Lapen and Konpè Zanba as guides** (`src/site/characters.ts`): one or both stand in every
-  section page's head and on the lawn's edge at its foot, and beside each of the home's sections
-  below the hero. They are pictures, renders of their 3D models in the tree scene
-  (`public/characters/<who>-<pose>-<width>.{avif,webp}`, transparent background, sizes in
-  `character-pictures.ts`), made by `qa/characters.mjs` through the dev-only viewer
-  `qa/characters/` (same builders, materials, pose code, lights and tone mapping as the scene);
-  rerun it after a change to `src/tree/scene/critters/`. Decorative (`aria-hidden`, empty `alt`).
-- **The hero: a still of the scene, then the scene** (`src/site/hero.ts`, `hero-tree.ts`): the home
-  first paints with a still render of the real tree scene (`public/hero/tree-{wide,tall}-*.{avif,webp}`,
-  made by `qa/hero-still.mjs` in a GPU Chrome; rerun it after any change to the scene, its cards or
-  `showCam`). A landscape window gets the wide still, covering the hero at 16:9 with the text over
-  its left; a phone or a portrait window (`TALL_QUERY`) gets the text first, then the square still.
+- **Template** (`src/site/layout.ts`): `page` (skip link, navigation, a head, the main part,
+  footer) is what every section page renders into, `sectionTitle` its display heading (the end in
+  the accent colour on a second line), `band` the peach band that closes a page; `mountPage` wires
+  the language switch, the phone menu and the page's motion.
+- **One family, after the owner's mockups** (R4; `evidence/owner-feedback/r4-maquette-*.png` in the
+  mission folder): the pages share the tokens of `tokens.css` (cream striped paper, navy ink and
+  2 px outlines, a crimson accent that keeps 4.5:1 on every ground, peach and light-blue tiles, hard
+  offset shadows) and the heavy condensed display face. `site.css` holds what every page shares
+  (navigation bar: the name, the menu between two rules, the language switch; buttons; band;
+  footer; motion), `home.css` the home (motto with its French line and arrow, the framed scene,
+  the library tile holding « Sé kont-la » as a stack of cards, the lexicon tile, the classes'
+  band), `pages.css` the section pages: library (search beside the title, the first tale as a
+  book, the others as rows with a line drawing), lexicon (search, Mots / Proverbes tabs, a word
+  put forward, a ruled list; `lexicon.ts` holds the words), classes (an open notebook, then the
+  details), about (what the site is, two cards to contribute). Line drawings are inline SVG
+  (`drawings.ts`). « À propos » and « L'arbre » are reached from the footer.
+- **Motion** (`src/site/motion.ts`, `site.css`): on a page's first display its head rises in, one
+  block after the other (`data-enter`); each `[data-reveal]` block rises in as it enters the
+  window (IntersectionObserver); a page drawn again (language, menu) shows everything at once. A
+  change of page is a cross-document view transition (`@view-transition`): the old page lifts
+  away, the new one rises in, the navigation bar stays (`view-transition-name`). The built pages
+  wait for their script before their first render (`blocking="render"`, the `first-render` plugin
+  in `vite.config.ts`, which also preloads the display face), so the transition shows the page
+  itself. Only opacity and `translate` move. Under `prefers-reduced-motion` none of it runs.
+- **Konpè Lapen and Konpè Zanba** (`src/site/characters.ts`, `public/characters/`): renders of
+  their 3D models, made by `qa/characters.mjs` through the dev-only viewer `qa/characters/`. The
+  R4 mockups show no character, so no page uses them now; the files stay until the owner decides.
+- **The framed scene: a still, then the scene** (`src/site/hero.ts`, `hero-tree.ts`): the home
+  shows the tree scene in a rounded peach frame under the motto. It first paints with a still
+  render of the real scene (`public/hero/tree-{wide,tall}-*.{avif,webp}`, made by
+  `qa/hero-still.mjs` in a GPU Chrome; rerun it after any change to the scene, its cards or
+  `showCam`). A landscape window gets the wide still in a 16:9 box that the frame crops a little,
+  top and bottom; a phone or a portrait window (`TALL_QUERY`) gets the square one.
   After `load`, the fonts and an idle moment, and only with a mouse, motion welcome and a wide
   window (`liveTreeAllowed`), `home.entry.ts` imports the tree and starts it in the still's own
-  frame as the **quiet show** (`bootTree(stage, { ambient: true })`): its camera (`showCam`)
-  depends on the stage's aspect alone, so the live scene draws the very picture of the still; once
-  drawn it starts the show over and fades in over the still, holds that first picture, then eases
-  into a slow turn about the trunk. The HUD is hidden and the tree takes no wheel, pointer or key
-  (`TreeHandle.setAmbient`), so the page scrolls as usual; out of sight it is not drawn
-  (`app.sleep`). A plain link to `/arbre/`, or to a tale's card (`/arbre/?conte=<id>`: the « Sé
-  kont-la » bar, « Le voir dans l'arbre », the footer's tales; the tree then turns to that card,
-  `app.rest`), grows that same canvas to full screen instead of
-  loading the tree page: `history.pushState`, `setAmbient(false)`, the tree bar; Back (or the bar's
-  « Accueil ») shrinks it into the hero again. One WebGL context all along, released on
-  `pagehide`. Links opening a tale to read it (`&lire=`), a reload at `/arbre/`, phones, touch screens and
-  reduced motion all get the tree page itself. `src/style.css` is scoped by the `tree-page` class
-  on `<html>` so the home can load it.
-- **Fonts**: titles keep the tree's Newsreader, text is Figtree (the mockups' sans), self-hosted
-  with `@fontsource`. The tree page keeps Andika and loads Figtree for its bar only.
+  box as the **quiet show** (`bootTree(stage, { ambient: true })`): its camera (`showCam`, the
+  tree in the middle) depends on the stage's aspect alone, so the live scene draws the very
+  picture of the still; once drawn it starts the show over and fades in over the still, holds
+  that first picture, then eases into a slow turn about the trunk. The HUD is hidden and the tree
+  takes no wheel, pointer or key (`TreeHandle.setAmbient`), so the page scrolls as usual; out of
+  sight it is not drawn (`app.sleep`). A plain link to `/arbre/` (« Explorer l'arbre en 3D », on
+  the frame's edge), or to a tale's card (`/arbre/?conte=<id>`: the cards of the library tile, the
+  footer's tales; the tree then turns to that card, `app.rest`), grows that same canvas to full
+  screen instead of loading the tree page: `history.pushState`, `setAmbient(false)`, the tree
+  bar. The stage leaves the frame through the frame's own window (a `clip-path` that opens as it
+  grows), the tree's interface fades in once it has grown, and the page under it turns into the
+  tree page only when covered; Back (or the bar's « Accueil ») fades the interface out, then
+  shrinks the stage into the frame's window again. One WebGL context all along, released on
+  `pagehide`. Where the live scene does not run (phones, touch screens, a narrow window, the
+  page's first seconds), the same link is a change of page with a view transition in which the
+  framed picture itself grows to the window, and shrinks back on return (the part named `scene`,
+  shared by `home.css` and `arbre/index.html`). Links opening a tale to read it (`&lire=`) and a
+  reload at `/arbre/` get the tree page itself; under reduced motion the change of page is plain.
+  `src/style.css` is scoped by the `tree-page` class on `<html>` so the home can load it.
+- **Fonts**: headings are set in Bricolage Grotesque (SIL Open Font License 1.1; the variable file
+  with the width axis, for the condensed heavy cut), text in Figtree, both self-hosted from their
+  Fontsource packages (`src/site/fonts.ts`). The tree page keeps Andika and loads Figtree for its bar only.
 
 Isolation is enforced by ESLint `no-restricted-imports`: universes import only their own files,
 `@shared/*` and `@app/contract`.
