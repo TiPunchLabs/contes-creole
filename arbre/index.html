@@ -78,9 +78,13 @@
         body:not(:has(.loader:not(.is-done))) #app {
           view-transition-name: scene;
         }
-        /* While the loader is up, the page under it stays out of the picture. */
+        /* While the loader is up, the page under it stays out of the picture, and the page left
+           stays in it until the growing scene has covered it. */
         html:has(.loader:not(.is-done))::view-transition-new(root) {
           display: none;
+        }
+        html:has(.loader:not(.is-done))::view-transition-old(root) {
+          animation: none;
         }
         ::view-transition-group(scene) {
           animation-duration: 0.6s;
