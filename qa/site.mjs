@@ -1,12 +1,12 @@
 // Site pages around the tree (home, sections, the tree page's bar), on the GPU: what loads on the
 // home, routes on direct access and browser back, the global language, keyboard path, touch
 // targets, the mobile menu, links into the tree and the release on leaving.
-// Tale links of the home grow the hero scene as the Explore button does. Section pages: a layered
-// landscape with Konpè Lapen and Konpè Zanba (renders of their 3D models), no picture of the tree.
-// The home's hero: a still picture of the scene first (no drawn decor at any moment), the live
-// tree asked for after `load` only, matching the still, grown to full screen in place and back.
-// The tree: no intro block, no invitation, the endless turn on every width (wheel, drag, keys,
-// touch). The old classes page: redirected to its section of the home; no dead link.
+// The home after the owner's mockup (R4): its blocks in order, the framed scene (a still picture
+// first, the live tree asked for after `load` only, matching the still, grown to full screen in
+// place and back; the tale cards of the library tile grow it too), accent contrast.
+// Section pages in the same family, with Konpè Lapen and Konpè Zanba as guides and no picture of
+// the tree. The tree: no intro block, no invitation, the endless turn on every width (wheel, drag,
+// keys, touch). The classes' page at /en-classe/, its first address redirected; no dead link.
 // Usage: [SITE=url] [OUT=dir] [QA_CHANNEL=chrome] [HEADED=1] node qa/site.mjs
 //        (SITE: site root, `pnpm preview`; HEADED=1 shows the browser window)
 import { chromium } from "@playwright/test";
@@ -37,7 +37,7 @@ const TABLET = {
   isMobile: true,
   hasTouch: true,
 };
-const PAGES = ["", "contes/", "lexique/", "a-propos/"];
+const PAGES = ["", "contes/", "lexique/", "en-classe/", "a-propos/"];
 
 /** How far round the tree the view is (0 to 1), read off the HUD's bar, and the near card. */
 const ring = (p) =>
@@ -52,15 +52,15 @@ const ring = (p) =>
     };
   });
 
-/** Drawn decor in a page's head: every visible SVG larger than an icon in the home's hero, every element of the old hero. */
+/** Drawn decor in a page's head: every visible SVG larger than an icon (the mockup's arrow aside), every element of the old hero. */
 const decor = (p) =>
   p.evaluate(() => {
-    const big = [
-      ...document.querySelectorAll(".hero svg, .section-head svg:not(.landscape)"),
-    ].filter((svg) => {
-      const box = svg.getBoundingClientRect();
-      return box.width > 48 && box.height > 48 && getComputedStyle(svg).display !== "none";
-    }).length;
+    const big = [...document.querySelectorAll(".hero svg:not(.hero-arrow), .page-head svg")].filter(
+      (svg) => {
+        const box = svg.getBoundingClientRect();
+        return box.width > 48 && box.height > 48 && getComputedStyle(svg).display !== "none";
+      },
+    ).length;
     const old = document.querySelectorAll(
       ".hero-art, .hero-layer, .hero-front, .hero-tree-art, .section-sky, .soil-edge, .soil-roots",
     ).length;
@@ -411,9 +411,9 @@ try {
         last[0].buf <= first[0].buf,
       JSON.stringify(held),
     );
-    // R3.6 — a « Sé kont-la » tale leaves the home as « Explorer l'arbre en 3D » does: the same
+    // R3.6 — a tale card of the library tile leaves the home as « Explorer l'arbre en 3D » does: the same
     // scene grows in place, the address names the tale, the tree turns to its card; back shrinks.
-    await p.click(".hero-shelf .shelf-tale >> nth=1");
+    await p.click(".tile-library .stack-card >> nth=1");
     await p.waitForTimeout(350);
     await p.screenshot({ path: `${OUT}tale-growing.png` });
     await p.waitForTimeout(2400);
@@ -454,17 +454,10 @@ try {
     await p.waitForTimeout(1600);
     // Turning to cards draws them for the first time: the count is taken here, and again below.
     const after = await memory();
-    // A link that opens a tale to read it stays a page load, as before.
-    const reads = await p.evaluate(() => {
-      const link = document.querySelector('.featured-tale a[href*="lire="]');
-      return link ? link.getAttribute("href") : null;
-    });
-    check(
-      "read links of the home still name a page of their own",
-      /conte=.+&lire=/.test(reads ?? ""),
-      reads,
-    );
-    for (const way of [".hero-shelf .shelf-tale >> nth=1", ".hero-shelf .shelf-tale >> nth=2"]) {
+    for (const way of [
+      ".tile-library .stack-card >> nth=1",
+      ".tile-library .stack-card >> nth=2",
+    ]) {
       await p.click(way);
       await p.waitForTimeout(2600);
       await p.goBack();
@@ -533,7 +526,7 @@ try {
   // AC3 — direct access and reload of every route, without and with the closing slash; back.
   {
     const { ctx, p } = await open(browser, DESKTOP, null);
-    for (const path of ["arbre", "contes", "lexique", "a-propos"]) {
+    for (const path of ["arbre", "contes", "lexique", "en-classe", "a-propos"]) {
       for (const url of [path, `${path}/`]) {
         const response = await p.goto(SITE + url);
         const first = await p.locator("h1").first().textContent();
@@ -549,9 +542,9 @@ try {
       }
     }
     await p.goto(SITE);
-    await p.click('.hero-cta a[href="/contes/"]');
+    await p.click(".tile-library h2 a");
     await p.waitForURL("**/contes/");
-    await p.click(".library-stroll");
+    await p.click("main .band a");
     await p.waitForURL("**/arbre/");
     await treeReady(p);
     await p.goBack();
@@ -573,7 +566,7 @@ try {
       "language: home labels in Kréyòl",
       (await p.locator(".hero-cta a").first().textContent())?.includes("Dékouvè"),
     );
-    for (const path of ["contes/", "lexique/", "a-propos/"]) {
+    for (const path of ["contes/", "lexique/", "en-classe/", "a-propos/"]) {
       await p.goto(SITE + path);
       const pressed = await p.getAttribute('.site-nav [data-lang="gcf"]', "aria-pressed");
       check(
@@ -646,7 +639,7 @@ try {
       await p.waitForSelector(".hero-stage.is-ready", { timeout: 30000 });
       const frame = p.locator(".hero-frame");
       await p.addStyleTag({
-        content: ".hero-top, .hero-cta, .hero-shelf { visibility: hidden !important; }",
+        content: ".hero-cta { visibility: hidden !important; }",
       });
       await p.evaluate(() => (document.querySelector(".hero-stage").style.visibility = "hidden"));
       await frame.screenshot({ path: `${OUT}match-still.png` });
@@ -673,112 +666,210 @@ try {
     }
     await ctx.close();
   }
-  // AC21 — the home's sections below the hero: the section pages' family, a guide per section.
+  // AC22 — the home is the mockup, block by block: order, side-by-side pairs on a wide window,
+  // one clean column on a tablet and a phone.
   for (const [name, options] of [
     ["desktop", DESKTOP],
+    ["tablet", { viewport: { width: 768, height: 1024 }, hasTouch: true }],
     ["phone", PHONE],
   ]) {
     const { ctx, p, errors } = await open(browser, options, "");
-    const h = await p.evaluate(() => document.documentElement.scrollHeight);
-    for (let y = 0; y < h; y += 500) {
-      await p.evaluate((to) => window.scrollTo(0, to), y);
-      await p.waitForTimeout(100);
-    }
-    await p.waitForTimeout(500);
+    await p.evaluate(() => document.fonts.ready);
     const seen = await p.evaluate(() => {
-      const guide = (selector) => {
-        const img = document.querySelector(`${selector} img`);
-        return img && img.complete && img.naturalWidth > 0
-          ? /characters\/([a-z-]+)-\d+\./.exec(img.currentSrc)?.[1]
-          : null;
+      const box = (selector) => {
+        const b = document.querySelector(selector).getBoundingClientRect();
+        return { x: b.left, y: b.top + window.scrollY, r: b.right, b: b.bottom + window.scrollY };
       };
-      const radius = (selector) => getComputedStyle(document.querySelector(selector)).borderRadius;
+      const order = [
+        ".site-nav",
+        ".hero h1",
+        ".hero-scene",
+        ".tiles",
+        "main .band",
+        ".site-footer",
+      ];
+      const tops = order.map((selector) => box(selector).y);
+      const h1 = document.querySelector(".hero h1");
       return {
-        guides: [
-          guide(".rubriques .section-guide"),
-          guide(".classes .section-guide"),
-          guide("main .soil .soil-guide"),
-        ],
-        edges: document.querySelectorAll(".rubriques .clearing-edge, main .soil .lawn-edge").length,
-        cards: [radius(".rubrique"), radius(".classes-card"), radius(".featured-tale")],
-        hero: document.querySelectorAll(".hero .character, .hero svg.landscape").length,
+        ordered: tops.every((y, i) => i === 0 || y > tops[i - 1]),
+        nav: [...document.querySelectorAll(".site-links a")].map((a) => a.textContent),
+        brand: document.querySelector(".site-nav .site-brand").textContent,
+        h1: h1.textContent,
+        font: getComputedStyle(h1).fontFamily.split(",")[0].replaceAll('"', ""),
+        loaded: [...document.fonts].some(
+          (f) => f.family.includes("Bricolage") && f.status === "loaded",
+        ),
+        glossBeside: box(".hero-gloss").x > box(".hero h1").x + 200,
+        glossBelow: box(".hero-gloss").y > box(".hero h1").y + 60,
+        lexiconBeside: box(".tile-lexicon").x > box(".tile-library").x + 200,
+        lexiconBelow: box(".tile-lexicon").y >= box(".tile-library").b,
+        ctaOnEdge:
+          box(".hero-cta").y < box(".hero-scene").b && box(".hero-cta").b > box(".hero-scene").b,
+        ratio: (() => {
+          const b = document.querySelector(".hero-scene").getBoundingClientRect();
+          return Math.round((b.width / b.height) * 100) / 100;
+        })(),
+        tales: [...document.querySelectorAll(".tile-library .stack-card .stack-title")].map(
+          (t) => t.textContent,
+        ),
+        tiles: [...document.querySelectorAll(".tile h2")].map((h) => h.textContent),
+        band: document.querySelector("main .band h2").textContent,
+        bandWay: document.querySelector("main .band a").getAttribute("href"),
+        characters: document.querySelectorAll("picture.character").length,
         overflow: document.documentElement.scrollWidth > window.innerWidth,
       };
     });
     check(
-      `home sections (${name}): Lapen, Zanba and Lapen guide the three sections, drawn; two landscape edges`,
-      seen.guides.join() === "lapen-hello,zanba-hello,lapen-cheer" && seen.edges === 2,
+      `home (${name}): the mockup's blocks in its order — nav, motto, framed scene, tiles, classes' band, footer`,
+      seen.ordered &&
+        seen.nav.join() === "Bibliothèque,Lexique,En classe" &&
+        seen.brand === "Pyébwa a Konesans" &&
+        seen.h1 === "Chak fèy sé on kont." &&
+        seen.tiles.join() === "Bibliothèque,Lexique et proverbes" &&
+        seen.tales.length === 3 &&
+        seen.band.includes("votre classe") &&
+        seen.bandWay === "/en-classe/",
       JSON.stringify(seen),
     );
     check(
-      `home sections (${name}): one card shape, nothing added to the hero, no horizontal scroll`,
-      new Set(seen.cards).size === 1 && seen.hero === 0 && !seen.overflow,
-      JSON.stringify(seen.cards),
+      `home (${name}): the display face is loaded and sets the motto`,
+      seen.font === "Bricolage Grotesque Variable" && seen.loaded,
+      seen.font,
     );
-    check(`home sections (${name}): no console error`, errors.length === 0, errors.join(" | "));
+    check(
+      `home (${name}): the way into the tree sits on the frame's lower edge`,
+      seen.ctaOnEdge,
+      String(seen.ratio),
+    );
+    if (name === "desktop")
+      check(
+        "home (desktop): the French line beside the motto, the lexicon beside the library, a wide frame",
+        seen.glossBeside && seen.lexiconBeside && seen.ratio > 2 && seen.ratio < 2.4,
+        String(seen.ratio),
+      );
+    else
+      check(
+        `home (${name}): one column — the lexicon under the library, a square frame, no horizontal scroll`,
+        seen.lexiconBelow && Math.abs(seen.ratio - 1) < 0.05 && !seen.overflow,
+        String(seen.ratio),
+      );
+    if (name === "phone") check("home (phone): the French line under the motto", seen.glossBelow);
+    check(`home (${name}): no console error`, errors.length === 0, errors.join(" | "));
+    await p.screenshot({ path: `${OUT}r4-home-${name}.png`, fullPage: true });
     await ctx.close();
   }
 
-  // AC18 — the section pages: a layered landscape with Konpè Lapen and Konpè Zanba as guides
-  // (renders of their 3D models), and no picture of the tree.
-  for (const [path, head, foot] of [
-    ["contes/", ["lapen-hello"], "zanba-hello"],
-    ["lexique/", ["zanba-cheer"], "lapen-cheer"],
-    ["a-propos/", ["zanba-hello", "lapen-hello"], "zanba-cheer"],
+  // AC24 — the section pages in the home's family: display heading with its accent, a guide
+  // (Konpè Lapen or Konpè Zanba, renders of their 3D models), outlined cards, the closing band;
+  // no picture of the tree.
+  for (const [path, guide, band] of [
+    ["contes/", "lapen-hello", "/arbre/"],
+    ["lexique/", "zanba-cheer", "/en-classe/"],
+    ["a-propos/", "lapen-hello", "/en-classe/"],
+    ["en-classe/", "zanba-hello", null],
   ]) {
     for (const [name, options] of [
       ["desktop", DESKTOP],
       ["phone", PHONE],
     ]) {
       const { ctx, p, errors, requests } = await open(browser, options, path);
-      await p.locator(".soil-guide").scrollIntoViewIfNeeded();
-      await p.waitForTimeout(700);
+      await p.evaluate(() => document.fonts.ready);
+      await p.waitForTimeout(400);
       const seen = await p.evaluate(() => {
-        const drawn = (selector) =>
-          [...document.querySelectorAll(`${selector} img`)].map((img) => ({
-            name: /characters\/([a-z-]+)-\d+\./.exec(img.currentSrc)?.[1],
-            format: img.currentSrc.split(".").pop(),
-            ok: img.complete && img.naturalWidth > 0 && img.getBoundingClientRect().height > 60,
-            hidden: img.closest("[aria-hidden=true]") !== null,
-          }));
-        const head = document.querySelector(".section-head");
+        const img = document.querySelector(".page-head .page-guide img");
+        const h1 = document.querySelector(".page-head h1");
+        const card = document.querySelector(".tale-card, .classes-card, .soon");
+        const cardStyle = getComputedStyle(card);
         return {
-          head: drawn(".section-cast"),
-          foot: drawn(".soil-guide"),
-          landscape: document.querySelectorAll(".section-head svg.landscape").length,
-          background: getComputedStyle(head).backgroundImage,
+          guide: /characters\/([a-z-]+)-\d+\./.exec(img.currentSrc)?.[1],
+          format: img.currentSrc.split(".").pop(),
+          drawn: img.complete && img.naturalWidth > 0 && img.getBoundingClientRect().height > 60,
+          hidden: img.closest("[aria-hidden=true]") !== null,
+          font: getComputedStyle(h1).fontFamily.split(",")[0].replaceAll('"', ""),
+          accent: h1.querySelector(".accent")
+            ? getComputedStyle(h1.querySelector(".accent")).color
+            : "",
+          card: `${cardStyle.borderTopWidth} ${cardStyle.borderTopStyle} ${cardStyle.borderRadius}`,
+          band: document.querySelector("main .band a")?.getAttribute("href") ?? null,
+          paper: getComputedStyle(document.body).backgroundColor,
           overflow: document.documentElement.scrollWidth > window.innerWidth,
         };
       });
-      const all = [...seen.head, ...seen.foot];
       check(
-        `/${path} (${name}): landscape, ${head.join(" and ")} in the head, ${foot} at the foot, drawn`,
-        seen.landscape === 1 &&
-          seen.head.map((g) => g.name).join() === head.join() &&
-          seen.foot.map((g) => g.name).join() === foot &&
-          all.every((g) => g.ok && g.hidden),
-        JSON.stringify(seen.head.concat(seen.foot)),
+        `/${path} (${name}): the home's family — display heading with its accent, outlined card, ${band ? "closing band" : "no band of its own"}`,
+        seen.font === "Bricolage Grotesque Variable" &&
+          seen.accent === "rgb(192, 15, 56)" &&
+          seen.card === "2px solid 22px" &&
+          seen.band === band,
+        JSON.stringify(seen),
       );
       check(
-        `/${path} (${name}): no picture of the tree (no /hero/ request, no image background), no overflow`,
-        !requests.some((u) => u.includes("/hero/")) &&
-          !seen.background.includes("url(") &&
-          !seen.overflow,
-        seen.background.slice(0, 60),
+        `/${path} (${name}): ${guide} guides the page, drawn, decorative`,
+        seen.guide === guide && seen.drawn && seen.hidden,
+        JSON.stringify(seen.guide),
       );
       check(
-        `/${path} (${name}): the characters come as AVIF, no Three.js, no canvas`,
-        all.every((g) => g.format === "avif") &&
+        `/${path} (${name}): no picture of the tree (no /hero/ request), no overflow`,
+        !requests.some((u) => u.includes("/hero/")) && !seen.overflow,
+      );
+      check(
+        `/${path} (${name}): the character comes as AVIF, no Three.js, no canvas`,
+        seen.format === "avif" &&
           (await p.locator("canvas").count()) === 0 &&
           !requests.some((u) => /dispose-|three/.test(u)),
-        all.map((g) => g.format).join(","),
+        seen.format,
       );
       check(`/${path} (${name}): no console error`, errors.length === 0, errors.join(" | "));
-      await p.evaluate(() => window.scrollTo(0, 0));
-      await p.waitForTimeout(200);
-      await p.screenshot({ path: `${OUT}section-${path.replace("/", "")}-${name}.png` });
+      await p.screenshot({ path: `${OUT}r4-${path.replace("/", "")}-${name}.png`, fullPage: true });
       await ctx.close();
     }
+  }
+
+  // AC25 — the accent colour keeps AA contrast wherever it carries text.
+  {
+    const { ctx, p } = await open(browser, DESKTOP, "");
+    const ratios = await p.evaluate(() => {
+      const lum = (rgb) => {
+        const [r, g, b] = rgb
+          .match(/[\d.]+/g)
+          .slice(0, 3)
+          .map((v) => {
+            const c = Number(v) / 255;
+            return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const ratio = (a, b) => {
+        const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+        return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
+      };
+      const color = (selector, prop = "color") =>
+        getComputedStyle(document.querySelector(selector))[prop];
+      return {
+        "accent on paper": ratio(color(".hero h1 .accent"), color("body", "backgroundColor")),
+        "accent on the nav": ratio(
+          color(".site-brand .accent"),
+          color(".site-nav", "backgroundColor"),
+        ),
+        "accent on peach": ratio(color(".band .accent"), color(".band", "backgroundColor")),
+        "ink on paper": ratio(color(".hero h1"), color("body", "backgroundColor")),
+        "ink on blue": ratio(
+          color(".tile-lexicon h2 a"),
+          color(".tile-lexicon", "backgroundColor"),
+        ),
+        "footer accent on navy": ratio(
+          color(".site-footer .accent"),
+          color(".site-footer", "backgroundColor"),
+        ),
+      };
+    });
+    results.notes.contrast = ratios;
+    check(
+      "contrast: the accent and the ink reach 4.5:1 on every ground they are set on",
+      Object.values(ratios).every((r) => r >= 4.5),
+      JSON.stringify(ratios),
+    );
+    await ctx.close();
   }
 
   // AC9 — keyboard path, visible focus, touch targets, mobile menu.
@@ -839,7 +930,7 @@ try {
     const { ctx, p } = await open(browser, PHONE, "");
     const toggle = p.locator(".site-menu-toggle");
     const box = await toggle.boundingBox();
-    check("phone menu: 48 px round button", box?.width === 48 && box?.height === 48);
+    check("phone menu: 48 px button", box?.width === 48 && box?.height === 48);
     check(
       "phone menu: closed, labelled 'Ouvrir le menu'",
       (await toggle.getAttribute("aria-expanded")) === "false" &&
@@ -848,10 +939,10 @@ try {
     );
     await toggle.tap();
     check(
-      "phone menu: open, labelled 'Fermer le menu', four sections and the language",
+      "phone menu: open, labelled 'Fermer le menu', the three sections of the mockup and the language",
       (await toggle.getAttribute("aria-expanded")) === "true" &&
         (await toggle.getAttribute("aria-label")) === "Fermer le menu" &&
-        (await p.locator("#site-menu > a").count()) === 4 &&
+        (await p.locator("#site-menu .site-links a").count()) === 3 &&
         (await p.locator("#site-menu .site-lang").isVisible()),
     );
     await p.screenshot({ path: `${OUT}home-phone-menu.png` });
@@ -1139,49 +1230,48 @@ try {
     await ctx.close();
   }
 
-  // AC15 — the classes' invitation is a section of the home; its old address leads there.
+  // AC15/A1 — the classes' invitation is the page /en-classe/; its first address leads there.
   {
     const { ctx, p } = await open(browser, DESKTOP, null);
     for (const old of ["contes-des-classes/", "contes-des-classes"]) {
       const first = await ctx.request.get(SITE + old, { maxRedirects: 0 });
       check(
-        `old /${old}: 301 to the home's section`,
-        first.status() === 301 && first.headers().location === "/#contes-des-classes",
+        `old /${old}: 301 to /en-classe/`,
+        first.status() === 301 && first.headers().location === "/en-classe/",
         `${first.status()} ${first.headers().location}`,
       );
     }
     await p.goto(SITE + "contes-des-classes/");
-    await p.waitForTimeout(600);
-    const landed = await p.evaluate(() => {
-      const section = document.querySelector("#contes-des-classes");
-      const top = section.getBoundingClientRect().top;
-      return {
-        url: location.pathname + location.hash,
-        top: Math.round(top),
-        h2: section.querySelector("h2").textContent,
-      };
-    });
+    await p.waitForTimeout(400);
+    const landed = await p.evaluate(() => ({
+      url: location.pathname,
+      h1: document.querySelector("h1").textContent,
+      current: document.querySelector('.site-links [aria-current="page"]')?.textContent,
+    }));
     check(
-      "old classes address: lands on the section, scrolled to it",
-      landed.url === "/#contes-des-classes" &&
-        Math.abs(landed.top) < 40 &&
-        landed.h2.includes("votre classe"),
+      "old classes address: lands on the classes' page, marked in the menu",
+      landed.url === "/en-classe/" &&
+        landed.h1.includes("votre classe") &&
+        landed.current === "En classe",
       JSON.stringify(landed),
     );
-    await p.locator("#contes-des-classes").screenshot({ path: `${OUT}classes-desktop.png` });
-    await p.goto(SITE + "a-propos/");
-    await p.click('a[href="/#contes-des-classes"]');
-    await p.waitForURL("**/#contes-des-classes");
-    check("about page: its classes link leads to the home's section", true);
-    await ctx.close();
-    const phone = await open(browser, PHONE, "#contes-des-classes");
-    await phone.p.waitForTimeout(500);
-    await phone.p.locator("#contes-des-classes").screenshot({ path: `${OUT}classes-phone.png` });
+    await p.click('.classes-head a[href="#proposer"]');
+    await p.waitForTimeout(600);
     check(
-      "classes section on a phone: no horizontal scroll",
-      await phone.p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      "classes page: its button jumps to « Présenter votre projet »",
+      await p.evaluate(
+        () => Math.abs(document.querySelector("#proposer").getBoundingClientRect().top) < 60,
+      ),
     );
-    await phone.ctx.close();
+    await p.goto(SITE + "a-propos/");
+    await p.click('.soon a[href="/en-classe/"]');
+    await p.waitForURL("**/en-classe/");
+    check("about page: its classes link leads to the classes' page", true);
+    await p.goto(SITE);
+    await p.click("main .band a");
+    await p.waitForURL("**/en-classe/");
+    check("home: the band's « En classe » leads to the classes' page", true);
+    await ctx.close();
   }
 
   // AC14 — no dead link: every address a page links to answers, and every anchor exists.
@@ -1213,7 +1303,7 @@ try {
               : body.includes(`id="${id}"`) || url.pathname === "/";
           if (!onPage) dead.push(`${path || "/"} → ${href} (no #${id})`);
         }
-        if (href.includes("contes-des-classes/") || href.includes("conte=invitation"))
+        if (href.includes("contes-des-classes") || href.includes("conte=invitation"))
           dead.push(`${path || "/"} → ${href} (old address)`);
       }
     }
