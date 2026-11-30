@@ -492,3 +492,8 @@ Placement, owner answer (2026-11-30): « Onglet du Lexique ».
   - Move the Lexique content (words **and** proverbs) out of TypeScript into human-editable content files, e.g. `content/lexique/mots.yaml` and `content/lexique/proverbes.yaml` (YAML preferred for hand editing; JSON acceptable if a YAML loader is not justified — say which and why). Loaded at build time, typed, validated by a test (required fields, no empty value, no duplicate), and a short `content/lexique/README.md` (FR) saying how to add a word or a proverb. No runtime fetch, no new heavy dependency.
   - The spelling rules of R5.12 still apply.
 - AC34 extended: content files + README + validation test present; adding an entry to the YAML and rebuilding shows it on `/lexique/` (shown in the report).
+
+## Owner approval — go to production (2026-11-30)
+
+Owner on the three points of R5 addendum 2 (« Dans l'arbre » rests on the card; Back from an open book reloads; reduced motion on /contes/ without growth): « 1. ok 2. ok 3. ok » — accepted as delivered.
+Owner (verbatim): « il faut aller jusqu'à la livraison en prod à partir de maintenant et ainsi clean toutes les [critères] ». Covers, for this mission: Codex review-5 (last cycle), corrections in scope, push `feat/nouvel-accueil` to PR #56, Netlify preview checks, merge PR #56 into main (merge commit) = production deploy, production checks, criteria closure, cleanup (worktrees incl. the executor's base worktree, dev server tab, executor and reviewer tabs). Pilot reading: the shipped palette logo (A7) and the provisional Kréyòl strings (KREYOL-TEXTS) go to production as they are; the owner can change them afterwards.
