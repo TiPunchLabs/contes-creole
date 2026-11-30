@@ -1,46 +1,34 @@
 /*
- * Palette and type of the site pages, read off the tree scene (late afternoon, flamboyant, green
- * hills) so the whole site looks grown from the tree. The tree page keeps its own tokens
- * (src/shared/theme/tokens.css); only its site bar reads these.
+ * Palette and type of the site pages, after the owner's mockup (R4): cream paper, navy ink and
+ * outlines, a crimson accent, peach and light-blue panels, a heavy condensed display face. The
+ * tree page keeps its own tokens (src/shared/theme/tokens.css); only its site bar reads these.
  */
 :root {
   --encre: #23264a;
   --encre-douce: #4a4e6e;
-  --creme: #f9f6ec;
-  --carte: #fffdf7;
-  --bordure: #e4dccb;
-  --bordure-forte: #cfc5b2;
-  --pointille: #bfb39c;
-  --ciel-haut: #e7afb3;
-  --ciel-bas: #f7ddc9;
-  --ciel-rubrique: #edbfbb;
-  --morne: #cdafaa;
-  --colline: #a9b47e;
-  --sol: #b5bc78;
-  --sauge: #e9ecd4;
-  --feuillage: #3f7a2c;
-  --tronc: #b9825a;
-  --flamboyant: #b83a1e;
-  --flamboyant-fonce: #8e2a15;
   --encre-claire: #dadceb;
-  --pre: #a3b169;
-  --pre-clair: #c6cd8f;
-  --terre: #7b4a36;
-  --terre-profonde: #4a2b33;
-  --racine: #f0b48c;
-  /* Read off the still pictures of the tree scene: its sky (zenith, horizon) and its lawn. */
-  --ciel-scene-haut: #d0bedc;
-  --ciel-scene-bas: #f3c9c4;
-  --pelouse: #8a9a49;
+  --creme: #f9f6ec;
+  --papier: #fbf3e3;
+  --carte: #fffdf7;
+  --rouge: #c00f38;
+  --rouge-fonce: #970c2c;
+  --peche: #fcd9b3;
+  --peche-forte: #f6c391;
+  --bleu: #d5e7f6;
+  /* The tree bar's hover ink. */
+  --flamboyant-fonce: #8e2a15;
 
-  /* One type scale and one card for every page. */
-  --t-hero: clamp(44px, 5.6vw, 80px);
-  --t-page: clamp(38px, 4.6vw, 64px);
-  --t-section: clamp(30px, 3.4vw, 46px);
-  --t-card: 24px;
+  /* One type scale, one outline, one card for every page. */
+  --t-hero: clamp(64px, 10.4vw, 168px);
+  --t-page: clamp(46px, 6.4vw, 104px);
+  --t-section: clamp(38px, 4.6vw, 72px);
+  --t-card: 28px;
+  --trait: 2px solid var(--encre);
   --rayon-carte: 22px;
+  --rayon-bouton: 14px;
+  --ombre-dure: 4px 4px 0 var(--encre);
   --ombre-carte: 0 2px 0 rgb(35 38 74 / 0.06), 0 18px 32px -22px rgb(35 38 74 / 0.45);
 
-  --font-titre: "Newsreader", georgia, serif;
+  --font-titre: "Bricolage Grotesque Variable", "Arial Narrow", "Helvetica Neue", sans-serif;
   --font-texte: "Figtree", system-ui, sans-serif;
 }

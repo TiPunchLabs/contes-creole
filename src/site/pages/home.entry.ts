@@ -1,10 +1,10 @@
 import "../fonts";
 import "../tokens.css";
 import "../site.css";
+import "../home.css";
 import type { LiveTree } from "../hero-tree";
 import { liveTreeAllowed } from "../hero";
 import { mountPage } from "../layout";
-import { enhanceCopy } from "./classes";
 import { homeView } from "./home";
 
 /** Wait after `load` before the real tree is asked for, so the page's own paint comes first. */
@@ -16,11 +16,8 @@ if (root) {
   let live: LiveTree | null = null;
   mountPage(
     root,
-    (chrome) => homeView(chrome, { growSlot: import.meta.env.DEV }),
-    (el) => {
-      live?.attach(slot());
-      enhanceCopy(el, navigator.clipboard);
-    },
+    (chrome) => homeView(chrome),
+    () => live?.attach(slot()),
   );
 
   // The real tree comes after the page: once everything has loaded, the fonts are in, the page

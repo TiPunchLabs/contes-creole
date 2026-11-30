@@ -4,9 +4,9 @@ import { registry } from "@app/registry";
 import { treeSlots } from "@tree/slots";
 import { STILLS, TALL_QUERY, heroScene, liveTreeAllowed } from "./hero";
 import { LANG_KEY, getLang, onLang, resetLang, setLang } from "./lang";
-import { mountPage, siteFooter, siteNav } from "./layout";
+import { accent, mountPage, siteFooter, siteNav } from "./layout";
 import { readRequest, taleOf, treeHref, withoutRead } from "./links";
-import { homeView, sectionCards, taleShelf } from "./pages/home";
+import { homeView, taleStack } from "./pages/home";
 import { applySearch, libraryView, matches } from "./pages/library";
 import { soonView } from "./pages/soon";
 import { SECTIONS, sectionAt, type Section } from "./sections";
@@ -34,30 +34,36 @@ describe("sections: one config entry", () => {
   const demo: Section = {
     id: "demo",
     route: "/demo/",
-    icon: "<path d='M0 0'/>",
+    menu: true,
     text: {
-      fr: { nav: "Démo", title: "Rubrique démo", description: "Une phrase.", action: "Ouvrir" },
-      gcf: { nav: "Démo", title: "Ribrik démo", description: "On fraz.", action: "Ouvè" },
+      fr: { nav: "Démo", title: "Rubrique démo", description: "Une phrase." },
+      gcf: { nav: "Démo", title: "Ribrik démo", description: "On fraz." },
     },
   };
   const sections = [...SECTIONS, demo];
 
-  it("puts an added section in the menu, the home cards and the footer", () => {
+  it("puts an added section in the menu and the footer", () => {
     const chrome = { lang: "fr" as const, sections };
     expect(hrefs(dom(siteNav(chrome)), ".site-menu a")).toContain("/demo/");
     expect(hrefs(dom(siteFooter(chrome)), ".footer-col:first-of-type a")).toContain("/demo/");
-    const cards = dom(sectionCards("fr", sections));
-    expect(hrefs(cards, ".rubrique")).toContain("/demo/");
-    expect(cards.textContent).toContain("Rubrique démo");
     const home = dom(homeView(chrome));
-    expect(hrefs(home, ".rubrique")).toEqual(sections.map((s) => s.route));
-    // The menu ends on its one primary action, the tree; the footer keeps the list's order.
-    expect(hrefs(home, ".site-menu a")).toEqual([
-      ...sections.filter((s) => !s.primary).map((s) => s.route),
-      "/arbre/",
-    ]);
-    expect(hrefs(home, ".site-menu a.site-action")).toEqual(["/arbre/"]);
+    expect(hrefs(home, ".site-menu a")).toEqual(sections.filter((s) => s.menu).map((s) => s.route));
     expect(hrefs(home, "footer nav[aria-label] a")).toEqual(sections.map((s) => s.route));
+  });
+
+  it("keeps the mockup's menu: library, lexicon, classes; the rest is in the footer", () => {
+    const nav = dom(siteNav({ lang: "fr" }));
+    expect([...nav.querySelectorAll(".site-links a")].map((a) => a.textContent)).toEqual([
+      "Bibliothèque",
+      "Lexique",
+      "En classe",
+    ]);
+    expect(nav.querySelector(".site-brand")?.textContent).toBe("Pyébwa a Konesans");
+    expect(nav.querySelector(".site-brand .accent")?.textContent).toBe("Konesans");
+    expect(nav.querySelectorAll(".site-lang button")).toHaveLength(2);
+    const footer = hrefs(dom(siteFooter({ lang: "fr" })), "nav[aria-label] a");
+    expect(footer).toContain("/a-propos/");
+    expect(footer).toContain("/arbre/");
   });
 
   it("lists the tales in the footer's own column, each leading to its card in the tree", () => {
@@ -67,7 +73,7 @@ describe("sections: one config entry", () => {
     );
   });
 
-  it("frames every section page with the same head, earth band and footer", () => {
+  it("frames every section page with the same head, closing band and footer", () => {
     const pages = [
       dom(libraryView({ lang: "fr" }, { reading: "fr", query: "" })),
       ...SECTIONS.filter((s) => s.id === "lexique" || s.id === "a-propos").map((section) =>
@@ -75,19 +81,19 @@ describe("sections: one config entry", () => {
       ),
     ];
     for (const page of pages) {
-      expect(page.querySelectorAll("header.section-head")).toHaveLength(1);
-      expect(page.querySelectorAll("main .soil")).toHaveLength(1);
+      expect(page.querySelectorAll("header.page-head h1 .accent")).toHaveLength(1);
+      expect(page.querySelectorAll("main .band")).toHaveLength(1);
       expect(page.querySelectorAll(".site-footer .footer-col")).toHaveLength(2);
     }
-    expect(dom(homeView({ lang: "fr" })).querySelectorAll("main .soil .featured")).toHaveLength(1);
   });
 
-  it("lists the four sections of the spec, each with both languages", () => {
+  it("lists the sections, each with both languages", () => {
     expect(SECTIONS.map((s) => s.route)).toEqual([
-      "/arbre/",
       "/contes/",
       "/lexique/",
+      "/en-classe/",
       "/a-propos/",
+      "/arbre/",
     ]);
     for (const section of SECTIONS)
       for (const lang of ["fr", "gcf"] as const)
@@ -119,12 +125,12 @@ describe("tales: one source", () => {
       "Mila et le lambi qui avait perdu son chant",
       "Mila et le calebassier magique",
     ]);
-    expect(dom(taleShelf(TALES)).textContent).not.toContain("Le prochain conte");
+    expect(dom(taleStack(TALES)).textContent).not.toContain("Le prochain conte");
   });
 
-  it("feeds the home shelf and the library with that list", () => {
+  it("feeds the home's stack of tales and the library with that list", () => {
     const ids = TALES.tales.map((t) => t.id);
-    expect(hrefs(dom(taleShelf(TALES)), ".shelf-tale")).toEqual(ids.map((id) => treeHref(id)));
+    expect(hrefs(dom(taleStack(TALES)), ".stack-card")).toEqual(ids.map((id) => treeHref(id)));
     const library = dom(libraryView({ lang: "fr" }, { reading: "fr", query: "" }));
     expect(
       [...library.querySelectorAll<HTMLElement>("[data-tale]")].map((c) => c.dataset.tale),
@@ -285,23 +291,17 @@ describe("hero: the tree scene, still then live", () => {
     );
   });
 
-  it("keeps the hero free of the characters, and gives each section below it a guide", () => {
+  it("frames the scene and puts the way into the tree on the frame's edge", () => {
     const home = dom(homeView({ lang: "fr" }));
-    expect(home.querySelector(".hero .character, .hero svg.landscape")).toBeNull();
-    const guide = (selector: string): string | null | undefined =>
-      home.querySelector(`${selector} picture.character img`)?.getAttribute("src");
-    expect(guide(".rubriques .section-guide")).toContain("lapen-hello");
-    expect(guide(".classes .section-guide")).toContain("zanba-hello");
-    expect(guide("main .soil.has-edge .soil-guide")).toContain("lapen-cheer");
-    expect(
-      home.querySelectorAll(".rubriques svg.clearing-edge, main .soil svg.lawn-edge"),
-    ).toHaveLength(2);
-    for (const picture of home.querySelectorAll("picture.character"))
-      expect(picture.closest("[aria-hidden=true]")).not.toBeNull();
+    const view = home.querySelector(".hero .hero-view");
+    expect(view?.querySelectorAll(".hero-scene")).toHaveLength(1);
+    expect(hrefs(home, ".hero-view .hero-cta a")).toEqual(["/arbre/"]);
+    expect(view?.querySelector(".hero-cta a")?.textContent).toBe("Explorer l'arbre en 3D");
+    expect(home.querySelector("picture.character")).toBeNull();
   });
 });
 
-describe("section pages: a layered landscape with Konpè Lapen and Konpè Zanba as guides", () => {
+describe("section pages: Konpè Lapen and Konpè Zanba as guides", () => {
   const about = SECTIONS.find((section) => section.id === "a-propos") as Section;
   const lexicon = SECTIONS.find((section) => section.id === "lexique") as Section;
   const pages = {
@@ -314,29 +314,25 @@ describe("section pages: a layered landscape with Konpè Lapen and Konpè Zanba 
       (img) => /characters\/([a-z-]+)-\d+\.webp$/.exec(img.getAttribute("src") ?? "")?.[1],
     );
 
-  it("heads each page with the landscape and its guide, and no picture of the tree", () => {
-    expect(names(pages.contes(), ".section-head .section-cast")).toEqual(["lapen-hello"]);
-    expect(names(pages.lexique(), ".section-head .section-cast")).toEqual(["zanba-cheer"]);
-    expect(names(pages["a-propos"](), ".section-head .section-cast")).toEqual([
-      "zanba-hello",
-      "lapen-hello",
-    ]);
-    for (const page of Object.values(pages)) {
-      const el = page();
-      expect(el.querySelectorAll(".section-head svg.landscape")).toHaveLength(1);
-      expect(el.innerHTML).not.toContain("/hero/");
-    }
+  it("heads each page with its guide, and no picture of the tree", () => {
+    expect(names(pages.contes(), ".page-head .page-guide")).toEqual(["lapen-hello"]);
+    expect(names(pages.lexique(), ".page-head .page-guide")).toEqual(["zanba-cheer"]);
+    expect(names(pages["a-propos"](), ".page-head .page-guide")).toEqual(["lapen-hello"]);
+    for (const page of Object.values(pages)) expect(page().innerHTML).not.toContain("/hero/");
   });
 
-  it("closes each page with the other compère on the lawn's edge", () => {
-    expect(names(pages.contes(), ".soil.has-edge .soil-guide")).toEqual(["zanba-hello"]);
-    expect(names(pages.lexique(), ".soil.has-edge .soil-guide")).toEqual(["lapen-cheer"]);
-    expect(names(pages["a-propos"](), ".soil.has-edge .soil-guide")).toEqual(["zanba-cheer"]);
+  it("puts the last word of each heading in the accent colour", () => {
+    expect(pages.contes().querySelector("h1")?.textContent).toBe("Bibliothèque de contes");
+    expect(pages.contes().querySelector("h1 .accent")?.textContent).toBe("contes");
+    expect(accent("Lexique")).toBe('<span class="accent">Lexique</span>');
+    expect(accent("a <b>")).toBe('a <span class="accent">&lt;b&gt;</span>');
   });
 
   it("serves the pictures as decoration, sized, in AVIF and WebP at three widths", () => {
     const el = pages.contes();
-    for (const picture of el.querySelectorAll("picture.character")) {
+    const pictures = el.querySelectorAll("picture.character");
+    expect(pictures).toHaveLength(1);
+    for (const picture of pictures) {
       expect(picture.closest("[aria-hidden=true]")).not.toBeNull();
       const img = picture.querySelector("img");
       expect(img?.getAttribute("alt")).toBe("");
@@ -346,9 +342,6 @@ describe("section pages: a layered landscape with Konpè Lapen and Konpè Zanba 
       expect(types).toEqual(["image/avif", "image/webp"]);
       expect(picture.querySelector("source")?.getAttribute("srcset")?.split(", ")).toHaveLength(3);
     }
-    // Only the one at the top of the page is fetched at once.
-    expect(el.querySelector(".section-cast img")?.getAttribute("loading")).toBeNull();
-    expect(el.querySelector(".soil-guide img")?.getAttribute("loading")).toBe("lazy");
   });
 });
 
@@ -361,9 +354,9 @@ describe("links to the tree", () => {
     expect(taleOf("?lite=1")).toBeUndefined();
   });
 
-  it("gives every « Sé kont-la » tale of the home a link the live tree answers like the plain one", () => {
+  it("gives every tale of the home's stack a link the live tree answers like the plain one", () => {
     const home = dom(homeView({ lang: "fr" }));
-    const ways = [...home.querySelectorAll<HTMLAnchorElement>(".hero-shelf .shelf-tale")];
+    const ways = [...home.querySelectorAll<HTMLAnchorElement>(".tile-library .stack-card")];
     expect(ways.map((a) => taleOf(new URL(a.href, "http://x").search))).toEqual(
       TALES.tales.map((tale) => tale.id),
     );
@@ -385,17 +378,58 @@ describe("links to the tree", () => {
   });
 });
 
-describe("home", () => {
-  it("offers the tree and the library, and the first tale in both languages", () => {
+describe("home: the mockup's blocks, in its order", () => {
+  it("stacks the motto, the framed scene, the two tiles and the classes' band", () => {
     const home = dom(homeView({ lang: "fr" }));
-    expect(hrefs(home, ".hero-cta a")).toEqual(["/arbre/", "/contes/"]);
-    expect(hrefs(home, ".featured-tale a")).toEqual([
-      "/arbre/?conte=ti-kannot&lire=gcf",
-      "/arbre/?conte=ti-kannot&lire=fr",
-      "/arbre/?conte=ti-kannot",
+    const blocks = [
+      ...home.querySelectorAll(".site-nav, .hero-text, .hero-view, .tiles, .band, .site-footer"),
+    ];
+    expect(blocks.map((block) => block.classList[block.classList.length - 1])).toEqual([
+      "site-nav",
+      "hero-text",
+      "hero-view",
+      "tiles",
+      "band",
+      "site-footer",
     ]);
     expect(home.querySelectorAll("h1")).toHaveLength(1);
-    expect(home.querySelector(".rubriques-grow")).toBeNull();
+    expect(home.querySelector("h1")?.textContent).toBe("Chak fèy sé on kont.");
+    expect(home.querySelector("h1 .accent")?.textContent).toBe("on kont.");
+    expect(home.querySelector(".hero-gloss")?.textContent).toBe("Chaque feuille est un conte.");
+  });
+
+  it("leads from the tiles to the library, each tale's card and the lexicon", () => {
+    const home = dom(homeView({ lang: "fr" }));
+    expect([...home.querySelectorAll(".tile h2")].map((h) => h.textContent)).toEqual([
+      "Bibliothèque",
+      "Lexique et proverbes",
+    ]);
+    expect(hrefs(home, ".tile h2 a")).toEqual(["/contes/", "/lexique/"]);
+    expect(hrefs(home, ".tile-library .stack-card")).toEqual(
+      TALES.tales.map((tale) => treeHref(tale.id)),
+    );
+    expect(home.querySelector(".stack-title")?.textContent).toBe("Ti Kannot é Gwo Rako");
+  });
+
+  it("closes on the classes' band, in French whatever the language, leading to their page", () => {
+    for (const lang of ["fr", "gcf"] as const) {
+      const band = dom(homeView({ lang })).querySelector("main .band");
+      expect(band?.getAttribute("lang")).toBe("fr");
+      expect(band?.querySelector("h2")?.textContent).toBe(
+        "Et si le prochain conte venait de votre classe\u00a0?",
+      );
+      expect(band?.querySelector("h2 .accent")?.textContent).toBe("votre classe");
+      expect(band?.querySelector("a")?.getAttribute("href")).toBe("/en-classe/");
+      expect(band?.querySelector("a")?.textContent).toBe("En classe");
+    }
+  });
+
+  it("names the tiles in Kréyòl when the site is in Kréyòl", () => {
+    const home = dom(homeView({ lang: "gcf" }));
+    expect([...home.querySelectorAll(".tile h2")].map((h) => h.textContent)).toEqual([
+      "Bibliyotèk",
+      "Mo é pwovèb",
+    ]);
   });
 });
 
@@ -438,10 +472,11 @@ describe("library", () => {
     expect(library.querySelector<HTMLElement>(".library-empty")?.hidden).toBe(false);
   });
 
-  it("leads to the about page to propose a tale and to the tree to stroll", () => {
+  it("leads to the classes' page to propose a tale and to the tree to stroll", () => {
     const library = dom(libraryView({ lang: "fr" }, { reading: "fr", query: "" }));
-    expect(library.querySelector(".tale-next a")?.getAttribute("href")).toBe("/a-propos/");
-    expect(library.querySelector(".library-stroll")?.getAttribute("href")).toBe("/arbre/");
+    expect(library.querySelector(".tale-next a")?.getAttribute("href")).toBe("/en-classe/");
+    expect(library.querySelector("main .band a")?.getAttribute("href")).toBe("/arbre/");
+    expect(library.querySelector("main .band h2")?.textContent).toBe(STRINGS.fr.strollTitle);
   });
 });
 
@@ -457,6 +492,7 @@ describe("sections still to come", () => {
     expect(page.querySelector('[aria-current="page"]')?.getAttribute("href")).toBe("/lexique/");
     const aboutPage = dom(soonView(about, { lang: "fr" }));
     expect(aboutPage.querySelector(".soon-missing")?.textContent).toBe(STRINGS.fr.aboutMissing);
-    expect(hrefs(aboutPage, ".soon a")).toContain("/#contes-des-classes");
+    expect(hrefs(aboutPage, ".soon a")).toContain("/en-classe/");
+    expect(aboutPage.querySelector(".soon-intro")?.textContent).toBe(STRINGS.fr.lede);
   });
 });

@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import TOML from "../../../netlify.toml?raw";
-import { CLASSES_HREF, CLASSES_ID, SECTIONS } from "../sections";
-import { classesSection, enhanceCopy } from "./classes";
+import { CLASSES_ROUTE, SECTIONS, sectionAt } from "../sections";
+import { classesView, enhanceCopy } from "./classes";
 import { homeView } from "./home";
 import { soonView } from "./soon";
 
@@ -11,32 +11,45 @@ const text = (el: Element | null | undefined): string | undefined =>
   el?.textContent?.replace(/\s+/g, " ").trim();
 
 beforeEach(() => {
-  document.body.innerHTML = classesSection();
+  document.body.innerHTML = classesView({ lang: "fr" });
 });
 
-describe("Les contes des classes, a section of the home page", () => {
-  it("sits on the home in both languages, in French, under its anchor", () => {
+describe("En classe, the classes' page", () => {
+  it("is a page of the menu in both languages, its content in French", () => {
+    expect(sectionAt(CLASSES_ROUTE)?.menu).toBe(true);
+    expect(CLASSES_ROUTE).toBe("/en-classe/");
     for (const lang of ["fr", "gcf"] as const) {
-      document.body.innerHTML = homeView({ lang });
-      const section = document.querySelector<HTMLElement>(`main #${CLASSES_ID}`);
-      expect(section?.lang).toBe("fr");
-      expect(text(section?.querySelector("h2"))).toBe(
+      document.body.innerHTML = classesView({ lang });
+      expect(document.querySelector<HTMLElement>("main")?.lang).toBe("fr");
+      expect(document.querySelectorAll("h1")).toHaveLength(1);
+      expect(text(document.querySelector("h1"))).toBe(
         "Et si le prochain conte venait de votre classe ?",
       );
-      expect(document.querySelectorAll("h1")).toHaveLength(1);
+      expect(document.querySelector('[aria-current="page"]')?.getAttribute("href")).toBe(
+        CLASSES_ROUTE,
+      );
+      expect(document.querySelectorAll(".site-footer")).toHaveLength(1);
     }
-    expect(CLASSES_HREF).toBe("/#contes-des-classes");
+    expect(text(document.querySelector(".site-links a[aria-current]"))).toBe("An klas");
+  });
+
+  it("is where the home's band leads, and no longer a part of the home", () => {
+    document.body.innerHTML = homeView({ lang: "fr" });
+    expect(document.querySelector(".band a")?.getAttribute("href")).toBe(CLASSES_ROUTE);
+    expect(document.querySelector(".classes-part, #proposer")).toBeNull();
   });
 
   it("keeps the page's text as it was written", () => {
     expect(text(document.querySelector(".classes-lead"))).toBe(
       "Vos élèves imaginent une histoire, en français, en créole guadeloupéen ou dans les deux langues. Contes Créoles peut lui donner vie dans le Pyébwa a Konesans, avec sa propre couverture, ses personnages et son univers.",
     );
-    expect(document.querySelector('[lang="gcf"]')?.textContent).toBe("Pyébwa a Konesans");
+    expect(document.querySelector('.classes-lead [lang="gcf"]')?.textContent).toBe(
+      "Pyébwa a Konesans",
+    );
     expect(text(document.querySelector(".classes-audience"))).toBe(
       "Une invitation aux enseignants du primaire.",
     );
-    expect([...document.querySelectorAll("h3, h4")].map(text)).toEqual([
+    expect([...document.querySelectorAll("main h2, main h3")].map(text)).toEqual([
       "À chacun sa part",
       "En classe",
       "Contes Créoles",
@@ -103,7 +116,7 @@ describe("Les contes des classes, a section of the home page", () => {
 });
 
 describe("the old page's address", () => {
-  it("is linked nowhere: the about page leads to the home's section", () => {
+  it("is linked nowhere: the about page leads to the classes' page", () => {
     const about = SECTIONS.find((section) => section.id === "a-propos");
     if (!about) throw new Error("no about section");
     for (const html of [soonView(about, { lang: "fr" }), homeView({ lang: "fr" })]) {
@@ -112,14 +125,14 @@ describe("the old page's address", () => {
       expect(hrefs.filter((href) => href?.includes("contes-des-classes/"))).toEqual([]);
     }
     document.body.innerHTML = soonView(about, { lang: "fr" });
-    expect(document.querySelector(`a[href="${CLASSES_HREF}"]`)).not.toBeNull();
+    expect(document.querySelector(`.soon a[href="${CLASSES_ROUTE}"]`)).not.toBeNull();
   });
 
-  it("is redirected for good to the section by the host", () => {
+  it("is redirected for good to the page by the host", () => {
     const rules = [...TOML.matchAll(/from = "([^"]+)"\n\s*to = "([^"]+)"\n\s*status = (\d+)/g)];
     expect(rules.map((rule) => rule.slice(1))).toEqual([
-      ["/contes-des-classes", CLASSES_HREF, "301"],
-      ["/contes-des-classes/*", CLASSES_HREF, "301"],
+      ["/contes-des-classes", CLASSES_ROUTE, "301"],
+      ["/contes-des-classes/*", CLASSES_ROUTE, "301"],
     ]);
   });
 });

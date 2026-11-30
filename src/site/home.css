@@ -1,0 +1,394 @@
+/*
+ * Home page, block by block as on the owner's mockup: the motto in display type with its French
+ * line and arrow, the tree scene in a rounded peach frame with the way into it on its edge, the
+ * library and lexicon tiles. The classes' band and the footer are shared (site.css).
+ */
+.hero-text {
+  display: flex;
+  align-items: center;
+  gap: 24px clamp(28px, 4.5vw, 72px);
+  padding: 60px 0 36px;
+}
+
+.hero h1 {
+  flex: none;
+  font-size: var(--t-hero);
+  line-height: 0.88;
+  transform: rotate(-3deg);
+  transform-origin: left bottom;
+}
+
+.hero h1 .accent {
+  display: block;
+}
+
+.hero-gloss {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding-left: clamp(24px, 3vw, 44px);
+  border-left: var(--trait);
+  font-size: clamp(22px, 2.5vw, 38px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.hero-gloss span {
+  max-width: 9em;
+}
+
+.hero-arrow {
+  margin-left: 12%;
+}
+
+/*
+ * The framed scene. A still picture of the tree (hero.ts) is the first paint; the live scene, where
+ * it is welcome, takes the picture's place in the same box (`.hero-frame`, 16:9 on a wide window,
+ * square on a phone or a portrait one: TALL_QUERY). The frame crops that box a little, top and
+ * bottom, to the mockup's wide proportion.
+ */
+.hero-view {
+  position: relative;
+}
+
+.hero-scene {
+  position: relative;
+  aspect-ratio: 2.2;
+  overflow: hidden;
+  border: 14px solid var(--peche);
+  border-radius: 46px;
+  background: var(--peche);
+}
+
+.hero-frame {
+  position: absolute;
+  left: 0;
+  top: -7%;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.hero-still {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-stage-slot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The live scene fades in over the still picture it matches. */
+.hero-stage.app:not(.is-full) {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+}
+
+.hero-stage.app.is-ready {
+  opacity: 1;
+}
+
+/* Grown to full screen: the tree page, in place. Same duration as GROW_MS in hero-tree.ts. */
+.hero-stage.app.is-full {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  right: auto;
+  bottom: auto;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-stage.is-moving {
+  transition:
+    top 0.7s cubic-bezier(0.3, 0.7, 0.2, 1),
+    left 0.7s cubic-bezier(0.3, 0.7, 0.2, 1),
+    width 0.7s cubic-bezier(0.3, 0.7, 0.2, 1),
+    height 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+/* The way into the tree, a sticker over the frame's lower right edge. */
+.hero-cta {
+  position: absolute;
+  right: 44px;
+  bottom: -24px;
+  z-index: 2;
+  transform: rotate(-2deg);
+}
+
+.hero-cta .btn {
+  min-height: 60px;
+  padding: 0 28px;
+  font-size: clamp(18px, 1.6vw, 22px);
+}
+
+/* The two tiles: the library on the paper, a rule, the lexicon on blue. */
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  gap: 0 clamp(24px, 4vw, 56px);
+  margin-top: 96px;
+}
+
+.tiles-rule {
+  margin: 8px 0;
+  border-left: var(--trait);
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.tile h2 {
+  font-size: var(--t-section);
+}
+
+.tile h2 a {
+  text-decoration: none;
+}
+
+.tile h2 a:hover {
+  color: var(--rouge);
+}
+
+.tile-library h2 {
+  align-self: flex-start;
+  transform: rotate(-2deg);
+}
+
+.tile-stack {
+  position: relative;
+  align-self: flex-start;
+  width: min(100%, 540px);
+  padding-right: 52px;
+  box-sizing: border-box;
+}
+
+.tile-sparks {
+  position: absolute;
+  top: -22px;
+  right: 0;
+}
+
+/* "Sé kont-la" as a loose stack: each card a little off the one before. */
+.tale-stack {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tale-stack li + li {
+  margin-top: -8px;
+}
+
+.tale-stack li:nth-child(odd) {
+  transform: rotate(-2deg);
+}
+
+.tale-stack li:nth-child(even) {
+  margin-left: 26px;
+  transform: rotate(1.5deg);
+}
+
+.tale-stack li:nth-child(3n) {
+  margin-left: 12px;
+}
+
+.stack-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 84px;
+  box-sizing: border-box;
+  padding: 12px 22px 12px 14px;
+  border: var(--trait);
+  border-radius: 16px;
+  background: var(--peche);
+  text-decoration: none;
+  transition: transform 0.15s ease;
+}
+
+.tale-stack li:nth-child(even) .stack-card {
+  background: var(--carte);
+}
+
+.stack-card:hover,
+.stack-card:focus-visible {
+  position: relative;
+  z-index: 1;
+  color: var(--encre);
+  transform: translate(-2px, -3px);
+  box-shadow: var(--ombre-dure);
+}
+
+.stack-num {
+  flex: 0 0 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--encre);
+  color: var(--creme);
+  font-weight: 700;
+}
+
+.stack-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stack-title {
+  font: 800 28px/1.05 var(--font-titre);
+  font-stretch: 75%;
+}
+
+.stack-theme {
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--encre-douce);
+}
+
+.tile-lexicon {
+  justify-content: center;
+  gap: 0;
+  padding: clamp(28px, 4vw, 56px);
+  border-radius: 34px;
+  background: var(--bleu);
+  transition: transform 0.15s ease;
+}
+
+.tile-lexicon:hover {
+  transform: rotate(-1deg);
+}
+
+.tile-lexicon h2 {
+  font-size: clamp(44px, 6.2vw, 96px);
+}
+
+/* The whole tile follows its title's link. */
+.tile-lexicon h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 34px;
+}
+
+.tile-quote {
+  height: 0.42em;
+  color: var(--rouge);
+  font: 800 clamp(110px, 13vw, 190px) / 1 var(--font-titre);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stack-card,
+  .tile-lexicon {
+    transition: none;
+  }
+
+  .stack-card:hover,
+  .tile-lexicon:hover {
+    transform: none;
+  }
+}
+
+/* Phone and portrait windows (TALL_QUERY in hero.ts): the scene is a square. */
+@media (max-width: 720px), (orientation: portrait) {
+  .hero-scene {
+    aspect-ratio: 1;
+  }
+
+  .hero-frame {
+    top: 0;
+    aspect-ratio: 1;
+  }
+}
+
+/* Narrow windows: the tiles stack. */
+@media (max-width: 900px) {
+  .tiles {
+    grid-template-columns: 1fr;
+    gap: 44px;
+    margin-top: 80px;
+  }
+
+  .tiles-rule {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .hero-text {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 30px 0 26px;
+  }
+
+  .hero h1 {
+    font-size: clamp(60px, 19.5vw, 120px);
+  }
+
+  .hero-gloss {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 14px;
+    padding-left: 16px;
+    font-size: 22px;
+  }
+
+  .hero-arrow {
+    width: 52px;
+    height: 42px;
+    margin: 0 0 -8px;
+  }
+
+  .hero-scene {
+    border-width: 9px;
+    border-radius: 32px;
+  }
+
+  .hero-cta {
+    right: 14px;
+    bottom: -22px;
+  }
+
+  .hero-cta .btn {
+    min-height: 52px;
+    padding: 0 18px;
+  }
+
+  .tiles {
+    margin-top: 68px;
+  }
+
+  .tile-stack {
+    padding-right: 40px;
+  }
+
+  .stack-title {
+    font-size: 22px;
+  }
+
+  .tile-lexicon {
+    border-radius: 26px;
+  }
+
+  .tile-lexicon h2 {
+    font-size: clamp(44px, 13vw, 72px);
+  }
+}

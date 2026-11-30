@@ -1,0 +1,435 @@
+/*
+ * Section pages (library, lexicon, about, "En classe"), in the family of the home: a display
+ * heading with its guide (Konpè Lapen or Konpè Zanba, renders of their 3D models, on a peach
+ * round), outlined cards on the paper, a closing band.
+ */
+.page-head-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 56px 0 40px;
+}
+
+.page-head-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+  max-width: 860px;
+}
+
+.page-head h1 {
+  font-size: var(--t-page);
+  transform: rotate(-2deg);
+  transform-origin: left bottom;
+}
+
+.lede {
+  max-width: 620px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.page-guide {
+  flex: none;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 250px;
+  height: 250px;
+  margin-right: 24px;
+}
+
+.page-guide::before {
+  content: "";
+  position: absolute;
+  inset: 22% 0 0;
+  border: var(--trait);
+  border-radius: 50%;
+  background: var(--peche);
+  transform: rotate(-4deg);
+}
+
+.character {
+  position: relative;
+  display: block;
+  height: 92%;
+  margin-bottom: 6%;
+}
+
+.character img {
+  display: block;
+  width: auto;
+  height: 100%;
+}
+
+.page-content > .wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding-top: 16px;
+}
+
+/* One card for every page: tales, the classes' parts, a section to come. */
+.tale-card,
+.classes-card,
+.soon {
+  box-sizing: border-box;
+  border: var(--trait);
+  border-radius: var(--rayon-carte);
+  background: var(--carte);
+  box-shadow: var(--ombre-dure);
+}
+
+/* What is still to come keeps the card's shape, dashed. */
+.tale-next {
+  border: 2px dashed var(--encre);
+  border-radius: var(--rayon-carte);
+}
+
+.tale-card h2,
+.classes-card h3,
+.tale-next h2 {
+  font-size: var(--t-card);
+  line-height: 1.05;
+}
+
+/* Library. */
+.library-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 24px;
+}
+
+.library-search {
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.library-search label,
+.library-reading > span {
+  font-weight: 700;
+}
+
+.library-search input {
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border: var(--trait);
+  border-radius: var(--rayon-bouton);
+  background: var(--carte);
+  color: var(--encre);
+  font: inherit;
+}
+
+.library-search input::placeholder {
+  color: var(--encre-douce);
+  opacity: 1;
+}
+
+.library-reading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.library-reading [role="group"] {
+  display: flex;
+  gap: 8px;
+}
+
+.library-reading button {
+  min-height: 52px;
+  padding: 0 18px;
+  border: var(--trait);
+  border-radius: var(--rayon-bouton);
+  background: var(--carte);
+  color: var(--encre);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.library-reading button[aria-pressed="true"] {
+  background: var(--encre);
+  color: var(--creme);
+}
+
+.library-empty {
+  color: var(--encre-douce);
+}
+
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 28px;
+}
+
+.tale-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 14px 22px;
+}
+
+.tale-thumb {
+  display: flex;
+  align-items: flex-end;
+  height: 150px;
+  box-sizing: border-box;
+  padding: 12px;
+  border: var(--trait);
+  border-radius: 14px;
+}
+
+.tale-thumb span {
+  padding: 4px 12px;
+  border: var(--trait);
+  border-radius: 10px;
+  background: var(--carte);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tale-body {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 8px;
+}
+
+.tale-number {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--encre-douce);
+}
+
+.tale-hook {
+  color: var(--encre-douce);
+}
+
+/* A text still to come from the owner: shown as what it is. */
+.tale-hook.is-missing,
+.soon-missing {
+  font-style: italic;
+}
+
+.tale-card .tale-hook {
+  flex-grow: 1;
+}
+
+.tale-card .actions {
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.tale-next {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px;
+}
+
+.tale-next-kicker {
+  font-weight: 700;
+  color: var(--rouge);
+}
+
+.tale-next > p:not(.tale-next-kicker) {
+  color: var(--encre-douce);
+}
+
+/* A section still to come. */
+.soon {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 760px;
+  padding: 36px;
+}
+
+.soon-badge {
+  padding: 4px 14px;
+  border: var(--trait);
+  border-radius: 10px;
+  background: var(--bleu);
+  font-weight: 700;
+}
+
+.soon-intro {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.soon-missing {
+  color: var(--encre-douce);
+}
+
+/* "En classe": the invitation to teachers, in the page's own cards. */
+.classes-audience,
+.classes-privacy {
+  font-weight: 700;
+}
+
+.classes > .wrap {
+  gap: 64px;
+  padding-bottom: 96px;
+}
+
+.classes-part {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  scroll-margin-top: 16px;
+}
+
+.classes-part h2 {
+  font-size: var(--t-section);
+}
+
+.classes-intro {
+  max-width: 720px;
+}
+
+.classes-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 28px;
+}
+
+.classes-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 30px;
+}
+
+.classes-card:nth-child(even) {
+  background: var(--bleu);
+}
+
+.classes-card ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.classes-card li::marker {
+  color: var(--rouge);
+}
+
+.classes-subject {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.classes-subject-text {
+  font: 800 24px/1.1 var(--font-titre);
+  font-stretch: 75%;
+}
+
+.classes-copy {
+  min-height: 44px;
+  padding: 0 16px;
+  border: var(--trait);
+  border-radius: var(--rayon-bouton);
+  background: var(--papier);
+  color: var(--encre);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.classes-copy-status {
+  flex-basis: 100%;
+  font-size: 15px;
+  color: var(--encre-douce);
+}
+
+.classes-copy-status:empty {
+  display: none;
+}
+
+.classes-send {
+  align-items: flex-start;
+}
+
+.classes-sign a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 900px) {
+  .page-guide {
+    width: 180px;
+    height: 180px;
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .page-head-in {
+    align-items: flex-end;
+    gap: 8px;
+    padding: 32px 0 24px;
+  }
+
+  .page-head-text {
+    gap: 16px;
+  }
+
+  .page-head h1 {
+    font-size: clamp(42px, 12.5vw, 64px);
+  }
+
+  .lede {
+    font-size: 18px;
+  }
+
+  /* The guide stands at the heading's foot, small, out of the text's way. */
+  .page-head-in {
+    position: relative;
+    padding-bottom: 104px;
+  }
+
+  .page-guide {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 104px;
+    height: 104px;
+  }
+
+  .library-grid,
+  .classes-cards {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .classes > .wrap {
+    gap: 48px;
+    padding-bottom: 64px;
+  }
+
+  .classes-card,
+  .soon {
+    padding: 24px;
+  }
+}

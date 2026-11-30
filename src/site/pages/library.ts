@@ -1,6 +1,6 @@
-import { ICON_ARROW, ICON_PLAY, esc, sectionPage, type Chrome } from "../layout";
+import { ICON_ARROW, band, esc, sectionPage, type Chrome } from "../layout";
 import { treeHref } from "../links";
-import { ABOUT_ROUTE, TREE_ROUTE, sectionAt, LIBRARY_ROUTE, type SiteLang } from "../sections";
+import { CLASSES_ROUTE, LIBRARY_ROUTE, TREE_ROUTE, sectionAt, type SiteLang } from "../sections";
 import { LANG_LABELS, STRINGS } from "../strings";
 import { TALES, type Tale, type TaleList } from "../tales";
 
@@ -42,7 +42,7 @@ function taleCard(tale: Tale, lang: SiteLang, reading: SiteLang): string {
     </article>`;
 }
 
-/** The library: search, reading language, tale cards, the next tale to propose, the way to the tree. */
+/** The library: search, reading language, tale cards, the next tale to propose, the band to the tree. */
 export function libraryView(chrome: Chrome, state: LibraryState): string {
   const { lang } = chrome;
   const t = STRINGS[lang];
@@ -69,15 +69,18 @@ export function libraryView(chrome: Chrome, state: LibraryState): string {
         <p class="tale-next-kicker">${esc(t.nextKicker)}</p>
         <h2>${esc(t.nextTitle)}</h2>
         <p>${esc(t.nextText)}</p>
-        <a class="btn btn-card btn-outline" href="${ABOUT_ROUTE}">${esc(t.propose)}</a>
+        <a class="btn btn-card btn-outline" href="${CLASSES_ROUTE}">${esc(t.propose)}</a>
       </article>
     </div>`;
-  const closing = `
-    <a class="library-stroll" href="${TREE_ROUTE}">
-      <span class="library-stroll-text"><strong>${esc(t.strollTitle)}</strong><span>${esc(t.strollText)}</span></span>
-      <span class="btn btn-small btn-light">${ICON_PLAY}${esc(t.exploreTree)}</span>
-    </a>`;
-  return sectionPage(section, chrome, content, t.libraryLede, closing, "zanba-hello");
+  const closing = band(
+    esc(t.strollTitle),
+    `<a class="btn" href="${TREE_ROUTE}">${esc(t.exploreTree)}${ICON_ARROW}</a>`,
+  );
+  return sectionPage(section, chrome, content, {
+    lede: t.libraryLede,
+    guide: "lapen-hello",
+    closing,
+  });
 }
 
 /** Shows the cards answering `query`, and the "no tale" line when none does. */

@@ -1,4 +1,4 @@
-/** Where the home page stacks its hero: text first, the scene under it. The same query drives the CSS. */
+/** Where the home page frames its scene as a square instead of a wide picture. The same query drives the CSS. */
 export const TALL_QUERY = "(max-width: 720px), (orientation: portrait)";
 
 /**
@@ -29,13 +29,14 @@ const sources = (still: Still, sizes: string, media?: string): string =>
     )
     .join("");
 
-/** The wide stage covers the hero at 16:9: as wide as the window, or as its height asks. */
-const WIDE_SIZES = "max(100vw, 178vh)";
+/** The wide stage is as wide as the page's column (`.wrap`). */
+const WIDE_SIZES = "min(90vw, 1280px)";
 
 /**
- * The hero's scene: the still picture of the tree, and over it the slot the live tree takes when
- * the device welcomes it (`liveTreeAllowed`). Both have the same box, so the live scene replaces
- * the picture in place. Decorative: the page's text says what it shows.
+ * The hero's framed scene: the still picture of the tree, and over it the slot the live tree takes
+ * when the device welcomes it (`liveTreeAllowed`). Both have the same box (`.hero-frame`, which
+ * the rounded frame `.hero-scene` crops), so the live scene replaces the picture in place.
+ * Decorative: the page's text says what it shows.
  */
 export function heroScene(): string {
   const { wide, tall } = STILLS;

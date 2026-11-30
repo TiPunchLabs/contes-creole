@@ -15,10 +15,10 @@ export interface LiveTree {
 }
 
 /**
- * The real tree in the home page's hero. The scene starts as the quiet show in `slotOf()`, over
+ * The real tree in the home page's framed scene. The scene starts as the quiet show in `slotOf()`, over
  * the still picture of that same show's first picture; once drawn, it starts the show over and
  * fades in, so the picture comes alive in place. A plain link to the tree page, or to a tale's
- * card in it (« Explorer l'arbre en 3D », a « Sé kont-la » tale: the one way, `expand`), then
+ * card in it (« Explorer l'arbre en 3D », a tale of the library tile: the one way, `expand`), then
  * grows this same scene to full screen instead of loading that page: the address becomes the
  * link's, the tree takes its usual input and gets its bar, turning to the tale the link names,
  * and going back shrinks it into the hero again.

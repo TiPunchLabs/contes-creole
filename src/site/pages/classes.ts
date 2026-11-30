@@ -1,30 +1,36 @@
-import { character } from "../characters";
+import { pageGuide, siteFooter, siteNav, skipLink, type Chrome } from "../layout";
 import { CLASSES_ID } from "../sections";
 
 const ICON_OUT = `<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7 9"/></svg>`;
 const NEW_TAB = `<span class="sr-only"> (s'ouvre dans un nouvel onglet)</span>`;
 
 /**
- * "Les contes des classes": the invitation to primary school teachers, a section of the home page
- * (it was a page of its own, whose address now leads here). The owner's French text, as written;
- * the section is French whatever the site's language.
+ * "En classe": the invitation to primary school teachers ("Les contes des classes"), a page in the
+ * family of the others. The owner's French text, as written; the page's content is French whatever
+ * the site's language, its navigation and footer follow the language.
  */
-export function classesSection(): string {
+export function classesView(chrome: Chrome): string {
   return `
-    <section class="classes" id="${CLASSES_ID}" lang="fr" aria-labelledby="classes-title"><div class="wrap">
-      <div class="section-guide" aria-hidden="true">${character("zanba-hello", "(max-width: 720px) 150px, 280px")}</div>
-      <div class="classes-head">
-        <p class="kicker">Les contes des classes</p>
-        <h2 id="classes-title">Et si le prochain conte venait de votre classe&nbsp;?</h2>
-        <p class="classes-lead">Vos élèves imaginent une histoire, en français, en créole guadeloupéen ou dans les deux langues. Contes Créoles peut lui donner vie dans le <span lang="gcf">Pyébwa a Konesans</span>, avec sa propre couverture, ses personnages et son univers.</p>
-        <p class="classes-audience">Une invitation aux enseignants du primaire.</p>
-        <p><a class="btn btn-small btn-outline" href="#proposer">Voir comment proposer un projet</a></p>
+    ${skipLink(chrome.lang)}
+    <header class="page-head">
+      ${siteNav({ ...chrome, current: CLASSES_ID })}
+      <div class="wrap page-head-in" lang="fr">
+        <div class="page-head-text classes-head">
+          <p class="kicker">Les contes des classes</p>
+          <h1 id="classes-title">Et si le prochain conte venait de <span class="accent">votre classe</span>&nbsp;?</h1>
+          <p class="lede classes-lead">Vos élèves imaginent une histoire, en français, en créole guadeloupéen ou dans les deux langues. Contes Créoles peut lui donner vie dans le <span lang="gcf">Pyébwa a Konesans</span>, avec sa propre couverture, ses personnages et son univers.</p>
+          <p class="classes-audience">Une invitation aux enseignants du primaire.</p>
+          <p><a class="btn btn-small" href="#proposer">Voir comment proposer un projet</a></p>
+        </div>
+        ${pageGuide("zanba-hello")}
       </div>
-      <div class="classes-part" aria-labelledby="classes-roles-title">
-        <h3 id="classes-roles-title">À chacun sa part</h3>
+    </header>
+    <main id="contenu" class="page-content classes" lang="fr"><div class="wrap">
+      <section class="classes-part" aria-labelledby="classes-roles-title">
+        <h2 id="classes-roles-title">À chacun sa part</h2>
         <div class="classes-cards">
           <div class="classes-card">
-            <h4>En classe</h4>
+            <h3>En classe</h3>
             <ul>
               <li>Les élèves imaginent et écrivent leur conte.</li>
               <li>Vous organisez les ateliers d'écriture et de narration, et choisissez les langues de travail.</li>
@@ -33,7 +39,7 @@ export function classesSection(): string {
             </ul>
           </div>
           <div class="classes-card">
-            <h4>Contes Créoles</h4>
+            <h3>Contes Créoles</h3>
             <ul>
               <li>Étudie votre proposition avec vous.</li>
               <li>Prend ensuite le relais pour donner vie au conte retenu dans son univers numérique&nbsp;: couverture, illustrations, univers visuel, en 2D, en mouvement ou en 3D selon le récit.</li>
@@ -41,9 +47,9 @@ export function classesSection(): string {
             </ul>
           </div>
         </div>
-      </div>
-      <div class="classes-part" id="proposer" aria-labelledby="classes-propose-title">
-        <h3 id="classes-propose-title">Présenter votre projet</h3>
+      </section>
+      <section class="classes-part" id="proposer" aria-labelledby="classes-propose-title">
+        <h2 id="classes-propose-title">Présenter votre projet</h2>
         <p class="classes-intro">Écrivez-nous par le formulaire de contact de TiPunchLabs. Commencez votre message par cet objet, puis indiquez&nbsp;:</p>
         <div class="classes-cards">
           <div class="classes-card">
@@ -66,9 +72,10 @@ export function classesSection(): string {
             <p class="classes-note">Chaque proposition fait l'objet d'un échange. La publication d'un conte se décide ensemble, après validation de son adaptation et accord sur les autorisations nécessaires.</p>
           </div>
         </div>
-      </div>
+      </section>
       <p class="classes-sign">Contes Créoles, un projet <a href="https://xgueret.tipunchlabs.fr/" target="_blank" rel="noopener">TiPunchLabs${NEW_TAB}</a></p>
-    </div></section>`;
+    </div></main>
+    ${siteFooter(chrome)}`;
 }
 
 /**

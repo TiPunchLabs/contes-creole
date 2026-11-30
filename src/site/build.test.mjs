@@ -7,15 +7,13 @@ import { SECTIONS } from "./sections.ts";
 const DEMO = {
   id: "demo",
   route: "/demo/",
-  icon: '<path d="M4 4H32V32H4Z"/>',
   text: {
     fr: {
       nav: "Démo",
       title: "Rubrique démo",
       description: 'Une "phrase" & plus.',
-      action: "Ouvrir",
     },
-    gcf: { nav: "Démo", title: "Ribrik démo", description: "On fraz.", action: "Ouvè" },
+    gcf: { nav: "Démo", title: "Ribrik démo", description: "On fraz." },
   },
 };
 
@@ -59,6 +57,7 @@ describe("production build", () => {
       "a-propos/index.html",
       "arbre/index.html",
       "contes/index.html",
+      "en-classe/index.html",
       "index.html",
       "lexique/index.html",
     ]);

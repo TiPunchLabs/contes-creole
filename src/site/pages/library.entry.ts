@@ -1,6 +1,7 @@
 import "../fonts";
 import "../tokens.css";
 import "../site.css";
+import "../pages.css";
 import { getLang, onLang } from "../lang";
 import { mountPage } from "../layout";
 import { applySearch, libraryView, type LibraryState } from "./library";

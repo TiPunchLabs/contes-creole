@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Connect, Plugin } from "vite";
 import { defineConfig } from "vitest/config";
-import { CLASSES_HREF, CLASSES_OLD_ROUTE, SECTIONS, type Section } from "./src/site/sections.ts";
+import { CLASSES_OLD_ROUTE, CLASSES_ROUTE, SECTIONS, type Section } from "./src/site/sections.ts";
 
 /** Absolute path of a folder relative to this config file. */
 const dir = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
@@ -29,8 +29,8 @@ const fill = (html: string, section: Section): string =>
  *   the dev server, emitted as `<route>index.html` by the build;
  * - `/route` is redirected to `/route/` in dev and preview, as the host does (Netlify answers a
  *   page path without its closing slash with a redirect to the folder);
- * - the old "Les contes des classes" page is redirected to its section of the home page, as
- *   netlify.toml does on the host.
+ * - the first address of the classes' page is redirected to "/en-classe/", as netlify.toml does on
+ *   the host.
  */
 function sectionPages(sections: readonly Section[]): Plugin {
   const routes = sections.map((section) => section.route);
@@ -42,7 +42,7 @@ function sectionPages(sections: readonly Section[]): Plugin {
     const [path, query] = (req.url ?? "").split("?");
     if (`${path.replace(/\/$/, "")}/` === CLASSES_OLD_ROUTE) {
       res.statusCode = 301;
-      res.setHeader("Location", CLASSES_HREF);
+      res.setHeader("Location", CLASSES_ROUTE);
       res.end();
       return;
     }

@@ -12,13 +12,13 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# "Les contes des classes" was a page of its own; it is now a section of the home page.
+# The classes' page was first at /contes-des-classes/; it is now "En classe".
 [[redirects]]
   from = "/contes-des-classes"
-  to = "/#contes-des-classes"
+  to = "/en-classe/"
   status = 301
 
 [[redirects]]
   from = "/contes-des-classes/*"
-  to = "/#contes-des-classes"
+  to = "/en-classe/"
   status = 301

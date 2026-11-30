@@ -1,6 +1,10 @@
 @import "./controls.css";
 
-/* Site pages (home and sections). The tree page never loads this file. */
+/*
+ * Site pages (home and sections), after the owner's mockup: striped cream paper, navy outlines,
+ * heavy display type, peach and blue panels. This file holds what every page shares; home.css and
+ * pages.css add their own. The tree page never loads these files.
+ */
 [hidden] {
   display: none !important;
 }
@@ -11,7 +15,9 @@ html {
 
 body {
   margin: 0;
-  background: var(--creme);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 31px, rgb(35 38 74 / 0.035) 31px 32px),
+    var(--papier);
   color: var(--encre);
   font: 400 17px/1.5 var(--font-texte);
 }
@@ -19,17 +25,24 @@ body {
 h1,
 h2,
 h3,
-h4,
 p {
   margin: 0;
 }
 
+/* The display face: heavy and condensed, set tight. */
 h1,
 h2,
 h3,
-h4 {
+.site-brand {
   font-family: var(--font-titre);
-  font-weight: 700;
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+
+.accent {
+  color: var(--rouge);
 }
 
 a {
@@ -37,7 +50,7 @@ a {
 }
 
 a:hover {
-  color: var(--flamboyant);
+  color: var(--rouge-fonce);
 }
 
 :focus-visible {
@@ -54,10 +67,10 @@ a:hover {
 
 .kicker {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--flamboyant);
+  color: var(--rouge);
 }
 
 .icon-arrow {
@@ -79,7 +92,7 @@ a:hover {
   top: -80px;
   z-index: 30;
   padding: 12px 18px;
-  border-radius: 999px;
+  border-radius: var(--rayon-bouton);
   background: var(--encre);
   color: var(--creme);
   font-weight: 600;
@@ -90,102 +103,116 @@ a:hover {
   color: var(--creme);
 }
 
-/* Buttons: links drawn as pills. */
+/* Buttons: links drawn as stickers, outlined, with a hard shadow. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 52px;
+  min-height: 54px;
   box-sizing: border-box;
-  padding: 0 26px;
-  border: 1.5px solid transparent;
-  border-radius: 999px;
-  font-weight: 600;
+  padding: 0 24px;
+  border: var(--trait);
+  border-radius: var(--rayon-bouton);
+  background: var(--carte);
+  box-shadow: var(--ombre-dure);
+  color: var(--encre);
+  font-size: 18px;
+  font-weight: 700;
   text-decoration: none;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.btn:hover {
+  color: var(--encre);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--encre);
 }
 
 .btn-small {
   min-height: 48px;
-  padding: 0 22px;
+  padding: 0 20px;
+  font-size: 16px;
 }
 
 .btn-card {
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 16px;
+  font-size: 16px;
 }
 
 .btn-solid,
 .btn-solid:hover {
   background: var(--encre);
   color: var(--creme);
+  box-shadow: 4px 4px 0 var(--peche-forte);
 }
 
-a.btn-solid:hover,
-a:hover > .btn-solid {
-  background: var(--encre-douce);
-}
-
-.btn-outline {
-  border-color: var(--encre);
-  background: var(--creme);
-}
-
-.btn-light,
-.btn-light:hover {
-  background: var(--creme);
-  color: var(--encre);
-}
-
-.btn-link {
+.btn-link,
+.btn-link:hover {
   gap: 8px;
-  padding: 0 12px;
-  color: var(--flamboyant);
+  padding: 0 10px;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--rouge);
+  transform: none;
 }
 
 .btn-link:hover {
-  color: var(--flamboyant-fonce);
+  color: var(--rouge-fonce);
   text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+
+  .btn:hover {
+    transform: none;
+  }
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 14px;
   margin-top: 8px;
 }
 
-/* Shared navigation: one sober bar, the tree as its single primary action. */
+/* Shared navigation: one rounded, outlined bar; the name, the menu between two rules, the switch. */
 .site-nav {
   position: relative;
   z-index: 20;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 24px;
   box-sizing: border-box;
   width: 90%;
   max-width: 1280px;
-  margin: 16px auto 0;
-  padding: 8px 10px 8px 22px;
-  border: 1px solid var(--bordure);
-  border-radius: 999px;
-  background: rgb(249 246 236 / 0.92);
-  box-shadow: var(--ombre-carte);
-}
-
-.site-nav a:hover {
-  color: var(--flamboyant-fonce);
+  margin: 20px auto 0;
+  padding: 8px 12px 8px 26px;
+  border: var(--trait);
+  border-radius: 20px;
+  background: var(--carte);
 }
 
 .site-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0.25em;
   min-height: 44px;
-  font: 700 21px/1.2 var(--font-titre);
+  font-size: 28px;
+  white-space: nowrap;
   text-decoration: none;
+}
+
+.site-brand:hover {
+  color: var(--encre);
 }
 
 .site-menu-toggle {
@@ -193,638 +220,72 @@ a:hover > .btn-solid {
 }
 
 .site-menu {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+.site-links {
+  flex: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 6px;
+  justify-content: space-evenly;
+  gap: 0 8px;
+  margin: 4px 0;
+  padding: 0 16px;
+  border-left: var(--trait);
+  border-right: var(--trait);
 }
 
-.site-menu > a {
+.site-links a {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   min-height: 44px;
   box-sizing: border-box;
   padding: 0 14px;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
 }
 
-.site-menu > a[aria-current="page"] {
-  font-weight: 700;
+.site-links a[aria-current="page"] {
   text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
-  text-decoration-color: var(--flamboyant);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 7px;
+  text-decoration-color: var(--rouge);
 }
 
-.site-menu > a.site-action,
-.site-menu > a.site-action:hover {
-  padding: 0 20px;
-  border-radius: 999px;
-  background: var(--encre);
-  color: var(--creme);
-}
-
-.site-menu > a.site-action:hover {
-  background: var(--encre-douce);
-}
-
-.site-menu .site-lang {
-  margin: 0 6px;
-}
-
-/*
- * Home: the hero is the tree scene itself. A still picture of it (hero.ts) is the first paint; the
- * live scene, where it is welcome, takes the picture's place in the same frame. On a landscape
- * window the frame covers the hero at 16:9 and the text sits over its left; on a phone or a
- * portrait window (TALL_QUERY) the text comes first and the square frame follows it.
- */
-.hero {
-  position: relative;
+/* The closing band of a page: peach, a display sentence, a rule, one button. */
+.band {
   display: flex;
-  flex-direction: column;
-  min-height: clamp(700px, 100svh, 1100px);
-  overflow: hidden;
-  background: linear-gradient(
-    var(--ciel-scene-haut),
-    var(--ciel-scene-bas) 55%,
-    var(--pelouse) 78%
-  );
-}
-
-.hero-scene {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  container-type: size;
-}
-
-.hero-frame {
-  position: absolute;
-  left: 50%;
-  top: 30%;
-  width: max(100cqw, 100cqh * 16 / 9);
-  aspect-ratio: 16 / 9;
-  transform: translate(-50%, -30%);
-}
-
-.hero-still {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Over the picture and the live scene alike: a light veil under the text, so the ink keeps its
-   contrast over the hills, and the lawn running into the page below. */
-.hero-scene::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to top, var(--pelouse), rgb(138 154 73 / 0) 14%),
-    linear-gradient(
-      to right,
-      rgb(252 240 232 / 0.84),
-      rgb(252 240 232 / 0.56) 28%,
-      rgb(252 240 232 / 0) 46%
-    );
-  pointer-events: none;
-}
-
-.hero-stage-slot {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-/* The live scene fades in over the still picture it matches. */
-.hero-stage.app:not(.is-full) {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.9s ease;
-}
-
-.hero-stage.app.is-ready {
-  opacity: 1;
-}
-
-/* Grown to full screen: the tree page, in place. Same duration as GROW_MS in hero-tree.ts. */
-.hero-stage.app.is-full {
-  position: fixed;
-  z-index: 100;
-  top: 0;
-  left: 0;
-  right: auto;
-  bottom: auto;
-  width: 100%;
-  height: 100%;
-}
-
-.hero-stage.is-moving {
-  transition:
-    top 0.7s cubic-bezier(0.3, 0.7, 0.2, 1),
-    left 0.7s cubic-bezier(0.3, 0.7, 0.2, 1),
-    width 0.7s cubic-bezier(0.3, 0.7, 0.2, 1),
-    height 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
-}
-
-.hero-top,
-.hero-cta,
-.hero-shelf {
-  position: relative;
-}
-
-.hero-text {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding-top: 56px;
-}
-
-.hero-text > * {
-  max-width: 560px;
-}
-
-.hero .kicker,
-.section-head .kicker {
-  color: var(--flamboyant-fonce);
-}
-
-.hero h1 {
-  font-size: var(--t-hero);
-  line-height: 1.02;
-  letter-spacing: -0.01em;
-}
-
-.hero-gloss {
-  font: italic 500 clamp(22px, 2.2vw, 30px) / 1.5 var(--font-titre);
-}
-
-/* Over the scene the softer ink falls under 4.5:1: the sentence keeps the full ink. */
-.hero .lede {
-  max-width: 480px;
-  font-size: 19px;
-}
-
-.hero-cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  box-sizing: border-box;
-  width: 90%;
-  max-width: 1280px;
-  margin: 26px auto 48px;
-}
-
-.hero-shelf {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  box-sizing: border-box;
-  width: min(1180px, 92%);
-  margin: auto auto 32px;
-  padding: 10px;
-  border: 1px solid var(--bordure);
+  gap: 28px 44px;
+  margin: 72px 0 96px;
+  padding: 40px 52px;
   border-radius: 30px;
-  background: var(--creme);
-  box-shadow: var(--ombre-carte);
+  background: var(--peche);
 }
 
-.shelf-label {
-  padding: 0 12px;
-  font-size: 17px;
-  line-height: 1.5;
-}
-
-.shelf-tale {
-  flex: 1 1 220px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 52px;
-  box-sizing: border-box;
-  padding: 6px 16px 6px 6px;
-  border: 1.5px solid var(--bordure-forte);
-  border-radius: 999px;
-  background: var(--carte);
-  text-decoration: none;
-}
-
-.shelf-num {
-  flex: 0 0 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--encre);
-  color: var(--creme);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.shelf-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-}
-
-.shelf-title {
-  font: 700 15px/1.25 var(--font-titre);
-}
-
-.shelf-theme {
-  font-size: 13px;
-  color: var(--encre-douce);
-}
-
-/* One card for the whole site: sections, tales, the tale to start with, a section to come. */
-.rubrique,
-.tale-card,
-.featured-tale,
-.classes-card,
-.soon,
-.tale-next {
-  box-sizing: border-box;
-  border: 1px solid var(--bordure);
-  border-radius: var(--rayon-carte);
-  background: var(--carte);
-  box-shadow: var(--ombre-carte);
-}
-
-/* What is still to come keeps the card's shape, dashed. */
-.soon,
-.tale-next,
-.rubriques-grow {
-  border: 1.5px dashed var(--pointille);
-  box-shadow: none;
-}
-
-.rubrique h3,
-.tale-card h2,
-.classes-card h4,
-.tale-next h2 {
-  font-size: var(--t-card);
-  line-height: 1.2;
-}
-
-/*
- * Home, below the hero: one way down, as on the section pages. The lawn of the scene (the
- * sections), a cream clearing opening in it (the classes' invitation), the lawn's edge, the earth
- * (a tale to start with), the footer's night. Same cards, same headings, a guide per section.
- */
-.rubriques {
-  position: relative;
-  padding: 88px 0 170px;
-  background: linear-gradient(var(--pelouse), var(--pre) 180px, var(--pre-clair));
-}
-
-.rubriques > .wrap,
-.classes > .wrap {
-  position: relative;
-}
-
-.clearing-edge {
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 100%;
-  height: 80px;
-  fill: var(--creme);
-}
-
-/* The section's guide, beside its heading. */
-.section-guide {
-  position: absolute;
-  right: 0;
-  top: -30px;
-  height: 180px;
-}
-
-.section-guide .character {
-  height: 100%;
-}
-
-.classes .section-guide {
-  top: -20px;
-  height: 250px;
-}
-
-.rubriques > .wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-}
-
-.rubriques-head {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-width: 640px;
-}
-
-/* On the meadow the flamboyant red falls under 4.5:1: the label takes the ink. */
-.rubriques .kicker {
-  color: var(--encre);
-}
-
-.rubriques h2,
-.classes h2,
-.featured h2 {
+.band h2 {
+  flex: 1;
   font-size: var(--t-section);
-  line-height: 1.1;
 }
 
-.rubriques-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 20px;
+.band-rule {
+  align-self: stretch;
+  border-left: var(--trait);
 }
 
-.rubrique {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 28px;
-  text-decoration: none;
-  transition: transform 0.2s ease;
+.band .btn {
+  flex: none;
 }
 
-.rubrique:hover {
-  border-color: var(--flamboyant);
-  color: var(--encre);
-  transform: translateY(-3px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rubrique {
-    transition: none;
-  }
-
-  .rubrique:hover {
-    transform: none;
-  }
-}
-
-.rubrique .icon-section {
-  color: var(--flamboyant);
-}
-
-.rubrique-text {
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.rubrique p {
-  color: var(--encre-douce);
-}
-
-.rubrique-action {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  color: var(--flamboyant);
-}
-
-.rubriques-grow {
-  padding: 20px 28px;
-  border-radius: var(--rayon-carte);
-  color: var(--encre);
-}
-
-/* Home: "Les contes des classes", the invitation to teachers, in the page's own cards. */
-.classes {
-  padding: 72px 0 210px;
-  scroll-margin-top: 16px;
-}
-
-.classes > .wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 56px;
-}
-
-.classes-head {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-  max-width: min(760px, 68%);
-}
-
-.classes-lead {
-  font: italic 500 21px/1.5 var(--font-titre);
-}
-
-.classes-audience,
-.classes-privacy {
-  font-weight: 600;
-}
-
-.classes-part {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  scroll-margin-top: 16px;
-}
-
-.classes-part h3 {
-  font-size: 30px;
-  line-height: 1.15;
-}
-
-/* A short stroke of the flamboyant under each part's title, as under the current menu entry. */
-.classes-part h3::after {
-  content: "";
-  display: block;
-  width: 56px;
-  height: 3px;
-  margin-top: 10px;
-  border-radius: 2px;
-  background: var(--flamboyant);
-}
-
-.classes-intro {
-  max-width: 720px;
-}
-
-.classes-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 20px;
-}
-
-.classes-card {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 28px;
-}
-
-.classes-card ul {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding-left: 20px;
-  color: var(--encre-douce);
-}
-
-.classes-card li::marker {
-  color: var(--flamboyant);
-}
-
-.classes-subject {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-}
-
-.classes-subject-text {
-  font: 700 19px/1.3 var(--font-titre);
-}
-
-.classes-copy {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1.5px solid var(--encre);
-  border-radius: 999px;
-  background: var(--creme);
-  color: var(--encre);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.classes-copy-status {
-  flex-basis: 100%;
-  font-size: 15px;
-  color: var(--encre-douce);
-}
-
-.classes-copy-status:empty {
-  display: none;
-}
-
-.classes-send {
-  align-items: flex-start;
-}
-
-.classes-note,
-.classes-sign {
-  color: var(--encre-douce);
-}
-
-.classes-sign a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 600;
-  text-underline-offset: 4px;
-}
-
-/* The way down: the earth under the lawn, then the footer's night. */
-.soil {
-  padding: 104px 0;
-  background: linear-gradient(var(--terre), var(--terre-profonde));
-  color: var(--creme);
-}
-
-.soil.is-bare {
-  padding: 0;
-  height: 120px;
-}
-
-.soil-content {
-  position: relative;
-}
-
-.soil .kicker {
-  color: var(--racine);
-}
-
-.soil a:not(.btn):hover {
-  color: var(--creme);
-}
-
-.soil :focus-visible {
-  outline-color: var(--creme);
-}
-
-.soil .featured-tale :focus-visible {
-  outline-color: var(--encre);
-}
-
-/* Home: a tale to start with, held in the earth. */
-.featured {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 32px;
-}
-
-.featured-intro {
-  flex: 1 1 340px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 16px;
-}
-
-.featured-intro > p:last-child {
-  max-width: 460px;
-  color: var(--encre-claire);
-}
-
-.featured-tale {
-  flex: 2 1 480px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 36px;
-  color: var(--encre);
-}
-
-.featured-meta {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--encre-douce);
-}
-
-.featured-tale h3 {
-  font-size: 34px;
-  line-height: 1.1;
-}
-
-.tale-hook {
-  color: var(--encre-douce);
-}
-
-/* A text still to come from the owner: shown as what it is. */
-.tale-hook.is-missing,
-.soon-missing {
-  font-style: italic;
-}
-
-/* Shared footer, in columns: the night under the earth, with a few stars. */
+/* Shared footer, in columns: a navy panel closing the paper. */
 .site-footer {
   padding: 56px 0 48px;
-  background:
-    radial-gradient(circle at 12% 62%, rgb(249 246 236 / 0.7) 0 1.5px, transparent 2px),
-    radial-gradient(circle at 31% 84%, rgb(249 246 236 / 0.45) 0 1px, transparent 1.5px),
-    radial-gradient(circle at 47% 58%, rgb(249 246 236 / 0.55) 0 1.5px, transparent 2px),
-    radial-gradient(circle at 68% 88%, rgb(249 246 236 / 0.6) 0 1px, transparent 1.5px),
-    radial-gradient(circle at 83% 52%, rgb(249 246 236 / 0.5) 0 1.5px, transparent 2px),
-    radial-gradient(circle at 94% 78%, rgb(249 246 236 / 0.65) 0 1px, transparent 1.5px),
-    linear-gradient(var(--terre-profonde), var(--encre) 90px);
+  background: var(--encre);
   color: var(--creme);
 }
 
@@ -845,6 +306,10 @@ a:hover > .btn-solid {
   color: var(--creme);
 }
 
+.site-footer .accent {
+  color: var(--peche);
+}
+
 .site-footer p {
   color: var(--encre-claire);
 }
@@ -855,10 +320,10 @@ a:hover > .btn-solid {
 
 .site-footer h2 {
   margin-bottom: 4px;
-  font: 600 14px/1.5 var(--font-texte);
+  font: 700 14px/1.5 var(--font-texte);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--racine);
+  color: var(--peche);
 }
 
 .footer-col ul {
@@ -875,417 +340,46 @@ a:hover > .btn-solid {
 }
 
 .site-footer a:hover {
-  color: var(--racine);
+  color: var(--peche);
 }
 
 .site-footer :focus-visible {
   outline-color: var(--creme);
 }
 
-/*
- * Section pages: heading on a dusk sky; at its foot a layered landscape (landscape.ts) where the
- * section's guide stands, Konpè Lapen or Konpè Zanba as renders of their 3D models; content on
- * cream. No picture of the tree here.
- */
-.section-head {
-  --bande: max(200px, 20.8vw);
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(#c9bde0, #ecc6cc 58%, #f8dcc0);
-}
-
-.section-scene {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--bande);
-  pointer-events: none;
-}
-
-.landscape {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.section-cast {
-  position: absolute;
-  right: max(5%, calc(50% - 640px));
-  bottom: 7%;
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  height: 92%;
-}
-
-.character {
-  display: block;
-}
-
-.character img {
-  display: block;
-  width: auto;
-  height: 100%;
-  filter: drop-shadow(0 10px 10px rgb(35 38 74 / 0.18));
-}
-
-.section-cast .character {
-  height: 100%;
-}
-
-.section-cast .character-zanba {
-  height: 74%;
-}
-
-.section-cast .character-zanba + .character-lapen {
-  height: 82%;
-  margin-left: -18px;
-}
-
-.section-head-text {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 56px 0 calc(var(--bande) - 24px);
-}
-
-.section-head-text > * {
-  max-width: 720px;
-}
-
-/* The earth band of a section page: the lawn's rounded edge on top, a guide standing on it. */
-.soil.has-edge {
-  position: relative;
-  padding-top: 170px;
-}
-
-.soil.has-edge.is-bare {
-  height: 240px;
-  padding-top: 0;
-}
-
-.lawn-edge {
-  position: absolute;
-  top: -34px;
-  left: 0;
-  width: 100%;
-  height: 80px;
-}
-
-.soil-guide {
-  position: absolute;
-  right: max(6%, calc(50% - 600px));
-  top: -150px;
-  height: 190px;
-}
-
-.soil-guide .character {
-  height: 100%;
-}
-
-.section-head h1 {
-  font-size: var(--t-page);
-  line-height: 1.02;
-}
-
-.section-head .lede {
-  max-width: 560px;
-  font-size: 19px;
-}
-
-/* Room at the foot of the content for the guide standing on the lawn's edge below it. */
-.section-content > .wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-  padding: 48px 0 210px;
-}
-
-/* Library. */
-.library-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px 24px;
-}
-
-.library-search {
-  flex: 1 1 320px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.library-search label,
-.library-reading > span {
-  font-weight: 600;
-}
-
-.library-search input {
-  min-height: 48px;
-  box-sizing: border-box;
-  padding: 0 16px;
-  /* Darker than the mockup's edge: a field's boundary needs 3:1 against the page. */
-  border: 1.5px solid var(--encre-douce);
-  border-radius: 14px;
-  background: var(--carte);
-  color: var(--encre);
-  font: inherit;
-}
-
-.library-search input::placeholder {
-  color: var(--encre-douce);
-  opacity: 1;
-}
-
-.library-reading {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.library-reading [role="group"] {
-  display: flex;
-  gap: 8px;
-}
-
-.library-reading button {
-  min-height: 48px;
-  padding: 0 18px;
-  border: 1.5px solid var(--encre);
-  border-radius: 999px;
-  background: var(--creme);
-  color: var(--encre);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.library-reading button[aria-pressed="true"] {
-  background: var(--encre);
-  color: var(--creme);
-}
-
-.library-empty {
-  color: var(--encre-douce);
-}
-
-.library-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 20px;
-}
-
-.tale-card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px 14px 22px;
-}
-
-.tale-thumb {
-  display: flex;
-  align-items: flex-end;
-  height: 150px;
-  box-sizing: border-box;
-  padding: 12px;
-  border-radius: 14px;
-}
-
-.tale-thumb span {
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: var(--carte);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.tale-body {
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 0 8px;
-}
-
-.tale-number {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--encre-douce);
-}
-
-.tale-card .tale-hook {
-  flex-grow: 1;
-}
-
-.tale-card .actions {
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.tale-next {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 12px;
-  padding: 32px;
-}
-
-.tale-next-kicker {
-  font: italic 500 19px/1.5 var(--font-titre);
-  color: var(--encre-douce);
-}
-
-.tale-next > p:not(.tale-next-kicker) {
-  color: var(--encre-douce);
-}
-
-/* The way to the tree, closing the page in the earth. */
-.library-stroll {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 24px;
-  max-width: 860px;
-  color: var(--creme);
-  text-decoration: none;
-}
-
-.library-stroll-text {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.library-stroll-text strong {
-  font: 700 var(--t-section) / 1.1 var(--font-titre);
-}
-
-.library-stroll-text span {
-  color: var(--encre-claire);
-}
-
-.library-stroll:hover .btn-light {
-  background: var(--carte);
-}
-
-/* A section still to come. */
-.soon {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  max-width: 720px;
-  padding: 36px;
-}
-
-.soon-badge {
-  padding: 4px 14px;
-  border-radius: 999px;
-  background: var(--sauge);
-  font-weight: 600;
-}
-
-.soon-missing {
-  color: var(--encre-douce);
-}
-
-/*
- * Phone and portrait windows (TALL_QUERY in hero.ts): the hero stacks, text first, then the square
- * frame of the scene, whose top fades into the sky above it.
- */
-@media (max-width: 720px), (orientation: portrait) {
-  .hero {
-    min-height: 0;
-    background: var(--ciel-scene-haut);
+/* Narrow windows: the band stacks. */
+@media (max-width: 900px) {
+  .band {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 32px;
   }
 
-  /* Painted in visual order: the text stays over the top of the frame. */
-  .hero-top {
-    order: 1;
-    z-index: 1;
-  }
-
-  .hero-scene {
-    order: 2;
-    position: relative;
-    inset: auto;
-    margin-top: -36px;
-    container-type: normal;
-  }
-
-  .hero-scene::after {
-    background:
-      linear-gradient(to top, var(--pelouse), rgb(138 154 73 / 0) 10%),
-      linear-gradient(var(--ciel-scene-haut), rgb(208 190 220 / 0) 20%);
-  }
-
-  .hero-frame {
-    position: relative;
-    left: auto;
-    top: auto;
-    width: 100%;
-    aspect-ratio: 1;
-    transform: none;
-  }
-
-  .hero-cta {
-    order: 3;
-  }
-
-  .hero-shelf {
-    order: 4;
-  }
-
-  .hero-text {
-    padding-bottom: 8px;
+  .band-rule {
+    display: none;
   }
 }
 
-/* Phone: one column (reference width 390 px). */
+/* Phone: one column (reference width 390 px); the menu folds under a button. */
 @media (max-width: 720px) {
   body {
     font-size: 16px;
   }
 
-  .section-head {
-    --bande: 170px;
-  }
-
-  .soil-guide {
-    top: -104px;
-    height: 130px;
-  }
-
-  .soil.has-edge {
-    padding-top: 120px;
-  }
-
-  .soil.has-edge.is-bare {
-    height: 190px;
+  .wrap {
+    width: auto;
+    margin: 0 20px;
   }
 
   .site-nav {
-    flex-wrap: nowrap;
     gap: 12px;
     width: auto;
-    margin: 10px 12px 0;
+    margin: 12px 12px 0;
     padding: 6px 6px 6px 16px;
   }
 
   .site-brand {
-    gap: 10px;
-    font-size: 19px;
-  }
-
-  .site-brand svg {
-    width: 28px;
-    height: 28px;
+    font-size: 24px;
   }
 
   .site-menu-toggle {
@@ -1295,9 +389,9 @@ a:hover > .btn-solid {
     justify-content: center;
     width: 48px;
     height: 48px;
-    border: 1.5px solid var(--encre);
-    border-radius: 999px;
-    background: var(--creme);
+    border: var(--trait);
+    border-radius: 14px;
+    background: var(--papier);
     color: var(--encre);
     cursor: pointer;
   }
@@ -1305,37 +399,35 @@ a:hover > .btn-solid {
   .site-menu {
     display: none;
     position: absolute;
-    top: 64px;
+    top: 68px;
     left: 0;
     right: 0;
     flex-direction: column;
-    flex-wrap: nowrap;
     align-items: stretch;
     gap: 4px;
     padding: 12px;
-    border: 1px solid var(--bordure);
-    border-radius: 22px;
-    background: var(--creme);
+    border: var(--trait);
+    border-radius: 20px;
+    background: var(--carte);
+    box-shadow: var(--ombre-dure);
   }
 
   .site-menu[data-open] {
     display: flex;
   }
 
-  .site-menu > a {
-    display: flex;
-    align-items: center;
-    min-height: 52px;
-    padding: 0 14px;
-    border-radius: 12px;
-    font: 700 20px/1.2 var(--font-titre);
+  .site-links {
+    flex-direction: column;
+    align-items: stretch;
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
 
-  .site-menu > a.site-action {
-    justify-content: center;
-    margin-top: 8px;
-    border-radius: 999px;
-    font: 600 17px/1 var(--font-texte);
+  .site-links a {
+    min-height: 52px;
+    font: 800 26px/1 var(--font-titre);
+    font-stretch: 75%;
   }
 
   .site-menu .site-lang {
@@ -1348,187 +440,10 @@ a:hover > .btn-solid {
     font-size: 16px;
   }
 
-  .hero-text {
-    gap: 10px;
-    width: auto;
-    padding: 28px 20px 0;
-  }
-
-  .hero .kicker {
-    font-size: 13px;
-  }
-
-  .hero h1 {
-    font-size: 44px;
-  }
-
-  .hero-gloss {
-    font-size: 22px;
-  }
-
-  /* The phone's hero keeps the motto only; the sentence stays in the page's description. */
-  .hero .lede {
-    display: none;
-  }
-
-  .hero-cta {
-    flex-direction: column;
-    gap: 10px;
-    width: auto;
-    max-width: none;
-    margin: 0;
-    padding: 20px 20px 32px;
-    background: var(--pelouse);
-  }
-
-  .hero-shelf {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-    gap: 12px;
-    width: auto;
-    margin: 0;
-    padding: 40px 20px;
-    border: 0;
-    border-radius: 0;
-  }
-
-  .shelf-label {
-    padding: 0 0 4px;
-    font-size: 26px;
-    line-height: 1.2;
-  }
-
-  .shelf-tale {
-    flex: none;
-    gap: 12px;
-    min-height: 64px;
-    padding: 8px 14px 8px 8px;
-  }
-
-  .shelf-num {
-    flex-basis: 40px;
-    height: 40px;
-    font-size: 16px;
-  }
-
-  .shelf-title {
-    font-size: 16px;
-  }
-
-  .shelf-theme {
-    font-size: 14px;
-  }
-
-  .wrap {
-    width: auto;
-    margin: 0 20px;
-  }
-
-  .rubriques > .wrap {
-    gap: 16px;
-  }
-
-  .rubriques-list {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .rubrique {
-    flex-direction: row;
-    align-items: center;
-    min-height: 72px;
-    padding: 14px 18px;
-  }
-
-  .rubrique .icon-section,
-  .rubrique-action span {
-    display: none;
-  }
-
-  .rubrique-text {
-    gap: 0;
-  }
-
-  .rubrique h3 {
-    font-size: 19px;
-  }
-
-  .rubrique p {
-    font-size: 15px;
-  }
-
-  .classes {
-    padding: 48px 0 150px;
-  }
-
-  .rubriques {
-    padding: 56px 0 120px;
-  }
-
-  .clearing-edge {
-    height: 50px;
-  }
-
-  .section-guide {
-    top: -30px;
-    height: 104px;
-  }
-
-  .rubriques-head {
-    padding-right: 76px;
-  }
-
-  .classes .section-guide {
-    position: static;
-    height: 150px;
-    margin: -10px 0 -20px;
-  }
-
-  .classes-head {
-    max-width: none;
-  }
-
-  .classes > .wrap {
-    gap: 40px;
-  }
-
-  .classes-lead {
-    font-size: 19px;
-  }
-
-  .classes-part h3 {
-    font-size: 26px;
-  }
-
-  .classes-cards {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .classes-card {
-    padding: 22px;
-  }
-
-  .soil {
-    padding: 64px 0;
-  }
-
-  .soil.is-bare {
-    height: 80px;
-  }
-
-  .featured-tale {
-    padding: 24px;
-  }
-
-  .featured-tale h3 {
-    font-size: 28px;
-  }
-
-  .featured .actions {
-    flex-direction: column;
-    align-items: stretch;
+  .band {
+    margin: 48px 0 64px;
+    padding: 28px 24px;
+    border-radius: 24px;
   }
 
   .site-footer {
@@ -1537,21 +452,5 @@ a:hover > .btn-solid {
 
   .site-footer > .wrap {
     grid-template-columns: 1fr;
-  }
-
-  .section-head-text {
-    padding: 28px 0 calc(var(--bande) - 6px);
-  }
-
-  .section-content > .wrap {
-    padding: 32px 0 150px;
-  }
-
-  .library-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .soon {
-    padding: 24px;
   }
 }
