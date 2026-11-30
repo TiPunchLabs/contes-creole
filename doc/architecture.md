@@ -115,13 +115,22 @@ WebGL context released) and reloads if the browser brings it back from its cache
 - **Template** (`src/site/layout.ts`): `sectionPage` (navigation, heading on the sky, content, the
   earth band, footer) is what every section page renders into; `mountPage` wires the language
   switch and the phone menu.
-- **One picture for every page**: the pages share the tokens of `tokens.css` (palette, type scale,
+- **One way down on every page**: the pages share the tokens of `tokens.css` (palette, type scale,
   one card radius and shadow) and the same frames, top to bottom: the navigation bar with the tree
-  as its single primary action (`Section.primary`), a head on the tree scene itself (the home's
-  hero; on section pages a band of the same still picture), the content on cards of one shape,
-  then the way down through the earth (`soil`, which holds the home's first tale and the library's
-  way to the tree) into the footer's night, in columns (brand, sections, tales). No drawn (SVG)
-  landscape is left: icons and the logo are the only SVG.
+  as its single primary action (`Section.primary`), a head, the content on cards of one shape, the
+  lawn's rounded edge, the earth band (`soil`, which holds the home's first tale and the library's
+  way to the tree), then the footer's night, in columns (brand, sections, tales). The home's head
+  is the tree scene (below); under it the sections sit on the scene's lawn and the classes'
+  invitation in a cream clearing of it. A section page's head is a dusk sky over a layered
+  landscape in soft shaded planes (`src/site/landscape.ts`, inline SVG), with no picture of the
+  tree.
+- **Konpè Lapen and Konpè Zanba as guides** (`src/site/characters.ts`): one or both stand in every
+  section page's head and on the lawn's edge at its foot, and beside each of the home's sections
+  below the hero. They are pictures, renders of their 3D models in the tree scene
+  (`public/characters/<who>-<pose>-<width>.{avif,webp}`, transparent background, sizes in
+  `character-pictures.ts`), made by `qa/characters.mjs` through the dev-only viewer
+  `qa/characters/` (same builders, materials, pose code, lights and tone mapping as the scene);
+  rerun it after a change to `src/tree/scene/critters/`. Decorative (`aria-hidden`, empty `alt`).
 - **The hero: a still of the scene, then the scene** (`src/site/hero.ts`, `hero-tree.ts`): the home
   first paints with a still render of the real tree scene (`public/hero/tree-{wide,tall}-*.{avif,webp}`,
   made by `qa/hero-still.mjs` in a GPU Chrome; rerun it after any change to the scene, its cards or
@@ -134,10 +143,12 @@ WebGL context released) and reloads if the browser brings it back from its cache
   drawn it starts the show over and fades in over the still, holds that first picture, then eases
   into a slow turn about the trunk. The HUD is hidden and the tree takes no wheel, pointer or key
   (`TreeHandle.setAmbient`), so the page scrolls as usual; out of sight it is not drawn
-  (`app.sleep`). A plain link to `/arbre/` then grows that same canvas to full screen instead of
+  (`app.sleep`). A plain link to `/arbre/`, or to a tale's card (`/arbre/?conte=<id>`: the « Sé
+  kont-la » bar, « Le voir dans l'arbre », the footer's tales; the tree then turns to that card,
+  `app.rest`), grows that same canvas to full screen instead of
   loading the tree page: `history.pushState`, `setAmbient(false)`, the tree bar; Back (or the bar's
   « Accueil ») shrinks it into the hero again. One WebGL context all along, released on
-  `pagehide`. Links naming a tale (`?conte=`), a reload at `/arbre/`, phones, touch screens and
+  `pagehide`. Links opening a tale to read it (`&lire=`), a reload at `/arbre/`, phones, touch screens and
   reduced motion all get the tree page itself. `src/style.css` is scoped by the `tree-page` class
   on `<html>` so the home can load it.
 - **Fonts**: titles keep the tree's Newsreader, text is Figtree (the mockups' sans), self-hosted

@@ -30,7 +30,8 @@ src/
                                # home's hero after load, as the tree's "quiet show", and grows it to full screen in place): sections.ts (one entry per section: menu, home cards,
                                # footer, build entries), tales.ts (tale list from the registry), lang.ts (global Kréyòl/Français),
                                # strings.ts, links.ts (/arbre/?conte=<id>&lire=<lang>), layout.ts (nav, footer, section template),
-                               # hero.ts (the hero's still pictures of the scene, public/hero/, made by qa/hero-still.mjs), tree-bar.ts,
+                               # hero.ts (the hero's still pictures of the scene, public/hero/, made by qa/hero-still.mjs), characters.ts + character-pictures.ts (Konpè Lapen and Konpè Zanba as guides: renders of their 3D models,
+                               # public/characters/, made by qa/characters.mjs), landscape.ts (the section pages' layered landscape), tree-bar.ts,
                                # pages/ (home, classes: the "Les contes des classes" section of the home, library, soon)
   app/                         # shell shared by every universe
     app.ts                     # state machine tree | dive | book | rise, transitions, global keys
