@@ -34,7 +34,7 @@ const WIDE_SIZES = "min(90vw, 1280px)";
 
 /**
  * The hero's framed scene: the still picture of the tree, and over it the slot the live tree takes
- * when the device welcomes it (`liveTreeAllowed`). Both have the same box (`.hero-frame`, which
+ * where motion is welcome (`liveTreeMode`). Both have the same box (`.hero-frame`, which
  * the rounded frame `.hero-scene` crops), so the live scene replaces the picture in place.
  * Decorative: the page's text says what it shows.
  */
@@ -53,15 +53,44 @@ export function heroScene(): string {
     </div>`;
 }
 
-/** What the live tree in the hero needs: a mouse, motion welcome, a wide window. */
-const LIVE_QUERIES = [
-  "(pointer: fine)",
-  "(hover: hover)",
-  "(prefers-reduced-motion: no-preference)",
-  "(min-width: 1000px)",
-];
+/** Where the live tree is welcome at all: motion is. */
+const MOTION_QUERY = "(prefers-reduced-motion: no-preference)";
+/** Where it may start unasked: a mouse and a wide window, i.e. not a phone or a touch screen. */
+const EAGER_QUERIES = ["(pointer: fine)", "(hover: hover)", "(min-width: 1000px)"];
 
-/** Whether the home page may bring the real tree into its hero on this device. */
-export function liveTreeAllowed(match: (query: string) => boolean): boolean {
-  return LIVE_QUERIES.every(match);
+/**
+ * How the home page brings the real tree into its hero on this device. `eager`: after the page
+ * has loaded, alive in the frame. `asked`: the still picture stays, and grows into the live tree
+ * when the visitor opens it (building the tree unasked would hold a phone's page for seconds).
+ * `none`: reduced motion, the still picture and a plain change of page.
+ */
+export function liveTreeMode(match: (query: string) => boolean): "eager" | "asked" | "none" {
+  if (!match(MOTION_QUERY)) return "none";
+  return EAGER_QUERIES.every(match) ? "eager" : "asked";
+}
+
+/** How far, in pixels, a press may travel and still be a tap on the scene rather than a drag. */
+const TAP_SLOP = 10;
+
+/**
+ * Makes the whole framed scene a way into the tree: a click or a tap on it presses the labelled
+ * button under it (« Explorer l'arbre en 3D »), so both open the tree the same way. The button
+ * stays the one control; the frame is only a larger target for a pointer. A press that travelled
+ * (a drag, a scroll) or a click with a modifier key is left alone.
+ */
+export function bindSceneTap(page: HTMLElement): void {
+  let down: { x: number; y: number } | null = null;
+  const onScene = (event: Event): boolean =>
+    event.target instanceof Element && event.target.closest(".hero-scene") !== null;
+  page.addEventListener("pointerdown", (event) => {
+    down = onScene(event) ? { x: event.clientX, y: event.clientY } : null;
+  });
+  page.addEventListener("click", (event) => {
+    const from = down;
+    down = null;
+    if (!onScene(event) || event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (from && Math.hypot(event.clientX - from.x, event.clientY - from.y) > TAP_SLOP) return;
+    page.querySelector<HTMLAnchorElement>(".hero-cta a")?.click();
+  });
 }

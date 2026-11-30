@@ -2,8 +2,8 @@ import "../fonts";
 import "../tokens.css";
 import "../site.css";
 import "../home.css";
-import type { LiveTree } from "../hero-tree";
-import { liveTreeAllowed } from "../hero";
+import { bindSceneTap, liveTreeMode } from "../hero";
+import { startLiveTree, type LiveTree } from "../hero-tree";
 import { mountPage } from "../layout";
 import { homeView } from "./home";
 
@@ -19,15 +19,15 @@ if (root) {
     (chrome) => homeView(chrome),
     () => live?.attach(slot()),
   );
+  bindSceneTap(root);
 
-  // The real tree comes after the page: once everything has loaded, the fonts are in, the page
-  // has been painted with them and the browser is idle, and only where it is welcome. Until
-  // then, and everywhere else, the still picture of the scene is the hero.
+  // The real tree comes after the page. With a mouse and a wide window: once everything has
+  // loaded, the fonts are in, the page has been painted with them and the browser is idle. On a
+  // phone or a touch screen: when the visitor opens it, the still picture growing into it. Under
+  // reduced motion the still picture of the scene stays the hero.
+  const mode = liveTreeMode((query) => window.matchMedia(query).matches);
   const bringTree = (): void => {
-    if (!liveTreeAllowed((query) => window.matchMedia(query).matches)) return;
-    void import("../hero-tree").then(({ startLiveTree }) => {
-      live = startLiveTree(root, slot);
-    });
+    live = startLiveTree(root, slot, { eager: true });
   };
   const whenIdle = (): void => {
     const painted = new Promise((resolve) => setTimeout(resolve, AFTER_LOAD_MS));
@@ -36,6 +36,9 @@ if (root) {
       else setTimeout(bringTree, 300);
     });
   };
-  if (document.readyState === "complete") whenIdle();
-  else window.addEventListener("load", whenIdle, { once: true });
+  if (mode === "asked") live = startLiveTree(root, slot, { eager: false });
+  else if (mode === "eager") {
+    if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
+  }
 }

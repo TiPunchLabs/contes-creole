@@ -1,8 +1,10 @@
 // Motion of the site pages (R4.5, R4.6), on the GPU, at 1440, 1024, 768 and 390: text rising in on
 // a page's first display, blocks revealed as they enter the window, the change of page (view
 // transition, the navigation bar in place), and « Explorer l'arbre en 3D » growing the framed
-// scene to the window and back: the live scene where it runs, the framed picture elsewhere.
-// Reduced motion: nothing hidden, no transition. Layout shift measured on every page.
+// scene to the window and back, in place at every width: the live scene with a mouse and a wide
+// window, the still picture growing into the tree on a touch screen (R5, opened by a tap on the
+// frame). Reduced motion: nothing hidden, no transition between the site's pages, a plain
+// cross-fade into the tree page. Layout shift measured on every page.
 // Each context is recorded (WebM) and timed frames are kept, as evidence.
 // Usage: [SITE=url] [OUT=dir] [QA_CHANNEL=chrome] [HEADED=1] node qa/motion.mjs
 import { chromium } from "@playwright/test";
@@ -216,8 +218,14 @@ try {
       .waitForSelector(".hero-stage.is-ready canvas", { timeout: 9000 })
       .then(() => true)
       .catch(() => false);
-    results.notes[`${name} live scene`] = live;
-    if (live) {
+    // Not alive at rest but its stage in the frame: the tree starts when asked for (touch).
+    const asked = !live && (await p.locator(".hero-stage-slot .hero-stage").count()) === 1;
+    results.notes[`${name} hero`] = live
+      ? "live at rest"
+      : asked
+        ? "still, live when opened"
+        : "still";
+    if (live || asked) {
       /** Follows the stage frame by frame for `ms`: its box, its clip, its interface. */
       const follow = (ms) =>
         p.evaluate(
@@ -241,7 +249,7 @@ try {
                       ? Number(getComputedStyle(overlay).opacity)
                       : -1,
                   dark: document.documentElement.classList.contains("tree-page"),
-                  canvas: stage.querySelector("canvas").width,
+                  canvas: stage.querySelector("canvas")?.width ?? 0,
                 });
                 if (performance.now() - started < span) requestAnimationFrame(tick);
                 else resolve(seen);
@@ -255,13 +263,30 @@ try {
         const frame = document.querySelector(".hero-scene").getBoundingClientRect();
         return { w: Math.round(frame.width), h: Math.round(frame.height) };
       });
-      const growing = follow(1300);
+      const growing = follow(asked ? 5000 : 1300);
       const shots = keep
-        ? frames(p, `explore-open-${name}`, [0, 100, 200, 300, 400, 500, 600, 700, 900, 1200])
+        ? frames(
+            p,
+            `explore-open-${name}`,
+            asked
+              ? [0, 100, 200, 300, 400, 500, 600, 700, 900, 1200, 1600, 2000, 2600, 3400]
+              : [0, 100, 200, 300, 400, 500, 600, 700, 900, 1200],
+          )
         : 0;
-      await p.click(".hero-cta a");
+      // On a touch screen the way in is a tap on the framed scene itself (R5.1).
+      if (asked) await p.locator(".hero-scene").tap({ position: { x: 90, y: 90 } });
+      else await p.click(".hero-cta a");
       const all = await growing;
       await shots;
+      if (asked) {
+        const woke = all.find((f) => f.canvas > 0);
+        results.notes[`${name} tree drawn after the tap`] = `${woke?.t ?? "never"} ms`;
+        check(
+          `${name}: opening — the tree starts only once the picture fills the window, and comes alive there`,
+          woke && woke.w === options.viewport.width && all[all.length - 1].canvas > 0,
+          `first canvas at ${woke?.t} ms, stage ${woke?.w} px wide`,
+        );
+      }
       // The frames from the click on: the stage out of the frame, clipped to the frame's window.
       const grown = all.slice(all.findIndex((f) => f.clip !== "none"));
       const moving = grown.filter((f) => f.w < options.viewport.width);
@@ -270,7 +295,8 @@ try {
         `${name}: opening — the scene grows without a step back, from the frame's own window to the whole one`,
         widths.every((w, i) => i === 0 || w >= widths[i - 1] - 1) &&
           widths[widths.length - 1] === options.viewport.width &&
-          parseFloat(clipOf(grown[0].clip)[0]) > 0 &&
+          // The frame's window: cut into the scene on a wide frame, its rounded corners on a square one.
+          (parseFloat(clipOf(grown[0].clip)[0]) > 0 || /round [1-9]/.test(grown[0].clip)) &&
           grown[grown.length - 1].clip === "none",
         `${widths[0]} → ${widths[widths.length - 1]} px in ${moving.length} frames; first clip ${clipOf(grown[0].clip).join(" ")} (frame ${start.w}×${start.h})`,
       );
@@ -289,6 +315,7 @@ try {
           grown[grown.length - 1].dark,
         JSON.stringify(grown.filter((_, i) => i % 10 === 0).map((f) => [f.t, f.w, f.ui, f.hud])),
       );
+      await p.waitForSelector(".hero-stage .tree-bar", { timeout: 20000 });
       await p.waitForTimeout(600);
       const shrinking = follow(1500);
       const back = keep
@@ -389,6 +416,27 @@ try {
       running: document.getAnimations().length,
     }));
     await p.screenshot({ path: `${OUT}reduced-${name}.jpg`, type: "jpeg", quality: 72 });
+    // Into the tree by the framed picture: a change of page, a plain cross-fade, nothing growing.
+    const tree = await p.evaluate(() => ({
+      stage: document.querySelectorAll(".hero-stage, canvas").length,
+    }));
+    const way = p.locator(".hero-scene");
+    await Promise.all([
+      p.waitForURL("**/arbre/"),
+      options.hasTouch ? way.tap({ position: { x: 90, y: 90 } }) : way.click(),
+    ]);
+    await p.waitForTimeout(150);
+    await p.screenshot({ path: `${OUT}reduced-open-${name}.jpg`, type: "jpeg", quality: 72 });
+    const opened = await p.evaluate(() => window.__reveal);
+    check(
+      `${name}, reduced motion: the still picture stays, the frame leads to the tree page by a plain cross-fade`,
+      tree.stage === 0 &&
+        opened?.transition &&
+        opened.parts.length > 0 &&
+        opened.parts.every((part) => part.includes("(root)")),
+      `${JSON.stringify(tree)} ${JSON.stringify(opened)}`,
+    );
+    await p.goto(SITE, { waitUntil: "load" });
     if (await p.locator(".site-menu-toggle").isVisible()) await p.click(".site-menu-toggle");
     await Promise.all([p.waitForURL("**/contes/"), p.click('.site-links a[href="/contes/"]')]);
     await p.waitForTimeout(300);

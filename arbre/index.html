@@ -69,7 +69,17 @@
         }
       }
       /* Coming from the home page and going back to it, the framed scene of the home grows to
-         this page and shrinks again (view transition shared with src/site/home.css). */
+         this page and shrinks again (view transition shared with src/site/home.css); under
+         reduced motion the two pages only cross-fade. */
+      @media (prefers-reduced-motion: reduce) {
+        @view-transition {
+          navigation: auto;
+        }
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+          animation-duration: 0.2s;
+        }
+      }
       @media (prefers-reduced-motion: no-preference) {
         @view-transition {
           navigation: auto;

@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { registry } from "@app/registry";
 import { treeSlots } from "@tree/slots";
-import { STILLS, TALL_QUERY, heroScene, liveTreeAllowed } from "./hero";
+import { STILLS, TALL_QUERY, bindSceneTap, heroScene, liveTreeMode } from "./hero";
 import { LANG_KEY, getLang, onLang, resetLang, setLang } from "./lang";
 import { accent, mountPage, siteFooter, siteNav } from "./layout";
 import { readRequest, taleOf, treeHref, withoutRead } from "./links";
@@ -256,19 +256,70 @@ describe("mobile menu", () => {
 });
 
 describe("hero: the tree scene, still then live", () => {
-  const WELCOME = [
-    "(pointer: fine)",
-    "(hover: hover)",
-    "(prefers-reduced-motion: no-preference)",
-    "(min-width: 1000px)",
-  ];
+  const MOTION = "(prefers-reduced-motion: no-preference)";
+  const DESK = ["(pointer: fine)", "(hover: hover)", "(min-width: 1000px)"];
 
-  it("brings the live tree only with a mouse, motion welcome and a wide window", () => {
-    expect(liveTreeAllowed((query) => WELCOME.includes(query))).toBe(true);
-    for (const missing of WELCOME)
-      expect(liveTreeAllowed((query) => query !== missing && WELCOME.includes(query))).toBe(false);
-    // A phone, a touch screen, reduced motion: none of the four holds.
-    expect(liveTreeAllowed(() => false)).toBe(false);
+  it("starts the live tree unasked with a mouse and a wide window, when asked on a phone", () => {
+    expect(liveTreeMode((query) => query === MOTION || DESK.includes(query))).toBe("eager");
+    // A phone, a touch screen, a narrow window: the tree is there, started by the visitor.
+    expect(liveTreeMode((query) => query === MOTION)).toBe("asked");
+    for (const missing of DESK)
+      expect(liveTreeMode((query) => query !== missing && [MOTION, ...DESK].includes(query))).toBe(
+        "asked",
+      );
+    // Reduced motion: the still picture, whatever the device.
+    expect(liveTreeMode((query) => DESK.includes(query))).toBe("none");
+    expect(liveTreeMode(() => false)).toBe("none");
+  });
+
+  describe("the framed scene as a way into the tree", () => {
+    /** A home page with the frame's tap bound, and the presses its button received. */
+    const scene = (): { frame: HTMLElement; link: HTMLElement; presses: () => number } => {
+      const page = document.createElement("div");
+      page.innerHTML = homeView({ lang: "fr" });
+      document.body.replaceChildren(page);
+      bindSceneTap(page);
+      const link = page.querySelector<HTMLElement>(".hero-cta a")!;
+      let count = 0;
+      link.addEventListener("click", (event) => {
+        count += 1;
+        event.preventDefault();
+      });
+      return { frame: page.querySelector<HTMLElement>(".hero-still")!, link, presses: () => count };
+    };
+    const at = (x: number, y: number, more: MouseEventInit = {}): MouseEventInit => ({
+      bubbles: true,
+      cancelable: true,
+      clientX: x,
+      clientY: y,
+      ...more,
+    });
+
+    it("presses the labelled button on a click or a tap of the frame", () => {
+      const { frame, presses } = scene();
+      frame.dispatchEvent(new MouseEvent("pointerdown", at(200, 120)));
+      frame.dispatchEvent(new MouseEvent("click", at(203, 118)));
+      expect(presses()).toBe(1);
+    });
+
+    it("leaves a drag and a click with a modifier key alone", () => {
+      const { frame, presses } = scene();
+      frame.dispatchEvent(new MouseEvent("pointerdown", at(200, 120)));
+      frame.dispatchEvent(new MouseEvent("click", at(260, 120)));
+      frame.dispatchEvent(new MouseEvent("pointerdown", at(200, 120)));
+      frame.dispatchEvent(new MouseEvent("click", at(200, 120, { ctrlKey: true })));
+      expect(presses()).toBe(0);
+    });
+
+    it("adds no control: the frame is neither a link nor a button, and holds none", () => {
+      const { frame, link, presses } = scene();
+      const box = frame.closest(".hero-scene")!;
+      expect(box.matches("a, button, [role], [tabindex]")).toBe(false);
+      expect(box.querySelector("a, button, [role], [tabindex]")).toBeNull();
+      // A click on the button itself is its own, not doubled by the frame.
+      link.dispatchEvent(new MouseEvent("click", at(10, 10)));
+      expect(presses()).toBe(1);
+    });
   });
 
   it("opens on a still picture of the scene, with the live tree's slot in the same frame", () => {

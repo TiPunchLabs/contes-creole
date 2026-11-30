@@ -114,7 +114,8 @@ const browser = await chromium.launch({
 });
 try {
   // AC1' — the home's first paint needs neither Three.js nor any model: the real tree is asked
-  // for only after `load` and an idle moment, and never on a phone or under reduced motion.
+  // for only after `load` and an idle moment; on a phone only when the visitor opens it (R5.3),
+  // never under reduced motion.
   {
     /** Own requests of a page, and which of its scripts hold Three.js. */
     const loaded = async (ctx, requests) => {
@@ -193,11 +194,11 @@ try {
       await p.waitForTimeout(2500);
       const { three, heavy } = await loaded(ctx, requests);
       check(
-        `home (${name}): no Three.js, no model, no canvas — the still picture stays`,
+        `home (${name}): no Three.js, no model, no canvas at rest — the still picture stays`,
         three.length === 0 &&
           heavy.length === 0 &&
           (await p.locator("canvas").count()) === 0 &&
-          (await p.locator(".hero-stage").count()) === 0 &&
+          (await p.locator(".hero-stage").count()) === (name === "phone" ? 1 : 0) &&
           (await p.locator(".hero-still").isVisible()),
         [...three, ...heavy].join(", "),
       );
@@ -519,6 +520,289 @@ try {
     );
     check("hero: no console error", errors.length === 0, errors.join(" | "));
     await ctx.close();
+  }
+
+  // R5 — the whole framed scene opens the tree like its button (AC29); on a phone the still
+  // picture grows into the live tree in place, and the scene stays alive on return (AC30).
+  {
+    /** Counts the WebGL contexts made and the textures each still holds. */
+    const countGl = () => {
+      window.__gl = [];
+      const real = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+        const gl = real.call(this, type, ...rest);
+        if (gl && /webgl/.test(type) && !window.__gl.some((entry) => entry.gl === gl)) {
+          const entry = { gl, textures: 0 };
+          window.__gl.push(entry);
+          const create = gl.createTexture.bind(gl);
+          const remove = gl.deleteTexture.bind(gl);
+          gl.createTexture = () => ((entry.textures += 1), create());
+          gl.deleteTexture = (item) => (item && (entry.textures -= 1), remove(item));
+        }
+        return gl;
+      };
+    };
+    const state = (p) =>
+      p.evaluate(() => {
+        const stage = document.querySelector(".hero-stage");
+        const box = stage?.getBoundingClientRect();
+        return {
+          path: location.pathname,
+          mark: window.__mark === 1,
+          full: stage?.classList.contains("is-full") ?? false,
+          inSlot: stage?.parentElement?.classList.contains("hero-stage-slot") ?? false,
+          fills: Boolean(
+            box &&
+            box.left === 0 &&
+            box.top === 0 &&
+            Math.round(box.width) === window.innerWidth &&
+            Math.round(box.height) === window.innerHeight,
+          ),
+          bar: document.querySelectorAll(".tree-bar").length,
+          canvases: document.querySelectorAll("canvas").length,
+          contexts: (window.__gl ?? []).map((e) => ({
+            lost: e.gl.isContextLost(),
+            tex: e.textures,
+          })),
+          focus: document.activeElement?.className ?? "",
+        };
+      });
+    const frame = (p) => p.locator(".hero-scene").boundingBox();
+
+    // Desktop: a click anywhere on the frame, not a drag, not the keyboard's path.
+    {
+      const { ctx, p, errors } = await open(browser, DESKTOP, null);
+      await p.addInitScript(countGl);
+      await p.goto(SITE, { waitUntil: "load" });
+      await p.waitForSelector(".hero-stage.is-ready", { timeout: 30000 });
+      await p.evaluate(() => (window.__mark = 1));
+      const box = await frame(p);
+      const control = await p.evaluate(() => {
+        const scene = document.querySelector(".hero-scene");
+        return {
+          cursor: getComputedStyle(scene).cursor,
+          own: scene.matches("a, button, [role], [tabindex]"),
+          // The live scene in the frame is inert: its own interface is out of reach there.
+          inside: [...scene.querySelectorAll("a, button, [role], [tabindex]")].filter(
+            (el) => !el.closest("[inert]"),
+          ).length,
+          ways: [...document.querySelectorAll(".hero-view a, .hero-view button")]
+            .filter((el) => !el.closest("[inert]"))
+            .map((el) => el.textContent.trim()),
+        };
+      });
+      check(
+        "frame (1440): a pointer target, no added control — the labelled button stays the only one",
+        control.cursor === "pointer" &&
+          !control.own &&
+          control.inside === 0 &&
+          control.ways.length === 1,
+        JSON.stringify(control),
+      );
+      await p.mouse.move(box.x + 200, box.y + 200);
+      await p.mouse.down();
+      await p.mouse.move(box.x + 420, box.y + 260, { steps: 8 });
+      await p.mouse.up();
+      await p.waitForTimeout(600);
+      let s = await state(p);
+      check(
+        "frame (1440): a drag over the scene does not open the tree",
+        s.path === "/" && !s.full,
+      );
+      await p.mouse.click(box.x + box.width * 0.3, box.y + box.height * 0.4);
+      await p.waitForTimeout(1800);
+      s = await state(p);
+      check(
+        "frame (1440): a click anywhere on the scene grows it to the tree, in place, as the button does",
+        s.path === "/arbre/" && s.mark && s.full && s.fills && s.bar === 1 && s.canvases === 1,
+        JSON.stringify(s),
+      );
+      await p.goBack();
+      await p.waitForTimeout(1600);
+      await p.keyboard.press("Enter");
+      await p.waitForTimeout(1800);
+      s = await state(p);
+      check(
+        "frame (1440): back gives the focus to the button, and Enter on it opens the tree again",
+        s.path === "/arbre/" && s.full && s.mark,
+        JSON.stringify(s),
+      );
+      check("frame (1440): no console error", errors.length === 0, errors.join(" | "));
+      await ctx.close();
+    }
+
+    // Phone, touch: the still at rest; a swipe scrolls, a tap grows the picture into the live tree.
+    {
+      const { ctx, p, errors } = await open(browser, PHONE, null);
+      await p.addInitScript(countGl);
+      await p.goto(SITE, { waitUntil: "networkidle" });
+      await p.waitForTimeout(1200);
+      await p.evaluate(() => (window.__mark = 1));
+      const client = await ctx.newCDPSession(p);
+      /** A finger swiping up over the framed scene. */
+      const swipe = async () => {
+        const box = await frame(p);
+        const x = box.x + box.width / 2;
+        const from = box.y + box.height * 0.7;
+        const point = (y) => [{ x, y, id: 1 }];
+        await client.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: point(from),
+        });
+        for (let i = 1; i <= 8; i += 1)
+          await client.send("Input.dispatchTouchEvent", {
+            type: "touchMove",
+            touchPoints: point(from - i * 25),
+          });
+        await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await p.waitForTimeout(700);
+        const y = await p.evaluate(() => window.scrollY);
+        await p.evaluate(() => window.scrollTo(0, 0));
+        await p.waitForTimeout(200);
+        return y;
+      };
+      let s = await state(p);
+      check(
+        "phone: at rest the still picture, no canvas, no WebGL context",
+        s.canvases === 0 && s.contexts.length === 0 && s.inSlot,
+        JSON.stringify(s),
+      );
+      let scrolled = await swipe();
+      s = await state(p);
+      check(
+        "phone: a swipe over the still scene scrolls the page and does not open the tree",
+        scrolled > 100 && s.path === "/" && !s.full,
+        `scrolled ${scrolled} px`,
+      );
+      let box = await frame(p);
+      const started = Date.now();
+      await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 3);
+      for (const at of [150, 400, 650, 900]) {
+        await p.waitForTimeout(Math.max(0, at - (Date.now() - started)));
+        await p.screenshot({ path: `${OUT}r5-phone-open-${String(at).padStart(4, "0")}ms.png` });
+      }
+      s = await state(p);
+      check(
+        "phone: a tap on the scene grows the still picture to the window in place, at /arbre/",
+        s.path === "/arbre/" && s.mark && s.full && s.fills,
+        JSON.stringify(s),
+      );
+      await p.waitForSelector(".hero-stage .tree-bar", { timeout: 30000 });
+      results.notes.phoneTreeAfterTap = Date.now() - started;
+      await p.waitForTimeout(900);
+      await p.screenshot({ path: `${OUT}r5-phone-open-live.png` });
+      s = await state(p);
+      results.phoneRenderer = await p.evaluate(() => {
+        const gl = window.__gl[0].gl;
+        const ext = gl.getExtension("WEBGL_debug_renderer_info");
+        return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : "unknown";
+      });
+      check(
+        "phone: the live tree takes the picture's place, with its bar, focus on « Accueil »; GPU renderer",
+        s.canvases === 1 &&
+          s.bar === 1 &&
+          s.mark &&
+          s.focus.includes("tree-bar-home") &&
+          !/swiftshader|llvmpipe/i.test(results.phoneRenderer),
+        `${JSON.stringify(s)} ${results.phoneRenderer}`,
+      );
+      const turned = await ring(p);
+      check("phone: the tree's own interface is there (shelf of tales)", turned.count > 0);
+      const held = [];
+      for (let trip = 1; trip <= 3; trip += 1) {
+        if (trip > 1) {
+          box = await frame(p);
+          // Once by the frame, once by the button.
+          if (trip === 2) await p.touchscreen.tap(box.x + 60, box.y + 60);
+          else await p.locator(".hero-cta a").tap();
+          await p.waitForTimeout(1900);
+          s = await state(p);
+          check(
+            `phone, round trip ${trip}: the live scene grows in place (${trip === 2 ? "frame" : "button"})`,
+            s.path === "/arbre/" && s.mark && s.full && s.fills && s.bar === 1 && s.canvases === 1,
+            JSON.stringify(s),
+          );
+        }
+        const left = Date.now();
+        if (trip === 2) await p.locator(".tree-bar-home").tap();
+        else await p.goBack();
+        if (trip === 1)
+          for (const at of [150, 450, 750]) {
+            await p.waitForTimeout(Math.max(0, at - (Date.now() - left)));
+            await p.screenshot({
+              path: `${OUT}r5-phone-close-${String(at).padStart(4, "0")}ms.png`,
+            });
+          }
+        await p.waitForTimeout(1600);
+        s = await state(p);
+        const alive = await p.evaluate(async () => {
+          const stage = document.querySelector(".hero-stage");
+          const canvas = stage.querySelector("canvas");
+          const a = canvas.toDataURL("image/jpeg", 0.3);
+          await new Promise((r) => setTimeout(r, 1200));
+          return {
+            moves: a !== canvas.toDataURL("image/jpeg", 0.3),
+            shown: getComputedStyle(stage).opacity === "1",
+            inert: stage.inert,
+          };
+        });
+        check(
+          `phone, round trip ${trip}: back at / with the scene alive in the frame, inert`,
+          s.path === "/" &&
+            s.mark &&
+            !s.full &&
+            s.inSlot &&
+            s.bar === 0 &&
+            alive.moves &&
+            alive.shown &&
+            alive.inert,
+          `${JSON.stringify(s)} ${JSON.stringify(alive)}`,
+        );
+        held.push(s.contexts);
+      }
+      await p.screenshot({ path: `${OUT}r5-phone-back-live.png` });
+      results.notes.phoneWebgl = held;
+      check(
+        "phone, after 3 round trips: one WebGL context, not lost, holding no more than after the first",
+        held.every((m) => m.length === 1 && !m[0].lost) && held[2][0].tex <= held[0][0].tex,
+        JSON.stringify(held),
+      );
+      scrolled = await swipe();
+      s = await state(p);
+      check(
+        "phone: a swipe over the live scene still scrolls the page and does not open the tree",
+        scrolled > 100 && s.path === "/" && !s.full,
+        `scrolled ${scrolled} px`,
+      );
+      check("phone: no console error", errors.length === 0, errors.join(" | "));
+      await ctx.close();
+    }
+
+    // Reduced motion: the still picture, and the frame leads to the tree page itself.
+    for (const [name, options] of [
+      ["1440", DESKTOP],
+      ["390", PHONE],
+    ]) {
+      const { ctx, p } = await open(browser, options, "", { reducedMotion: "reduce" });
+      await p.waitForTimeout(1500);
+      await p.evaluate(() => (window.__mark = 1));
+      const before = await state(p);
+      await p.screenshot({ path: `${OUT}r5-reduced-${name}.png` });
+      const box = await frame(p);
+      if (options.hasTouch) await p.touchscreen.tap(box.x + 80, box.y + 80);
+      else await p.mouse.click(box.x + 80, box.y + 80);
+      await p.waitForURL("**/arbre/");
+      await treeReady(p);
+      check(
+        `reduced motion (${name}): the still picture, no scene; the frame leads to the tree page, loaded as a page`,
+        before.canvases === 0 &&
+          !before.inSlot &&
+          (await p.locator("#app.app").count()) === 1 &&
+          !(await p.evaluate(() => window.__mark === 1)),
+        JSON.stringify(before),
+      );
+      await ctx.close();
+    }
   }
 
   // AC3 — direct access and reload of every route, without and with the closing slash; back.

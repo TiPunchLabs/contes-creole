@@ -162,11 +162,17 @@ WebGL context released) and reloads if the browser brings it back from its cache
   grows), the tree's interface fades in once it has grown, and the page under it turns into the
   tree page only when covered; Back (or the bar's « Accueil ») fades the interface out, then
   shrinks the stage into the frame's window again. One WebGL context all along, released on
-  `pagehide`. Where the live scene does not run (phones, touch screens, a narrow window, the
-  page's first seconds), the same link is a change of page with a view transition in which the
-  framed picture itself grows to the window, and shrinks back on return (the part named `scene`,
-  shared by `home.css` and `arbre/index.html`). Links opening a tale to read it (`&lire=`) and a
-  reload at `/arbre/` get the tree page itself; under reduced motion the change of page is plain.
+  `pagehide`. The whole framed scene is a pointer target that presses that button (`bindSceneTap`
+  in `hero.ts`: a click or a tap, not a drag). On phones and touch screens (`liveTreeMode`:
+  `asked`) the tree is not started unasked, since building it holds the page for seconds there
+  (Lighthouse mobile 68 against 99): the still picture stays, and the same link grows that picture
+  to the window in place, the tree starting once it fills the window and fading in over it; back
+  in the frame the scene stays alive. In the first seconds of a desktop page, or without WebGL, the
+  link is a change of page with a view transition in which the framed picture grows to the window
+  and shrinks back on return (the part named `scene`, shared by `home.css` and
+  `arbre/index.html`). Links opening a tale to read it (`&lire=`) and a reload at `/arbre/` get
+  the tree page itself; under reduced motion the still stays and the change of page is a plain
+  cross-fade.
   `src/style.css` is scoped by the `tree-page` class on `<html>` so the home can load it.
 - **Fonts**: headings are set in Bricolage Grotesque (SIL Open Font License 1.1; the variable file
   with the width axis, for the condensed heavy cut), text in Figtree, both self-hosted from their
