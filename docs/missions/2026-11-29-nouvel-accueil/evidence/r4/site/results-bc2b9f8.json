@@ -1,0 +1,1324 @@
+{
+  "site": "http://localhost:4199/",
+  "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+  "checks": [
+    {
+      "name": "home: no Three.js script requested by the time of `load`",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home: no model or texture requested by the time of `load`",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home (desktop): the hero's picture is the wide still of the scene, loaded by `load`",
+      "pass": true,
+      "detail": "{\"src\":\"/hero/tree-wide-1440.avif\",\"drawn\":1280}"
+    },
+    {
+      "name": "home (desktop): the 3D chunk comes afterwards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home (desktop): the 3D chunk is requested after `load` and after the largest paint",
+      "pass": true,
+      "detail": "{\"loadEnd\":255,\"lcp\":272,\"first3d\":858.8000000715256}"
+    },
+    {
+      "name": "home: its HTML names no Three.js chunk (no script, no preload)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home: no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home (phone): no Three.js, no model, no canvas — the still picture stays",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home (phone): the square still",
+      "pass": true,
+      "detail": "/hero/tree-tall-800.avif"
+    },
+    {
+      "name": "home (phone): at most two font families loaded",
+      "pass": true,
+      "detail": "Figtree, Bricolage Grotesque Variable"
+    },
+    {
+      "name": "home (reduced motion): no Three.js, no model, no canvas — the still picture stays",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home (reduced motion): the wide still",
+      "pass": true,
+      "detail": "/hero/tree-wide-1440.avif"
+    },
+    {
+      "name": "hero: GPU renderer (not SwiftShader)",
+      "pass": true,
+      "detail": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+    },
+    {
+      "name": "hero: the live tree sits in the hero's frame, over the still, inert, without HUD or bar",
+      "pass": true,
+      "detail": "{\"path\":\"/\",\"mark\":true,\"full\":false,\"inSlot\":true,\"fills\":false,\"inert\":true,\"pageInert\":false,\"bar\":0,\"hud\":false,\"locked\":false,\"title\":\"Pyébwa a Konesans — Kont Gwadloup\",\"canvases\":1}"
+    },
+    {
+      "name": "hero: the scene moves on its own",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "hero: wheel and arrow keys over the scene scroll the page",
+      "pass": true,
+      "detail": "400 then 440"
+    },
+    {
+      "name": "hero: out of sight, the scene is not drawn",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "hero: the scene survives a change of language",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "round trip 1: the hero scene fills the screen in place, at /arbre/, with HUD and bar",
+      "pass": true,
+      "detail": "{\"path\":\"/arbre/\",\"mark\":true,\"full\":true,\"inSlot\":false,\"fills\":true,\"inert\":false,\"pageInert\":true,\"bar\":1,\"hud\":true,\"locked\":true,\"title\":\"L'arbre des contes — Pyébwa a Konesans\",\"canvases\":1}"
+    },
+    {
+      "name": "full screen: the wheel turns the tree to its first tale",
+      "pass": true,
+      "detail": "{\"near\":0,\"count\":3,\"bar\":0}"
+    },
+    {
+      "name": "round trip 1: back at / with the scene in the hero again (browser back)",
+      "pass": true,
+      "detail": "{\"path\":\"/\",\"mark\":true,\"full\":false,\"inSlot\":true,\"fills\":false,\"inert\":true,\"pageInert\":false,\"bar\":0,\"hud\":false,\"locked\":false,\"title\":\"Pyébwa a Konesans — Kont Gwadloup\",\"canvases\":1}"
+    },
+    {
+      "name": "round trip 2: the hero scene fills the screen in place, at /arbre/, with HUD and bar",
+      "pass": true,
+      "detail": "{\"path\":\"/arbre/\",\"mark\":true,\"full\":true,\"inSlot\":false,\"fills\":true,\"inert\":false,\"pageInert\":true,\"bar\":1,\"hud\":true,\"locked\":true,\"title\":\"L'arbre des contes — Pyébwa a Konesans\",\"canvases\":1}"
+    },
+    {
+      "name": "round trip 2: back at / with the scene in the hero again (Accueil)",
+      "pass": true,
+      "detail": "{\"path\":\"/\",\"mark\":true,\"full\":false,\"inSlot\":true,\"fills\":false,\"inert\":true,\"pageInert\":false,\"bar\":0,\"hud\":false,\"locked\":false,\"title\":\"Pyébwa a Konesans — Kont Gwadloup\",\"canvases\":1}"
+    },
+    {
+      "name": "round trip 3: the hero scene fills the screen in place, at /arbre/, with HUD and bar",
+      "pass": true,
+      "detail": "{\"path\":\"/arbre/\",\"mark\":true,\"full\":true,\"inSlot\":false,\"fills\":true,\"inert\":false,\"pageInert\":true,\"bar\":1,\"hud\":true,\"locked\":true,\"title\":\"L'arbre des contes — Pyébwa a Konesans\",\"canvases\":1}"
+    },
+    {
+      "name": "round trip 3: back at / with the scene in the hero again (browser back)",
+      "pass": true,
+      "detail": "{\"path\":\"/\",\"mark\":true,\"full\":false,\"inSlot\":true,\"fills\":false,\"inert\":true,\"pageInert\":false,\"bar\":0,\"hud\":false,\"locked\":false,\"title\":\"Pyébwa a Konesans — Kont Gwadloup\",\"canvases\":1}"
+    },
+    {
+      "name": "after 3 round trips: one WebGL context, not lost, holding no more than after the first",
+      "pass": true,
+      "detail": "[[{\"lost\":false,\"tex\":31,\"buf\":634}],[{\"lost\":false,\"tex\":31,\"buf\":634}],[{\"lost\":false,\"tex\":31,\"buf\":634}]]"
+    },
+    {
+      "name": "tale button: the hero scene fills the screen in place, at /arbre/?conte=mila, on that tale",
+      "pass": true,
+      "detail": "{\"path\":\"/arbre/\",\"mark\":true,\"full\":true,\"inSlot\":false,\"fills\":true,\"inert\":false,\"pageInert\":true,\"bar\":1,\"hud\":true,\"locked\":true,\"title\":\"L'arbre des contes — Pyébwa a Konesans\",\"canvases\":1} {\"near\":1,\"count\":3,\"bar\":0}"
+    },
+    {
+      "name": "tale button: back at / with the scene in the hero again",
+      "pass": true,
+      "detail": "{\"path\":\"/\",\"mark\":true,\"full\":false,\"inSlot\":true,\"fills\":false,\"inert\":true,\"pageInert\":false,\"bar\":0,\"hud\":false,\"locked\":false,\"title\":\"Pyébwa a Konesans — Kont Gwadloup\",\"canvases\":1}"
+    },
+    {
+      "name": "footer tale link: the same growth, on that tale",
+      "pass": true,
+      "detail": "{\"near\":2,\"count\":3,\"bar\":0}"
+    },
+    {
+      "name": "tale links: one WebGL context, not lost, holding no more after two more trips to tales",
+      "pass": true,
+      "detail": "[{\"lost\":false,\"tex\":32,\"buf\":806}] then [{\"lost\":false,\"tex\":32,\"buf\":806}]"
+    },
+    {
+      "name": "forward grows the scene again",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "full screen: a tale opens from the shelf",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "back with a tale open: the home page, loaded afresh",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reload at /arbre/ after growing: the tree page itself",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "leaving the home releases the scene",
+      "pass": true,
+      "detail": "{\"lost\":true,\"attached\":false}"
+    },
+    {
+      "name": "hero: no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "route /arbre: direct access and reload",
+      "pass": true,
+      "detail": "200 /arbre/ h1=\"Pyébwa a Konesans\""
+    },
+    {
+      "name": "route /arbre/: direct access and reload",
+      "pass": true,
+      "detail": "200 /arbre/ h1=\"Pyébwa a Konesans\""
+    },
+    {
+      "name": "route /contes: direct access and reload",
+      "pass": true,
+      "detail": "200 /contes/ h1=\"Bibliothèque de contes\""
+    },
+    {
+      "name": "route /contes/: direct access and reload",
+      "pass": true,
+      "detail": "200 /contes/ h1=\"Bibliothèque de contes\""
+    },
+    {
+      "name": "route /lexique: direct access and reload",
+      "pass": true,
+      "detail": "200 /lexique/ h1=\"Lexique et proverbes\""
+    },
+    {
+      "name": "route /lexique/: direct access and reload",
+      "pass": true,
+      "detail": "200 /lexique/ h1=\"Lexique et proverbes\""
+    },
+    {
+      "name": "route /en-classe: direct access and reload",
+      "pass": true,
+      "detail": "200 /en-classe/ h1=\"Et si le prochain conte venait de votre classe ?\""
+    },
+    {
+      "name": "route /en-classe/: direct access and reload",
+      "pass": true,
+      "detail": "200 /en-classe/ h1=\"Et si le prochain conte venait de votre classe ?\""
+    },
+    {
+      "name": "route /a-propos: direct access and reload",
+      "pass": true,
+      "detail": "200 /a-propos/ h1=\"À propos du projet\""
+    },
+    {
+      "name": "route /a-propos/: direct access and reload",
+      "pass": true,
+      "detail": "200 /a-propos/ h1=\"À propos du projet\""
+    },
+    {
+      "name": "back from the tree returns to the library",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "back from the library returns to the home",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "language: French by default",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "language: stored",
+      "pass": true,
+      "detail": "gcf"
+    },
+    {
+      "name": "language: <html lang=gcf>",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "language: home labels in Kréyòl",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "language: kept on /contes/",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "language: kept on /lexique/",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "language: kept on /en-classe/",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "language: kept on /a-propos/",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "language: kept on the tree page, bar in Kréyòl",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "language: changed from the tree page's bar",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "language: Back to the home after choosing Kréyòl on the library shows it in Kréyòl",
+      "pass": true,
+      "detail": "restored from the back/forward cache: false"
+    },
+    {
+      "name": "language: back in French on the home",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home (desktop): no drawn decor at 0, 0.5, 2 and 5 s",
+      "pass": true,
+      "detail": "1,0,1,0,1,0,1,0"
+    },
+    {
+      "name": "hero: the still and the live canvas have the same box",
+      "pass": true,
+      "detail": "94 291 1252 704 | 94 291 1252 704"
+    },
+    {
+      "name": "home (phone): no drawn decor at 0, 0.5, 2 and 5 s",
+      "pass": true,
+      "detail": "1,0,1,0,1,0,1,0"
+    },
+    {
+      "name": "home (desktop): the mockup's blocks in its order — nav, motto, framed scene, tiles, classes' band, footer",
+      "pass": true,
+      "detail": "{\"ordered\":true,\"nav\":[\"Bibliothèque\",\"Lexique\",\"En classe\"],\"brand\":\"Pyébwa a Konesans\",\"h1\":\"Chak fèy sé on kont.\",\"font\":\"Bricolage Grotesque Variable\",\"loaded\":true,\"glossBeside\":true,\"glossBelow\":true,\"lexiconBeside\":true,\"lexiconBelow\":false,\"ctaOnEdge\":true,\"ratio\":2.14,\"tales\":[\"Ti Kannot é Gwo Rako\",\"Mila et le lambi qui avait perdu son chant\",\"Mila et le calebassier magique\"],\"tiles\":[\"Bibliothèque\",\"Lexique et proverbes\"],\"band\":\"Et si le prochain conte venait de votre classe ?\",\"bandWay\":\"/en-classe/\",\"characters\":0,\"overflow\":false}"
+    },
+    {
+      "name": "home (desktop): the display face is loaded and sets the motto",
+      "pass": true,
+      "detail": "Bricolage Grotesque Variable"
+    },
+    {
+      "name": "home (desktop): the way into the tree sits on the frame's lower edge",
+      "pass": true,
+      "detail": "2.14"
+    },
+    {
+      "name": "home (desktop): the French line beside the motto, the lexicon beside the library, a wide frame",
+      "pass": true,
+      "detail": "2.14"
+    },
+    {
+      "name": "home (desktop): no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home (tablet): the mockup's blocks in its order — nav, motto, framed scene, tiles, classes' band, footer",
+      "pass": true,
+      "detail": "{\"ordered\":true,\"nav\":[\"Bibliothèque\",\"Lexique\",\"En classe\"],\"brand\":\"Pyébwa a Konesans\",\"h1\":\"Chak fèy sé on kont.\",\"font\":\"Bricolage Grotesque Variable\",\"loaded\":true,\"glossBeside\":true,\"glossBelow\":false,\"lexiconBeside\":false,\"lexiconBelow\":true,\"ctaOnEdge\":true,\"ratio\":1,\"tales\":[\"Ti Kannot é Gwo Rako\",\"Mila et le lambi qui avait perdu son chant\",\"Mila et le calebassier magique\"],\"tiles\":[\"Bibliothèque\",\"Lexique et proverbes\"],\"band\":\"Et si le prochain conte venait de votre classe ?\",\"bandWay\":\"/en-classe/\",\"characters\":0,\"overflow\":false}"
+    },
+    {
+      "name": "home (tablet): the display face is loaded and sets the motto",
+      "pass": true,
+      "detail": "Bricolage Grotesque Variable"
+    },
+    {
+      "name": "home (tablet): the way into the tree sits on the frame's lower edge",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "name": "home (tablet): one column — the lexicon under the library, a square frame, no horizontal scroll",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "name": "home (tablet): no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home (phone): the mockup's blocks in its order — nav, motto, framed scene, tiles, classes' band, footer",
+      "pass": true,
+      "detail": "{\"ordered\":true,\"nav\":[\"Bibliothèque\",\"Lexique\",\"En classe\"],\"brand\":\"Pyébwa a Konesans\",\"h1\":\"Chak fèy sé on kont.\",\"font\":\"Bricolage Grotesque Variable\",\"loaded\":true,\"glossBeside\":false,\"glossBelow\":true,\"lexiconBeside\":false,\"lexiconBelow\":true,\"ctaOnEdge\":true,\"ratio\":1,\"tales\":[\"Ti Kannot é Gwo Rako\",\"Mila et le lambi qui avait perdu son chant\",\"Mila et le calebassier magique\"],\"tiles\":[\"Bibliothèque\",\"Lexique et proverbes\"],\"band\":\"Et si le prochain conte venait de votre classe ?\",\"bandWay\":\"/en-classe/\",\"characters\":0,\"overflow\":false}"
+    },
+    {
+      "name": "home (phone): the display face is loaded and sets the motto",
+      "pass": true,
+      "detail": "Bricolage Grotesque Variable"
+    },
+    {
+      "name": "home (phone): the way into the tree sits on the frame's lower edge",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "name": "home (phone): one column — the lexicon under the library, a square frame, no horizontal scroll",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "name": "home (phone): the French line under the motto",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home (phone): no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/contes/ (desktop): the mockup's blocks, each present, in its order",
+      "pass": true,
+      "detail": "[115,250,520,1031,1317]"
+    },
+    {
+      "name": "/contes/ (desktop): the home's family — display heading, its end in the accent colour on a second line",
+      "pass": true,
+      "detail": "{\"tops\":[115,250,520,1031,1317],\"font\":\"Bricolage Grotesque Variable\",\"accent\":\"rgb(192, 15, 56)\",\"twoLines\":true,\"drawn\":4,\"hidden\":true,\"characters\":0,\"overflow\":false}"
+    },
+    {
+      "name": "/contes/ (desktop): line drawings drawn as decoration; no picture of the tree, no character, no canvas, no Three.js",
+      "pass": true,
+      "detail": "4 drawings"
+    },
+    {
+      "name": "/contes/ (desktop): no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/contes/ (desktop): no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/contes/ (tablet): the mockup's blocks, each present, in its order",
+      "pass": true,
+      "detail": "[204,413,557,1077,1376]"
+    },
+    {
+      "name": "/contes/ (tablet): the home's family — display heading, its end in the accent colour on a second line",
+      "pass": true,
+      "detail": "{\"tops\":[204,413,557,1077,1376],\"font\":\"Bricolage Grotesque Variable\",\"accent\":\"rgb(192, 15, 56)\",\"twoLines\":true,\"drawn\":4,\"hidden\":true,\"characters\":0,\"overflow\":false}"
+    },
+    {
+      "name": "/contes/ (tablet): line drawings drawn as decoration; no picture of the tree, no character, no canvas, no Three.js",
+      "pass": true,
+      "detail": "4 drawings"
+    },
+    {
+      "name": "/contes/ (tablet): no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/contes/ (tablet): no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/contes/ (phone): the mockup's blocks, each present, in its order",
+      "pass": true,
+      "detail": "[92,259,391,864,1235]"
+    },
+    {
+      "name": "/contes/ (phone): the home's family — display heading, its end in the accent colour on a second line",
+      "pass": true,
+      "detail": "{\"tops\":[92,259,391,864,1235],\"font\":\"Bricolage Grotesque Variable\",\"accent\":\"rgb(192, 15, 56)\",\"twoLines\":true,\"drawn\":4,\"hidden\":true,\"characters\":0,\"overflow\":false}"
+    },
+    {
+      "name": "/contes/ (phone): line drawings drawn as decoration; no picture of the tree, no character, no canvas, no Three.js",
+      "pass": true,
+      "detail": "4 drawings"
+    },
+    {
+      "name": "/contes/ (phone): no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/contes/ (phone): no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/lexique/ (desktop): the mockup's blocks, each present, in its order",
+      "pass": true,
+      "detail": "[85,456,584,680,1054,1303]"
+    },
+    {
+      "name": "/lexique/ (desktop): the home's family — display heading, its end in the accent colour on a second line",
+      "pass": true,
+      "detail": "{\"tops\":[85,456,584,680,1054,1303],\"font\":\"Bricolage Grotesque Variable\",\"accent\":\"rgb(192, 15, 56)\",\"twoLines\":true,\"drawn\":0,\"hidden\":true,\"characters\":0,\"overflow\":false}"
+    },
+    {
+      "name": "/lexique/ (desktop): line drawings drawn as decoration; no picture of the tree, no character, no canvas, no Three.js",
+      "pass": true,
+      "detail": "0 drawings"
+    },
+    {
+      "name": "/lexique/ (desktop): no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/lexique/ (desktop): no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/lexique/ (tablet): the mockup's blocks, each present, in its order",
+      "pass": true,
+      "detail": "[204,421,549,645,839,1045]"
+    },
+    {
+      "name": "/lexique/ (tablet): the home's family — display heading, its end in the accent colour on a second line",
+      "pass": true,
+      "detail": "{\"tops\":[204,421,549,645,839,1045],\"font\":\"Bricolage Grotesque Variable\",\"accent\":\"rgb(192, 15, 56)\",\"twoLines\":true,\"drawn\":0,\"hidden\":true,\"characters\":0,\"overflow\":false}"
+    },
+    {
+      "name": "/lexique/ (tablet): line drawings drawn as decoration; no picture of the tree, no character, no canvas, no Three.js",
+      "pass": true,
+      "detail": "0 drawings"
+    },
+    {
+      "name": "/lexique/ (tablet): no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/lexique/ (tablet): no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/lexique/ (phone): the mockup's blocks, each present, in its order",
+      "pass": true,
+      "detail": "[92,267,371,455,654,860]"
+    },
+    {
+      "name": "/lexique/ (phone): the home's family — display heading, its end in the accent colour on a second line",
+      "pass": true,
+      "detail": "{\"tops\":[92,267,371,455,654,860],\"font\":\"Bricolage Grotesque Variable\",\"accent\":\"rgb(192, 15, 56)\",\"twoLines\":true,\"drawn\":0,\"hidden\":true,\"characters\":0,\"overflow\":false}"
+    },
+    {
+      "name": "/lexique/ (phone): line drawings drawn as decoration; no picture of the tree, no character, no canvas, no Three.js",
+      "pass": true,
+      "detail": "0 drawings"
+    },
+    {
+      "name": "/lexique/ (phone): no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/lexique/ (phone): no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/en-classe/ (desktop): the mockup's blocks, each present, in its order",
+      "pass": true,
+      "detail": "[107,405,1086]"
+    },
+    {
+      "name": "/en-classe/ (desktop): the home's family — display heading, its end in the accent colour on a second line",
+      "pass": true,
+      "detail": "{\"tops\":[107,405,1086],\"font\":\"Bricolage Grotesque Variable\",\"accent\":\"rgb(192, 15, 56)\",\"twoLines\":true,\"drawn\":3,\"hidden\":true,\"characters\":0,\"overflow\":false}"
+    },
+    {
+      "name": "/en-classe/ (desktop): line drawings drawn as decoration; no picture of the tree, no character, no canvas, no Three.js",
+      "pass": true,
+      "detail": "3 drawings"
+    },
+    {
+      "name": "/en-classe/ (desktop): no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/en-classe/ (desktop): no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/en-classe/ (tablet): the mockup's blocks, each present, in its order",
+      "pass": true,
+      "detail": "[216,403,1420]"
+    },
+    {
+      "name": "/en-classe/ (tablet): the home's family — display heading, its end in the accent colour on a second line",
+      "pass": true,
+      "detail": "{\"tops\":[216,403,1420],\"font\":\"Bricolage Grotesque Variable\",\"accent\":\"rgb(192, 15, 56)\",\"twoLines\":true,\"drawn\":3,\"hidden\":true,\"characters\":0,\"overflow\":false}"
+    },
+    {
+      "name": "/en-classe/ (tablet): line drawings drawn as decoration; no picture of the tree, no character, no canvas, no Three.js",
+      "pass": true,
+      "detail": "3 drawings"
+    },
+    {
+      "name": "/en-classe/ (tablet): no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/en-classe/ (tablet): no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/en-classe/ (phone): the mockup's blocks, each present, in its order",
+      "pass": true,
+      "detail": "[98,320,1162]"
+    },
+    {
+      "name": "/en-classe/ (phone): the home's family — display heading, its end in the accent colour on a second line",
+      "pass": true,
+      "detail": "{\"tops\":[98,320,1162],\"font\":\"Bricolage Grotesque Variable\",\"accent\":\"rgb(192, 15, 56)\",\"twoLines\":true,\"drawn\":1,\"hidden\":true,\"characters\":0,\"overflow\":false}"
+    },
+    {
+      "name": "/en-classe/ (phone): line drawings drawn as decoration; no picture of the tree, no character, no canvas, no Three.js",
+      "pass": true,
+      "detail": "1 drawings"
+    },
+    {
+      "name": "/en-classe/ (phone): no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/en-classe/ (phone): no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/a-propos/ (desktop): the mockup's blocks, each present, in its order",
+      "pass": true,
+      "detail": "[125,476,1113,1299]"
+    },
+    {
+      "name": "/a-propos/ (desktop): the home's family — display heading, its end in the accent colour on a second line",
+      "pass": true,
+      "detail": "{\"tops\":[125,476,1113,1299],\"font\":\"Bricolage Grotesque Variable\",\"accent\":\"rgb(192, 15, 56)\",\"twoLines\":true,\"drawn\":2,\"hidden\":true,\"characters\":0,\"overflow\":false}"
+    },
+    {
+      "name": "/a-propos/ (desktop): line drawings drawn as decoration; no picture of the tree, no character, no canvas, no Three.js",
+      "pass": true,
+      "detail": "2 drawings"
+    },
+    {
+      "name": "/a-propos/ (desktop): no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/a-propos/ (desktop): no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/a-propos/ (tablet): the mockup's blocks, each present, in its order",
+      "pass": true,
+      "detail": "[204,499,1129,1248]"
+    },
+    {
+      "name": "/a-propos/ (tablet): the home's family — display heading, its end in the accent colour on a second line",
+      "pass": true,
+      "detail": "{\"tops\":[204,499,1129,1248],\"font\":\"Bricolage Grotesque Variable\",\"accent\":\"rgb(192, 15, 56)\",\"twoLines\":true,\"drawn\":2,\"hidden\":true,\"characters\":0,\"overflow\":false}"
+    },
+    {
+      "name": "/a-propos/ (tablet): line drawings drawn as decoration; no picture of the tree, no character, no canvas, no Three.js",
+      "pass": true,
+      "detail": "2 drawings"
+    },
+    {
+      "name": "/a-propos/ (tablet): no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/a-propos/ (tablet): no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/a-propos/ (phone): the mockup's blocks, each present, in its order",
+      "pass": true,
+      "detail": "[92,329,1021,1126]"
+    },
+    {
+      "name": "/a-propos/ (phone): the home's family — display heading, its end in the accent colour on a second line",
+      "pass": true,
+      "detail": "{\"tops\":[92,329,1021,1126],\"font\":\"Bricolage Grotesque Variable\",\"accent\":\"rgb(192, 15, 56)\",\"twoLines\":true,\"drawn\":2,\"hidden\":true,\"characters\":0,\"overflow\":false}"
+    },
+    {
+      "name": "/a-propos/ (phone): line drawings drawn as decoration; no picture of the tree, no character, no canvas, no Three.js",
+      "pass": true,
+      "detail": "2 drawings"
+    },
+    {
+      "name": "/a-propos/ (phone): no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/a-propos/ (phone): no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/en-classe/: the notebook lies open on a wide window, its pages one under the other on a phone",
+      "pass": true,
+      "detail": "[[[88,407],[720,407]],[[24,322],[24,676]]]"
+    },
+    {
+      "name": "/en-classe/: three checked steps, and the button to the owner's contact form in a new tab",
+      "pass": true,
+      "detail": "Imaginer le conte|Préparer le projet|Partager votre proposition"
+    },
+    {
+      "name": "lexicon: the mockup's words, the first put forward",
+      "pass": true,
+      "detail": "fèy*,kont,pyébwa"
+    },
+    {
+      "name": "lexicon: typing filters the words, the first answer put forward",
+      "pass": true,
+      "detail": "pyébwa*"
+    },
+    {
+      "name": "lexicon: says when no word matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "lexicon: Tab reaches the tabs, the right arrow opens « Proverbes », which says none is published yet",
+      "pass": true,
+      "detail": "{\"focus\":\"proverbes\",\"selected\":\"true\",\"words\":true,\"text\":\"Les proverbes arrivent bientôt.\",\"ring\":true}"
+    },
+    {
+      "name": "lexicon: the left arrow comes back to « Mots », the search kept",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "lexicon: « Voir tous les mots » clears the search and shows every word",
+      "pass": true,
+      "detail": "fèy*,kont,pyébwa"
+    },
+    {
+      "name": "lexicon: no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "contrast: the accent and the ink reach 4.5:1 on every ground they are set on",
+      "pass": true,
+      "detail": "{\"accent on paper\":5.65,\"accent on the nav\":6.13,\"accent on peach\":4.67,\"ink on paper\":13.15,\"ink on blue\":11.46,\"footer accent on navy\":10.86}"
+    },
+    {
+      "name": "keyboard /: every control is reached by Tab, in order",
+      "pass": true,
+      "detail": "23/23"
+    },
+    {
+      "name": "keyboard /: each focused control shows an outline",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "phone /: touch targets at least 44 px high",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "phone /: no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard /contes/: every control is reached by Tab, in order",
+      "pass": true,
+      "detail": "27/27"
+    },
+    {
+      "name": "keyboard /contes/: each focused control shows an outline",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "phone /contes/: touch targets at least 44 px high",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "phone /contes/: no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard /lexique/: every control is reached by Tab, in order",
+      "pass": true,
+      "detail": "20/20"
+    },
+    {
+      "name": "keyboard /lexique/: each focused control shows an outline",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "phone /lexique/: touch targets at least 44 px high",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "phone /lexique/: no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard /en-classe/: every control is reached by Tab, in order",
+      "pass": true,
+      "detail": "21/21"
+    },
+    {
+      "name": "keyboard /en-classe/: each focused control shows an outline",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "phone /en-classe/: touch targets at least 44 px high",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "phone /en-classe/: no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard /a-propos/: every control is reached by Tab, in order",
+      "pass": true,
+      "detail": "18/18"
+    },
+    {
+      "name": "keyboard /a-propos/: each focused control shows an outline",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "name": "phone /a-propos/: touch targets at least 44 px high",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "phone /a-propos/: no horizontal scroll",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "phone menu: 48 px button",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "phone menu: closed, labelled 'Ouvrir le menu'",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "phone menu: open, labelled 'Fermer le menu', the three sections of the mockup and the language",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "phone menu: Escape closes it",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "library: search keeps the two Mila tales",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "library: says when nothing matches",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "library: Kréyòl reading language relabels and retargets the button",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tree: GPU renderer (not SwiftShader)",
+      "pass": true,
+      "detail": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+    },
+    {
+      "name": "tree: no intro block; heading read but not shown; three tales on the shelf, no invitation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tree: bar leads home and to the list",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tree: the bar lets the scene take the pointer between its controls",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tree: the wheel turns the tree with the pointer over the bar",
+      "pass": true,
+      "detail": "{\"near\":0,\"count\":3,\"bar\":0}"
+    },
+    {
+      "name": "tree: a shelf press brings the camera to the tale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tree: second press dives into the tale; the bar steps aside",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tree: back on the tree, bar shown again",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tree: no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "tree: leaving stops the loop and releases WebGL",
+      "pass": true,
+      "detail": "{\"lost\":true,\"attached\":false,\"frames\":0}"
+    },
+    {
+      "name": "deep link: /arbre/?conte=<id> rests on that tale's card",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reading link: 'Lire le conte' opens the tale in the chosen language",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "reading link: the request leaves the URL",
+      "pass": true,
+      "detail": "http://localhost:4199/arbre/?conte=ti-kannot"
+    },
+    {
+      "name": "old deep link ?conte=invitation: the tree opens on its opening view",
+      "pass": true,
+      "detail": "{\"near\":-1,\"count\":3,\"bar\":0}"
+    },
+    {
+      "name": "ring 390 (touch): opens on the opening view, three tales, no climb bar",
+      "pass": true,
+      "detail": "{\"near\":-1,\"count\":3,\"bar\":0}"
+    },
+    {
+      "name": "ring 390 (touch): touch swipes go round without end, one landmark each",
+      "pass": true,
+      "detail": "0,1,2,-1,0"
+    },
+    {
+      "name": "ring 390 (touch): a swipe the other way comes back",
+      "pass": true,
+      "detail": "-1,2"
+    },
+    {
+      "name": "ring 390 (touch): the shelf brings the camera to its tale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ring 390 (touch): no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ring 768 (touch): opens on the opening view, three tales, no climb bar",
+      "pass": true,
+      "detail": "{\"near\":-1,\"count\":3,\"bar\":0}"
+    },
+    {
+      "name": "ring 768 (touch): touch swipes go round without end, one landmark each",
+      "pass": true,
+      "detail": "0,1,2,-1,0"
+    },
+    {
+      "name": "ring 768 (touch): a swipe the other way comes back",
+      "pass": true,
+      "detail": "-1,2"
+    },
+    {
+      "name": "ring 768 (touch): the shelf brings the camera to its tale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ring 768 (touch): no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ring 1024: opens on the opening view, three tales, no climb bar",
+      "pass": true,
+      "detail": "{\"near\":-1,\"count\":3,\"bar\":0}"
+    },
+    {
+      "name": "ring 1024: the wheel goes round without end, one landmark per turn",
+      "pass": true,
+      "detail": "0,1,2,-1,0"
+    },
+    {
+      "name": "ring 1024: the wheel the other way comes back",
+      "pass": true,
+      "detail": "-1,2"
+    },
+    {
+      "name": "ring 1024: a long wheel gesture is one landmark",
+      "pass": true,
+      "detail": "-1"
+    },
+    {
+      "name": "ring 1024: the arrow keys go round without end",
+      "pass": true,
+      "detail": "0,1,2,-1,0"
+    },
+    {
+      "name": "ring 1024: the other arrow comes back",
+      "pass": true,
+      "detail": "-1,2"
+    },
+    {
+      "name": "ring 1024: a mouse drag turns the tree, one landmark each",
+      "pass": true,
+      "detail": "-1,0"
+    },
+    {
+      "name": "ring 1024: dragging the other way goes round without end",
+      "pass": true,
+      "detail": "-1,2,1,0"
+    },
+    {
+      "name": "ring 1024: the shelf brings the camera to its tale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ring 1024: the near card is a focusable, named entry point",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ring 1024: no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ring 1440: opens on the opening view, three tales, no climb bar",
+      "pass": true,
+      "detail": "{\"near\":-1,\"count\":3,\"bar\":0}"
+    },
+    {
+      "name": "ring 1440: the wheel goes round without end, one landmark per turn",
+      "pass": true,
+      "detail": "0,1,2,-1,0"
+    },
+    {
+      "name": "ring 1440: the wheel the other way comes back",
+      "pass": true,
+      "detail": "-1,2"
+    },
+    {
+      "name": "ring 1440: a long wheel gesture is one landmark",
+      "pass": true,
+      "detail": "-1"
+    },
+    {
+      "name": "ring 1440: the arrow keys go round without end",
+      "pass": true,
+      "detail": "0,1,2,-1,0"
+    },
+    {
+      "name": "ring 1440: the other arrow comes back",
+      "pass": true,
+      "detail": "-1,2"
+    },
+    {
+      "name": "ring 1440: a mouse drag turns the tree, one landmark each",
+      "pass": true,
+      "detail": "-1,0"
+    },
+    {
+      "name": "ring 1440: dragging the other way goes round without end",
+      "pass": true,
+      "detail": "-1,2,1,0"
+    },
+    {
+      "name": "ring 1440: the shelf brings the camera to its tale",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ring 1440: the near card is a focusable, named entry point",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ring 1440: no console error",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "old /contes-des-classes/: 301 to /en-classe/",
+      "pass": true,
+      "detail": "301 /en-classe/"
+    },
+    {
+      "name": "old /contes-des-classes: 301 to /en-classe/",
+      "pass": true,
+      "detail": "301 /en-classe/"
+    },
+    {
+      "name": "old classes address: lands on the classes' page, marked in the menu",
+      "pass": true,
+      "detail": "{\"url\":\"/en-classe/\",\"h1\":\"Et si le prochain conte venait de votre classe ?\",\"current\":\"En classe\"}"
+    },
+    {
+      "name": "classes page: its button jumps to « Présenter votre projet »",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "about page: its classes link leads to the classes' page",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "home: the band's « En classe » leads to the classes' page",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "links: 55 internal links, none dead, none to an old address",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "notes": {
+    "homeTiming": {
+      "loadEnd": 255,
+      "lcp": 272,
+      "first3d": 858.8000000715256
+    },
+    "homeRequestsAtLoad": [
+      "/",
+      "/assets/main-DJJnT_ng.js",
+      "/assets/layout-NttqkgMm.js",
+      "/assets/site-BjhSg7zz.js",
+      "/assets/layout-Da4b7tSA.css",
+      "/assets/site-CBa8U24b.css",
+      "/assets/main-sNhYVKfh.css",
+      "/assets/bricolage-grotesque-latin-wdth-normal-Dtb2a5nO.woff2",
+      "/hero/tree-wide-1440.avif",
+      "/assets/figtree-latin-600-normal-Cv_xCTDl.woff2",
+      "/assets/figtree-latin-700-normal-th6qEP7c.woff2",
+      "/assets/figtree-latin-400-normal-g7Dtegnw.woff2"
+    ],
+    "webgl": [
+      [
+        {
+          "lost": false,
+          "tex": 31,
+          "buf": 634
+        }
+      ],
+      [
+        {
+          "lost": false,
+          "tex": 31,
+          "buf": 634
+        }
+      ],
+      [
+        {
+          "lost": false,
+          "tex": 31,
+          "buf": 634
+        }
+      ]
+    ],
+    "backFromCache": false,
+    "contrast": {
+      "accent on paper": 5.65,
+      "accent on the nav": 6.13,
+      "accent on peach": 4.67,
+      "ink on paper": 13.15,
+      "ink on blue": 11.46,
+      "footer accent on navy": 10.86
+    },
+    "keyboard /": [
+      "Aller au contenu",
+      "Pyébwa a Konesans",
+      "Bibliothèque",
+      "Lexique",
+      "En classe",
+      "Kréyòl",
+      "Français",
+      "Explorer l'arbre en 3D",
+      "Bibliothèque",
+      "1\n      Ti Kannot é Gwo RakoDlo · L’eau",
+      "2\n      Mila et le lambi qui avait perdu",
+      "3\n      Mila et le calebassier magiqueLe",
+      "Lexique et proverbes",
+      "En classe",
+      "Pyébwa a Konesans",
+      "Bibliothèque",
+      "Lexique",
+      "En classe",
+      "À propos",
+      "L'arbre",
+      "Ti Kannot é Gwo Rako",
+      "Mila et le lambi qui avait perdu son cha",
+      "Mila et le calebassier magique"
+    ],
+    "keyboard /contes/": [
+      "Aller au contenu",
+      "Pyébwa a Konesans",
+      "Bibliothèque",
+      "Lexique",
+      "En classe",
+      "Kréyòl",
+      "Français",
+      "recherche-conte",
+      "Lire le conte",
+      "Dans l'arbre",
+      "Mila et le lambi qui avait perdu son cha",
+      "Dans l'arbre",
+      "Mila et le calebassier magique",
+      "Dans l'arbre",
+      "Kréyòl",
+      "Français",
+      "Proposer un conte",
+      "Explorer l'arbre en 3D",
+      "Pyébwa a Konesans",
+      "Bibliothèque",
+      "Lexique",
+      "En classe",
+      "À propos",
+      "L'arbre",
+      "Ti Kannot é Gwo Rako",
+      "Mila et le lambi qui avait perdu son cha",
+      "Mila et le calebassier magique"
+    ],
+    "keyboard /lexique/": [
+      "Aller au contenu",
+      "Pyébwa a Konesans",
+      "Bibliothèque",
+      "Lexique",
+      "En classe",
+      "Kréyòl",
+      "Français",
+      "recherche-mot",
+      "Mots",
+      "Aucun mot ne correspond à cette recherch",
+      "Voir tous les mots",
+      "En classe",
+      "Pyébwa a Konesans",
+      "Bibliothèque",
+      "Lexique",
+      "En classe",
+      "À propos",
+      "L'arbre",
+      "Ti Kannot é Gwo Rako",
+      "Mila et le lambi qui avait perdu son cha"
+    ],
+    "keyboard /en-classe/": [
+      "Aller au contenu",
+      "Pyébwa a Konesans",
+      "Bibliothèque",
+      "Lexique",
+      "En classe",
+      "Kréyòl",
+      "Français",
+      "Proposer un conte de classe (s'ouvre dan",
+      "Voir comment proposer un projet",
+      "Copier l'objet",
+      "Proposer un projet de classe (s'ouvre da",
+      "TiPunchLabs (s'ouvre dans un nouvel ongl",
+      "Pyébwa a Konesans",
+      "Bibliothèque",
+      "Lexique",
+      "En classe",
+      "À propos",
+      "L'arbre",
+      "Ti Kannot é Gwo Rako",
+      "Mila et le lambi qui avait perdu son cha",
+      "Mila et le calebassier magique"
+    ],
+    "keyboard /a-propos/": [
+      "Aller au contenu",
+      "Pyébwa a Konesans",
+      "Bibliothèque",
+      "Lexique",
+      "En classe",
+      "Kréyòl",
+      "Français",
+      "Signaler une correction (s'ouvre dans un",
+      "Proposer une contribution",
+      "Pyébwa a Konesans",
+      "Bibliothèque",
+      "Lexique",
+      "En classe",
+      "À propos",
+      "L'arbre",
+      "Ti Kannot é Gwo Rako",
+      "Mila et le lambi qui avait perdu son cha",
+      "Mila et le calebassier magique"
+    ]
+  },
+  "heroRenderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)"
+}
