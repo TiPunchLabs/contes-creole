@@ -757,70 +757,172 @@ try {
     await ctx.close();
   }
 
-  // AC24 — the section pages in the home's family: display heading with its accent, a guide
-  // (Konpè Lapen or Konpè Zanba, renders of their 3D models), outlined cards, the closing band;
-  // no picture of the tree.
-  for (const [path, guide, band] of [
-    ["contes/", "lapen-hello", "/arbre/"],
-    ["lexique/", "zanba-cheer", "/en-classe/"],
-    ["a-propos/", "lapen-hello", "/en-classe/"],
-    ["en-classe/", "zanba-hello", null],
-  ]) {
+  // AC24 — each section page follows its mockup block by block, in the home's family: display
+  // heading on two lines with its accent, tiles, line drawings; no picture of the tree, no character.
+  const BLOCKS = {
+    "contes/": [
+      ".page-head h1",
+      ".page-head .search",
+      ".tale-feature .book",
+      ".tale-row",
+      ".tale-row + .tale-row",
+    ],
+    "lexique/": [
+      ".page-head h1",
+      ".page-head .search",
+      ".tabs",
+      ".word.is-feature",
+      ".word:not(.is-feature)",
+      ".lexicon-all",
+    ],
+    "en-classe/": [".page-head h1", ".notebook", ".classes-propose"],
+    "a-propos/": [".page-head h1", ".about-tile", ".contribute h2", ".contribute-cards"],
+  };
+  for (const [path, blocks] of Object.entries(BLOCKS)) {
     for (const [name, options] of [
       ["desktop", DESKTOP],
+      ["tablet", TABLET],
       ["phone", PHONE],
     ]) {
       const { ctx, p, errors, requests } = await open(browser, options, path);
       await p.evaluate(() => document.fonts.ready);
       await p.waitForTimeout(400);
-      const seen = await p.evaluate(() => {
-        const img = document.querySelector(".page-head .page-guide img");
+      const seen = await p.evaluate((selectors) => {
+        const tops = selectors.map((selector) => {
+          const el = document.querySelector(selector);
+          return el ? Math.round(el.getBoundingClientRect().top + scrollY) : null;
+        });
         const h1 = document.querySelector(".page-head h1");
-        const card = document.querySelector(".tale-card, .classes-card, .soon");
-        const cardStyle = getComputedStyle(card);
+        const accent = h1.querySelector(".accent");
+        const drawings = [...document.querySelectorAll("main svg.drawing, .page-head svg.drawing")];
         return {
-          guide: /characters\/([a-z-]+)-\d+\./.exec(img.currentSrc)?.[1],
-          format: img.currentSrc.split(".").pop(),
-          drawn: img.complete && img.naturalWidth > 0 && img.getBoundingClientRect().height > 60,
-          hidden: img.closest("[aria-hidden=true]") !== null,
+          tops,
           font: getComputedStyle(h1).fontFamily.split(",")[0].replaceAll('"', ""),
-          accent: h1.querySelector(".accent")
-            ? getComputedStyle(h1.querySelector(".accent")).color
-            : "",
-          card: `${cardStyle.borderTopWidth} ${cardStyle.borderTopStyle} ${cardStyle.borderRadius}`,
-          band: document.querySelector("main .band a")?.getAttribute("href") ?? null,
-          paper: getComputedStyle(document.body).backgroundColor,
+          accent: getComputedStyle(accent).color,
+          twoLines: accent.getBoundingClientRect().top > h1.getBoundingClientRect().top + 20,
+          drawn: drawings.filter((d) => d.getBoundingClientRect().width > 30).length,
+          hidden: drawings.every((d) => d.getAttribute("aria-hidden") === "true"),
+          characters: document.querySelectorAll("picture.character, img").length,
           overflow: document.documentElement.scrollWidth > window.innerWidth,
         };
-      });
+      }, blocks);
       check(
-        `/${path} (${name}): the home's family — display heading with its accent, outlined card, ${band ? "closing band" : "no band of its own"}`,
+        `/${path} (${name}): the mockup's blocks, each present, in its order`,
+        seen.tops.every((top, i) => top !== null && (i === 0 || top >= seen.tops[i - 1])),
+        JSON.stringify(seen.tops),
+      );
+      check(
+        `/${path} (${name}): the home's family — display heading, its end in the accent colour on a second line`,
         seen.font === "Bricolage Grotesque Variable" &&
           seen.accent === "rgb(192, 15, 56)" &&
-          seen.card === "2px solid 22px" &&
-          seen.band === band,
+          seen.twoLines,
         JSON.stringify(seen),
       );
       check(
-        `/${path} (${name}): ${guide} guides the page, drawn, decorative`,
-        seen.guide === guide && seen.drawn && seen.hidden,
-        JSON.stringify(seen.guide),
-      );
-      check(
-        `/${path} (${name}): no picture of the tree (no /hero/ request), no overflow`,
-        !requests.some((u) => u.includes("/hero/")) && !seen.overflow,
-      );
-      check(
-        `/${path} (${name}): the character comes as AVIF, no Three.js, no canvas`,
-        seen.format === "avif" &&
+        `/${path} (${name}): line drawings drawn as decoration; no picture of the tree, no character, no canvas, no Three.js`,
+        (path === "lexique/" || seen.drawn > 0) &&
+          seen.hidden &&
+          seen.characters === 0 &&
           (await p.locator("canvas").count()) === 0 &&
-          !requests.some((u) => /dispose-|three/.test(u)),
-        seen.format,
+          !requests.some((u) => /\/hero\/|\/characters\/|dispose-|three/.test(u)),
+        `${seen.drawn} drawings`,
       );
+      check(`/${path} (${name}): no horizontal scroll`, !seen.overflow);
       check(`/${path} (${name}): no console error`, errors.length === 0, errors.join(" | "));
       await p.screenshot({ path: `${OUT}r4-${path.replace("/", "")}-${name}.png`, fullPage: true });
       await ctx.close();
     }
+  }
+  {
+    // Side by side on a wide window, one column on a phone.
+    const wide = await open(browser, DESKTOP, "en-classe/");
+    const narrow = await open(browser, PHONE, "en-classe/");
+    const pages = (p) =>
+      p.evaluate(() =>
+        [...document.querySelectorAll(".notebook-page")].map((el) => {
+          const b = el.getBoundingClientRect();
+          return [Math.round(b.left), Math.round(b.top)];
+        }),
+      );
+    const [a, b] = [await pages(wide.p), await pages(narrow.p)];
+    check(
+      "/en-classe/: the notebook lies open on a wide window, its pages one under the other on a phone",
+      a[1][0] > a[0][0] + 200 && a[1][1] === a[0][1] && b[1][1] > b[0][1] + 100,
+      JSON.stringify([a, b]),
+    );
+    const steps = await wide.p.locator(".notebook-steps li").allTextContents();
+    const propose = wide.p.locator(".classes-propose");
+    check(
+      "/en-classe/: three checked steps, and the button to the owner's contact form in a new tab",
+      steps.join("|") === "Imaginer le conte|Préparer le projet|Partager votre proposition" &&
+        (await propose.getAttribute("href")) === "https://xgueret.tipunchlabs.fr/#tp-contact" &&
+        (await propose.getAttribute("target")) === "_blank",
+      steps.join("|"),
+    );
+    await wide.ctx.close();
+    await narrow.ctx.close();
+  }
+  {
+    // The lexicon by keyboard: the search as one types, the tabs with the arrow keys.
+    const { ctx, p, errors } = await open(browser, DESKTOP, "lexique/");
+    const shown = () =>
+      p.evaluate(() =>
+        [...document.querySelectorAll("#panneau-mots .word")]
+          .filter((w) => !w.hidden)
+          .map((w) => `${w.dataset.word}${w.classList.contains("is-feature") ? "*" : ""}`)
+          .join(","),
+      );
+    check(
+      "lexicon: the mockup's words, the first put forward",
+      (await shown()) === "fèy*,kont,pyébwa",
+      await shown(),
+    );
+    await p.focus("#recherche-mot");
+    await p.keyboard.type("arbre");
+    check(
+      "lexicon: typing filters the words, the first answer put forward",
+      (await shown()) === "pyébwa*",
+      await shown(),
+    );
+    await p.keyboard.press("Control+A");
+    await p.keyboard.type("zzz");
+    check("lexicon: says when no word matches", await p.locator(".lexicon-empty").isVisible());
+    await p.keyboard.press("Tab");
+    const onTab = await p.evaluate(() => document.activeElement.getAttribute("data-tab"));
+    await p.keyboard.press("ArrowRight");
+    const proverbs = await p.evaluate(() => ({
+      focus: document.activeElement.getAttribute("data-tab"),
+      selected: document.querySelector('[data-tab="proverbes"]').getAttribute("aria-selected"),
+      words: document.querySelector("#panneau-mots").hidden,
+      text: document.querySelector("#panneau-proverbes .lexicon-soon")?.textContent,
+      ring: getComputedStyle(document.activeElement).outlineStyle !== "none",
+    }));
+    check(
+      "lexicon: Tab reaches the tabs, the right arrow opens « Proverbes », which says none is published yet",
+      onTab === "mots" &&
+        proverbs.focus === "proverbes" &&
+        proverbs.selected === "true" &&
+        proverbs.words &&
+        proverbs.text === "Les proverbes arrivent bientôt." &&
+        proverbs.ring,
+      JSON.stringify(proverbs),
+    );
+    await p.screenshot({ path: `${OUT}r4-lexique-proverbes.png` });
+    await p.keyboard.press("ArrowLeft");
+    check(
+      "lexicon: the left arrow comes back to « Mots », the search kept",
+      (await p.evaluate(() => document.activeElement.getAttribute("data-tab"))) === "mots" &&
+        (await p.inputValue("#recherche-mot")) === "zzz",
+    );
+    await p.focus("[data-all]");
+    await p.keyboard.press("Enter");
+    check(
+      "lexicon: « Voir tous les mots » clears the search and shows every word",
+      (await shown()) === "fèy*,kont,pyébwa" && (await p.inputValue("#recherche-mot")) === "",
+      await shown(),
+    );
+    check("lexicon: no console error", errors.length === 0, errors.join(" | "));
+    await ctx.close();
   }
 
   // AC25 — the accent colour keeps AA contrast wherever it carries text.
@@ -876,7 +978,10 @@ try {
     const expected = await p.evaluate(
       () =>
         [...document.querySelectorAll("a[href], button, input")].filter(
-          (el) => el.getClientRects().length > 0 || el.classList.contains("site-skip"),
+          (el) =>
+            // A tab that is not the chosen one is reached with the arrow keys, not with Tab.
+            el.getAttribute("tabindex") !== "-1" &&
+            (el.getClientRects().length > 0 || el.classList.contains("site-skip")),
         ).length,
     );
     const seen = [];
@@ -885,7 +990,8 @@ try {
       await p.keyboard.press("Tab");
       const info = await p.evaluate(() => {
         const el = document.activeElement;
-        const style = getComputedStyle(el);
+        // A search field shows its focus on the sticker that holds it.
+        const style = getComputedStyle(el.closest(".search") ?? el);
         return {
           name: (el.getAttribute("aria-label") || el.textContent || el.id).trim().slice(0, 40),
           ring: style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2,
@@ -955,7 +1061,7 @@ try {
     await p.fill("#recherche-conte", "mila");
     check(
       "library: search keeps the two Mila tales",
-      (await p.locator(".tale-card:visible").count()) === 2,
+      (await p.locator("[data-tale]:visible").count()) === 2,
     );
     await p.fill("#recherche-conte", "zzz");
     check("library: says when nothing matches", await p.locator(".library-empty").isVisible());
@@ -1253,7 +1359,7 @@ try {
         landed.current === "En classe",
       JSON.stringify(landed),
     );
-    await p.click('.classes-head a[href="#proposer"]');
+    await p.click('.classes-go a[href="#proposer"]');
     await p.waitForTimeout(600);
     check(
       "classes page: its button jumps to « Présenter votre projet »",
@@ -1262,7 +1368,7 @@ try {
       ),
     );
     await p.goto(SITE + "a-propos/");
-    await p.click('.soon a[href="/en-classe/"]');
+    await p.click('.contribute a[href="/en-classe/"]');
     await p.waitForURL("**/en-classe/");
     check("about page: its classes link leads to the classes' page", true);
     await p.goto(SITE);
