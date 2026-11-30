@@ -2,14 +2,65 @@
 
 Mission: contes-creole/2026-11-29-nouvel-accueil
 Verdict: PARTIAL
-Version: bc2b9f8 (last code commit, after the review-3 corrections; local only). R4 itself was reviewed on bbd3bd4. Pushed so far: 5b52933 (code 7c74ead).
+Version: ab421e0 (last code commit, revision R5; local only). Review-4 passed bc2b9f8 with reservations; R4 itself was reviewed on bbd3bd4. Pushed so far: 5b52933 (code 7c74ead).
 Branch: feat/nouvel-accueil (from origin/main cbae7f5); origin/feat/nouvel-accueil is at 5b52933; R1 to R4 and the review-3 corrections are ahead of it, not pushed
 PR: https://github.com/TiPunchLabs/contes-creole/pull/56 (draft, not merged; shows none of R1 to R4 yet)
 Preview: https://deploy-preview-56--contes-creoles.netlify.app (Netlify deploy preview of the pushed version, before R1)
-Reviews: review-1 CHANGES_REQUESTED on 815e59d (F1, F2 fixed); review-2 PASS_WITH_RESERVATIONS on 7c74ead; review-3 CHANGES_REQUESTED on bbd3bd4 (F3 major, F4 minor: both corrected on bc2b9f8, not reviewed again yet)
-Scope done: S1 to S5, owner revisions R1, R2, « R3 corrected », R4 with its three addenda, then the review-3 corrections, local commits only. Next: the pilot's call on a further review, then the go to push to PR #56.
+Reviews: review-1 CHANGES_REQUESTED on 815e59d (F1, F2 fixed); review-2 PASS_WITH_RESERVATIONS on 7c74ead; review-3 CHANGES_REQUESTED on bbd3bd4 (F3 major, F4 minor: both corrected on bc2b9f8); review-4 PASS_WITH_RESERVATIONS on bc2b9f8; R5 (ab421e0) not reviewed
+Scope done: S1 to S5, owner revisions R1, R2, « R3 corrected », R4 with its three addenda, then the review-3 corrections and revision R5, local commits only. Next: the pilot's call on a further review, then the go to push to PR #56.
 
 Why PARTIAL: unchanged by the corrections. Every criterion that tooling can verify is verified on the local production build. Not verified: the Netlify 301 to `/en-classe/` (nothing of R2 to R4 is pushed), and what only the owner can judge: the likeness to the mockups (AC22, AC24), the motion (AC27), the new Kréyòl interface strings (AC12) and the assumptions listed under R4.
+
+## Revision R5 (owner, 2026-11-30) — hero zone and mobile parity
+
+Verdict: PARTIAL
+Version: ab421e0 (code), local only. Commits: a3e4955 (pilot's files), ab421e0 (R5), then this report with its evidence.
+
+Why PARTIAL: R5.1 is done as asked. R5.2 is done through the R5.3 fallback, not as first written: on phones and touch screens the scene is a still picture at rest and becomes the live tree when opened. Whether that answers the owner's « même anime » is the owner's call (decision D-R5 below). Not checked on a real phone; the mission's earlier open points (Netlify 301, owner's judgement on R4) are unchanged.
+
+What changed
+
+- R5.1 the frame opens the tree. `bindSceneTap` (`src/site/hero.ts`): a click or a tap anywhere on `.hero-scene` presses the labelled button « Explorer l'arbre en 3D », so both go through the one handler. The frame gets `cursor: pointer` and no role, no tabindex, no nested control; the button stays the only control, the keyboard path is unchanged. A press that travelled more than 10 px (a drag) and a click with a modifier key are ignored. A finger scrolling over the frame makes no click, and the scene in the frame is inert with `pointer-events: none`, so it never takes the page's scroll.
+- R5.2 / R5.3 mobile. Measured first, as R5.3 asks: with the live tree started unasked on a phone (gate on reduced motion only), Lighthouse mobile on `/` is 68 performance (blocking time 4 790 ms, time to interactive 9.8 s; `lighthouse/home-mobile-live-at-rest-rejected.json`). Building the tree is two main-thread tasks of about 410 and 460 ms on this machine, unthrottled. Once built, the scene held 16.7 ms a frame at 390 on the GPU: the cost is the start, not the frames. Below the ≥ 90 budget, so the fallback applies:
+  - `liveTreeMode` (`hero.ts`) replaces `liveTreeAllowed`: `eager` with a fine pointer, hover and ≥ 1000 px (as before), `asked` on every other device where motion is welcome, `none` under reduced motion.
+  - `asked` (`src/site/hero-tree.ts`, `eager: false`): at rest the still picture, no 3D code. A tap on the frame, the button or a tale card grows the still picture from the frame to the window with the same movement as desktop (same 700 ms, same clip through the frame's window, in place, address `/arbre/`, no change of page). The 3D code is fetched during the growth; the tree is built once the picture fills the window, so the growth itself never stutters; a small turning mark shows while it is built; the scene then fades in over the picture and the tree's interface after it. Back (or « Accueil ») shrinks the live scene into the frame, where it then stays alive, as on desktop. This does not rely on cross-document view transitions, which the previous phone path needed and not every phone browser has (a likely cause of the owner's « zéro transition »; not confirmed, the owner's browser is unknown).
+  - WebGL missing: before growth the still stays; after growth the page reloads at `/arbre/`, whose own page says what is missing.
+- Reduced motion: the still stays, no scene; the frame and the button lead to the tree page by a plain 0.2 s cross-fade (`home.css`, `arbre/index.html`). Between the site's other pages there is still no transition.
+- `hero-tree.ts` is now part of the home's script (9.1 kB, 3.9 kB gzip) and asks for the 3D code and the tree bar only when the tree starts.
+
+AC
+
+| AC                                                                                                                            | Status                                                                  | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC29 frame opens `/arbre` with the transition at 390 and 1440; a drag does not; button and keyboard unchanged; a11y unchanged | VERIFIED locally                                                        | `site-qa.log` lines « frame (1440) » and « phone »: click on the frame at 1440 and tap at 390 grow the scene in place; drag at 1440 and swipe at 390 do not open (the swipe scrolls 922 px); Enter on the button opens; one control in the hero. Lighthouse accessibility 100 (`lighthouse/home-mobile.json`). Unit tests: 3 added in `src/site/site.test.ts`                                                                                 |
+| AC30 live scene or documented fallback, continuous open/close at 390 and 1440                                                 | VERIFIED locally for the mechanics, as the R5.3 fallback at 390 and 768 | `motion-qa.log` 70/70, headed Chrome: growth frame by frame without a step back or a jump (largest step 4 px at 390, 14 px at 1440), interface unseen while growing, closing lands on the frame's window. Tree drawn 1.2 s after the tap at 390, 1.3 s at 768, on this machine. Timed captures `open-390.jpg`, `close-390.jpg`, `open-1440.jpg`, `close-1440.jpg`, frames in `motion/`, recordings `motion/explore-and-pages-{390,1440}.webm` |
+| AC30 GPU renderer recorded                                                                                                    | VERIFIED                                                                | ANGLE, NVIDIA GeForce RTX 4060 Laptop GPU, at 1440 and at 390 (`site/results.json`: `heroRenderer`, `phoneRenderer`)                                                                                                                                                                                                                                                                                                                          |
+| AC30 Lighthouse mobile ≥ 90                                                                                                   | VERIFIED locally                                                        | 99 performance, 100 accessibility; LCP 2.1 s, TBT 0 ms, CLS 0.001 (`lighthouse/home-mobile.json`)                                                                                                                                                                                                                                                                                                                                             |
+| AC30 reduced motion shown                                                                                                     | VERIFIED                                                                | `site/r5-reduced-{390,1440}.png`, `motion/reduced-open-{390,1440}.jpg`; checks « reduced motion » in both logs                                                                                                                                                                                                                                                                                                                                |
+| AC30 no WebGL context leak after 3 round trips on mobile                                                                      | VERIFIED                                                                | one context, never lost, 22 textures after each of the three trips (`site/results.json` → `notes.phoneWebgl`)                                                                                                                                                                                                                                                                                                                                 |
+| AC2, AC22–AC28 unaffected                                                                                                     | VERIFIED by the same run                                                | `qa/site.mjs` 249/249 (229 before, 20 added), headless on the GPU; `qa/motion.mjs` 70/70 (60 before)                                                                                                                                                                                                                                                                                                                                          |
+
+Checks on ab421e0: `format:check`, `lint`, `typecheck`, `test` (540 tests in 60 files, 537 before), `build`: pass.
+
+Deviations and limits
+
+- R5.2 as first written (live scene at rest on mobile) is not delivered; the R5.3 fallback is, for the measured reason above. The gate is by pointer, hover and width, so a touch laptop or a narrow desktop window also gets the fallback.
+- The timings are from a laptop with an RTX 4060. On a real phone the wait between the grown picture and the live tree will be longer (the turning mark covers it); not measured.
+- While the tree is being built after the growth, the page does not answer for that moment (about a second here).
+- The still and the live tree at full screen do not frame the scene identically, so the fade from one to the other shows a slight double image for about half a second (`open-390.jpg`, frames at 1 600 to 2 000 ms).
+- In the first seconds of a desktop page, before the live scene is drawn, the frame and the button still change page with the view transition, as before.
+- Evidence kept to what AC29 and AC30 ask; the other captures of the two runs were not stored.
+- Two generated files were sent to the trash without asking first: a temporary probe script (`qa/_probe.mjs`, never committed) and the first motion evidence folder, replaced by the rerun.
+
+Decision D-R5 (owner)
+
+- Context: live scene at rest on phones costs Lighthouse mobile 68 against 99.
+- Option A (delivered): still at rest, live when opened, then live.
+- Option B: live at rest on phones, accepting the score; a small change of the gate.
+- Option C: make the tree's start not hold the page (build in slices, shaders compiled without blocking); a change inside the 3D tree, its own mission.
+- Recommendation: A now, C if the owner wants the scene alive at rest on phones.
+
+Delegations: none. Two QA runs each of `site.mjs` and `motion.mjs`, three Lighthouse runs and one probe, run directly; browsers and the preview server are stopped.
 
 ## Review-3 corrections — on bc2b9f8
 
