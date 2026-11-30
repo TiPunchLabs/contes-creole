@@ -499,7 +499,6 @@ function buildTree(
     // the one that opened the tale on return.
     if (!diving)
       overlay.update(
-        ambient ? 0 : (((t % stops.length) + stops.length) % stops.length) / stops.length,
         best && book
           ? {
               index: best.index,

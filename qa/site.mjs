@@ -39,16 +39,14 @@ const TABLET = {
 };
 const PAGES = ["", "contes/", "lexique/", "en-classe/", "a-propos/"];
 
-/** How far round the tree the view is (0 to 1), read off the HUD's bar, and the near card. */
+/** Which card of the shelf the tree's view rests on (-1: the opening view), and how many there are. */
 const ring = (p) =>
   p.evaluate(() => {
-    const thumb = document.querySelector(".tree-climb-thumb");
     const books = [...document.querySelectorAll(".tree-shelf-book")];
-    const room = thumb.parentElement.clientHeight - thumb.offsetHeight;
     return {
-      turn: Math.round((thumb.offsetTop / room) * 100) / 100,
       near: books.findIndex((b) => b.classList.contains("is-near")),
       count: books.length,
+      bar: document.querySelectorAll(".tree-climb, .tree-climb-thumb").length,
     };
   });
 
@@ -1100,7 +1098,7 @@ try {
     const at = await ring(p);
     check(
       "old deep link ?conte=invitation: the tree opens on its opening view",
-      at.near === -1 && at.turn === 0,
+      at.near === -1,
       JSON.stringify(at),
     );
     await ctx.close();
@@ -1129,8 +1127,8 @@ try {
     };
     const start = await ring(p);
     check(
-      `ring ${name}: opens on the opening view, three tales`,
-      start.near === -1 && start.count === 3,
+      `ring ${name}: opens on the opening view, three tales, no climb bar`,
+      start.near === -1 && start.count === 3 && start.bar === 0,
       JSON.stringify(start),
     );
     if (touch) {

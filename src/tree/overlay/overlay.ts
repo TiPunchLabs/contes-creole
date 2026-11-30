@@ -66,11 +66,10 @@ function place(el: HTMLElement, box: Box): void {
 }
 
 /**
- * Tree HUD: the page's heading (read, not shown), the bar of the turn round the tree, the shelf,
- * and two keyboard entry points laid over the scene: the near card (its tale) and the storyteller
- * (a tale at random). Pointers keep hitting the 3D scene: these entry points let them through and
- * only take the focus. `swipe` (smartphones): the turn's bar is unseen and the shelf has no
- * scrollbar.
+ * Tree HUD: the page's heading (read, not shown), the shelf, and two keyboard entry points laid
+ * over the scene: the near card (its tale) and the storyteller (a tale at random). Pointers keep
+ * hitting the 3D scene: these entry points let them through and only take the focus. `swipe`
+ * (smartphones): the shelf has no scrollbar.
  */
 export function createTreeOverlay(
   container: HTMLElement,
@@ -86,8 +85,7 @@ export function createTreeOverlay(
     onTellerFocus(focused: boolean): void;
   },
 ): {
-  /** `turn`: how far round the tree the view is, from 0 (the opening view) to 1 (back to it). */
-  update(turn: number, label: CardLabel | null, near: number, teller: TellerBox | null): void;
+  update(label: CardLabel | null, near: number, teller: TellerBox | null): void;
   /** Names the storyteller's entry point: his call to a tale, or why there is none. */
   setTeller(text: string, available: boolean): void;
   /** Reads a short message out to screen readers. */
@@ -100,8 +98,7 @@ export function createTreeOverlay(
     <h1 class="tree-sr" lang="gcf">Pyébwa a Konesans</h1>
     <button type="button" class="tree-hit tree-book" hidden><span class="tree-sr"><span class="tree-book-title"></span> — <span lang="gcf">${ENTER_TALE}</span></span></button>
     <button type="button" class="tree-hit tree-teller" lang="fr" hidden><span class="tree-sr"></span></button>
-    <p class="tree-sr" role="status" aria-live="polite"></p>
-    <div class="tree-climb"><div class="tree-climb-thumb"></div></div>`;
+    <p class="tree-sr" role="status" aria-live="polite"></p>`;
   container.append(el);
   const part = <T extends HTMLElement = HTMLElement>(selector: string): T => {
     const found = el.querySelector<T>(selector);
@@ -113,7 +110,6 @@ export function createTreeOverlay(
   const teller = part<HTMLButtonElement>(".tree-teller");
   const tellerName = part(".tree-teller .tree-sr");
   const status = part("[role=status]");
-  const thumb = part(".tree-climb-thumb");
   const shelf = createShelf(el, books, handlers.onShelf);
   let current: BookManifest | null = null;
   let shownNear = -2;
@@ -129,8 +125,7 @@ export function createTreeOverlay(
   teller.addEventListener("blur", () => handlers.onTellerFocus(false));
 
   return {
-    update(turn, next, near, tellerAt) {
-      thumb.style.top = `calc((100% - 24px) * ${turn})`;
+    update(next, near, tellerAt) {
       if (near !== shownNear) {
         shownNear = near;
         shelf.setNear(near);

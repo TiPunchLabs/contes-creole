@@ -64,29 +64,6 @@
   white-space: nowrap;
 }
 
-.tree-climb {
-  position: absolute;
-  right: 20px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 6px;
-  height: 170px;
-  background: var(--tree-paper);
-  border-radius: 3px;
-  box-shadow: 0 0 0 1px var(--tree-edge);
-}
-
-.tree-climb-thumb {
-  position: absolute;
-  left: -3px;
-  top: 0;
-  width: 12px;
-  height: 24px;
-  border-radius: 6px;
-  background: var(--tree-ink);
-  box-shadow: 0 2px 8px oklch(0.4 0.06 300 / 0.35);
-}
-
 .tree-shelf {
   position: absolute;
   left: 50%;
@@ -106,14 +83,7 @@
   touch-action: pan-x;
 }
 
-/*
- * Smartphones: the tree turns without end, so the climb bar has no start or end to show (kept in
- * the layout, unseen), and the shelf scrolls under the finger without a scrollbar across the screen.
- */
-.tree-overlay.is-phone .tree-climb {
-  visibility: hidden;
-}
-
+/* Smartphones: the shelf scrolls under the finger without a scrollbar across the screen. */
 .tree-overlay.is-phone .tree-shelf {
   scrollbar-width: none;
 }
@@ -188,20 +158,6 @@
   font: 700 12px/1.1 var(--font-read);
   color: var(--tree-ink-soft);
   white-space: nowrap;
-}
-
-@media (max-width: 600px) {
-  .tree-climb {
-    right: 12px;
-    height: 140px;
-  }
-}
-
-/* Landscape phones: a shorter bar. */
-@media (max-height: 500px) {
-  .tree-climb {
-    height: 110px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

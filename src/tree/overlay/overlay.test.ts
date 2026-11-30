@@ -59,7 +59,7 @@ describe("tree overlay", () => {
 
   it("makes the near book a focusable entry point named after its tale", () => {
     const { container, handlers, overlay } = mount();
-    overlay.update(0.2, { index: 0, x: 500, y: 525, cy: 400, opacity: 1, book: mila }, 0, null);
+    overlay.update({ index: 0, x: 500, y: 525, cy: 400, opacity: 1, book: mila }, 0, null);
     const card = container.querySelector<HTMLButtonElement>("button.tree-book");
     expect(card?.hidden).toBe(false);
     expect(card?.textContent).toContain(mila.card.title);
@@ -88,21 +88,21 @@ describe("tree overlay", () => {
 
   it("hides the card's entry point when no card is near", () => {
     const { container, overlay } = mount();
-    overlay.update(0.5, null, -1, null);
+    overlay.update(null, -1, null);
     expect(container.querySelector<HTMLButtonElement>("button.tree-book")?.hidden).toBe(true);
   });
 
   it("gives the storyteller a named entry point while he is on screen", () => {
     const { container, handlers, overlay } = mount();
     overlay.setTeller("Cliquez ici pour accéder à un conte au hasard.", true);
-    overlay.update(0, null, -1, { x: 300, top: 400, bottom: 600 });
+    overlay.update(null, -1, { x: 300, top: 400, bottom: 600 });
     const teller = container.querySelector<HTMLButtonElement>(".tree-teller");
     expect(teller?.hidden).toBe(false);
     expect(teller?.textContent).toBe("Cliquez ici pour accéder à un conte au hasard.");
     expect(teller?.getAttribute("aria-disabled")).toBe("false");
     teller?.click();
     expect(handlers.onTeller).toHaveBeenCalledTimes(1);
-    overlay.update(0.6, null, -1, null);
+    overlay.update(null, -1, null);
     expect(teller?.hidden).toBe(true);
   });
 });
@@ -111,5 +111,10 @@ describe("smartphone HUD", () => {
   it("marks the HUD of smartphones, whose turn bar and shelf scrollbar are styled away", () => {
     expect(mount(true).container.querySelector(".tree-overlay.is-phone")).not.toBeNull();
     expect(mount().container.querySelector(".tree-overlay.is-phone")).toBeNull();
+  });
+
+  it("draws no bar of the turn round the tree", () => {
+    const { container } = mount();
+    expect(container.querySelector(".tree-climb, .tree-climb-thumb")).toBeNull();
   });
 });
