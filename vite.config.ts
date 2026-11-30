@@ -2,7 +2,13 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Connect, Plugin } from "vite";
 import { defineConfig } from "vitest/config";
-import { CLASSES_OLD_ROUTE, CLASSES_ROUTE, SECTIONS, type Section } from "./src/site/sections.ts";
+import {
+  CLASSES_OLD_ROUTE,
+  CLASSES_ROUTE,
+  SECTIONS,
+  TREE_ROUTE,
+  type Section,
+} from "./src/site/sections.ts";
 
 /** Absolute path of a folder relative to this config file. */
 const dir = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
@@ -102,12 +108,41 @@ function sectionPages(sections: readonly Section[]): Plugin {
   };
 }
 
+/** The display face's file for Latin text, among the built assets. */
+const DISPLAY_FONT = /bricolage-grotesque-latin-wdth-normal.*\.woff2$/;
+
+/**
+ * The first render of a built site page: it waits for the page's script (`blocking="render"`),
+ * since the pages are drawn by that script and a change of page (view transition) must show the
+ * page itself, never an empty one; and the display face is preloaded, so the headings are set in
+ * it from that first render. The tree page keeps its loader as first render.
+ */
+function firstRender(): Plugin {
+  return {
+    name: "first-render",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(html, ctx) {
+        if (ctx.path.startsWith(TREE_ROUTE)) return html;
+        const font = Object.keys(ctx.bundle ?? {}).find((name) => DISPLAY_FONT.test(name));
+        const preload = font
+          ? `<link rel="preload" as="font" type="font/woff2" crossorigin href="/${font}">\n  `
+          : "";
+        return html
+          .replace('<script type="module"', '<script type="module" blocking="render"')
+          .replace("</head>", `${preload}</head>`);
+      },
+    },
+  };
+}
+
 /** The site's configuration for a section list; the default export uses SECTIONS. */
 export function createConfig(sections: readonly Section[] = SECTIONS) {
   return defineConfig({
     // Multi-page site: an unknown path is a 404, as on the host, not the home page.
     appType: "mpa",
-    plugins: [sectionPages(sections)],
+    plugins: [sectionPages(sections), firstRender()],
     resolve: {
       alias: {
         "@app": dir("./src/app"),

@@ -1,6 +1,7 @@
 import { ICON_SEARCH } from "./drawings";
 import { getLang, onLang, setLang, syncLang } from "./lang";
 import { treeHref } from "./links";
+import { createMotion } from "./motion";
 import { CLASSES_ROUTE, HOME, SECTIONS, type Section, type SiteLang } from "./sections";
 import { TALES, type TaleList } from "./tales";
 import { LANG_LABELS, STRINGS } from "./strings";
@@ -125,7 +126,7 @@ export function siteFooter({ lang, sections = SECTIONS, tales = TALES }: Chrome)
  */
 export function band(title: string, action: string, lang?: SiteLang): string {
   return `
-    <section class="band"${lang ? ` lang="${lang}"` : ""} aria-labelledby="bande-titre">
+    <section class="band"${lang ? ` lang="${lang}"` : ""} aria-labelledby="bande-titre" data-reveal>
       <h2 id="bande-titre">${title}</h2>
       <span class="band-rule" aria-hidden="true"></span>
       ${action}
@@ -187,7 +188,7 @@ export function sectionPage(section: Section, chrome: Chrome, content: string): 
 /**
  * Renders a page into `root` and again on every language change (made here, or on another page
  * before the browser brought this one back from its cache); wires the shared navigation (language
- * switch, mobile menu, Escape). `view` gets the current language and menu state, `bind`
+ * switch, mobile menu, Escape) and the page's motion (motion.ts). `view` gets the current language and menu state, `bind`
  * the fresh DOM. Returns `render`, for a page that redraws on its own state.
  */
 export function mountPage(
@@ -196,8 +197,10 @@ export function mountPage(
   bind?: (root: HTMLElement) => void,
 ): { render(): void } {
   let menuOpen = false;
+  const motion = createMotion(root);
   const render = (): void => {
     root.innerHTML = view({ lang: getLang(), menuOpen });
+    motion.apply();
     const toggle = root.querySelector<HTMLButtonElement>(".site-menu-toggle");
     toggle?.addEventListener("click", () => {
       menuOpen = !menuOpen;

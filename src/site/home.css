@@ -3,6 +3,12 @@
  * line and arrow, the tree scene in a rounded peach frame with the way into it on its edge, the
  * library and lexicon tiles. The classes' band and the footer are shared (site.css).
  */
+/* Whatever face sets it (the display one, or its fallback before it loads), the motto keeps its
+   two lines: the blocks under it never move. */
+.hero {
+  overflow-x: clip;
+}
+
 .hero-text {
   display: flex;
   align-items: center;
@@ -14,6 +20,7 @@
   flex: none;
   font-size: var(--t-hero);
   line-height: 0.88;
+  white-space: nowrap;
   transform: rotate(-3deg);
   transform-origin: left bottom;
 }
@@ -106,12 +113,48 @@
   height: 100%;
 }
 
+/* Leaving the frame and joining it again, the stage keeps the frame's own window (`clip-path`). */
 .hero-stage.is-moving {
   transition:
-    top 0.7s cubic-bezier(0.3, 0.7, 0.2, 1),
-    left 0.7s cubic-bezier(0.3, 0.7, 0.2, 1),
-    width 0.7s cubic-bezier(0.3, 0.7, 0.2, 1),
-    height 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+    top 0.7s cubic-bezier(0.45, 0, 0.15, 1),
+    left 0.7s cubic-bezier(0.45, 0, 0.15, 1),
+    width 0.7s cubic-bezier(0.45, 0, 0.15, 1),
+    height 0.7s cubic-bezier(0.45, 0, 0.15, 1),
+    clip-path 0.7s cubic-bezier(0.45, 0, 0.15, 1);
+}
+
+/* The tree's own interface comes after the scene has grown, and goes before it shrinks. */
+.hero-stage .tree-overlay,
+.hero-stage .tree-bar {
+  transition: opacity 0.3s ease;
+}
+
+.hero-stage.is-veiled .tree-overlay,
+.hero-stage.is-veiled .tree-bar {
+  opacity: 0;
+}
+
+/*
+ * Where the live scene is not there to grow (a phone, the first seconds of the page), the way to
+ * the tree page is a change of page: the framed picture itself grows to the window, and shrinks
+ * back on return (view transition shared with the tree page, arbre/index.html).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-scene {
+    view-transition-name: scene;
+  }
+
+  ::view-transition-group(scene) {
+    animation-duration: 0.6s;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.15, 1);
+  }
+
+  ::view-transition-old(scene),
+  ::view-transition-new(scene) {
+    height: 100%;
+    object-fit: cover;
+    animation-duration: 0.6s;
+  }
 }
 
 /* The way into the tree, a sticker over the frame's lower right edge. */

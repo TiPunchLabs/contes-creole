@@ -68,6 +68,31 @@
           animation: none;
         }
       }
+      /* Coming from the home page and going back to it, the framed scene of the home grows to
+         this page and shrinks again (view transition shared with src/site/home.css). */
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+        .loader:not(.is-done),
+        body:not(:has(.loader:not(.is-done))) #app {
+          view-transition-name: scene;
+        }
+        /* While the loader is up, the page under it stays out of the picture. */
+        html:has(.loader:not(.is-done))::view-transition-new(root) {
+          display: none;
+        }
+        ::view-transition-group(scene) {
+          animation-duration: 0.6s;
+          animation-timing-function: cubic-bezier(0.45, 0, 0.15, 1);
+        }
+        ::view-transition-old(scene),
+        ::view-transition-new(scene) {
+          height: 100%;
+          object-fit: cover;
+          animation-duration: 0.6s;
+        }
+      }
     </style>
     <script
       defer

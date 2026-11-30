@@ -347,6 +347,102 @@ a:hover {
   outline-color: var(--creme);
 }
 
+/*
+ * Motion, with the effects of depi.security and this site's own style. Text rises in on a page's
+ * first display (`data-enter`, motion.ts), one block after the other; each `[data-reveal]` block
+ * rises in as it enters the window; going from one page to another, the old one lifts away and the
+ * new one rises in while the navigation bar stays in place (cross-document view transition).
+ * Only opacity and `translate` move: no layout shifts. Under reduced motion none of it runs.
+ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    translate: 0 28px;
+  }
+}
+
+@keyframes page-leave {
+  to {
+    opacity: 0;
+    translate: 0 -14px;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .site-nav {
+    view-transition-name: site-nav;
+  }
+
+  ::view-transition-old(root) {
+    animation: 0.18s ease-in both page-leave;
+  }
+
+  ::view-transition-new(root) {
+    animation: 0.3s cubic-bezier(0.22, 0.68, 0.28, 1) 0.12s both page-enter;
+  }
+
+  [data-enter] :is(.hero h1, .page-head h1) {
+    animation: 0.5s cubic-bezier(0.25, 0, 0.2, 1) both rise;
+  }
+
+  [data-enter] :is(.hero h1, .page-head h1) .accent {
+    animation: 0.5s cubic-bezier(0.25, 0, 0.2, 1) 0.1s both rise;
+  }
+
+  [data-enter] :is(.hero-gloss, .page-side, .page-head .search) {
+    animation: 0.5s cubic-bezier(0.25, 0, 0.2, 1) 0.2s both rise;
+  }
+
+  /* The scene holds the page's largest picture: it rises without fading, so it paints at once. */
+  [data-enter] .hero-view {
+    animation: 0.65s cubic-bezier(0.22, 0.68, 0.28, 1) both slide-up;
+  }
+
+  html.has-motion [data-reveal] {
+    opacity: 0;
+    translate: 0 30px;
+    transition:
+      opacity 0.55s ease-out,
+      translate 0.65s cubic-bezier(0.22, 0.68, 0.28, 1),
+      transform 0.15s ease;
+  }
+
+  html.has-motion [data-reveal][data-revealed] {
+    opacity: 1;
+    translate: none;
+  }
+
+  /* Blocks of one group come one after the other. */
+  html.has-motion [data-reveal]:nth-child(2) {
+    transition-delay: 0.08s, 0.08s, 0s;
+  }
+
+  html.has-motion [data-reveal]:nth-child(3) {
+    transition-delay: 0.16s, 0.16s, 0s;
+  }
+
+  html.has-motion [data-reveal]:nth-child(n + 4) {
+    transition-delay: 0.24s, 0.24s, 0s;
+  }
+}
+
 /* Narrow windows: the band stacks. */
 @media (max-width: 900px) {
   .band {

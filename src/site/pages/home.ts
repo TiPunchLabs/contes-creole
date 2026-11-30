@@ -28,7 +28,7 @@ const SPARKS = `<svg class="tile-sparks" width="46" height="44" viewBox="0 0 46 
  */
 export function taleStack({ tales }: TaleList): string {
   const card = (id: string, num: number, title: string, lang: string, theme: string): string => `
-    <li><a class="stack-card" href="${treeHref(id)}">
+    <li data-reveal><a class="stack-card" href="${treeHref(id)}">
       <span class="stack-num" aria-hidden="true">${num}</span>
       <span class="stack-text"><span class="stack-title" lang="${lang}">${esc(title)}</span><span class="stack-theme" lang="fr">${esc(theme)}</span></span>
     </a></li>`;
@@ -62,11 +62,11 @@ export function homeView(chrome: Chrome, options: HomeOptions = {}): string {
     <main id="contenu"><div class="wrap">
       <div class="tiles">
         <section class="tile tile-library" aria-labelledby="tuile-contes">
-          <h2 id="tuile-contes"><a href="${LIBRARY_ROUTE}">${esc(library?.text[lang].nav ?? "")}</a></h2>
+          <h2 id="tuile-contes" data-reveal><a href="${LIBRARY_ROUTE}">${esc(library?.text[lang].nav ?? "")}</a></h2>
           <div class="tile-stack">${taleStack(options.tales ?? TALES)}${SPARKS}</div>
         </section>
         <span class="tiles-rule" aria-hidden="true"></span>
-        <section class="tile tile-lexicon" aria-labelledby="tuile-lexique">
+        <section class="tile tile-lexicon" aria-labelledby="tuile-lexique" data-reveal>
           <span class="tile-quote" aria-hidden="true">“</span>
           <h2 id="tuile-lexique"><a href="${LEXICON_ROUTE}">${esc(lexicon?.text[lang].title ?? "")}</a></h2>
         </section>

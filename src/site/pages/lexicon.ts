@@ -21,7 +21,7 @@ export function wordMatches(word: Word, query: string): boolean {
 
 /** One entry: the Kréyòl word, a rule, its French. */
 const entry = (word: Word): string => `
-  <div class="word" data-word="${esc(word.gcf)}">
+  <div class="word" data-word="${esc(word.gcf)}" data-reveal>
     <span class="tile-quote" aria-hidden="true">“</span>
     <dt lang="gcf">${esc(word.gcf)}</dt>
     <span class="tile-rule" aria-hidden="true"></span>
@@ -51,7 +51,7 @@ export function lexiconView(chrome: Chrome, state: LexiconState): string {
     : `<p class="lexicon-soon">${esc(t.proverbsSoon)}</p>`;
   const main = `
     <main id="contenu" class="page-content"><div class="wrap">
-      <div class="tabs" role="tablist" aria-label="${esc(section.text[lang].title)}">${TABS.map(tab).join("")}</div>
+      <div class="tabs" role="tablist" data-reveal aria-label="${esc(section.text[lang].title)}">${TABS.map(tab).join("")}</div>
       <div role="tabpanel" id="panneau-mots" aria-labelledby="onglet-mots" tabindex="0"${state.tab === "mots" ? "" : " hidden"}>
         <p class="lexicon-empty" role="status" hidden>${esc(t.noWord)}</p>
         <dl class="lexicon">${WORDS.map(entry).join("")}</dl>

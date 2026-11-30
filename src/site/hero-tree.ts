@@ -6,6 +6,10 @@ import { createTreeBar } from "./tree-bar";
 
 /** Milliseconds the scene takes to grow to full screen, or back; the same as in site.css. */
 const GROW_MS = 700;
+/** Milliseconds the tree's interface takes to fade before the scene shrinks. */
+const LEAVE_MS = 220;
+/** The whole stage, as a clip: nothing of it cut away. */
+const OPEN = "inset(0px 0px 0px 0px round 0px)";
 /** The tree page's title, shown while the scene fills the window. */
 const TREE_TITLE = "L'arbre des contes — Pyébwa a Konesans";
 
@@ -39,6 +43,7 @@ export function startLiveTree(page: HTMLElement, slotOf: () => HTMLElement | nul
   let scrollY = 0;
   let settle: (() => void) | null = null;
   let settleTimer: ReturnType<typeof setTimeout> | undefined;
+  let leaveTimer: ReturnType<typeof setTimeout> | undefined;
 
   /** Ends the move under way at once, if any. */
   const finish = (): void => {
@@ -47,19 +52,43 @@ export function startLiveTree(page: HTMLElement, slotOf: () => HTMLElement | nul
     settle = null;
     end?.();
   };
-  /** Moves the fixed stage from one box of the window to another, then calls `then`. */
-  const move = (from: DOMRect, to: DOMRect, then: () => void): void => {
-    const place = (box: DOMRect): void => {
+  /**
+   * The window the hero's rounded frame opens on the stage standing at `box`, as a clip: what the
+   * visitor sees of the scene while it is in the frame.
+   */
+  const frameClip = (box: DOMRect): string => {
+    const frame = page.querySelector<HTMLElement>(".hero-scene");
+    if (!frame) return OPEN;
+    const outer = frame.getBoundingClientRect();
+    const style = getComputedStyle(frame);
+    const edge = parseFloat(style.borderTopWidth) || 0;
+    const round = Math.max(0, (parseFloat(style.borderTopLeftRadius) || 0) - edge);
+    const cut = (px: number): string => `${Math.max(0, px)}px`;
+    return `inset(${cut(outer.top + edge - box.top)} ${cut(box.right - outer.right + edge)} ${cut(box.bottom - outer.bottom + edge)} ${cut(outer.left + edge - box.left)} round ${round}px)`;
+  };
+  /**
+   * Moves the fixed stage from one box of the window to another, its clip from one to the other,
+   * then calls `then`.
+   */
+  const move = (
+    from: DOMRect,
+    to: DOMRect,
+    clipFrom: string,
+    clipTo: string,
+    then: () => void,
+  ): void => {
+    const place = (box: DOMRect, clip: string): void => {
       stage.style.top = `${box.top}px`;
       stage.style.left = `${box.left}px`;
       stage.style.width = `${box.width}px`;
       stage.style.height = `${box.height}px`;
+      stage.style.clipPath = clip;
     };
     stage.classList.remove("is-moving");
-    place(from);
+    place(from, clipFrom);
     void stage.offsetWidth;
     stage.classList.add("is-moving");
-    place(to);
+    place(to, clipTo);
     settle = () => {
       stage.classList.remove("is-moving");
       stage.removeAttribute("style");
@@ -76,16 +105,27 @@ export function startLiveTree(page: HTMLElement, slotOf: () => HTMLElement | nul
   const expand = (taleId: string | null = null): boolean => {
     if (!ready || gone) return false;
     if (full) {
+      // Asked back while its interface was fading out: the tree stays.
+      if (leaveTimer !== undefined) {
+        clearTimeout(leaveTimer);
+        leaveTimer = undefined;
+        stage.classList.remove("is-veiled");
+      }
       if (taleId) app.rest(taleId);
       return true;
     }
     finish();
-    if (!app.setAmbient(false)) return false;
+    // The tree's interface comes veiled, and shows once the scene has grown.
+    stage.classList.add("is-veiled");
+    if (!app.setAmbient(false)) {
+      stage.classList.remove("is-veiled");
+      return false;
+    }
     if (taleId) app.rest(taleId);
     full = true;
     const from = stage.getBoundingClientRect();
+    const clip = frameClip(from);
     scrollY = window.scrollY;
-    document.documentElement.classList.add("tree-page");
     document.body.append(stage);
     stage.classList.add("is-full");
     stage.inert = false;
@@ -95,12 +135,24 @@ export function startLiveTree(page: HTMLElement, slotOf: () => HTMLElement | nul
     bar = createTreeBar(stage, { onHome: () => history.back() });
     document.title = TREE_TITLE;
     stage.querySelector<HTMLElement>(".tree-bar-home")?.focus({ preventScroll: true });
-    move(from, windowBox(), () => undefined);
+    // The page under the stage turns into the tree page once the stage covers it.
+    move(from, windowBox(), clip, OPEN, () => {
+      document.documentElement.classList.add("tree-page");
+      stage.classList.remove("is-veiled");
+    });
     return true;
   };
 
-  /** Shrinks the scene back into the hero; a book still open there needs the page afresh. */
+  /** Fades the tree's interface out, then shrinks the scene back into the hero. */
   const shrink = (): void => {
+    if (!full || gone || leaveTimer !== undefined) return;
+    stage.classList.add("is-veiled");
+    leaveTimer = setTimeout(leave, LEAVE_MS);
+  };
+  /** Shrinks the scene back into the hero; a book still open there needs the page afresh. */
+  const leave = (): void => {
+    leaveTimer = undefined;
+    stage.classList.remove("is-veiled");
     if (!full || gone) return;
     finish();
     if (!app.setAmbient(true)) {
@@ -123,7 +175,7 @@ export function startLiveTree(page: HTMLElement, slotOf: () => HTMLElement | nul
       slotOf()?.append(stage);
     };
     const to = slot?.getBoundingClientRect();
-    if (to?.width) move(windowBox(), to, back);
+    if (to?.width) move(windowBox(), to, OPEN, frameClip(to), back);
     else back();
   };
 
