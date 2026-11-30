@@ -2,6 +2,8 @@ import "../fonts";
 import "../tokens.css";
 import "../site.css";
 import "../pages.css";
+import { bindCoverTap, liveTreeMode, windowStill } from "../hero";
+import { startLiveTree } from "../hero-tree";
 import { getLang, onLang } from "../lang";
 import { mountPage } from "../layout";
 import { applySearch, libraryView, type LibraryState } from "./library";
@@ -30,4 +32,21 @@ if (root) {
       }
     },
   );
+  bindCoverTap(root);
+
+  // Choosing a tale grows the tree's scene from its cover or its tile to the window, as on the
+  // home page, and the tree then opens the book; the tree starts only then. The still picture
+  // that grows is fetched at the first sign of interest in a tale (pointer, finger or focus on
+  // it), not with the page. Under reduced motion: plain links.
+  const match = (query: string): boolean => window.matchMedia(query).matches;
+  if (liveTreeMode(match) !== "none") {
+    startLiveTree(root, () => null, { eager: false });
+    const signs = ["pointerover", "touchstart", "focusin"] as const;
+    const warm = (event: Event): void => {
+      if (!(event.target instanceof Element) || !event.target.closest("[data-tale]")) return;
+      new Image().src = windowStill(match);
+      for (const sign of signs) root.removeEventListener(sign, warm);
+    };
+    for (const sign of signs) root.addEventListener(sign, warm, { passive: true });
+  }
 }

@@ -17,7 +17,7 @@ function mount(swipe = false) {
   const handlers = {
     swipe,
     onEnter: vi.fn(),
-    onShelf: vi.fn(),
+    onShelfFocus: vi.fn(),
     onCardFocus: vi.fn(),
     onTeller: vi.fn(),
     onTellerFocus: vi.fn(),
@@ -107,8 +107,29 @@ describe("tree overlay", () => {
   });
 });
 
+describe("the tales' list", () => {
+  it("is read and reached by keyboard, not shown: no bar of tales over the scene", () => {
+    const { container } = mount();
+    const list = container.querySelector(".tree-shelf");
+    expect(list?.classList.contains("tree-sr")).toBe(true);
+    expect(list?.querySelectorAll("button")).toHaveLength(1);
+  });
+
+  it("turns the tree to a tale on focus, lights its card, and enters it on a press", () => {
+    const { container, handlers } = mount();
+    const entry = container.querySelector<HTMLButtonElement>(".tree-shelf button")!;
+    entry.focus();
+    expect(handlers.onShelfFocus).toHaveBeenCalledWith(0);
+    expect(handlers.onCardFocus).toHaveBeenCalledWith(true);
+    entry.click();
+    expect(handlers.onEnter).toHaveBeenCalledWith("mila");
+    entry.blur();
+    expect(handlers.onCardFocus).toHaveBeenLastCalledWith(false);
+  });
+});
+
 describe("smartphone HUD", () => {
-  it("marks the HUD of smartphones, whose turn bar and shelf scrollbar are styled away", () => {
+  it("marks the HUD of smartphones, by its class", () => {
     expect(mount(true).container.querySelector(".tree-overlay.is-phone")).not.toBeNull();
     expect(mount().container.querySelector(".tree-overlay.is-phone")).toBeNull();
   });

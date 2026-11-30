@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { registry } from "@app/registry";
 import { treeSlots } from "@tree/slots";
-import { STILLS, TALL_QUERY, bindSceneTap, heroScene, liveTreeMode } from "./hero";
+import { STILLS, TALL_QUERY, bindCoverTap, bindSceneTap, heroScene, liveTreeMode } from "./hero";
 import { LANG_KEY, getLang, onLang, resetLang, setLang } from "./lang";
 import { accent, mountPage, siteFooter, siteNav } from "./layout";
 import { readRequest, taleOf, treeHref, withoutRead } from "./links";
@@ -142,12 +142,18 @@ describe("tales: one source", () => {
       "Mila et le lambi qui avait perdu son chant",
       "Mila et le calebassier magique",
     ]);
-    expect(dom(taleStack(TALES)).textContent).not.toContain("Le prochain conte");
+    expect(dom(taleStack(TALES, "fr")).textContent).not.toContain("Le prochain conte");
   });
 
   it("feeds the home's stack of tales and the library with that list", () => {
     const ids = TALES.tales.map((t) => t.id);
-    expect(hrefs(dom(taleStack(TALES)), ".stack-card")).toEqual(ids.map((id) => treeHref(id)));
+    // Each card opens its tale in the tree, in the site's language.
+    expect(hrefs(dom(taleStack(TALES, "gcf")), ".stack-card")).toEqual(
+      ids.map((id) => treeHref(id, "gcf")),
+    );
+    expect(hrefs(dom(homeView({ lang: "fr" })), ".stack-card")).toEqual(
+      ids.map((id) => treeHref(id, "fr")),
+    );
     const library = dom(libraryView({ lang: "fr" }, { reading: "fr", query: "" }));
     expect(
       [...library.querySelectorAll<HTMLElement>("[data-tale]")].map((c) => c.dataset.tale),
@@ -420,12 +426,32 @@ describe("links to the tree", () => {
     expect(taleOf("?lite=1")).toBeUndefined();
   });
 
-  it("gives every tale of the home's stack a link the live tree answers like the plain one", () => {
-    const home = dom(homeView({ lang: "fr" }));
-    const ways = [...home.querySelectorAll<HTMLAnchorElement>(".tile-library .stack-card")];
-    expect(ways.map((a) => taleOf(new URL(a.href, "http://x").search))).toEqual(
-      TALES.tales.map((tale) => tale.id),
-    );
+  it("gives every tale of the home's stack a link that opens it to read, in the site's language", () => {
+    for (const lang of ["fr", "gcf"] as const) {
+      const home = dom(homeView({ lang }));
+      const ways = [...home.querySelectorAll<HTMLAnchorElement>(".tile-library .stack-card")];
+      expect(ways.map((a) => readRequest(new URL(a.href, "http://x").search))).toEqual(
+        TALES.tales.map((tale) => ({ taleId: tale.id, lang })),
+      );
+    }
+  });
+
+  it("makes a tale's cover in the library press that tale's reading link, once", () => {
+    const page = document.createElement("div");
+    page.innerHTML = libraryView({ lang: "fr" }, { reading: "gcf", query: "" });
+    document.body.replaceChildren(page);
+    bindCoverTap(page);
+    const pressed: string[] = [];
+    page.addEventListener("click", (event) => {
+      const link = (event.target as Element).closest("a");
+      if (link) pressed.push(link.getAttribute("href") ?? "");
+      event.preventDefault();
+    });
+    const first = TALES.tales[0];
+    page
+      .querySelector<HTMLElement>(".book")!
+      .dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    expect(pressed).toEqual([treeHref(first.id, "gcf")]);
   });
 
   it("builds the plain, centred and reading links", () => {
@@ -464,7 +490,7 @@ describe("home: the mockup's blocks, in its order", () => {
     expect(home.querySelector(".hero-gloss")?.textContent).toBe("Chaque feuille est un conte.");
   });
 
-  it("leads from the tiles to the library, each tale's card and the lexicon", () => {
+  it("leads from the tiles to the library, each tale opened in the tree, and the lexicon", () => {
     const home = dom(homeView({ lang: "fr" }));
     expect([...home.querySelectorAll(".tile h2")].map((h) => h.textContent)).toEqual([
       "Bibliothèque",
@@ -472,7 +498,7 @@ describe("home: the mockup's blocks, in its order", () => {
     ]);
     expect(hrefs(home, ".tile h2 a")).toEqual(["/contes/", "/lexique/"]);
     expect(hrefs(home, ".tile-library .stack-card")).toEqual(
-      TALES.tales.map((tale) => treeHref(tale.id)),
+      TALES.tales.map((tale) => treeHref(tale.id, "fr")),
     );
     expect(home.querySelector(".stack-title")?.textContent).toBe("Ti Kannot é Gwo Rako");
   });

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from "vitest";
 import type { BookManifest } from "@app/contract";
-import { createShelf, isShelfEvent, shelfAction } from "./shelf";
+import { createShelf } from "./shelf";
 
 const book = (id: string, title: string): BookManifest => ({
   id,
@@ -11,84 +11,66 @@ const book = (id: string, title: string): BookManifest => ({
 });
 const BOOKS = [book("a", "Ti Kannot"), book("b", "Mila")];
 
-describe("shelfAction", () => {
-  it("climbs to a slot that is not the highlighted one", () => {
-    expect(shelfAction(0, -1)).toBe("climb");
-    expect(shelfAction(0, 1)).toBe("climb");
-  });
-
-  it("opens the highlighted slot (same rule as aria-current)", () => {
-    expect(shelfAction(0, 0)).toBe("enter");
-  });
-});
-
 describe("createShelf", () => {
-  /** Mounts a shelf in a fresh container. */
-  function mount(onSelect = vi.fn()) {
+  /** Mounts the list in a fresh container, with spied handlers. */
+  function mount() {
     const parent = document.createElement("div");
-    const shelf = createShelf(parent, BOOKS, onSelect);
+    document.body.replaceChildren(parent);
+    const handlers = { onFocus: vi.fn(), onBlur: vi.fn(), onEnter: vi.fn() };
+    const shelf = createShelf(parent, BOOKS, "Antré adan kont-la", handlers);
     const buttons = [...parent.querySelectorAll<HTMLButtonElement>("button")];
-    return { parent, shelf, buttons, onSelect };
+    return { parent, shelf, buttons, handlers };
   }
 
-  it("tags a book in another language with its card's language", () => {
-    const parent = document.createElement("div");
-    const french: BookManifest = {
-      ...book("m", "Mila"),
-      card: { ...book("m", "").card, title: "Mila", lang: "fr" },
-    };
-    createShelf(parent, [book("a", "Ti Kannot"), french], vi.fn());
-    const buttons = [...parent.querySelectorAll<HTMLButtonElement>("button")];
-    expect(buttons.map((b) => b.lang)).toEqual(["gcf", "fr"]);
-    expect(buttons[1].getAttribute("aria-label")).toBe("Mila");
-  });
-
-  it("is a labelled nav with one button per slot and the Kréyòl label", () => {
+  it("is a list of the tales that is read and focusable, not shown", () => {
     const { parent, buttons } = mount();
     const nav = parent.querySelector("nav");
-    expect(nav?.getAttribute("aria-label")).toBeTruthy();
-    expect(nav?.lang).toBe("fr");
-    expect(buttons[0].lang).toBe("gcf");
-    expect(nav?.textContent).toContain("Sé kont-la");
-    expect(nav?.textContent).not.toContain("Kont-yo");
-    expect(buttons).toHaveLength(2);
-    expect(buttons[0].textContent).toContain("Ti Kannot");
-    expect(buttons[0].querySelector(".tree-shelf-dot")?.textContent).toBe("1");
+    expect(nav?.classList.contains("tree-sr")).toBe(true);
+    expect(nav?.getAttribute("aria-label")).toBe("Les contes de l'arbre");
+    expect(buttons.map((b) => b.textContent)).toEqual([
+      "Ti Kannot — Antré adan kont-la",
+      "Mila — Antré adan kont-la",
+    ]);
+    expect(buttons.every((b) => b.tabIndex === 0 && !b.hidden)).toBe(true);
   });
 
-  it("numbers every slot: no invitation among the books", () => {
-    const { parent, buttons } = mount();
-    expect(buttons.map((b) => b.querySelector(".tree-shelf-dot")?.textContent)).toEqual(["1", "2"]);
-    expect(parent.querySelector(".is-invitation")).toBeNull();
-    expect(parent.textContent).not.toContain("Le prochain conte");
+  it("gives each title its language, Kréyòl unless the tale says otherwise", () => {
+    const parent = document.createElement("div");
+    const french = { ...book("b", "Mila"), card: { ...book("b", "Mila").card, lang: "fr" } };
+    createShelf(parent, [book("a", "Ti Kannot"), french as BookManifest], "Antré", {
+      onFocus: vi.fn(),
+      onBlur: vi.fn(),
+      onEnter: vi.fn(),
+    });
+    const titles = [...parent.querySelectorAll("button > span:first-child")];
+    expect(titles.map((t) => t.getAttribute("lang"))).toEqual(["gcf", "fr"]);
   });
 
-  it("marks the near book as current", () => {
+  it("turns the tree to a tale when its entry takes the focus, and enters it on a press", () => {
+    const { buttons, handlers } = mount();
+    buttons[1].focus();
+    expect(handlers.onFocus).toHaveBeenCalledWith(1);
+    buttons[1].click();
+    expect(handlers.onEnter).toHaveBeenCalledWith(1);
+    buttons[1].blur();
+    expect(handlers.onBlur).toHaveBeenCalled();
+  });
+
+  it("marks the entry of the tale the view rests on", () => {
     const { shelf, buttons } = mount();
     shelf.setNear(1);
-    expect(buttons[1].getAttribute("aria-current")).toBe("true");
-    expect(buttons[0].getAttribute("aria-current")).toBe("false");
+    expect(buttons.map((b) => b.getAttribute("aria-current"))).toEqual(["false", "true"]);
     shelf.setNear(-1);
-    expect(buttons.every((b) => b.getAttribute("aria-current") === "false")).toBe(true);
+    expect(buttons.map((b) => b.getAttribute("aria-current"))).toEqual(["false", "false"]);
   });
 
-  it("asks to climb to a book that is not highlighted (click, Enter and Space all fire click)", () => {
-    const { buttons, onSelect } = mount();
-    buttons[0].click();
-    expect(onSelect).toHaveBeenCalledWith(0, "climb");
-  });
-
-  it("asks to enter the highlighted ready book, as its label promises", () => {
-    const { shelf, buttons, onSelect } = mount();
-    shelf.setNear(0);
-    expect(buttons[0].getAttribute("aria-label")).toContain("touche encore pour ouvrir");
-    buttons[0].click();
-    expect(onSelect).toHaveBeenCalledWith(0, "enter");
-  });
-
-  it("renders book titles as text, never as HTML", () => {
+  it("writes titles as text, never as markup", () => {
     const parent = document.createElement("div");
-    createShelf(parent, [book("x", "<img src=x onerror=alert(1)>")], vi.fn());
+    createShelf(parent, [book("x", "<img src=x onerror=alert(1)>")], "Antré", {
+      onFocus: vi.fn(),
+      onBlur: vi.fn(),
+      onEnter: vi.fn(),
+    });
     expect(parent.querySelector("img")).toBeNull();
   });
 
@@ -96,19 +78,5 @@ describe("createShelf", () => {
     const { parent, shelf } = mount();
     shelf.dispose();
     expect(parent.querySelector("nav")).toBeNull();
-  });
-});
-
-describe("isShelfEvent", () => {
-  it("is true inside the shelf only, so the wheel still climbs over the enter button", () => {
-    const parent = document.createElement("div");
-    createShelf(parent, BOOKS, vi.fn());
-    const enter = document.createElement("button");
-    enter.className = "tree-enter";
-    parent.append(enter);
-    const shelfButton = parent.querySelector(".tree-shelf button");
-    expect(isShelfEvent(shelfButton)).toBe(true);
-    expect(isShelfEvent(enter)).toBe(false);
-    expect(isShelfEvent(null)).toBe(false);
   });
 });

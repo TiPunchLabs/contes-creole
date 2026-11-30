@@ -9,7 +9,14 @@ import {
   type Chrome,
 } from "../layout";
 import { treeHref } from "../links";
-import { LEXICON_ROUTE, LIBRARY_ROUTE, SECTIONS, TREE_ROUTE, sectionAt } from "../sections";
+import {
+  LEXICON_ROUTE,
+  LIBRARY_ROUTE,
+  SECTIONS,
+  TREE_ROUTE,
+  sectionAt,
+  type SiteLang,
+} from "../sections";
 import { STRINGS } from "../strings";
 import { TALES, type TaleList } from "../tales";
 
@@ -23,12 +30,13 @@ const ARROW = `<svg class="hero-arrow" width="74" height="60" viewBox="0 0 74 60
 const SPARKS = `<svg class="tile-sparks" width="46" height="44" viewBox="0 0 46 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l8 12M24 3l-2 14M42 14 30 23"/></svg>`;
 
 /**
- * "Sé kont-la" as a stack of cards: every tale, each leading to its card in the tree (the live
- * scene of the hero grows to it, as for « Explorer l'arbre en 3D »).
+ * "Sé kont-la" as a stack of cards: every tale, each opening it in the tree, in the site's
+ * language (the scene grows from the card to the window, as for « Explorer l'arbre en 3D », and
+ * the tree then opens the book).
  */
-export function taleStack({ tales }: TaleList): string {
+export function taleStack({ tales }: TaleList, reading: SiteLang): string {
   const card = (id: string, num: number, title: string, lang: string, theme: string): string => `
-    <li data-reveal><a class="stack-card" href="${treeHref(id)}">
+    <li data-reveal><a class="stack-card" href="${treeHref(id, reading)}">
       <span class="stack-num" aria-hidden="true">${num}</span>
       <span class="stack-text"><span class="stack-title" lang="${lang}">${esc(title)}</span><span class="stack-theme" lang="fr">${esc(theme)}</span></span>
     </a></li>`;
@@ -63,7 +71,7 @@ export function homeView(chrome: Chrome, options: HomeOptions = {}): string {
       <div class="tiles">
         <section class="tile tile-library" aria-labelledby="tuile-contes">
           <h2 id="tuile-contes" data-reveal><a href="${LIBRARY_ROUTE}">${esc(library?.text[lang].nav ?? "")}</a></h2>
-          <div class="tile-stack">${taleStack(options.tales ?? TALES)}${SPARKS}</div>
+          <div class="tile-stack">${taleStack(options.tales ?? TALES, lang)}${SPARKS}</div>
         </section>
         <span class="tiles-rule" aria-hidden="true"></span>
         <section class="tile tile-lexicon" aria-labelledby="tuile-lexique" data-reveal>

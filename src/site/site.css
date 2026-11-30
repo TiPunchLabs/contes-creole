@@ -367,6 +367,93 @@ a:hover {
 }
 
 /*
+ * The stage of the tree's scene (hero-tree.ts), on the home page and the library: in the hero's
+ * frame, or grown to the window from the frame, a tale's tile or its cover.
+ */
+/* The live scene fades in over the still picture it matches. */
+.hero-stage:not(.is-full) {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+}
+
+.hero-stage.is-ready {
+  opacity: 1;
+}
+
+/* Grown to full screen: the tree page, in place. Same duration as GROW_MS in hero-tree.ts. */
+.hero-stage.is-full {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  right: auto;
+  bottom: auto;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * Where the tree starts only when asked for (hero-tree.ts, `eager: false`), the stage first holds
+ * the still picture itself: it grows like the live scene, waits under a turning mark while the
+ * tree is built, and the scene then fades in over it.
+ */
+.hero-stage {
+  outline: none;
+}
+
+.hero-stage.is-waking > * {
+  transition: opacity 0.6s ease;
+}
+
+.hero-stage.is-still > * {
+  opacity: 0;
+}
+
+.hero-stage.is-still.is-full:not(.is-moving)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  width: 40px;
+  height: 40px;
+  margin-left: -20px;
+  border: 4px solid rgb(255 255 255 / 0.55);
+  border-top-color: var(--trait);
+  border-radius: 50%;
+  animation: stage-wait 0.9s linear infinite;
+}
+
+@keyframes stage-wait {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Leaving the frame and joining it again, the stage keeps the frame's own window (`clip-path`). */
+.hero-stage.is-moving {
+  transition:
+    top 0.7s cubic-bezier(0.45, 0, 0.15, 1),
+    left 0.7s cubic-bezier(0.45, 0, 0.15, 1),
+    width 0.7s cubic-bezier(0.45, 0, 0.15, 1),
+    height 0.7s cubic-bezier(0.45, 0, 0.15, 1),
+    clip-path 0.7s cubic-bezier(0.45, 0, 0.15, 1);
+}
+
+/* The tree's own interface comes after the scene has grown, and goes before it shrinks. */
+.hero-stage .tree-overlay,
+.hero-stage .tree-bar {
+  transition: opacity 0.3s ease;
+}
+
+.hero-stage.is-veiled .tree-overlay,
+.hero-stage.is-veiled .tree-bar {
+  opacity: 0;
+}
+
+/*
  * Motion, with the effects of depi.security and this site's own style. Text rises in on a page's
  * first display (`data-enter`, motion.ts), one block after the other; each `[data-reveal]` block
  * rises in as it enters the window; going from one page to another, the old one lifts away and the

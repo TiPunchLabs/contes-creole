@@ -411,33 +411,31 @@ try {
         last[0].buf <= first[0].buf,
       JSON.stringify(held),
     );
-    // R3.6 — a tale card of the library tile leaves the home as « Explorer l'arbre en 3D » does: the same
-    // scene grows in place, the address names the tale, the tree turns to its card; back shrinks.
-    await p.click(".tile-library .stack-card >> nth=1");
-    await p.waitForTimeout(350);
-    await p.screenshot({ path: `${OUT}tale-growing.png` });
-    await p.waitForTimeout(2400);
+    // A tale link of the footer leaves the home as « Explorer l'arbre en 3D » does: the same scene
+    // grows in place, the address names the tale, the tree turns to its card; back shrinks. (The
+    // tale cards of the library tile open the tale itself: R5.10, further down.)
+    let at;
+    await p.click('.site-footer a[href="/arbre/?conte=mila"]');
+    await p.waitForTimeout(2600);
     s = await state();
-    let at = await ring(p);
+    at = await ring(p);
     check(
-      "tale button: the hero scene fills the screen in place, at /arbre/?conte=mila, on that tale",
+      "footer tale link: the hero scene fills the screen in place, at /arbre/?conte=mila, on that tale",
       s.path === "/arbre/" &&
         (await p.evaluate(() => location.search)) === "?conte=mila" &&
         s.mark &&
         s.full &&
         s.fills &&
-        s.hud &&
         s.bar === 1 &&
         s.canvases === 1 &&
         at.near === 1,
       `${JSON.stringify(s)} ${JSON.stringify(at)}`,
     );
-    await p.screenshot({ path: `${OUT}tale-full.png` });
     await p.goBack();
     await p.waitForTimeout(1600);
     s = await state();
     check(
-      "tale button: back at / with the scene in the hero again",
+      "footer tale link: back at / with the scene in the hero again",
       s.path === "/" && s.mark && !s.full && s.inSlot,
       JSON.stringify(s),
     );
@@ -455,8 +453,8 @@ try {
     // Turning to cards draws them for the first time: the count is taken here, and again below.
     const after = await memory();
     for (const way of [
-      ".tile-library .stack-card >> nth=1",
-      ".tile-library .stack-card >> nth=2",
+      '.site-footer a[href="/arbre/?conte=mila"]',
+      '.site-footer a[href="/arbre/?conte=mila-calebassier"]',
     ]) {
       await p.click(way);
       await p.waitForTimeout(2600);
@@ -481,13 +479,12 @@ try {
     s = await state();
     check("forward grows the scene again", s.path === "/arbre/" && s.full && s.mark);
     // A tale opens from there as on the tree page; going back with it open gives the home afresh.
-    const shelf = p.locator(".tree-shelf-book").nth(0);
-    await shelf.click();
+    await p.locator(".tree-shelf-book").nth(0).focus();
     await p.waitForTimeout(1500);
-    await shelf.click();
+    await p.keyboard.press("Enter");
     await p.waitForSelector(".app[data-book='ti-kannot']", { timeout: 40000 });
     await p.waitForTimeout(2500);
-    check("full screen: a tale opens from the shelf", true);
+    check("full screen: a tale opens from the tales' list, by keyboard", true);
     await p.goBack();
     await p.waitForSelector(".hero", { timeout: 15000 });
     await p.waitForTimeout(800);
@@ -656,10 +653,11 @@ try {
             touchPoints: point(from - i * 25),
           });
         await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-        await p.waitForTimeout(700);
+        // The fling ends before the page is put back: a tap during it would only stop it.
+        await p.waitForTimeout(1500);
         const y = await p.evaluate(() => window.scrollY);
         await p.evaluate(() => window.scrollTo(0, 0));
-        await p.waitForTimeout(200);
+        await p.waitForTimeout(500);
         return y;
       };
       let s = await state(p);
@@ -1457,7 +1455,7 @@ try {
     );
     // AC14 — no intro block, no invitation: the heading is kept for screen readers only.
     check(
-      "tree: no intro block; heading read but not shown; three tales on the shelf, no invitation",
+      "tree: no intro block; heading read but not shown; three tales in the list, no invitation",
       (await p.locator("[class*=tree-intro]").count()) === 0 &&
         (await p.locator("h1.tree-sr").textContent()) === "Pyébwa a Konesans" &&
         (await p.locator(".tree-shelf-book").count()) === 3 &&
@@ -1488,19 +1486,19 @@ try {
     );
     await p.mouse.wheel(0, -300);
     await p.waitForTimeout(1800);
-    // Shelf: first press brings the camera, second opens the tale; Escape comes back.
+    // The tales' list (not shown): focus brings the camera, Enter opens the tale; Escape comes back.
     const shelf = p.locator(".tree-shelf-book").nth(1);
-    await shelf.click();
+    await shelf.focus();
     await p.waitForTimeout(2500);
     check(
-      "tree: a shelf press brings the camera to the tale",
+      "tree: focusing a tale of the list brings the camera to it",
       await shelf.evaluate((b) => b.classList.contains("is-near")),
     );
-    await shelf.click();
+    await p.keyboard.press("Enter");
     await p.waitForSelector(".app[data-book='mila']", { timeout: 30000 });
     await p.waitForTimeout(2500);
     check(
-      "tree: second press dives into the tale; the bar steps aside",
+      "tree: Enter dives into the tale; the bar steps aside",
       !(await p.locator(".tree-bar").isVisible()),
     );
     await p.keyboard.press("Escape");
@@ -1573,6 +1571,271 @@ try {
       JSON.stringify(at),
     );
     await ctx.close();
+  }
+
+  // AC32 — no bar of tales in the 3D view; every tale still reached by keyboard and read aloud.
+  for (const [name, options] of [
+    ["390", PHONE],
+    ["768", TABLET],
+    ["1440", DESKTOP],
+  ]) {
+    const { ctx, p, errors } = await open(browser, options, "arbre/");
+    await treeReady(p);
+    const seen = await p.evaluate(() => {
+      const list = document.querySelector(".tree-shelf");
+      const box = list.getBoundingClientRect();
+      const style = getComputedStyle(list);
+      const low = document.elementFromPoint(innerWidth / 2, innerHeight - 50);
+      return {
+        largest: Math.max(box.width, box.height),
+        clipped: style.clipPath,
+        overflow: style.overflow,
+        low: low?.tagName,
+        entries: [...list.querySelectorAll("button")].map((b) => b.textContent),
+        label: list.getAttribute("aria-label"),
+      };
+    });
+    check(
+      `tree ${name}: no bar of tales — the list is not shown, the scene shows through to the foot`,
+      seen.largest <= 1 &&
+        seen.clipped !== "none" &&
+        seen.overflow === "hidden" &&
+        seen.low === "CANVAS",
+      JSON.stringify(seen),
+    );
+    check(
+      `tree ${name}: the three tales stay a named list for screen readers`,
+      seen.entries.length === 3 &&
+        seen.entries.every((text) => text.endsWith("— Antré adan kont-la")) &&
+        seen.label === "Les contes de l'arbre",
+      seen.entries.join(" | "),
+    );
+    await p.screenshot({ path: `${OUT}r5-tree-no-shelf-${name}.png` });
+    if (name === "1440") {
+      // The keyboard alone: Tab reaches each tale, the tree turns to it, Enter opens its book.
+      const path = [];
+      for (let tale = 0; tale < 3; tale += 1) {
+        let found = false;
+        for (let press = 0; press < 12 && !found; press += 1) {
+          await p.keyboard.press("Tab");
+          found = await p.evaluate(
+            (i) => document.activeElement === document.querySelectorAll(".tree-shelf-book")[i],
+            tale,
+          );
+        }
+        await p.waitForTimeout(2300);
+        const at = await ring(p);
+        if (tale === 1) await p.screenshot({ path: `${OUT}r5-tree-keyboard-tale-2.png` });
+        await p.keyboard.press("Enter");
+        const id = await p
+          .waitForSelector(".app[data-book]", { timeout: 40000 })
+          .then((el) => el.getAttribute("data-book"))
+          .catch(() => null);
+        await p.waitForTimeout(2500);
+        await p.keyboard.press("Escape");
+        await p.waitForSelector(".app:not([data-book])", { timeout: 15000 });
+        await p.waitForTimeout(2000);
+        path.push({ tale, found, near: at.near, opened: id });
+      }
+      results.notes.keyboardPath = path;
+      check(
+        "tree 1440: by keyboard alone, Tab reaches each tale, the tree turns to it, Enter opens its book",
+        path.every((step) => step.found && step.near === step.tale && step.opened) &&
+          new Set(path.map((step) => step.opened)).size === 3,
+        JSON.stringify(path),
+      );
+    } else {
+      await p.locator(".tree-shelf-book").nth(1).focus();
+      await p.waitForTimeout(2300);
+      check(
+        `tree ${name}: a focused entry of the list turns the tree to its tale`,
+        (await ring(p)).near === 1,
+      );
+    }
+    check(`tree ${name}: no console error`, errors.length === 0, errors.join(" | "));
+    await ctx.close();
+  }
+
+  // AC33 — from the home's tile and from /contes/, one click on a tale grows the scene from the
+  // clicked tile or cover to the window, in place, and the tree opens that tale's book; back
+  // returns to the page the click came from.
+  for (const [name, options] of [
+    ["1440", DESKTOP],
+    ["390", PHONE],
+  ]) {
+    const TALE_IDS = ["ti-kannot", "mila", "mila-calebassier"];
+    const press = (p, locator) => (options.hasTouch ? locator.tap() : locator.click());
+    const countGl = () => {
+      window.__made = [];
+      const real = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+        const gl = real.call(this, type, ...rest);
+        if (gl && /webgl/.test(type) && !window.__made.includes(gl)) window.__made.push(gl);
+        return gl;
+      };
+    };
+    const where = (p) =>
+      p.evaluate(() => {
+        const stage = document.querySelector(".hero-stage");
+        const box = stage?.getBoundingClientRect();
+        return {
+          url: location.pathname + location.search,
+          mark: window.__mark === 1,
+          book: document.querySelector(".app")?.dataset.book ?? null,
+          near: [...document.querySelectorAll(".tree-shelf-book")].findIndex((b) =>
+            b.classList.contains("is-near"),
+          ),
+          fills: Boolean(box && box.left === 0 && Math.round(box.width) === innerWidth),
+          made: (window.__made ?? []).length,
+          lost: (window.__made ?? []).filter((gl) => gl.isContextLost()).length,
+          y: Math.round(scrollY),
+        };
+      });
+    for (const [origin, path, ways] of [
+      ["home tile", "", TALE_IDS.map((_, i) => `.tile-library .stack-card >> nth=${i}`)],
+      [
+        "/contes/",
+        "contes/",
+        [
+          ".tale-feature a.tale-read",
+          ".tale-row a.tale-read >> nth=0",
+          ".tale-row a.tale-read >> nth=1",
+        ],
+      ],
+    ]) {
+      const slug = origin === "/contes/" ? "contes" : "home";
+      for (const [i, id] of TALE_IDS.entries()) {
+        const { ctx, p, errors } = await open(browser, options, null);
+        await p.addInitScript(countGl);
+        await p.goto(SITE + path, { waitUntil: "networkidle" });
+        if (slug === "home" && !options.hasTouch)
+          await p.waitForSelector(".hero-stage.is-ready", { timeout: 30000 });
+        await p.evaluate(() => (window.__mark = 1));
+        const way = p.locator(ways[i]);
+        await way.scrollIntoViewIfNeeded();
+        await p.waitForTimeout(700);
+        const from = await way.evaluate((el) => {
+          const tale = el.closest("[data-tale]");
+          const box = (tale?.querySelector(".book") ?? tale ?? el).getBoundingClientRect();
+          return { w: Math.round(box.width) };
+        });
+        const started = Date.now();
+        await press(p, way);
+        const sizes = [];
+        for (const at of [100, 300, 500, 720, 1100]) {
+          await p.waitForTimeout(Math.max(0, at - (Date.now() - started)));
+          if (i === 0)
+            await p.screenshot({
+              path: `${OUT}r5-open-${slug}-${name}-${String(at).padStart(4, "0")}ms.png`,
+            });
+          sizes.push(
+            await p.evaluate(() =>
+              Math.round(document.querySelector(".hero-stage").getBoundingClientRect().width),
+            ),
+          );
+        }
+        await p.waitForSelector(`.app[data-book='${id}']`, { timeout: 40000 }).catch(() => {});
+        const opened = Date.now() - started;
+        await p.waitForTimeout(2200);
+        if (i === 0) await p.screenshot({ path: `${OUT}r5-open-${slug}-${name}-book.png` });
+        const s = await where(p);
+        check(
+          `${origin} (${name}), tale ${i + 1}: one click grows the scene from its ${slug === "home" ? "tile" : i === 0 ? "cover" : "tile"} to the window, in place, and opens the book`,
+          s.url === `/arbre/?conte=${id}` &&
+            s.mark &&
+            s.book === id &&
+            s.fills &&
+            // The tree's context and the book's own.
+            s.made <= 2 &&
+            s.lost === 0 &&
+            sizes[0] < options.viewport.width &&
+            sizes.every((w, k) => k === 0 || w >= sizes[k - 1]) &&
+            sizes[4] === options.viewport.width,
+          `${JSON.stringify(s)} widths ${from.w} → ${sizes.join(", ")}; book after ${opened} ms`,
+        );
+        await p.goBack();
+        await p.waitForLoadState("load");
+        await p.waitForTimeout(900);
+        const back = await where(p);
+        check(
+          `${origin} (${name}), tale ${i + 1}: back returns to ${origin === "/contes/" ? "/contes/" : "the home"}, where the click was`,
+          back.url === `/${path}` && Math.abs(back.y - s.y) <= 40,
+          `${JSON.stringify(back)} (left at ${s.y})`,
+        );
+        check(
+          `${origin} (${name}), tale ${i + 1}: no console error`,
+          errors.length === 0,
+          errors.join(" | "),
+        );
+        await ctx.close();
+      }
+    }
+    // The cover itself and « Dans l'arbre », then the trip without a reload: the book closed,
+    // back shrinks the scene into the cover; a second tale reuses the one WebGL context.
+    {
+      const { ctx, p, errors } = await open(browser, options, null);
+      await p.addInitScript(countGl);
+      await p.goto(`${SITE}contes/`, { waitUntil: "networkidle" });
+      await p.evaluate(() => (window.__mark = 1));
+      const cover = p.locator(".tale-feature .book");
+      await cover.scrollIntoViewIfNeeded();
+      await p.waitForTimeout(500);
+      const box = await cover.boundingBox();
+      if (options.hasTouch) await p.touchscreen.tap(box.x + 30, box.y + box.height - 30);
+      else await p.mouse.click(box.x + 30, box.y + box.height - 30);
+      await p.waitForSelector(".app[data-book='ti-kannot']", { timeout: 40000 }).catch(() => {});
+      await p.waitForTimeout(2500);
+      let s = await where(p);
+      check(
+        `/contes/ (${name}): a press on the cover itself opens the tale the same way`,
+        s.book === "ti-kannot" && s.mark && s.fills,
+        JSON.stringify(s),
+      );
+      // The book closed (Escape), the tree is back; Back then shrinks into the cover.
+      await p.keyboard.press("Escape");
+      await p.waitForSelector(".app:not([data-book])", { timeout: 15000 });
+      await p.waitForTimeout(2200);
+      const left = Date.now();
+      await p.goBack();
+      for (const at of [250, 500, 800]) {
+        await p.waitForTimeout(Math.max(0, at - (Date.now() - left)));
+        await p.screenshot({
+          path: `${OUT}r5-close-contes-${name}-${String(at).padStart(4, "0")}ms.png`,
+        });
+      }
+      await p.waitForTimeout(900);
+      s = await where(p);
+      const hidden = await p.evaluate(() => !document.querySelector(".hero-stage"));
+      check(
+        `/contes/ (${name}): with the book closed, back shrinks the scene into the cover — same page, not reloaded`,
+        s.url === "/contes/" &&
+          s.mark &&
+          hidden &&
+          !(await p.evaluate(() => document.querySelector("#page").inert)),
+        JSON.stringify(s),
+      );
+      await press(p, p.locator(".tale-tree").nth(1));
+      await p.waitForTimeout(3200);
+      s = await where(p);
+      check(
+        `/contes/ (${name}): « Dans l'arbre » grows the same way and rests on that tale's card; one WebGL context alive, the book's released`,
+        s.url === "/arbre/?conte=mila" &&
+          s.mark &&
+          s.fills &&
+          s.book === null &&
+          s.near === 1 &&
+          s.made - s.lost === 1,
+        JSON.stringify(s),
+      );
+      const released = await p.evaluate(async () => {
+        window.dispatchEvent(new PageTransitionEvent("pagehide"));
+        await new Promise((r) => setTimeout(r, 400));
+        return window.__made.every((gl) => gl.isContextLost());
+      });
+      check(`/contes/ (${name}): leaving releases the WebGL context`, released);
+      check(`/contes/ (${name}): no console error`, errors.length === 0, errors.join(" | "));
+      await ctx.close();
+    }
   }
 
   // AC17 — the endless turn round the tree, one landmark per gesture, on every width.
@@ -1674,13 +1937,14 @@ try {
         draggedBack,
       );
     }
-    // The shelf and the keyboard path still lead to a tale.
-    // A slot that is not the near one: a press on the near one would open its tale.
+    // The tales' list (read, not shown) and the keyboard path still lead to a tale.
     const slot = touch ? 0 : 2;
-    const shelf = p.locator(".tree-shelf-book").nth(slot);
-    await shelf.click();
+    await p.locator(".tree-shelf-book").nth(slot).focus();
     await p.waitForTimeout(2200);
-    check(`ring ${name}: the shelf brings the camera to its tale`, (await ring(p)).near === slot);
+    check(
+      `ring ${name}: a focused entry of the tales' list brings the camera to its tale`,
+      (await ring(p)).near === slot,
+    );
     if (!touch) {
       await p.keyboard.press("Tab");
       const focusable = await p.evaluate(() => {

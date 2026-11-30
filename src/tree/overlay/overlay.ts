@@ -1,5 +1,5 @@
 import type { BookManifest } from "@app/contract";
-import { createShelf, type ShelfAction } from "./shelf";
+import { createShelf } from "./shelf";
 
 export interface CardLabel {
   index: number;
@@ -66,10 +66,10 @@ function place(el: HTMLElement, box: Box): void {
 }
 
 /**
- * Tree HUD: the page's heading (read, not shown), the shelf, and two keyboard entry points laid
- * over the scene: the near card (its tale) and the storyteller (a tale at random). Pointers keep
- * hitting the 3D scene: these entry points let them through and only take the focus. `swipe`
- * (smartphones): the shelf has no scrollbar.
+ * Tree HUD: the page's heading and the list of the tales (both read, not shown), and two keyboard
+ * entry points laid over the scene: the near card (its tale) and the storyteller (a tale at
+ * random). Pointers keep hitting the 3D scene: these entry points let them through and only take
+ * the focus. `swipe` marks the HUD of smartphones.
  */
 export function createTreeOverlay(
   container: HTMLElement,
@@ -77,7 +77,8 @@ export function createTreeOverlay(
   handlers: {
     swipe?: boolean;
     onEnter(bookId: string): void;
-    onShelf(index: number, action: ShelfAction): void;
+    /** An entry of the tales' list took the focus: the tree turns to that tale. */
+    onShelfFocus(index: number): void;
     /** The near card's entry point took or lost the focus. */
     onCardFocus(focused: boolean): void;
     onTeller(): void;
@@ -110,7 +111,14 @@ export function createTreeOverlay(
   const teller = part<HTMLButtonElement>(".tree-teller");
   const tellerName = part(".tree-teller .tree-sr");
   const status = part("[role=status]");
-  const shelf = createShelf(el, books, handlers.onShelf);
+  const shelf = createShelf(el, books, ENTER_TALE, {
+    onFocus: (index) => {
+      handlers.onShelfFocus(index);
+      handlers.onCardFocus(true);
+    },
+    onBlur: () => handlers.onCardFocus(false),
+    onEnter: (index) => handlers.onEnter(books[index].id),
+  });
   let current: BookManifest | null = null;
   let shownNear = -2;
   let shownBook: BookManifest | null = null;

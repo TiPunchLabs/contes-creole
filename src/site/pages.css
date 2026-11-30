@@ -157,6 +157,8 @@
 
 .book {
   position: relative;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   justify-self: center;
   display: flex;
   flex-direction: column;

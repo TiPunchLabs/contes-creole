@@ -29,7 +29,8 @@ src/
   site/                        # site pages around the tree, after the owner's mockups (R4): cream paper, navy outlines, the heavy
                                # display face Bricolage Grotesque (OFL, fonts.ts). No Three.js at first paint; hero-tree.ts brings the
                                # real tree into the home's framed scene after load, as the tree's "quiet show", and grows it to full
-                               # screen in place (on touch screens the still grows and the tree starts then; the frame is a tap target). sections.ts (one entry per section: menu, footer, build entries), tales.ts (tale list
+                               # screen in place (on touch screens the still grows and the tree starts then; the frame is a tap target; a tale chosen on
+                               # the home or in the library grows it from that tale's tile or cover and opens the book). sections.ts (one entry per section: menu, footer, build entries), tales.ts (tale list
                                # from the registry), lexicon.ts (the lexicon's words), lang.ts (global Kréyòl/Français), strings.ts,
                                # links.ts (/arbre/?conte=<id>&lire=<lang>), layout.ts (nav, footer, page template, closing band),
                                # motion.ts (text and blocks rising in; page changes are view transitions, site.css), drawings.ts

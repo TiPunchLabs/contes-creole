@@ -69,28 +69,53 @@ export function liveTreeMode(match: (query: string) => boolean): "eager" | "aske
   return EAGER_QUERIES.every(match) ? "eager" : "asked";
 }
 
+/** The still picture of the scene fitting the window, for a page without the hero's own. */
+export function windowStill(match: (query: string) => boolean): string {
+  return match(TALL_QUERY)
+    ? stillUrl(STILLS.tall, 800, "webp")
+    : stillUrl(STILLS.wide, 1440, "webp");
+}
+
 /** How far, in pixels, a press may travel and still be a tap on the scene rather than a drag. */
 const TAP_SLOP = 10;
 
 /**
- * Makes the whole framed scene a way into the tree: a click or a tap on it presses the labelled
- * button under it (« Explorer l'arbre en 3D »), so both open the tree the same way. The button
- * stays the one control; the frame is only a larger target for a pointer. A press that travelled
- * (a drag, a scroll) or a click with a modifier key is left alone.
+ * Makes a larger area a way to press a link: a click or a tap on an element matching `area`
+ * presses the link `linkOf` gives for it, so both go the same way. The link stays the one
+ * control; the area is only a larger target for a pointer. A press that travelled (a drag, a
+ * scroll), a click with a modifier key and a click on a control inside the area are left alone.
  */
-export function bindSceneTap(page: HTMLElement): void {
+export function bindTap(
+  page: HTMLElement,
+  area: string,
+  linkOf: (el: Element) => HTMLElement | null | undefined,
+): void {
   let down: { x: number; y: number } | null = null;
-  const onScene = (event: Event): boolean =>
-    event.target instanceof Element && event.target.closest(".hero-scene") !== null;
+  const areaOf = (event: Event): Element | null =>
+    event.target instanceof Element ? event.target.closest(area) : null;
   page.addEventListener("pointerdown", (event) => {
-    down = onScene(event) ? { x: event.clientX, y: event.clientY } : null;
+    down = areaOf(event) ? { x: event.clientX, y: event.clientY } : null;
   });
   page.addEventListener("click", (event) => {
     const from = down;
     down = null;
-    if (!onScene(event) || event.defaultPrevented || event.button !== 0) return;
+    const el = areaOf(event);
+    if (!el || event.defaultPrevented || event.button !== 0) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (event.target instanceof Element && event.target.closest("a, button")) return;
     if (from && Math.hypot(event.clientX - from.x, event.clientY - from.y) > TAP_SLOP) return;
-    page.querySelector<HTMLAnchorElement>(".hero-cta a")?.click();
+    linkOf(el)?.click();
   });
+}
+
+/** The whole framed scene presses the labelled button under it (« Explorer l'arbre en 3D »). */
+export function bindSceneTap(page: HTMLElement): void {
+  bindTap(page, ".hero-scene", () => page.querySelector<HTMLElement>(".hero-cta a"));
+}
+
+/** A tale's cover in the library presses that tale's reading link. */
+export function bindCoverTap(page: HTMLElement): void {
+  bindTap(page, ".book", (cover) =>
+    cover.closest("[data-tale]")?.querySelector<HTMLElement>("a.tale-read"),
+  );
 }

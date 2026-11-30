@@ -1,78 +1,45 @@
 import type { BookManifest } from "@app/contract";
 
-export type ShelfAction = "enter" | "climb";
-
-const DOT_COLOURS = ["#c4572e", "#4f8a3a", "#3f8fa0", "#b07a2a", "#8a5aa8"];
-/** Whether an input event started inside the shelf (the wheel scrolls it instead of climbing). */
-export function isShelfEvent(target: EventTarget | null): boolean {
-  return target instanceof Element && target.closest(".tree-shelf") !== null;
-}
-
 /**
- * A press on the highlighted (near) slot enters its book; any other press brings the camera to
- * the slot.
+ * "Sé kont-la": every tale of the tree as a list that is read and reached by keyboard, not shown
+ * (the owner removed the bar from the 3D view). Focusing an entry turns the tree to that tale's
+ * card (`onFocus`, then `onBlur`), which is what a sighted keyboard user sees; pressing it enters
+ * the book (`onEnter`). `enterLabel` (Kréyòl) ends each entry's name.
  */
-export function shelfAction(index: number, near: number): ShelfAction {
-  return index === near ? "enter" : "climb";
-}
-
-/** "Sé kont-la": direct access to every slot of the tree, touch and keyboard friendly. */
 export function createShelf(
   parent: HTMLElement,
   books: BookManifest[],
-  onSelect: (index: number, action: ShelfAction) => void,
+  enterLabel: string,
+  handlers: { onFocus(index: number): void; onBlur(): void; onEnter(index: number): void },
 ): { setNear(index: number): void; dispose(): void } {
   const nav = document.createElement("nav");
-  nav.className = "tree-shelf";
+  nav.className = "tree-shelf tree-sr";
   nav.setAttribute("aria-label", "Les contes de l'arbre");
   nav.lang = "fr";
-  const label = document.createElement("div");
-  label.className = "tree-shelf-label";
-  label.textContent = "Sé kont-la";
-  label.lang = "gcf";
-  nav.append(label);
 
-  let near = -1;
   const buttons = books.map((book, i) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "tree-shelf-book";
-    button.lang = book.card.lang ?? "gcf";
-    button.style.setProperty("--dot", DOT_COLOURS[i % DOT_COLOURS.length]);
-    const dot = document.createElement("span");
-    dot.className = "tree-shelf-dot";
-    dot.textContent = String(i + 1);
-    const text = document.createElement("span");
-    text.className = "tree-shelf-text";
     const title = document.createElement("span");
-    title.className = "tree-shelf-title";
+    title.lang = book.card.lang ?? "gcf";
     title.textContent = book.card.title;
-    const sub = document.createElement("span");
-    sub.className = "tree-shelf-sub";
-    // "Kréyòl · Français": the French half gets its own lang.
-    const [gcf, fr] = book.card.theme.split(" · ");
-    const french = document.createElement("span");
-    french.lang = "fr";
-    french.textContent = fr ?? "";
-    sub.append(gcf, ...(fr ? [" · ", french] : []));
-    text.append(title, sub);
-    button.append(dot, text);
-    button.addEventListener("click", () => onSelect(i, shelfAction(i, near)));
+    const action = document.createElement("span");
+    action.lang = "gcf";
+    action.textContent = enterLabel;
+    button.append(title, " — ", action);
+    button.addEventListener("focus", () => handlers.onFocus(i));
+    button.addEventListener("blur", () => handlers.onBlur());
+    button.addEventListener("click", () => handlers.onEnter(i));
     nav.append(button);
     return button;
   });
 
-  /** Accessible name: the title, and the hint to press again on the current slot. */
-  const describe = (i: number, current: boolean): string =>
-    books[i].card.title + (current ? ", sélectionné — touche encore pour ouvrir" : "");
-
   const setNear = (index: number): void => {
-    near = index;
     buttons.forEach((button, i) => {
       const current = i === index;
       button.setAttribute("aria-current", current ? "true" : "false");
       button.classList.toggle("is-near", current);
-      button.setAttribute("aria-label", describe(i, current));
     });
   };
   setNear(-1);

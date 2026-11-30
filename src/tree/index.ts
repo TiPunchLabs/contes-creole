@@ -8,7 +8,6 @@ import { createRng } from "@shared/random";
 import { createStage, fitFov, type Stage } from "@shared/three/stage";
 import { detectLite, readLiteEnv, scaleCount } from "./lite";
 import { createTreeOverlay, type TellerBox } from "./overlay/overlay";
-import { isShelfEvent, type ShelfAction } from "./overlay/shelf";
 import { askedSlot, treeSlots } from "./slots";
 import { RANDOM_TALE_ACTION, RANDOM_TALE_NONE, eligibleTales, pickRandomTale } from "./random-tale";
 import {
@@ -269,15 +268,14 @@ function buildTree(
     const slot = slots[index];
     if (slot) ctx.onEnter(slot.id);
   };
-  const onShelf = (index: number, action: ShelfAction): void => {
-    if (!active || diving) return;
-    if (action === "enter") enter(index);
-    else target = restAt(index);
+  const onShelfFocus = (index: number): void => {
+    if (!active || diving || ambient) return;
+    target = restAt(index);
   };
   const overlay = createTreeOverlay(container, slots, {
     swipe: isPhone(),
     onEnter: ctx.onEnter,
-    onShelf,
+    onShelfFocus,
     onCardFocus: (focused) => {
       cardFocused = focused;
     },
@@ -345,16 +343,16 @@ function buildTree(
     around.lapen.calm = around.zanba.calm = calm;
   };
 
-  /** Whether an input starts on one of the HUD's own controls (buttons, links, shelf). */
+  /** Whether an input starts on one of the HUD's own controls (buttons, links). */
   const fromControl = (target: EventTarget | null): boolean =>
-    target instanceof Element && target.closest("button, a, .tree-shelf") !== null;
+    target instanceof Element && target.closest("button, a") !== null;
 
   /**
    * The wheel turns the tree one landmark per gesture, whatever its length (a trackpad's glide
    * included): the next turn waits for the wheel to rest.
    */
   const onWheel = (e: WheelEvent): void => {
-    if (ambient || isShelfEvent(e.target)) return;
+    if (ambient) return;
     e.preventDefault();
     if (!active || diving) return;
     const now = performance.now();

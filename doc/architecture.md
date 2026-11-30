@@ -101,7 +101,7 @@ WebGL context released) and reloads if the browser brings it back from its cache
   by the build (`section.entry.ts` finds its section from the URL and mounts its view: the
   lexicon, the classes' page, the about page, or « soon » for an entry that has no view yet). A
   new section is one entry.
-- **Tales** (`src/site/tales.ts`): the home's stack of tales, the library and the tree's "Sé kont-la" bar all
+- **Tales** (`src/site/tales.ts`): the home's stack of tales, the library and the tree's list of tales (read and reached by keyboard, not shown) all
   read the registry's books through `treeSlots` (`src/tree/slots.ts`: the published books in order). A
   manifest's optional `card.hook` is the sentence shown in the library once it exists.
 - **Language** (`src/site/lang.ts`): the Kréyòl / Français choice is stored in `localStorage`
@@ -167,7 +167,13 @@ WebGL context released) and reloads if the browser brings it back from its cache
   `asked`) the tree is not started unasked, since building it holds the page for seconds there
   (Lighthouse mobile 68 against 99): the still picture stays, and the same link grows that picture
   to the window in place, the tree starting once it fills the window and fading in over it; back
-  in the frame the scene stays alive. In the first seconds of a desktop page, or without WebGL, the
+  in the frame the scene stays alive. Choosing a tale (a card of the home's library tile; on
+  `/contes/` its cover, « Lire le conte », its title, « Dans l'arbre ») grows the same stage from
+  the clicked tile or cover instead of the frame, appearing over it as it starts, and the tree
+  then opens that tale's book (`app.open`; « Dans l'arbre » rests on its card). `/contes/` has no
+  frame: it starts the tree only then (`eager: false`), from the still picture fetched after
+  `load`. Back with a book open loads the page left again; with the book closed the stage shrinks
+  into the tile or the cover. In the first seconds of a desktop page, or without WebGL, the
   link is a change of page with a view transition in which the framed picture grows to the window
   and shrinks back on return (the part named `scene`, shared by `home.css` and
   `arbre/index.html`). Links opening a tale to read it (`&lire=`) and a reload at `/arbre/` get
@@ -187,9 +193,9 @@ On every screen the tree's climb is closed into a ring (`ringCam()` in `src/tree
 the climb's own path between the opening view and the last card, then round the back of the tree
 down to the opening view), walked one landmark per gesture, without end either way: a swipe or a
 mouse drag (the scene follows the finger or the pointer while it is down; `bindSwipe()` with its
-`mouse` option), one gesture of the wheel whatever its length, an arrow key, or a press on the
-shelf. The bar on the right shows how far round the view is; on a smartphone it is unseen and the
-shelf has no scrollbar.
+`mouse` option), one gesture of the wheel whatever its length, or an arrow key. No bar is drawn over the
+scene: the tales' list (`overlay/shelf.ts`) is read by screen readers and reached by Tab, each
+entry turning the tree to its tale on focus and opening it on Enter.
 
 A tale's pages answer the wheel, the keyboard and vertical finger drags on computers and tablets.
 On a smartphone (`isPhone()` in `src/shared/gesture.ts`: a touch screen whose short side is under

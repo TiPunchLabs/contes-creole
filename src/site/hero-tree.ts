@@ -1,7 +1,8 @@
 import type { TreeBoot } from "../boot";
 import { plainClick } from "./layout";
-import { taleOf } from "./links";
-import { TREE_ROUTE, sectionAt } from "./sections";
+import { windowStill } from "./hero";
+import { readRequest, taleOf, withoutRead } from "./links";
+import { TREE_ROUTE, sectionAt, type SiteLang } from "./sections";
 
 /** Milliseconds the scene takes to grow to full screen, or back; the same as in home.css. */
 const GROW_MS = 700;
@@ -9,6 +10,8 @@ const GROW_MS = 700;
 const LEAVE_MS = 220;
 /** Milliseconds the scene takes to fade in over the grown picture; the same as in home.css. */
 const WAKE_MS = 600;
+/** Milliseconds the stage takes to appear over, or vanish into, an element that is not the scene. */
+const FADE_MS = 200;
 /** The whole stage, as a clip: nothing of it cut away. */
 const OPEN = "inset(0px 0px 0px 0px round 0px)";
 /** The tree page's title, shown while the scene fills the window. */
@@ -63,6 +66,13 @@ export function startLiveTree(
   let awake = false;
   let gone = false;
   let wanted: string | null = null;
+  /** Language to open the wanted tale in, once the tree is there; null to rest on its card. */
+  let reading: SiteLang | null = null;
+  /** The element the stage grew from, when not the hero's own frame; it shrinks back into it. */
+  let origin: HTMLElement | null = null;
+  /** The link that asked for the tree: it gets the focus back. */
+  let opener: HTMLElement | null = null;
+  let fade: Animation | null = null;
   let bar: { dispose(): void } | null = null;
   let scrollY = 0;
   let settle: (() => void) | null = null;
@@ -121,18 +131,29 @@ export function startLiveTree(
     };
     settleTimer = setTimeout(finish, GROW_MS + 50);
   };
+  /** The stage's clip over an element it grows from: that element's rounded corners. */
+  const cornerClip = (el: HTMLElement): string =>
+    `inset(0px round ${parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0}px)`;
+  /** The tree has grown and taken over: its interface shows, and the tale asked for opens. */
+  const arrive = (): void => {
+    if (!grown || !awake) return;
+    stage.classList.remove("is-veiled");
+    const lang = reading;
+    reading = null;
+    if (lang && wanted) void app?.open(wanted, lang);
+  };
   const windowBox = (): DOMRect => new DOMRect(0, 0, window.innerWidth, window.innerHeight);
 
   /** The tree, out of its quiet show, takes the visitor's input and gets its bar. */
   const wake = (): void => {
     if (!app || awake) return;
     awake = true;
-    if (wanted) app.rest(wanted);
+    if (wanted && !reading) app.rest(wanted);
     app.sleep(false);
     bar = makeBar?.(stage, { onHome: () => history.back() }) ?? null;
     stage.removeAttribute("aria-busy");
     stage.querySelector<HTMLElement>(".tree-bar-home")?.focus({ preventScroll: true });
-    if (grown) stage.classList.remove("is-veiled");
+    arrive();
   };
 
   /** The tree cannot be shown here (no WebGL, its code not reached): the still picture stays. */
@@ -189,9 +210,14 @@ export function startLiveTree(
 
   /**
    * Grows the scene to full screen and hands it to the visitor, turned to the card of `taleId`
-   * when one is named. False when it cannot.
+   * when one is named, or opening that tale in `lang`. It grows from the hero's frame, or from
+   * `source` (a tale's tile or cover), over which it first appears. False when it cannot.
    */
-  const expand = (taleId: string | null = null): boolean => {
+  const expand = (
+    taleId: string | null = null,
+    lang: SiteLang | null = null,
+    source: HTMLElement | null = null,
+  ): boolean => {
     if (gone) return false;
     if (full) {
       // Asked back while its interface was fading out: the tree stays.
@@ -209,6 +235,10 @@ export function startLiveTree(
     // Started eagerly and not drawn yet: the link is followed as a change of page.
     if (!ready && eager) return false;
     finish();
+    const box = source?.getBoundingClientRect();
+    const from = box?.width ? box : stage.isConnected ? stage.getBoundingClientRect() : null;
+    // Nothing on this page to grow from (a tree address reached by the history): the page loads.
+    if (!from?.width) return false;
     // The tree's interface comes veiled, and shows once the scene has grown.
     stage.classList.add("is-veiled");
     if (ready && !app?.setAmbient(false)) {
@@ -216,19 +246,19 @@ export function startLiveTree(
       return false;
     }
     wanted = taleId;
+    reading = taleId ? lang : null;
+    origin = box?.width ? source : null;
     full = true;
     grown = false;
     if (!ready) {
       // The still picture is what grows; the tree's code comes meanwhile.
-      const still = page.querySelector<HTMLImageElement>(".hero-still");
-      if (still?.currentSrc)
-        stage.style.background = `url("${still.currentSrc}") center / cover no-repeat`;
+      const still = page.querySelector<HTMLImageElement>(".hero-still")?.currentSrc || stillOf();
+      stage.style.background = `url("${still}") center / cover no-repeat`;
       stage.classList.add("is-still");
       stage.setAttribute("aria-busy", "true");
       void load();
     }
-    const from = stage.getBoundingClientRect();
-    const clip = frameClip(from);
+    const clip = origin ? cornerClip(origin) : frameClip(from);
     scrollY = window.scrollY;
     document.body.append(stage);
     stage.classList.add("is-full");
@@ -241,13 +271,18 @@ export function startLiveTree(
       stage.tabIndex = -1;
       stage.focus({ preventScroll: true });
     }
+    // Over a tile or a cover, the scene is not what was there: it appears as it starts to grow.
+    fade?.cancel();
+    fade = origin
+      ? stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_MS, easing: "ease-out" })
+      : null;
     // The page under the stage turns into the tree page once the stage covers it.
     move(from, windowBox(), clip, OPEN, () => {
       document.documentElement.classList.add("tree-page");
       grown = true;
-      if (awake) stage.classList.remove("is-veiled");
       // Building the tree holds the page for a moment: not while the picture is moving.
-      else if (!app) start();
+      if (!awake && !app) start();
+      arrive();
     });
     return true;
   };
@@ -281,16 +316,46 @@ export function startLiveTree(
     stage.removeAttribute("tabindex");
     stage.removeAttribute("aria-busy");
     stage.setAttribute("aria-hidden", "true");
-    page.querySelector<HTMLElement>(".hero-cta a")?.focus({ preventScroll: true });
-    const slot = slotOf();
+    reading = null;
+    const asked = opener?.isConnected ? opener : page.querySelector<HTMLElement>(".hero-cta a");
+    asked?.focus({ preventScroll: true });
+    opener = null;
     const back = (): void => {
+      fade?.cancel();
+      fade = null;
       stage.classList.remove("is-full");
       if (ready) stage.classList.add("is-ready");
-      slotOf()?.append(stage);
+      const slot = slotOf();
+      if (slot) slot.append(stage);
+      else {
+        // No frame on this page: the tree waits out of the document, not drawn.
+        app?.sleep(true);
+        stage.remove();
+      }
     };
-    const to = slot?.getBoundingClientRect();
-    if (to?.width) move(windowBox(), to, OPEN, frameClip(to), back);
-    else back();
+    const source = origin?.isConnected ? origin : null;
+    origin = null;
+    const to = (source ?? slotOf())?.getBoundingClientRect();
+    if (!to?.width) return back();
+    fade?.cancel();
+    // Back over a tile or a cover, the scene vanishes into it as it lands.
+    fade = source
+      ? stage.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: FADE_MS,
+          delay: GROW_MS - FADE_MS,
+          fill: "forwards",
+        })
+      : null;
+    move(windowBox(), to, OPEN, source ? cornerClip(source) : frameClip(to), back);
+  };
+
+  /** The still picture of the scene fitting this window, where the page has none of its own. */
+  const stillOf = (): string => windowStill((query) => window.matchMedia(query).matches);
+  /** What a tale's link grows the scene from: its cover, its tile; null for the hero's frame. */
+  const originOf = (link: HTMLAnchorElement): HTMLElement | null => {
+    const tale = link.closest<HTMLElement>("[data-tale]");
+    if (tale) return tale.querySelector<HTMLElement>(".book") ?? tale;
+    return link.classList.contains("stack-card") ? link : null;
   };
 
   const onTreeRoute = (): boolean => sectionAt(location.pathname)?.route === TREE_ROUTE;
@@ -309,10 +374,14 @@ export function startLiveTree(
     const link = event.target instanceof Element ? event.target.closest("a") : null;
     if (!link || link.target || link.origin !== location.origin) return;
     if (link.pathname !== TREE_ROUTE || link.hash) return;
-    const tale = taleOf(link.search);
-    if (tale === undefined || !expand(tale)) return;
+    // A link to read a tale opens it once the tree has grown; its address is the tale's card.
+    const read = readRequest(link.search);
+    const tale = read ? read.taleId : taleOf(link.search);
+    if (tale === undefined || !expand(tale, read?.lang ?? null, originOf(link))) return;
+    opener = link;
     event.preventDefault();
-    history.pushState({ tree: true }, "", link.pathname + link.search);
+    const search = read ? withoutRead(link.search) : link.search;
+    history.pushState({ tree: true }, "", link.pathname + search);
   });
   window.addEventListener("popstate", () => {
     if (gone) return;
