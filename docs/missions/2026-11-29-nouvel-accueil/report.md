@@ -2,14 +2,52 @@
 
 Mission: contes-creole/2026-11-29-nouvel-accueil
 Verdict: PARTIAL
-Version: ab421e0 (last code commit, revision R5; local only). Review-4 passed bc2b9f8 with reservations; R4 itself was reviewed on bbd3bd4. Pushed so far: 5b52933 (code 7c74ead).
+Version: b259f07 (last code commit, R5 addendum; local only). R5 itself is ab421e0. Review-4 passed bc2b9f8 with reservations; R4 was reviewed on bbd3bd4. Pushed so far: 5b52933 (code 7c74ead).
 Branch: feat/nouvel-accueil (from origin/main cbae7f5); origin/feat/nouvel-accueil is at 5b52933; R1 to R4 and the review-3 corrections are ahead of it, not pushed
 PR: https://github.com/TiPunchLabs/contes-creole/pull/56 (draft, not merged; shows none of R1 to R4 yet)
 Preview: https://deploy-preview-56--contes-creoles.netlify.app (Netlify deploy preview of the pushed version, before R1)
-Reviews: review-1 CHANGES_REQUESTED on 815e59d (F1, F2 fixed); review-2 PASS_WITH_RESERVATIONS on 7c74ead; review-3 CHANGES_REQUESTED on bbd3bd4 (F3 major, F4 minor: both corrected on bc2b9f8); review-4 PASS_WITH_RESERVATIONS on bc2b9f8; R5 (ab421e0) not reviewed
+Reviews: review-1 CHANGES_REQUESTED on 815e59d (F1, F2 fixed); review-2 PASS_WITH_RESERVATIONS on 7c74ead; review-3 CHANGES_REQUESTED on bbd3bd4 (F3 major, F4 minor: both corrected on bc2b9f8); review-4 PASS_WITH_RESERVATIONS on bc2b9f8; R5 (ab421e0) and its addendum (b259f07) not reviewed
 Scope done: S1 to S5, owner revisions R1, R2, « R3 corrected », R4 with its three addenda, then the review-3 corrections and revision R5, local commits only. Next: the pilot's call on a further review, then the go to push to PR #56.
 
 Why PARTIAL: unchanged by the corrections. Every criterion that tooling can verify is verified on the local production build. Not verified: the Netlify 301 to `/en-classe/` (nothing of R2 to R4 is pushed), and what only the owner can judge: the likeness to the mockups (AC22, AC24), the motion (AC27), the new Kréyòl interface strings (AC12) and the assumptions listed under R4.
+
+## R5 addendum (owner, 2026-11-30) — TiPunchLabs credit in the footer
+
+Verdict: PARTIAL
+Version: b259f07 (code), local only. Commits: c7c7488 (pilot's files), b259f07 (code), then this report with its evidence.
+
+Why PARTIAL: R5.4 to R5.8 are done and AC31 is verified locally. Open: the owner's choice between the palette mark (shipped, assumption A7) and the original green one. D-R5 is settled since the R5 section below was written: the owner accepted option A, so the phone behaviour described there is the R5.2 outcome, no longer a pending decision.
+
+What changed
+
+- R5.4: in the footer, the mark and the name « tipunchlabs » are one link to `https://xgueret.tipunchlabs.fr/` (`rel="noopener"`, new tab, said to screen readers as on the site's other outside links). Accessible name: « tipunchlabs (s'ouvre dans un nouvel onglet) »; the picture has an empty `alt`. `src/site/layout.ts` (`CREDIT`), address in `src/site/links.ts` (`CREDIT_URL`).
+- R5.5 asset: made from the owner's 848 742-byte source (trimmed, recoloured, resized), never the source itself. `public/brand/tipunchlabs-40.webp` 2 580 bytes (40×32) and `tipunchlabs-80.webp` 6 604 bytes (80×63), lossless WebP with transparency, served by `srcset` 1x/2x, `width="40" height="32"`, lazy. Not SVG: the four small icons do not trace cleanly.
+- R5.6 (A7): the shape is kept; the two greens become the footer's peach (`--peche`, the rim `--peche-forte`), the white icons become the footer's navy, so they read as cut-outs. Shown 40×32 px, about 1.5 times the cap height of the brand line. Hover turns the name peach, focus shows the footer's 3 px outline, the link is a 44 px target.
+- R5.7: « ka prézanté Kont Gwadloup » removed from the footer credit. The tree page's loader line is untouched.
+- R5.8: « Contes Créoles, un projet TiPunchLabs » removed from `/en-classe/`, with its CSS (`.classes-sign`).
+
+AC31
+
+| Point                                                                    | Status           | Evidence (under `evidence/r5/`)                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------------------------------------ | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Footer at 390 and 1440 shows the mark and the linked credit; link target | VERIFIED locally | `footer/site-qa.log`, checks « footer credit (1440) » and « (390) »: one link, `https://xgueret.tipunchlabs.fr/`, `noopener`, named, mark drawn 40×32 from the 1x file at 1440 and the 2x file at 390, nothing else in the credit, no signature line. Captures `footer/footer-palette-{1440,390}.png`, `footer/en-classe-foot-{1440,390}.png` |
+| Visible focus                                                            | VERIFIED         | solid 3 px outline (`site-qa.log`), `footer/footer-focus-{1440,390}.png`                                                                                                                                                                                                                                                                      |
+| Contrast AA for the text                                                 | VERIFIED         | Lighthouse `color-contrast` passes on `/` and `/en-classe/`; the name is the footer's cream on its navy, as the other footer links                                                                                                                                                                                                            |
+| No CLS                                                                   | VERIFIED         | CLS 0.001 on `/` (unchanged), 0 on `/en-classe/` (`lighthouse/{home,en-classe}-mobile-footer.json`); the picture has its size in the markup                                                                                                                                                                                                   |
+| Lighthouse a11y unchanged                                                | VERIFIED         | 100 on both pages; performance 99 and 98                                                                                                                                                                                                                                                                                                      |
+| Asset size reported                                                      | DONE             | 2 580 and 6 604 bytes, against 848 742 for the source                                                                                                                                                                                                                                                                                         |
+| Palette beside the original colours                                      | DONE             | `footer/palette-vs-original-{1440,390}.png` (palette above, original green below; the green one is a capture only, not shipped)                                                                                                                                                                                                               |
+
+Checks on b259f07: `format:check`, `lint`, `typecheck`, `test` (541 tests in 60 files), `build`: pass. `qa/site.mjs` 257/257 on that build, headless on the RTX 4060 (249 before, 8 added). Three older checks were widened to let the footer's mark through: they counted any picture on a page as a model or a character picture.
+
+Deviations and limits
+
+- At 40 px the four icons inside the lime are barely legible, in either colouring; the slice itself reads well.
+- The link opens a new tab, like the site's other links to TiPunchLabs; the addendum does not say either way.
+- The motion QA was not rerun: the addendum touches no motion.
+- With the signature line gone, `/en-classe/` names TiPunchLabs only in its text about the contact form and in the footer.
+
+Delegations: none. Three site QA runs (two to settle the checks), three Lighthouse runs and two capture runs, run directly; browsers and the preview server are stopped.
 
 ## Revision R5 (owner, 2026-11-30) — hero zone and mobile parity
 
