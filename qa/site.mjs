@@ -52,10 +52,12 @@ const ring = (p) =>
     };
   });
 
-/** Drawn decor on a page: every visible SVG larger than an icon, every element of the old hero. */
+/** Drawn decor in a page's head: every visible SVG larger than an icon in the home's hero, every element of the old hero. */
 const decor = (p) =>
   p.evaluate(() => {
-    const big = [...document.querySelectorAll("svg")].filter((svg) => {
+    const big = [
+      ...document.querySelectorAll(".hero svg, .section-head svg:not(.landscape)"),
+    ].filter((svg) => {
       const box = svg.getBoundingClientRect();
       return box.width > 48 && box.height > 48 && getComputedStyle(svg).display !== "none";
     }).length;
@@ -124,10 +126,13 @@ try {
         const body = await (await ctx.request.get(SITE + u.slice(1))).text();
         if (/WebGLRenderer/.test(body)) three.push(u);
       }
-      // The hero's still pictures of the scene are the page's own first paint, not a model.
+      // The hero's still pictures of the scene and the small pictures of the two characters are the
+      // page's own pictures, not models.
       const heavy = own.filter(
         (u) =>
-          /\.(glb|gltf|ktx2|hdr|webp|avif|png|jpe?g|bin)(\?|$)/.test(u) && !u.startsWith("/hero/"),
+          /\.(glb|gltf|ktx2|hdr|webp|avif|png|jpe?g|bin)(\?|$)/.test(u) &&
+          !u.startsWith("/hero/") &&
+          !u.startsWith("/characters/"),
       );
       return { own, three, heavy };
     };
@@ -668,6 +673,52 @@ try {
     }
     await ctx.close();
   }
+  // AC21 — the home's sections below the hero: the section pages' family, a guide per section.
+  for (const [name, options] of [
+    ["desktop", DESKTOP],
+    ["phone", PHONE],
+  ]) {
+    const { ctx, p, errors } = await open(browser, options, "");
+    const h = await p.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < h; y += 500) {
+      await p.evaluate((to) => window.scrollTo(0, to), y);
+      await p.waitForTimeout(100);
+    }
+    await p.waitForTimeout(500);
+    const seen = await p.evaluate(() => {
+      const guide = (selector) => {
+        const img = document.querySelector(`${selector} img`);
+        return img && img.complete && img.naturalWidth > 0
+          ? /characters\/([a-z-]+)-\d+\./.exec(img.currentSrc)?.[1]
+          : null;
+      };
+      const radius = (selector) => getComputedStyle(document.querySelector(selector)).borderRadius;
+      return {
+        guides: [
+          guide(".rubriques .section-guide"),
+          guide(".classes .section-guide"),
+          guide("main .soil .soil-guide"),
+        ],
+        edges: document.querySelectorAll(".rubriques .clearing-edge, main .soil .lawn-edge").length,
+        cards: [radius(".rubrique"), radius(".classes-card"), radius(".featured-tale")],
+        hero: document.querySelectorAll(".hero .character, .hero svg.landscape").length,
+        overflow: document.documentElement.scrollWidth > window.innerWidth,
+      };
+    });
+    check(
+      `home sections (${name}): Lapen, Zanba and Lapen guide the three sections, drawn; two landscape edges`,
+      seen.guides.join() === "lapen-hello,zanba-hello,lapen-cheer" && seen.edges === 2,
+      JSON.stringify(seen),
+    );
+    check(
+      `home sections (${name}): one card shape, nothing added to the hero, no horizontal scroll`,
+      new Set(seen.cards).size === 1 && seen.hero === 0 && !seen.overflow,
+      JSON.stringify(seen.cards),
+    );
+    check(`home sections (${name}): no console error`, errors.length === 0, errors.join(" | "));
+    await ctx.close();
+  }
+
   // AC18 — the section pages: a layered landscape with Konpè Lapen and Konpè Zanba as guides
   // (renders of their 3D models), and no picture of the tree.
   for (const [path, head, foot] of [
