@@ -86,15 +86,9 @@ describe("En classe, the classes' page", () => {
     expect(document.querySelectorAll("form, input, textarea")).toHaveLength(0);
   });
 
-  it("signs with a link to TiPunchLabs only, in a new tab, saying so", () => {
-    const sign = document.querySelector(".classes-sign");
-    expect(text(sign)).toBe(
-      "Contes Créoles, un projet TiPunchLabs (s'ouvre dans un nouvel onglet)",
-    );
-    const links = sign?.querySelectorAll("a") ?? [];
-    expect(links).toHaveLength(1);
-    expect(links[0].getAttribute("href")).toBe("https://xgueret.tipunchlabs.fr/");
-    expect(links[0].target).toBe("_blank");
+  it("carries no signature line: the credit is the footer's", () => {
+    expect(document.querySelector(".classes-sign")).toBeNull();
+    expect(document.querySelector("main")?.textContent).not.toContain("un projet TiPunchLabs");
   });
 
   it("gives the subject and asks only for school, level, language and a few lines", () => {

@@ -318,6 +318,25 @@ a:hover {
   color: var(--creme);
 }
 
+/* The credit: the TiPunchLabs mark and name, one link, in the footer's own colours. */
+.footer-credit a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  text-underline-offset: 4px;
+}
+
+.footer-credit img {
+  flex: none;
+  width: 40px;
+  height: 32px;
+}
+
+.footer-credit a:hover strong {
+  color: var(--peche);
+}
+
 .site-footer h2 {
   margin-bottom: 4px;
   font: 700 14px/1.5 var(--font-texte);

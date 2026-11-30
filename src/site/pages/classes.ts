@@ -87,7 +87,6 @@ export function classesView(chrome: Chrome): string {
           </div>
         </div>
       </section>
-      <p class="classes-sign">Contes Créoles, un projet <a href="https://xgueret.tipunchlabs.fr/" target="_blank" rel="noopener">TiPunchLabs${NEW_TAB}</a></p>
     </div></main>`;
   return page(chrome, CLASSES_ID, head, main);
 }

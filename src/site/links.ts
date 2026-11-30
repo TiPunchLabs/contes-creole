@@ -2,7 +2,9 @@ import { TALE_PARAM } from "@tree/slots";
 import { TREE_ROUTE, type SiteLang } from "./sections";
 
 /** The owner's existing contact form, on the TiPunchLabs site. */
-export const CONTACT_URL = "https://xgueret.tipunchlabs.fr/#tp-contact";
+/** The site of TiPunchLabs, which presents the tales. */
+export const CREDIT_URL = "https://xgueret.tipunchlabs.fr/";
+export const CONTACT_URL = `${CREDIT_URL}#tp-contact`;
 
 /** Query parameter asking the tree page to open the tale, with the reading language as value. */
 export const READ_PARAM = "lire";

@@ -125,12 +125,13 @@ try {
         const body = await (await ctx.request.get(SITE + u.slice(1))).text();
         if (/WebGLRenderer/.test(body)) three.push(u);
       }
-      // The hero's still pictures of the scene and the small pictures of the two characters are the
+      // The hero's still pictures of the scene, the footer's mark and the pictures of the two characters are the
       // page's own pictures, not models.
       const heavy = own.filter(
         (u) =>
           /\.(glb|gltf|ktx2|hdr|webp|avif|png|jpe?g|bin)(\?|$)/.test(u) &&
           !u.startsWith("/hero/") &&
+          !u.startsWith("/brand/") &&
           !u.startsWith("/characters/"),
       );
       return { own, three, heavy };
@@ -805,6 +806,84 @@ try {
     }
   }
 
+  // AC31 — the footer credits TiPunchLabs: its mark and its name, one link to its site.
+  for (const [name, options] of [
+    ["1440", DESKTOP],
+    ["390", PHONE],
+  ]) {
+    const { ctx, p, errors } = await open(browser, options, "en-classe/");
+    const link = p.locator(".footer-credit a");
+    await link.scrollIntoViewIfNeeded();
+    await p.waitForTimeout(600);
+    const seen = await p.evaluate(async () => {
+      const links = [...document.querySelectorAll(".footer-credit a")];
+      const mark = links[0].querySelector("img");
+      const box = mark.getBoundingClientRect();
+      const brand = document.querySelector(".site-footer .site-brand").getBoundingClientRect();
+      await mark.decode().catch(() => {});
+      return {
+        links: links.length,
+        href: links[0].href,
+        rel: links[0].rel,
+        name: links[0].textContent.trim(),
+        alt: mark.getAttribute("alt"),
+        // Nothing else in the credit (R5.7), no signature line on any page (R5.8).
+        alone: links[0].parentElement.textContent.trim() === links[0].textContent.trim(),
+        signs: document.querySelectorAll(".classes-sign").length,
+        drawn: mark.naturalWidth,
+        src: new URL(mark.currentSrc).pathname,
+        size: [Math.round(box.width), Math.round(box.height)],
+        attrs: [mark.getAttribute("width"), mark.getAttribute("height")],
+        height: Math.round(links[0].getBoundingClientRect().height),
+        underBrand: box.top >= brand.bottom - 1,
+        overflow: document.documentElement.scrollWidth > window.innerWidth,
+      };
+    });
+    check(
+      `footer credit (${name}): one link to TiPunchLabs' site, named, its mark inside as decoration`,
+      seen.links === 1 &&
+        seen.href === "https://xgueret.tipunchlabs.fr/" &&
+        seen.rel === "noopener" &&
+        /^tipunchlabs/.test(seen.name) &&
+        seen.alone &&
+        seen.signs === 0 &&
+        seen.alt === "",
+      JSON.stringify(seen),
+    );
+    check(
+      `footer credit (${name}): the mark is drawn at its declared size, under the brand line, a 44 px target`,
+      seen.drawn > 0 &&
+        seen.size[0] === 40 &&
+        seen.size[1] === 32 &&
+        seen.attrs.join("x") === "40x32" &&
+        seen.src ===
+          (options.deviceScaleFactor > 1
+            ? "/brand/tipunchlabs-80.webp"
+            : "/brand/tipunchlabs-40.webp") &&
+        seen.height >= 44 &&
+        seen.underBrand &&
+        !seen.overflow,
+      JSON.stringify(seen),
+    );
+    await link.focus();
+    const ring = await link.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        visible: el.matches(":focus-visible"),
+        style: style.outlineStyle,
+        width: style.outlineWidth,
+      };
+    });
+    check(
+      `footer credit (${name}): a visible focus outline`,
+      ring.visible && ring.style !== "none" && parseFloat(ring.width) >= 2,
+      JSON.stringify(ring),
+    );
+    await p.locator(".site-footer").screenshot({ path: `${OUT}footer-${name}.png` });
+    check(`footer credit (${name}): no console error`, errors.length === 0, errors.join(" | "));
+    await ctx.close();
+  }
+
   // AC3 — direct access and reload of every route, without and with the closing slash; back.
   {
     const { ctx, p } = await open(browser, DESKTOP, null);
@@ -1086,7 +1165,9 @@ try {
           twoLines: accent.getBoundingClientRect().top > h1.getBoundingClientRect().top + 20,
           drawn: drawings.filter((d) => d.getBoundingClientRect().width > 30).length,
           hidden: drawings.every((d) => d.getAttribute("aria-hidden") === "true"),
-          characters: document.querySelectorAll("picture.character, img").length,
+          // The footer's TiPunchLabs mark is the one picture of these pages.
+          characters: document.querySelectorAll("picture.character, img:not(.footer-credit img)")
+            .length,
           overflow: document.documentElement.scrollWidth > window.innerWidth,
         };
       }, blocks);

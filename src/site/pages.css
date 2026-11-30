@@ -682,14 +682,6 @@
   align-items: flex-start;
 }
 
-.classes-sign a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 700;
-  text-underline-offset: 4px;
-}
-
 /* About: what the site is on a peach tile, then the two tilted cards of « Contribuer ». */
 .about-tile {
   display: grid;

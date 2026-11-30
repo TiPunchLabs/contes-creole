@@ -1,6 +1,6 @@
 import { ICON_SEARCH } from "./drawings";
 import { getLang, onLang, setLang, syncLang } from "./lang";
-import { treeHref } from "./links";
+import { CREDIT_URL, treeHref } from "./links";
 import { createMotion } from "./motion";
 import { CLASSES_ROUTE, HOME, SECTIONS, type Section, type SiteLang } from "./sections";
 import { TALES, type TaleList } from "./tales";
@@ -88,6 +88,13 @@ export function siteNav({ lang, current, menuOpen = false, sections = SECTIONS }
 }
 
 /**
+ * The footer's credit: the TiPunchLabs mark, in the footer's colours (public/brand/, made from the
+ * owner's logo), and the name, as one link to its site. The picture is decoration inside the
+ * named link.
+ */
+const CREDIT = `<a href="${CREDIT_URL}" target="_blank" rel="noopener"><img src="/brand/tipunchlabs-40.webp" srcset="/brand/tipunchlabs-40.webp 1x, /brand/tipunchlabs-80.webp 2x" alt="" width="40" height="32" loading="lazy" decoding="async"><strong>tipunchlabs</strong><span class="sr-only" lang="fr"> (s'ouvre dans un nouvel onglet)</span></a>`;
+
+/**
  * The footer shared by every page, in columns: the name and its presenting line, one link per
  * section (the menu's, then the about page and the tree), and the tales, each leading to its card
  * in the tree.
@@ -107,7 +114,7 @@ export function siteFooter({ lang, sections = SECTIONS, tales = TALES }: Chrome)
     <footer class="site-footer"><div class="wrap">
       <div class="footer-brand">
         ${BRAND}
-        <p lang="gcf"><strong>tipunchlabs</strong> ka prézanté Kont Gwadloup</p>
+        <p class="footer-credit">${CREDIT}</p>
       </div>
       <nav class="footer-col" aria-label="${esc(t.footerNav)}">
         <h2>${esc(t.sections)}</h2>

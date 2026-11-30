@@ -69,6 +69,20 @@ describe("sections: one config entry", () => {
     expect(footer).toContain("/arbre/");
   });
 
+  it("credits TiPunchLabs in the footer: its mark and its name, one link to its site", () => {
+    const credit = dom(siteFooter({ lang: "fr" })).querySelectorAll(".footer-credit a");
+    expect(credit).toHaveLength(1);
+    const link = credit[0] as HTMLAnchorElement;
+    expect(link.getAttribute("href")).toBe("https://xgueret.tipunchlabs.fr/");
+    expect(link.rel).toBe("noopener");
+    expect(link.textContent).toMatch(/^tipunchlabs/);
+    // The credit is the mark and the name alone.
+    expect(link.closest("p")?.textContent).toBe(link.textContent);
+    const mark = link.querySelector("img");
+    expect(mark?.getAttribute("alt")).toBe("");
+    expect([mark?.getAttribute("width"), mark?.getAttribute("height")]).toEqual(["40", "32"]);
+  });
+
   it("lists the tales in the footer's own column, each leading to its card in the tree", () => {
     const footer = dom(siteFooter({ lang: "fr" }));
     expect(hrefs(footer, "nav[aria-labelledby] a")).toEqual(
