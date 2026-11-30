@@ -353,3 +353,31 @@ Criteria (replace AC20/AC21; the others still apply):
 | AC25 | Nothing lost: every text/link removed from the home is reachable elsewhere (list); redirects valid; Lighthouse mobile ≥ 90 on home and pages; red-on-cream contrast AA; focus visible | list, `_redirects` check, Lighthouse, contrast numbers             |
 
 Reviews: Codex review 3 (not yet run) will cover R1–R4 together on the R4 SHA.
+
+### R4 addendum — transitions (owner, 2026-11-29)
+
+Owner (verbatim): « améliorer la transition d'ouverture et de fermeture lorsqu'on clique sur le bouton
+explorer l'arbre en 3D, et aussi les transitions entre les rubriques dans la page d'accueil et les
+autres pages ; tu peux t'inspirer des effets de transition (texte, changement de rubrique) du site
+https://depi.security/ (il ne s'agit pas de changer le style mais d'appliquer les mêmes effets de
+transition) ».
+
+- R4.5 Open/close of « Explorer l'arbre en 3D »: smoother, continuous grow from the frame to full
+  screen and back (no jump, flash or blank frame; UI of `/arbre` fades in after the grow, out before
+  the shrink).
+- R4.6 Study depi.security's motion (headed browser, short screen recordings or frame captures in
+  `evidence/inspiration/depi-motion/`): how text enters (e.g. masked line/word reveals, stagger),
+  how one section hands over to the next while scrolling, and how pages change. Apply the same
+  _effects_ to the home sections and to page changes between home, `/contes`, `/lexique`,
+  `/a-propos`, `/en-classe` (e.g. cross-document View Transitions). Style (colours, type, layout) stays
+  the R4 mockup's.
+- Constraints: `prefers-reduced-motion` → plain fades or none; no scroll-jacking that blocks reading;
+  no layout shift (CLS stays as before); Lighthouse mobile ≥ 90 kept; light JS (CSS / View Transitions
+  / IntersectionObserver first, a library only if justified in the report).
+- AC26 Explore open/close is continuous both ways (timed captures or a short recording, GPU-backed
+  headed Chrome). AC27 motion table « depi.security effect → where applied », text reveals and
+  section/page transitions visible in recordings; reduced-motion behaviour shown; CLS and Lighthouse
+  unchanged or better.
+- Owner (2026-11-29, verbatim): « appliquer ces effets de transition à tous les affichages mobile et
+  desktop ». R4.5/R4.6 apply at every width (390, 768, 1024, 1440 at least), touch included; no
+  desktop-only branch. AC26/AC27 evidence at 390 and 1440 minimum.
