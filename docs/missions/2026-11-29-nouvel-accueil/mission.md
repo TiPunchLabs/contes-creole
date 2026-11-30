@@ -301,3 +301,55 @@ rubriques de la page d'accueil ; actuellement c'est assez fade, il faut créer u
 - AC20 becomes « home hero identical to R2 except the tale-button transition »; new AC21 « home
   sections share one cmem.ai-inspired style with the other pages (captures 1440/390 of the whole
   home, before/after) ».
+
+## Revision R4 (owner, 2026-11-29) — mockup for the home and the pages reached from it
+
+Owner (verbatim): « utilise cette maquette pour revoir la composition complète des pages, pas de
+l'arbre 3d mais des pages accessibles via l'accueil ». Mockup:
+`evidence/owner-feedback/r4-maquette-pages.png`. Pilot question, owner answer (2026-11-29): the mockup
+applies to the home **and** to the other pages (« Accueil + autres pages »); the 3D tree itself is not
+changed. This supersedes R2.4/R2.5 (full-bleed tree background on the home), R3'.4, R3'.5 and AC20/AC21.
+
+What the mockup shows (pilot's reading):
+
+- Nav in a rounded bar: logo « Pyébwa a Konesans » (« Konesans » in red), links Bibliothèque, Lexique,
+  En classe, Kréyòl/Français switch.
+- Hero: very heavy display type, « Chak fèy sé » navy, « on kont. » red; on its right, after a
+  vertical rule, « Chaque feuille est un conte. » with a hand-drawn arrow pointing down to the scene.
+- A wide rounded frame (peach border) holding the tree scene, with the pill button « Explorer l'arbre
+  en 3D ↗ » overlapping its bottom-right edge.
+- Two tiles: « Bibliothèque » with a stack of tale cards (« Ti Kannot é Gwo Rako ») and spark strokes;
+  a vertical rule; « Lexique et proverbes » on a light-blue tile with a big red quote mark.
+- A peach band: « Et si le prochain conte venait de votre classe ? » (« votre classe » in red) and the
+  button « En classe ↗ ».
+- Cream paper background with faint vertical stripes, navy outlines, sticker/poster feel.
+
+Requirements R4:
+
+- R4.1 Home = exactly the mockup's blocks in that order, at 1440 and stacked cleanly at 390/768.
+- R4.2 The framed scene keeps the R1/R2 mechanics: still render as first paint, deferred live scene,
+  « Explorer l'arbre en 3D » grows it to full screen `/arbre` and Back shrinks it (AC1', AC13). The tale
+  cards of the Bibliothèque tile open a tale with the same transition (R3.6).
+- R4.3 `/contes` (Bibliothèque), `/lexique`, `/a-propos` and the classes content take the same family:
+  display type, frames, tiles, colours, background; Lapen/Zanba renders (R3'.2) may stay as guides.
+- R4.4 Typography: an open-licence heavy display font close to the mockup, self-hosted, licence noted.
+
+Assumptions (reversible, pilot; report them, do not ask):
+
+- A1 « En classe » = its own page `/en-classe` holding the classes content now on the home; the old
+  classes URL's 301 points there.
+- A2 Home blocks absent from the mockup leave the home: « Sé kont-la » tales go into the Bibliothèque
+  tile (its stacked cards); « Un conte pour commencer » and the rubric cards are dropped from the home
+  (their content stays reachable via /contes and the nav); « À propos » moves to the footer.
+- A3 Texts of the mockup are taken as written; tale content and Creole spelling unchanged elsewhere.
+
+Criteria (replace AC20/AC21; the others still apply):
+
+| id   | criterion                                                                                                                                                                             | verification                                                       |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| AC22 | Home composition matches the mockup block by block; clean stacking at 390/768                                                                                                         | capture 1440 beside the mockup + block checklist; captures 390/768 |
+| AC23 | Framed scene: still first, live deferred, grow to `/arbre` and back; tale cards share the transition                                                                                  | timed captures, AC13/R3.6 evidence                                 |
+| AC24 | `/contes`, `/lexique`, `/a-propos`, `/en-classe` in the same family as the home                                                                                                       | captures 1440/390 of each                                          |
+| AC25 | Nothing lost: every text/link removed from the home is reachable elsewhere (list); redirects valid; Lighthouse mobile ≥ 90 on home and pages; red-on-cream contrast AA; focus visible | list, `_redirects` check, Lighthouse, contrast numbers             |
+
+Reviews: Codex review 3 (not yet run) will cover R1–R4 together on the R4 SHA.
