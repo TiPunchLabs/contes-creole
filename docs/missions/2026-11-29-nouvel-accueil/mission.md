@@ -454,3 +454,41 @@ Owner (verbatim), with `evidence/owner-feedback/r5-footer.png` (current footer: 
 - AC32 Shelf absent in the 3D view at 390/768/1440, keyboard path to every tale shown (recording or QA log), axe/Lighthouse a11y unchanged.
 - AC33 From the home tile and from `/contes/`, one click per tale opens its book in the tree at 390 and 1440 (each of the 3 tales), back returns to the origin; timed captures in `evidence/r5/`; no WebGL context leak.
 - R5.11 Owner (verbatim), `evidence/owner-feedback/r5-contes-card.png` (a `/contes/` tale card: book cover « Ti Kannot é Gwo Rako », « Lire le conte », « Dans l'arbre »): « on doit avoir le même genre de transition d'ouverture lorsqu'on choisit un conte que ce qu'on fait sur la page d'accueil ». Choosing a tale on `/contes/` (the card's cover, « Lire le conte », « Dans l'arbre ») and in the home Bibliothèque tile opens with the home's growth transition: the clicked element (cover or tile) grows to full screen into the tree, which then opens that tale's book (R5.10). Same timing and easing as the home Explore opening, reduced-motion fallback as on the home. This replaces the « page transition into /arbre » wording of R5.10 for `/contes/`. AC33 evidence includes timed captures of this growth at 390 and 1440.
+
+### Criteria triage (pilot, 2026-11-30, owner « il faudra fermer ou traiter »)
+
+Registry criteria aligned with review-3: superseded/withdrawn AC8 (→AC8', then R4), AC13 (withdrawn R3), AC15 (R4 A1 → /en-classe/), AC18/AC19 (R4/A6), AC20/AC21 (R4) removed from the registry (kept here as history). Passed per review-3 VERIFIED: AC1 (as AC1'), AC12, AC14, AC22, AC24, AC28. Still open for review-5 and the owner's preview: AC16, AC17, AC23, AC25, AC26, AC27, AC29–AC33.
+
+### R5 addendum 3 — proverbs in the Lexique (owner, 2026-11-30)
+
+Owner text (verbatim, pasted):
+
+```
+SE AN LANMEN KA LAVE LOT
+- traduction littérale : c'est une main qui lave l'autre
+- morale : Il faut savoir s'aide rles uns les autres !
+
+CABRIT AW FAI BEF
+- traduction littérale : ton cabri fait des boeufs
+- morale : les choses avancent !
+```
+
+then « la bonne expression "kabrit aw ka fè bèf" », then:
+
+```
+LANMOU A PA ZABOKA
+- traduction littérale : l'amour n'est pas un avocat
+- morale : le vrai amour ne meurt pas
+```
+
+Placement, owner answer (2026-11-30): « Onglet du Lexique ».
+
+- R5.12 Add a « Proverbes » tab to `/lexique/` (same tab pattern, keyboard roving, same row design as the word list): each proverb with its literal translation and its moral. Data in one source file (easy to extend), not hard-coded in the view.
+- Kréyòl spelling: proverb 2 is exactly « kabrit aw ka fè bèf » (owner's correction). Proverbs 1 and 3 keep exactly the owner's letters (« se an lanmen ka lave lot », « lanmou a pa zaboka »), sentence case, no accent added by the executor; list them in the report for the owner's KREYOL-TEXTS reading. French: only obvious typos fixed (« s'aider les uns les autres », « bœufs »); wording otherwise verbatim.
+- Tab label and any new UI string in Kréyòl/French like the other tabs; new strings listed in the report.
+- AC34 `/lexique/` shows the Proverbes tab at 390 and 1440 with the 3 proverbs (texts as above), tab reachable and switchable by keyboard, a11y unchanged; captures in `evidence/r5/`.
+- R5.13 Owner (verbatim, 2026-11-30): « adapte le contenu à la rubrique et stocke-le dans des fichiers au bon format pour faciliter la gestion du contenu ».
+  - The Lexique already has an empty `PROVERBS` list and a Proverbes slot (`src/site/lexicon.ts`); fill that slot rather than adding a parallel tab. Adapt the proverb content to the rubric: same voice and layout as the word rows (Kréyòl first, then the French literal translation, then the moral), short headings/labels in the site's Kréyòl/French pattern.
+  - Move the Lexique content (words **and** proverbs) out of TypeScript into human-editable content files, e.g. `content/lexique/mots.yaml` and `content/lexique/proverbes.yaml` (YAML preferred for hand editing; JSON acceptable if a YAML loader is not justified — say which and why). Loaded at build time, typed, validated by a test (required fields, no empty value, no duplicate), and a short `content/lexique/README.md` (FR) saying how to add a word or a proverb. No runtime fetch, no new heavy dependency.
+  - The spelling rules of R5.12 still apply.
+- AC34 extended: content files + README + validation test present; adding an entry to the YAML and rebuilding shows it on `/lexique/` (shown in the report).
