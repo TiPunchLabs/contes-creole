@@ -1,0 +1,15 @@
+---
+# Les proverbes du lexique, dans l'ordre d'affichage.
+# Un proverbe = trois lignes : « kreyol », « litteral » (traduction mot à mot)
+# et « morale ». Voir README.md.
+- kreyol: Se an lanmen ka lave lot
+  litteral: c'est une main qui lave l'autre
+  morale: Il faut savoir s'aider les uns les autres !
+
+- kreyol: Kabrit aw ka fè bèf
+  litteral: ton cabri fait des bœufs
+  morale: les choses avancent !
+
+- kreyol: Lanmou a pa zaboka
+  litteral: l'amour n'est pas un avocat
+  morale: le vrai amour ne meurt pas

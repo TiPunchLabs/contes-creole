@@ -126,7 +126,7 @@ WebGL context released) and reloads if the browser brings it back from its cache
   the library tile holding « Sé kont-la » as a stack of cards, the lexicon tile, the classes'
   band), `pages.css` the section pages: library (search beside the title, the first tale as a
   book, the others as rows with a line drawing), lexicon (search, Mots / Proverbes tabs, a word
-  put forward, a ruled list; `lexicon.ts` holds the words), classes (an open notebook, then the
+  put forward, a ruled list; the proverbs under their tab, each with its literal line and its moral; the words and proverbs are the hand-edited YAML files of `content/lexique/`, parsed and checked at build time and typed by `lexicon.ts`), classes (an open notebook, then the
   details), about (what the site is, two cards to contribute). Line drawings are inline SVG
   (`drawings.ts`). « À propos » and « L'arbre » are reached from the footer.
 - **Motion** (`src/site/motion.ts`, `site.css`): on a page's first display its head rises in, one

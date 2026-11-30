@@ -2,6 +2,8 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Connect, Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+import { parse as parseYaml } from "yaml";
+import { checkLexiconFile } from "./src/site/lexicon-content.ts";
 import {
   CLASSES_OLD_ROUTE,
   CLASSES_ROUTE,
@@ -12,6 +14,28 @@ import {
 
 /** Absolute path of a folder relative to this config file. */
 const dir = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
+
+/**
+ * Content files (the `.yaml` files under `content/`, hand-edited) are parsed when the site is built or tested and
+ * imported as plain data: no parser and no fetch in the browser. The lexicon's files are checked
+ * on the way (lexicon-content.ts).
+ */
+function yamlContent(): Plugin {
+  return {
+    name: "yaml-content",
+    transform(code, id) {
+      if (!/\.ya?ml$/.test(id.split("?")[0])) return null;
+      const data: unknown = parseYaml(code);
+      // A faulty lexicon file stops the build here, naming the entry.
+      try {
+        checkLexiconFile(id, data);
+      } catch (error) {
+        this.error(error instanceof Error ? error.message : String(error));
+      }
+      return { code: `export default ${JSON.stringify(data)};`, map: null };
+    },
+  };
+}
 
 /** The page every section without an `index.html` of its own is served from. */
 const TEMPLATE = "src/site/section.html";
@@ -142,7 +166,7 @@ export function createConfig(sections: readonly Section[] = SECTIONS) {
   return defineConfig({
     // Multi-page site: an unknown path is a 404, as on the host, not the home page.
     appType: "mpa",
-    plugins: [sectionPages(sections), firstRender()],
+    plugins: [yamlContent(), sectionPages(sections), firstRender()],
     resolve: {
       alias: {
         "@app": dir("./src/app"),

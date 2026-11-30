@@ -1257,16 +1257,26 @@ try {
       focus: document.activeElement.getAttribute("data-tab"),
       selected: document.querySelector('[data-tab="proverbes"]').getAttribute("aria-selected"),
       words: document.querySelector("#panneau-mots").hidden,
-      text: document.querySelector("#panneau-proverbes .lexicon-soon")?.textContent,
+      text: [...document.querySelectorAll("#panneau-proverbes .proverb dt")]
+        .filter((el) => el.getBoundingClientRect().width > 0)
+        .map((el) => el.textContent)
+        .join(" | "),
+      lines: [...document.querySelectorAll('#panneau-proverbes .proverb dd [lang="fr"]')].map(
+        (el) => el.textContent,
+      ),
+      overflow: document.documentElement.scrollWidth > window.innerWidth,
       ring: getComputedStyle(document.activeElement).outlineStyle !== "none",
     }));
     check(
-      "lexicon: Tab reaches the tabs, the right arrow opens « Proverbes », which says none is published yet",
+      "lexicon: Tab reaches the tabs, the right arrow opens « Proverbes » and its three proverbs, each with its literal line and its moral",
       onTab === "mots" &&
         proverbs.focus === "proverbes" &&
         proverbs.selected === "true" &&
         proverbs.words &&
-        proverbs.text === "Les proverbes arrivent bientôt." &&
+        proverbs.text === "Se an lanmen ka lave lot | Kabrit aw ka fè bèf | Lanmou a pa zaboka" &&
+        proverbs.lines.join(" | ") ===
+          "c'est une main qui lave l'autre | Il faut savoir s'aider les uns les autres ! | ton cabri fait des bœufs | les choses avancent ! | l'amour n'est pas un avocat | le vrai amour ne meurt pas" &&
+        !proverbs.overflow &&
         proverbs.ring,
       JSON.stringify(proverbs),
     );

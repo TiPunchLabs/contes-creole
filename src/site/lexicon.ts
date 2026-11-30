@@ -1,18 +1,17 @@
-/** A Kréyòl word of the lexicon and its French meaning. */
-export interface Word {
-  gcf: string;
-  fr: string;
-}
+import rawProverbs from "../../content/lexique/proverbes.yaml";
+import rawWords from "../../content/lexique/mots.yaml";
+import { readProverbs, readWords, type Proverb, type Word } from "./lexicon-content";
+
+export { readProverbs, readWords, type Proverb, type Word };
 
 /**
- * The lexicon's words, as the owner's mockup gives them. The first is the one the page puts
- * forward. More come with the owner's own list.
+ * The lexicon's words, from `content/lexique/mots.yaml` (hand-edited: see the README beside it).
+ * The first is the one the page puts forward.
  */
-export const WORDS: readonly Word[] = [
-  { gcf: "fèy", fr: "feuille" },
-  { gcf: "kont", fr: "conte" },
-  { gcf: "pyébwa", fr: "arbre" },
-];
+export const WORDS: readonly Word[] = readWords(rawWords);
 
-/** A proverb and its French meaning; none is published yet. */
-export const PROVERBS: readonly Word[] = [];
+/**
+ * The proverbs, from `content/lexique/proverbes.yaml`: the Kréyòl in the owner's own letters,
+ * shown as written.
+ */
+export const PROVERBS: readonly Proverb[] = readProverbs(rawProverbs);

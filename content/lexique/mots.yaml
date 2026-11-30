@@ -1,0 +1,12 @@
+---
+# Les mots du lexique, dans l'ordre d'affichage.
+# Le premier est mis en avant sur la page.
+# Un mot = deux lignes : « kreyol » puis « francais ». Voir README.md.
+- kreyol: fèy
+  francais: feuille
+
+- kreyol: kont
+  francais: conte
+
+- kreyol: pyébwa
+  francais: arbre

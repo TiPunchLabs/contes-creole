@@ -22,6 +22,9 @@ export interface Strings {
   allWords: string;
   noWord: string;
   proverbsSoon: string;
+  /** Labels of a proverb's two lines: what it says word for word, what it means. */
+  proverbLiteral: string;
+  proverbMoral: string;
   readingLanguage: string;
   readTale: string;
   inTree: string;
@@ -63,6 +66,8 @@ export const STRINGS: Record<SiteLang, Strings> = {
     allWords: "Voir tous les mots",
     noWord: "Aucun mot ne correspond à cette recherche.",
     proverbsSoon: "Les proverbes arrivent bientôt.",
+    proverbLiteral: "Traduction littérale",
+    proverbMoral: "Morale",
     readingLanguage: "Langue de lecture",
     readTale: "Lire le conte",
     inTree: "Dans l'arbre",
@@ -99,6 +104,8 @@ export const STRINGS: Record<SiteLang, Strings> = {
     allWords: "Vwè tout sé mo-la",
     noWord: "Nou pa touvé pon mo.",
     proverbsSoon: "Sé pwovèb-la ka vin talè.",
+    proverbLiteral: "Mo pou mo",
+    proverbMoral: "Sans a-y",
     readingLanguage: "Lang pou li",
     readTale: "Li kont-la",
     inTree: "Adan pyébwa-la",

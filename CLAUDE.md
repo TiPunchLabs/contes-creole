@@ -62,6 +62,8 @@ src/
 index.html                     # home page; arbre/index.html = the 3D tree (old home, with its loader);
 contes/index.html              # the library's page; a section without its own index.html (lexique, en-classe, a-propos) is served and
                                # built from src/site/section.html by the section-pages plugin (vite.config.ts); no client router
+content/lexique/               # the lexicon's words and proverbs, hand-edited YAML (mots.yaml, proverbes.yaml, README in French);
+                               # parsed and checked at build time (vite.config.ts yamlContent, src/site/lexicon-content.ts)
 public/hero/                   # still renders of the tree scene (AVIF, WebP); /contes-des-classes/ is a 301 to /en-classe/ (netlify.toml)
 art/mila-calebassier/          # sources of that tale: bpy and painter scripts, README (rebuild); masters and .blend git-ignored
 doc/                           # architecture.md, development.md

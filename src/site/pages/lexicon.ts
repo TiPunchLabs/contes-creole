@@ -1,5 +1,6 @@
 import { classesBand, esc, page, searchField, sectionTitle, type Chrome } from "../layout";
-import { PROVERBS, WORDS, type Word } from "../lexicon";
+import { PROVERBS, WORDS, type Proverb, type Word } from "../lexicon";
+import type { SiteLang } from "../sections";
 import { LEXICON_ROUTE, sectionAt } from "../sections";
 import { STRINGS } from "../strings";
 import { fold } from "./library";
@@ -29,9 +30,27 @@ const entry = (word: Word): string => `
   </div>`;
 
 /**
+ * One proverb, as a row of the same list: the Kréyòl, a rule, then what it says word for word
+ * and what it means, each under its label (in the site's language; the French stays French).
+ */
+const proverbEntry = (proverb: Proverb, lang: SiteLang): string => {
+  const t = STRINGS[lang];
+  return `
+  <div class="word proverb" data-proverb="${esc(proverb.gcf)}" data-reveal>
+    <dt lang="gcf">${esc(proverb.gcf)}</dt>
+    <span class="tile-rule" aria-hidden="true"></span>
+    <dd>
+      <p><span class="proverb-label">${esc(t.proverbLiteral)}</span> <span lang="fr">${esc(proverb.literal)}</span></p>
+      <p><span class="proverb-label">${esc(t.proverbMoral)}</span> <span lang="fr">${esc(proverb.moral)}</span></p>
+    </dd>
+  </div>`;
+};
+
+/**
  * The lexicon, after the owner's mockup: the heading, the search field, the « Mots » and
  * « Proverbes » tabs, the first word put forward on a blue tile and the others as a ruled list,
- * the way back to every word. No proverb is published yet: its tab says so.
+ * the way back to every word; under « Proverbes », each proverb with its literal translation and
+ * its moral (an empty list says so).
  */
 export function lexiconView(chrome: Chrome, state: LexiconState): string {
   const { lang } = chrome;
@@ -47,7 +66,7 @@ export function lexiconView(chrome: Chrome, state: LexiconState): string {
       ${searchField("recherche-mot", t.searchWord, state.query)}
     </div>`;
   const proverbs = PROVERBS.length
-    ? `<dl class="lexicon">${PROVERBS.map(entry).join("")}</dl>`
+    ? `<dl class="lexicon">${PROVERBS.map((proverb) => proverbEntry(proverb, lang)).join("")}</dl>`
     : `<p class="lexicon-soon">${esc(t.proverbsSoon)}</p>`;
   const main = `
     <main id="contenu" class="page-content"><div class="wrap">
