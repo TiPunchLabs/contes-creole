@@ -381,3 +381,44 @@ transition) ».
 - Owner (2026-11-29, verbatim): « appliquer ces effets de transition à tous les affichages mobile et
   desktop ». R4.5/R4.6 apply at every width (390, 768, 1024, 1440 at least), touch included; no
   desktop-only branch. AC26/AC27 evidence at 390 and 1440 minimum.
+
+### R4 addendum 2 — page mockups (owner, 2026-11-29)
+
+Owner (verbatim): « complément de design à prendre en compte et à intégrer », with four mockups in
+`evidence/owner-feedback/`: `r4-maquette-bibliotheque.png`, `r4-maquette-lexique.png`,
+`r4-maquette-en-classe.png`, `r4-maquette-a-propos.png`. They replace the pilot's generic R4.3 for
+these pages: each page follows its mockup block by block (same nav, type, colours as the home).
+
+- R4.7 `/contes` (Bibliothèque): title « Bibliothèque / de contes » + search field « Rechercher un
+  conte » (filters the list client-side); first tale as a large featured card (book cover drawing
+  with its title, « Lire le conte ↗ »); the other tales as rows on light-blue tiles with a line
+  illustration each (lambi shell, calabash), one key word of the title in red.
+- R4.8 `/lexique`: title « Lexique et / proverbes », search field « Rechercher un mot », tabs
+  « Mots » / « Proverbes », a featured word on a light-blue tile (big red quote mark, kreyòl word |
+  French), then a ruled list of words, link « Voir tous les mots ».
+- R4.9 `/en-classe`: title « Et si le prochain conte venait de votre classe ? », an open notebook
+  holding the intro (left page, with a pen drawing) and three checked steps (right page), button
+  « Proposer un conte de classe ↗ » (existing proposal link).
+- R4.10 `/a-propos`: title « À propos / du projet » with the side line, a peach tile (« Pyébwa a
+  Konesans réunit des contes à lire en créole guadeloupéen et en français. » + sheet/pencil drawing),
+  « Contribuer » with two tilted cards « Signaler une correction » / « Proposer une contribution »
+  (existing contact/contribution links).
+- Line illustrations (book, shell, calabash, notebook, pen, sheet) drawn as light inline SVG in the
+  mockups' hand-drawn navy/red style; no raster weight.
+- Assumptions (reversible, report them): A4 mockup texts are used as written; the pages' existing
+  detailed content (classes steps and proposal details, about text, full lexicon) stays reachable,
+  placed under the mockup blocks in the same style (AC25 « nothing lost »). A5 if a mockup feature has
+  no data (e.g. no proverbs yet), show the control with an honest empty state and say so. A6 the
+  Lapen/Zanba renders are not on these mockups: drop them from these pages unless one fits without
+  changing the composition.
+- AC24 becomes: each of the four pages matches its mockup block by block at 1440, stacks cleanly at
+  390/768 (capture beside each mockup); search fields and the Mots/Proverbes tabs work with keyboard.
+
+### R4 addendum 3 — remove the climb bar (owner, 2026-11-29)
+
+Owner (verbatim): « supprimer [capture] dans la vision 3D », capture
+`evidence/owner-feedback/r4-climb-bar.png`: the vertical bar with a navy thumb on the right of
+`/arbre`, i.e. `.tree-climb` / `.tree-climb-thumb` (`src/tree/overlay/overlay.ts:104`,
+`overlay.css:67-120,194-205`). R4.11: remove it on every size, with its CSS, its update code and its
+tests; the climb itself (wheel, keys, swipe, ring rotation) is unchanged. AC28: bar absent at
+390/1440, climb still works (keyboard + wheel), tests green.
