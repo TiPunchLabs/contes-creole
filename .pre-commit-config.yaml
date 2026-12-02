@@ -4,7 +4,9 @@ repos:
     rev: v5.0.0
     hooks:
       - id: end-of-file-fixer
-        exclude: ^design/
+        # LICENSE ends with the official CC legal code, kept byte for
+        # byte: that text ends with a blank line
+        exclude: ^(design/|LICENSE$)
       - id: trailing-whitespace
         exclude: ^design/
       - id: check-merge-conflict

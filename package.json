@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "license": "CC-BY-NC-4.0",
   "description": "Pyébwa a Konesans — interactive 3D Guadeloupean Creole tales (Kréyòl / French)",
   "packageManager": "pnpm@10.23.0",
   "scripts": {
