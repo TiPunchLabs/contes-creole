@@ -63,3 +63,5 @@ converted by `meshkit.py`; the glTF exporter converts back.
 
 Every file here was written or generated for this mission by the scripts above. No third-party
 model, photograph or texture is included. The four reference boards of the brief are intent only.
+The files of this folder are under the project's licence, CC BY-NC 4.0 (see the [LICENSE](../../LICENSE) at the root of
+the repository): free non-commercial use with attribution, commercial use only with permission.
