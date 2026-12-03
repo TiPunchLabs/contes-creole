@@ -12,6 +12,12 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# The web manifest (icons of the home screen) under its own media type.
+[[headers]]
+  for = "/site.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+
 # The classes' page was first at /contes-des-classes/; it is now "En classe".
 [[redirects]]
   from = "/contes-des-classes"
