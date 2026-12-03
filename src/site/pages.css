@@ -826,6 +826,112 @@
   height: 0.5em;
 }
 
+/* About: the site in four answers, a ruled list on the paper. */
+.about-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 860px;
+}
+
+.about-facts h2 {
+  font-size: var(--t-section);
+}
+
+.about-facts dl {
+  margin: 0;
+  border-top: var(--trait);
+}
+
+.about-facts dl > div {
+  display: grid;
+  grid-template-columns: minmax(96px, 0.22fr) 1fr;
+  gap: 6px 24px;
+  padding: 16px 0;
+  border-bottom: var(--trait);
+}
+
+.about-facts dt {
+  font-weight: 800;
+}
+
+.about-facts dd {
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* A link in an answer is a finger high: padding on an inline box leaves the lines where they are. */
+.about-facts a {
+  padding: 13px 0;
+  text-underline-offset: 4px;
+}
+
+/* A tale's own page: a smaller heading (the titles are long), the ways to read, how it opens. */
+.page-head .tale-head h1 {
+  font-size: var(--t-page);
+  line-height: 0.94;
+  transform: rotate(-2deg);
+}
+
+.tale-head .kicker a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+
+.tale-page-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-underline-offset: 4px;
+}
+
+.tale-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 20px;
+}
+
+.tale-openings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 28px;
+  margin-bottom: 40px;
+}
+
+.tale-opening {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: 30px;
+  border: var(--trait);
+  border-radius: var(--rayon-carte);
+  background: var(--carte);
+  box-shadow: var(--ombre-dure);
+  line-height: 1.5;
+}
+
+.tale-opening:nth-child(even) {
+  background: var(--bleu);
+}
+
+.tale-opening h2 {
+  font-size: var(--t-card);
+}
+
+.not-found > .wrap {
+  padding-bottom: 96px;
+}
+
+@media (max-width: 560px) {
+  .about-facts dl > div {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* A section still to come. */
 .soon {
   display: flex;

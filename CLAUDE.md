@@ -37,7 +37,11 @@ src/
                                # (inline SVG line drawings), hero.ts (the still pictures of the scene, public/hero/, made by
                                # qa/hero-still.mjs), tree-bar.ts, site.css + home.css + pages.css,
                                # (the renders of Konpè Lapen and Konpè Zanba are on no page since R4: kept in qa/characters/)
-                               # pages/ (home, library, lexicon, classes: "En classe", about, soon: a section still to come)
+                               # pages/ (home, library, lexicon, classes: "En classe", about, soon: a section still to come,
+                               # tale: a tale's own page "/contes/<id>/", notfound: the 404 page)
+                               # static.ts (build only, loaded by vite.config.ts through Vite's module runner): each page's content
+                               # written into the built HTML in French, its head (canonical on the public origin, Open Graph,
+                               # icons, JSON-LD), sitemap.xml, robots.txt, llms.txt
   app/                         # shell shared by every universe
     app.ts                     # state machine tree | dive | book | rise, transitions, global keys
     contract.ts                # TreeUniverse, BookManifest, BookWorld, Story types + defineBook()
@@ -60,10 +64,14 @@ src/
                                # pages.ts timelines, garden.ts, paint.ts, finish.ts)
     zanba/, konpe-lapen/       # manifest only (book.ts), ready: false — kept, not shown in the tree
 index.html                     # home page; arbre/index.html = the 3D tree (old home, with its loader);
+404.html                       # the page of an unknown address (Netlify serves it with status 404); src/site/tale.html = the page
+                               # of every published tale, emitted as contes/<id>/index.html
 contes/index.html              # the library's page; a section without its own index.html (lexique, en-classe, a-propos) is served and
                                # built from src/site/section.html by the section-pages plugin (vite.config.ts); no client router
 content/lexique/               # the lexicon's words and proverbs, hand-edited YAML (mots.yaml, proverbes.yaml, README in French);
                                # parsed and checked at build time (vite.config.ts yamlContent, src/site/lexicon-content.ts)
+public/                        # favicon.ico, favicon-32.png, apple-touch-icon.png, icon-{192,512}.png, og/ (share image): made by
+                               # art/brand/make_icons.py from art/brand/tipunchlabs-mark.png, never edited by hand; site.webmanifest
 public/hero/                   # still renders of the tree scene (AVIF, WebP); /contes-des-classes/ is a 301 to /en-classe/ (netlify.toml)
 art/mila-calebassier/          # sources of that tale: bpy and painter scripts, README (rebuild); masters and .blend git-ignored
 doc/                           # architecture.md, development.md

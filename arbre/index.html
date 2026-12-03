@@ -57,6 +57,20 @@
           italic 500 clamp(24px, 5vw, 32px)/1.2 "Newsreader",
           serif;
       }
+      /* Without scripts the tree cannot come: its text stands over the loader (noscript). */
+      .no-script {
+        position: fixed;
+        inset: 0;
+        z-index: 101;
+        overflow: auto;
+        padding: 8vh 8vw;
+        background: #f9f6ec;
+        color: #23264a;
+        font:
+          18px/1.5 "Figtree",
+          system-ui,
+          sans-serif;
+      }
       @keyframes loader-breathe {
         50% {
           transform: scale(1.04);

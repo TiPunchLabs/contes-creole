@@ -36,6 +36,19 @@ export const CLASSES_ID = "en-classe";
 export const CLASSES_ROUTE = "/en-classe/";
 /** The address that page had first; it redirects to `CLASSES_ROUTE`. */
 export const CLASSES_OLD_ROUTE = "/contes-des-classes/";
+/** The page the host answers an unknown address with (status 404), at the root of the site. */
+export const NOT_FOUND_ROUTE = "/404.html";
+
+/** The page presenting one tale, under the library: "/contes/<id>/". */
+export const taleRoute = (taleId: string): string => `${LIBRARY_ROUTE}${taleId}/`;
+
+/** The tale a path presents, with or without its closing slash; undefined for any other path. */
+export function taleIdAt(pathname: string): string | undefined {
+  const path = pathname.replace(/\/?(index\.html)?$/, "/");
+  if (!path.startsWith(LIBRARY_ROUTE)) return undefined;
+  const id = path.slice(LIBRARY_ROUTE.length, -1);
+  return id && !id.includes("/") ? id : undefined;
+}
 
 export const SECTIONS: readonly Section[] = [
   {

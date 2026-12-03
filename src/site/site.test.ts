@@ -9,10 +9,12 @@ import { readRequest, taleOf, treeHref, withoutRead } from "./links";
 import { homeView, taleStack } from "./pages/home";
 import { applySearch, libraryView, matches } from "./pages/library";
 import { aboutView } from "./pages/about";
+import { notFoundView } from "./pages/notfound";
+import { taleLangs, taleView } from "./pages/tale";
 import { applyWords, lexiconView, tabAfter, wordMatches } from "./pages/lexicon";
 import { soonView } from "./pages/soon";
 import { PROVERBS, WORDS, readProverbs, readWords } from "./lexicon";
-import { SECTIONS, sectionAt, type Section } from "./sections";
+import { SECTIONS, sectionAt, taleIdAt, taleRoute, type Section } from "./sections";
 import { STRINGS } from "./strings";
 import { TALES, taleList } from "./tales";
 
@@ -741,6 +743,84 @@ describe("about", () => {
     expect(dom(aboutView({ lang: "gcf" })).querySelector(".page-motto")?.textContent).toBe(
       "Chak fèy sé on kont.",
     );
+  });
+});
+
+describe("about: the site in four answers", () => {
+  it("says who, what, for whom and under which licence, in French", () => {
+    for (const lang of ["fr", "gcf"] as const) {
+      const facts = dom(aboutView({ lang })).querySelector(".about-facts");
+      expect(facts?.getAttribute("lang")).toBe("fr");
+      expect([...(facts?.querySelectorAll("dt") ?? [])].map((dt) => dt.textContent)).toEqual([
+        "Qui\u00a0?",
+        "Quoi\u00a0?",
+        "Pour qui\u00a0?",
+        "Licence",
+      ]);
+      expect(hrefs(facts as Element, "a")).toEqual([
+        "https://xgueret.tipunchlabs.fr/",
+        "https://creativecommons.org/licenses/by-nc/4.0/deed.fr",
+      ]);
+    }
+  });
+});
+
+describe("a tale's own page", () => {
+  it("has its address under the library", () => {
+    expect(taleRoute("mila")).toBe("/contes/mila/");
+    expect(taleIdAt("/contes/mila/")).toBe("mila");
+    expect(taleIdAt("/contes/mila")).toBe("mila");
+    expect(taleIdAt("/contes/mila/index.html")).toBe("mila");
+    expect(taleIdAt("/contes/")).toBeUndefined();
+    expect(taleIdAt("/lexique/mila/")).toBeUndefined();
+    expect(taleIdAt("/contes/mila/suite/")).toBeUndefined();
+  });
+
+  it("is reached from the tale's number in the library", () => {
+    const library = dom(libraryView({ lang: "fr" }, { reading: "fr", query: "" }));
+    expect(hrefs(library, ".tale-meta .tale-page-link")).toEqual(
+      TALES.tales.map((tale) => taleRoute(tale.id)),
+    );
+  });
+
+  it("gives the title, the way to read in each language and how the tale opens, word for word", async () => {
+    for (const tale of TALES.tales) {
+      const stories = await registry.loadStories(tale.id);
+      const langs = taleLangs(stories);
+      const page = dom(taleView({ lang: "fr" }, tale, stories));
+      expect(page.querySelectorAll("header.page-head .site-nav")).toHaveLength(1);
+      expect(page.querySelector("h1")?.textContent).toBe(tale.title);
+      expect(page.querySelector("h1")?.getAttribute("lang")).toBe(tale.lang);
+      expect(page.querySelector(".kicker a")?.getAttribute("href")).toBe("/contes/");
+      expect(hrefs(page, ".tale-go a")).toEqual([
+        ...langs.map((lang) => treeHref(tale.id, lang)),
+        treeHref(tale.id),
+      ]);
+      const openings = [...page.querySelectorAll(".tale-opening")];
+      expect(openings.map((opening) => opening.getAttribute("lang"))).toEqual(langs);
+      openings.forEach((opening, index) => {
+        const first = stories[langs[index]]?.pages[0];
+        expect(opening.querySelector("h2")?.textContent).toBe(first?.title);
+        expect([...opening.querySelectorAll("p")].map((p) => p.textContent)).toEqual(
+          first?.blocks.map((block) => block.text),
+        );
+      });
+    }
+  });
+});
+
+describe("the page of an unknown address", () => {
+  it("says so in French with a Kréyòl line, and leads back by absolute addresses", () => {
+    for (const lang of ["fr", "gcf"] as const) {
+      const page = dom(notFoundView({ lang }));
+      expect(page.querySelector("h1")?.textContent).toBe("Page introuvable");
+      expect(page.querySelector("h1")?.getAttribute("lang")).toBe("fr");
+      const line = page.querySelector(".page-motto");
+      expect(line?.getAttribute("lang")).toBe("gcf");
+      expect(line?.textContent).toBe(STRINGS.gcf.noResult);
+      expect(hrefs(page, ".not-found .actions a")).toEqual(["/", "/contes/", "/arbre/"]);
+      for (const href of hrefs(page, "a")) expect(href).toMatch(/^(\/|https:\/\/|#)/);
+    }
   });
 });
 
