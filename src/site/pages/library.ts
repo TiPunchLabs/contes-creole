@@ -10,7 +10,14 @@ import {
   type Chrome,
 } from "../layout";
 import { treeHref } from "../links";
-import { CLASSES_ROUTE, LIBRARY_ROUTE, TREE_ROUTE, sectionAt, type SiteLang } from "../sections";
+import {
+  CLASSES_ROUTE,
+  LIBRARY_ROUTE,
+  TREE_ROUTE,
+  sectionAt,
+  taleRoute,
+  type SiteLang,
+} from "../sections";
 import { LANG_LABELS, STRINGS } from "../strings";
 import { TALES, type Tale, type TaleList } from "../tales";
 
@@ -34,10 +41,13 @@ export interface LibraryState {
   tales?: TaleList;
 }
 
-/** A tale's small line: its number and theme, and the way to its card in the tree. */
+/**
+ * A tale's small line: its number (the way to the tale's own page), its theme, and the way to its
+ * card in the tree.
+ */
 function taleMeta(tale: Tale, lang: SiteLang): string {
   const t = STRINGS[lang];
-  return `<p class="tale-meta">${esc(t.taleNumber)} ${tale.number} · <span lang="fr">${esc(tale.theme)}</span> · <a class="tale-tree" href="${treeHref(tale.id)}">${esc(t.inTree)}${ICON_ARROW}</a></p>`;
+  return `<p class="tale-meta"><a class="tale-page-link" href="${taleRoute(tale.id)}">${esc(t.taleNumber)} ${tale.number}</a> · <span lang="fr">${esc(tale.theme)}</span> · <a class="tale-tree" href="${treeHref(tale.id)}">${esc(t.inTree)}${ICON_ARROW}</a></p>`;
 }
 
 /** The first tale, put forward: its book with the title and a drawing, the way to read it. */

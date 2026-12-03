@@ -5,6 +5,8 @@ import { TREE_ROUTE, type SiteLang } from "./sections";
 /** The site of TiPunchLabs, which presents the tales. */
 export const CREDIT_URL = "https://xgueret.tipunchlabs.fr/";
 export const CONTACT_URL = `${CREDIT_URL}#tp-contact`;
+/** The licence of the whole project, CC BY-NC 4.0 (LICENSE); `deed.fr` after it is its French summary. */
+export const LICENCE_URL = "https://creativecommons.org/licenses/by-nc/4.0/";
 
 /** Query parameter asking the tree page to open the tale, with the reading language as value. */
 export const READ_PARAM = "lire";

@@ -40,13 +40,15 @@ describe("production build", () => {
     const script = /<script type="module"[^>]* src="\/([^"]+)"/.exec(html)?.[1];
     expect(script && files.has(script)).toBe(true);
     expect(html).toMatch(/<link rel="stylesheet"[^>]* href="\/assets\/[^"]+\.css"/);
-    expect(html).toBe(
-      String(files.get("lexique/index.html").source)
-        .replace("Lexique et proverbes", "Rubrique démo")
-        .replace(
-          "Les mots et les expressions kréyòl croisés dans les contes.",
-          "Une &quot;phrase&quot; &amp; plus.",
-        ),
+    // Its content is written into the page as built, and its head names its own address.
+    expect(html).toContain(
+      '<link rel="canonical" href="https://contes-creoles.tipunchlabs.fr/demo/">',
+    );
+    expect(html).toMatch(
+      /<div id="page">[\s\S]*<h1>Rubrique <span class="accent">démo<\/span><\/h1>/,
+    );
+    expect(String(files.get("sitemap.xml").source)).toContain(
+      "<loc>https://contes-creoles.tipunchlabs.fr/demo/</loc>",
     );
   }, 60000);
 
@@ -54,13 +56,80 @@ describe("production build", () => {
     const files = await emitted(SECTIONS);
     const pages = [...files.keys()].filter((name) => name.endsWith(".html")).sort();
     expect(pages).toEqual([
+      "404.html",
       "a-propos/index.html",
       "arbre/index.html",
       "contes/index.html",
+      "contes/mila-calebassier/index.html",
+      "contes/mila/index.html",
+      "contes/ti-kannot/index.html",
       "en-classe/index.html",
       "index.html",
       "lexique/index.html",
     ]);
     expect(String(files.get("a-propos/index.html").source)).not.toContain("__SECTION_");
+    expect(String(files.get("contes/mila/index.html").source)).not.toContain("__TALE_");
+  }, 60000);
+
+  it("delivers every page readable and findable before any script runs", async () => {
+    const files = await emitted(SECTIONS);
+    const html = (name) => String(files.get(name).source);
+    const pages = [...files.keys()].filter((name) => name.endsWith(".html"));
+    const indexable = pages.filter((name) => name !== "404.html");
+    const heads = indexable.map((name) => ({
+      name,
+      title: /<title>([^<]*)<\/title>/.exec(html(name))?.[1],
+      description: /<meta\s+name="description"\s+content="([^"]*)"/.exec(html(name))?.[1],
+      canonical: /<link rel="canonical" href="([^"]*)">/.exec(html(name))?.[1],
+    }));
+    expect(new Set(heads.map((head) => head.title)).size).toBe(indexable.length);
+    expect(new Set(heads.map((head) => head.description)).size).toBe(indexable.length);
+    for (const head of heads)
+      expect(head.canonical).toBe(
+        `https://contes-creoles.tipunchlabs.fr/${head.name.replace(/index\.html$/, "")}`,
+      );
+    for (const name of pages) {
+      const page = html(name);
+      expect(page).toContain('<link rel="icon" href="/favicon.ico"');
+      expect(page).toContain('<link rel="apple-touch-icon"');
+      expect(page).toContain('<link rel="manifest" href="/site.webmanifest">');
+      // No address of the source tree is left in a page written at build time.
+      expect(page).not.toMatch(/(href|src)="\/src\//);
+      const h1 = page.match(/<h1[\s>]/g) ?? [];
+      expect(h1).toHaveLength(1);
+    }
+    for (const name of indexable) {
+      const page = html(name);
+      expect(page).toContain(
+        'property="og:image" content="https://contes-creoles.tipunchlabs.fr/og/',
+      );
+      expect(page).toContain('name="twitter:card" content="summary_large_image"');
+      const data = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(page)?.[1];
+      expect(() => JSON.parse(data)).not.toThrow();
+    }
+
+    // The 404 page: out of the search engines and the sitemap, every address absolute.
+    const notFound = html("404.html");
+    expect(notFound).toContain('<meta name="robots" content="noindex">');
+    expect(notFound).not.toContain('rel="canonical"');
+    expect(notFound).not.toContain("application/ld+json");
+    expect(notFound.match(/(?:href|src)="(?!\/|https:\/\/|#)[^"]*"/g)).toBeNull();
+
+    // The sitemap lists the pages to be found, as built.
+    const locs = [...String(files.get("sitemap.xml").source).matchAll(/<loc>([^<]*)<\/loc>/g)];
+    expect(locs.map((loc) => loc[1]).sort()).toEqual(heads.map((head) => head.canonical).sort());
+    expect(String(files.get("robots.txt").source)).toContain(
+      "Sitemap: https://contes-creoles.tipunchlabs.fr/sitemap.xml",
+    );
+    expect(String(files.get("llms.txt").source)).toMatch(/^# Pyébwa a Konesans\n/);
+
+    // The tree needs scripts: its text is there for a reader without them.
+    expect(html("arbre/index.html")).toMatch(/<noscript>[\s\S]*href="\/contes\/ti-kannot\/"/);
+    // A tale's page carries its title and how it opens, in both languages.
+    const tale = html("contes/ti-kannot/index.html");
+    expect(tale).toMatch(/<h1 lang="gcf">/);
+    expect(tale).toContain('<section class="tale-opening" lang="gcf"');
+    expect(tale).toContain('<section class="tale-opening" lang="fr"');
+    expect(tale).toContain('"@type":"Book"');
   }, 60000);
 });
