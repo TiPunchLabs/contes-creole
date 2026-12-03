@@ -236,7 +236,7 @@ function staticPages(sections: readonly Section[]): Plugin {
     apply: "build",
     enforce: "post",
     async generateBundle(_options, bundle) {
-      const { pageBody, pageHead, rootFiles, treeNoscript } = await site();
+      const { pageBody, pageHead, pageNote, rootFiles, treeNoscript } = await site();
       const pages: Static.PageFacts[] = [];
       for (const file of Object.values(bundle)) {
         if (file.type !== "asset" || !file.fileName.endsWith(".html")) continue;
@@ -255,7 +255,7 @@ function staticPages(sections: readonly Section[]): Plugin {
         const [slot, content] =
           body === null
             ? ['<div id="app"></div>', `${treeNoscript(sections)}\n    <div id="app"></div>`]
-            : ['<div id="page"></div>', `<div id="page">${body}</div>`];
+            : ['<div id="page"></div>', `<div id="page">${body}</div>${pageNote(page.route)}`];
         if (!html.includes(slot)) this.error(`${file.fileName}: no ${slot} to fill`);
         // Function replacements: the content is written as it is, "$" included.
         file.source = html

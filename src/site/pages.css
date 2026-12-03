@@ -860,6 +860,12 @@
   line-height: 1.5;
 }
 
+/* A link in an answer is a finger high: padding on an inline box leaves the lines where they are. */
+.about-facts a {
+  padding: 13px 0;
+  text-underline-offset: 4px;
+}
+
 /* A tale's own page: a smaller heading (the titles are long), the ways to read, how it opens. */
 .page-head .tale-head h1 {
   font-size: var(--t-page);
@@ -875,6 +881,9 @@
 .tale-page-link {
   position: relative;
   z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   text-underline-offset: 4px;
 }
 

@@ -146,6 +146,16 @@ export function treeNoscript(sections: readonly Section[] = SECTIONS): string {
     </noscript>`;
 }
 
+/**
+ * What a page says beside its content where scripts do not run: on the home, whose drawn page
+ * opens on the motto alone, the sentence saying what the site is. Empty for the other pages.
+ */
+export function pageNote(route: string): string {
+  return route === HOME
+    ? `<noscript><p class="wrap">${esc(STRINGS[LANG].lede)}</p></noscript>`
+    : "";
+}
+
 /** TiPunchLabs, which makes and publishes the site. */
 const organization = (): object => ({
   "@type": "Organization",
@@ -166,7 +176,10 @@ const breadcrumb = (steps: readonly (readonly [string, string])[]): object => ({
   })),
 });
 
-/** A tale as a book: its name, languages, publisher, licence and the address of its page. */
+/**
+ * A tale as a book: its name, languages, publisher, licence and the address of its page. No
+ * author is named: the tales' files do not name one.
+ */
 function book(tale: Tale): object {
   const url = absolute(taleRoute(tale.id));
   return {
@@ -177,7 +190,6 @@ function book(tale: Tale): object {
     inLanguage: taleLangs(storiesOf(tale)),
     genre: "Conte",
     about: tale.theme,
-    author: { "@id": ORG_ID },
     publisher: { "@id": ORG_ID },
     license: LICENCE_URL,
     isAccessibleForFree: true,

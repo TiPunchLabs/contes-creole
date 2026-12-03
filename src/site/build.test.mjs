@@ -123,6 +123,8 @@ describe("production build", () => {
     );
     expect(String(files.get("llms.txt").source)).toMatch(/^# Pyébwa a Konesans\n/);
 
+    // The home says what the site is where its script does not run.
+    expect(html("index.html")).toMatch(/<noscript><p class="wrap">Des contes de Guadeloupe à lire/);
     // The tree needs scripts: its text is there for a reader without them.
     expect(html("arbre/index.html")).toMatch(/<noscript>[\s\S]*href="\/contes\/ti-kannot\/"/);
     // A tale's page carries its title and how it opens, in both languages.
