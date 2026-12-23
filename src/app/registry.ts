@@ -73,6 +73,13 @@ export function createRegistry(
   };
 }
 
+/** The books readers see, in editorial order; the others stay in the repository only. */
+export function publishedBooks(books: readonly BookManifest[]): BookManifest[] {
+  return books
+    .filter((book) => book.ready)
+    .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+}
+
 export const registry = createRegistry(
   import.meta.glob<{ default: BookManifest }>("../books/*/book.ts", { eager: true }),
   import.meta.glob<string>("../books/*/story/*.md", { query: "?raw", import: "default" }),

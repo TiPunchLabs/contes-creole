@@ -18,7 +18,7 @@ pre-commit install
 ## Running locally
 
 ```bash
-pnpm dev        # http://localhost:5173 (home), /arbre/ (the 3D tree), /contes/ …, HMR
+pnpm dev        # http://localhost:5173 (home), /contes/, /lire/?conte=mila&lire=fr …, HMR
 pnpm build      # tsc -b && vite build → dist/
 pnpm preview    # serve dist/
 ```
@@ -45,7 +45,7 @@ pnpm test:watch
 Tests are co-located (`*.test.ts`). `src/books/books.test.ts` and `src/books/v13-conversion.test.ts`
 guard the book manifests and the tale content; `src/isolation.test.ts` guards the universe import rules.
 
-Visual and accessibility checks of the redesign run by hand on a local GPU, never in CI: see
+Visual and accessibility checks run by hand on a local GPU, never in CI: see
 `qa/README.md`.
 
 ## Conventions
@@ -56,7 +56,7 @@ Visual and accessibility checks of the redesign run by hand on a local GPU, neve
 ## Adding a section
 
 Add one entry to `SECTIONS` in `src/site/sections.ts` (route, icon, texts in French and Kréyòl):
-that is all. The menu, the home cards and the footer list it, and the section gets a working page
+that is all. The menu or the footer lists it, and the section gets a working page
 at its route in `pnpm dev`, `pnpm preview` and the production build: the `section-pages` plugin in
 `vite.config.ts` serves and emits the shared page `src/site/section.html` (the « bientôt » page on
 the section template, titled from the entry) for every section that has no `<route>/index.html` of
@@ -65,6 +65,14 @@ its own. `src/site/build.test.mjs` builds the site with a demo entry to guard it
 When the section gets real content, give it its own `<route>/index.html` and entry script (as
 `contes/index.html` and `src/site/pages/library.entry.ts`); the plugin then builds that file
 instead. Kréyòl texts follow `docs/kreyol/AGENT_RULES.md`.
+
+## Adding a tale
+
+Add `src/books/<id>/` with `book.ts` (`ready: true`, the next `order`), `story/gcf.md` and
+`story/fr.md`, a `world/`, and `cover.ts` (`CoverDesign`): the home, the library, the tale's page, the
+sitemap and the former links follow. Without a cover it gets a plain one with its title. Draw the
+cover without lettering (4:5, 360 and 720 px wide) and take its opening pictures with
+`ONLY=<id> node qa/openings.mjs`.
 
 ## Language notes
 
@@ -98,8 +106,8 @@ corrects it over time). The front matter still accepts `draft: true`, which show
 
 ## Troubleshooting
 
-| Symptom                                | Cause / fix                                                                   |
-| -------------------------------------- | ----------------------------------------------------------------------------- |
-| "Pyébwa-la pa ka limé…" / black canvas | WebGL context lost or disabled — reload; check `chrome://gpu`                 |
-| `typescript-eslint` peer warning       | TypeScript bumped to 7.x — stay on `~6.0` until typescript-eslint supports it |
-| Build warns chunk > 500 kB             | Three.js; expected until code-splitting per tale world                        |
+| Symptom                          | Cause / fix                                                                   |
+| -------------------------------- | ----------------------------------------------------------------------------- |
+| A tale over a still picture      | WebGL disabled or a world file missing: see the console, `chrome://gpu`       |
+| `typescript-eslint` peer warning | TypeScript bumped to 7.x — stay on `~6.0` until typescript-eslint supports it |
+| Build warns chunk > 500 kB       | Three.js; expected until code-splitting per tale world                        |

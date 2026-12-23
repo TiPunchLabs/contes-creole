@@ -1,14 +1,20 @@
-import { imageCover } from "@shared/cover";
-import coverUrl from "./assets/cover.webp";
+import type { CoverDesign, OpeningPicture } from "@app/contract";
+import small from "./cover/360.webp";
+import large from "./cover/720.webp";
+import tall from "./opening/tall.webp";
+import wide from "./opening/wide.webp";
 
-/**
- * The tale's card: Mila under the bowed branch with the calabash in her hands, a frame of page 3
- * taken from the tale's own engine (`VPS=cover node qa/calebassier-view.mjs`); the night's indigo
- * while it loads.
- */
-export const paintCover = imageCover({
-  url: coverUrl,
-  background: "#1b2750",
-  crop: { x0: 0, y0: 0, x1: 1, y1: 1 },
-  align: { x: 0.5, y: 0.5 },
-});
+/** Sage ground, calabashes on the old trunk in broad strokes (art/editions/). */
+export const cover: CoverDesign = {
+  cloth: "#a9b888",
+  ink: "#3a2417",
+  lettering: "brush",
+  art: [
+    { width: 360, url: small },
+    { width: 720, url: large },
+  ],
+  title: { left: 8, top: 8, width: 64, size: 14, tilt: -4 },
+};
+
+/** The tale's first scene, taken from its own world by qa/openings.mjs. */
+export const opening: OpeningPicture = { wide, tall };

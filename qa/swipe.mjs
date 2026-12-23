@@ -1,26 +1,23 @@
 // Horizontal swipe navigation on smartphones (MOBILE-SWIPE-NAV), driven from the interface with real
 // touch input (CDP Input.dispatchTouchEvent): the browser's own gesture pipeline, touch-action and
 // native scroll included. No check calls a "next scene" function.
-// Usage: [SITE=url] [OUT=dir] [ONLY=home,kannot,mila,ends,text,legacy,video] [QA_CHANNEL=chrome] node qa/swipe.mjs
-//   home    phone portrait: hint, the tree turning with the finger both ways and without end, one
-//           landmark per swipe, ambiguous gestures, covers, no horizontal scrollbar
-//   kannot  Ti Kannot from the home's cover: swipes against the page buttons, ends, rotation, controls
-//   mila    Mila from the home's cover, real time: the same, and swipes during a transition
+// Usage: [SITE=url] [OUT=dir] [ONLY=kannot,mila,ends,text,video] [QA_CHANNEL=chrome] node qa/swipe.mjs
+//   kannot  Ti Kannot from its book in the library: swipes against the page buttons, ends, rotation, controls
+//   mila    Mila from its book, real time: the same, and swipes during a transition
 //   ends    Mila's last page and landscape phones (reduced motion, to get there quickly)
 //   text    long passages on a small phone (320×568, Mila 568×320): vertical scroll to the last line,
 //           Kréyòl and French
-//   legacy  desktop, narrow desktop window and tablet: values to compare between two builds
-//           (run it on both with two OUT folders, then diff legacy.json)
-//   video   short recordings of a round trip on the home and in each tale
+//   video   short recordings of a round trip in each tale
 import { chromium } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { BOOKS, focusedTale, goLibrary, inLibrary } from "./lib/tale.mjs";
 
-const SITE = process.env.SITE ?? "http://localhost:4199/arbre/";
+const SITE = process.env.SITE ?? "http://localhost:4199/";
 const OUT = (process.env.OUT ?? new URL("./out/swipe/", import.meta.url).pathname).replace(
   /\/?$/,
   "/",
 );
-const ONLY = (process.env.ONLY ?? "home,kannot,mila,ends,text").split(",");
+const ONLY = (process.env.ONLY ?? "kannot,mila,ends,text").split(",");
 mkdirSync(OUT, { recursive: true });
 const GPU = ["--enable-gpu", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=gl-egl"];
 const GPU_ENV = {
@@ -43,7 +40,7 @@ const PROFILES = {
   desktop: { viewport: { width: 1440, height: 900 } },
   narrow: { viewport: { width: 390, height: 844 } },
 };
-const results = { site: SITE, browser: "", renderer: "", checks: [], legacy: {} };
+const results = { site: SITE, browser: "", renderer: "", checks: [] };
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Records one check; `pass` false fails the run. */
@@ -91,9 +88,7 @@ async function open(browser, profile, extra = {}) {
     route.fulfill({ status: 200, contentType: "text/javascript", body: "" }),
   );
   if (extra.recordVideo) await p.addInitScript(SHOW_TOUCHES);
-  await p.goto(SITE);
-  await p.waitForSelector(".loader.is-done", { state: "attached", timeout: 30000 });
-  await p.waitForTimeout(1500);
+  await goLibrary(p, SITE);
   const cdp = await ctx.newCDPSession(p);
   return { ctx, p, cdp, errors };
 }
@@ -151,8 +146,6 @@ async function swipe(p, cdp, direction, options = {}) {
   const [a, b] = direction === "next" ? [0.8, 0.25] : [0.2, 0.75];
   await drag(cdp, [width * a, y], [width * b, y + 6], options);
 }
-/** On the home the tree turns with the finger: to the right the next cover comes, to the left the one before. */
-const turn = (p, cdp, to, options) => swipe(p, cdp, to === "right" ? "previous" : "next", options);
 const centre = async (locator) => {
   const box = await locator.boundingBox();
   if (!box) throw new Error("no box");
@@ -167,39 +160,6 @@ const tap = async (cdp, locator) => {
 };
 
 /* ---------- state read from the interface ---------- */
-/**
- * The home: climb progress from the climb bar (laid out but unseen on phones), the near card from
- * the shelf and its label's place on screen, the hint, the open book.
- */
-const home = (p) =>
-  p.evaluate(() => {
-    const bar = document.querySelector(".tree-climb").getBoundingClientRect();
-    const thumb = document.querySelector(".tree-climb-thumb").getBoundingClientRect();
-    const hint = document.querySelector(".tree-intro-hint");
-    const app = document.querySelector("#app");
-    const label = document.querySelector(".tree-book:not([hidden])")?.getBoundingClientRect();
-    return {
-      labelX: label ? Math.round(label.left + label.width / 2) : null,
-      t: Math.round(((thumb.top - bar.top) / (bar.height - thumb.height)) * 1000) / 1000,
-      near: [...document.querySelectorAll(".tree-shelf-book")].findIndex((b) =>
-        b.classList.contains("is-near"),
-      ),
-      hint: hint.hidden ? null : hint.textContent,
-      book: app.dataset.book ?? null,
-      path: location.pathname,
-    };
-  });
-/** The home once the camera has come to rest. */
-async function settled(p) {
-  let last = await home(p);
-  for (let i = 0; i < 30; i++) {
-    await p.waitForTimeout(300);
-    const now = await home(p);
-    if (Math.abs(now.t - last.t) < 0.0015) return now;
-    last = now;
-  }
-  return last;
-}
 const kannot = (p) =>
   p.evaluate(() => {
     const text = (s) => document.querySelector(s)?.textContent ?? null;
@@ -271,269 +231,26 @@ async function decor(p, file) {
   return p.screenshot({ clip: { x: 0, y: 70, width, height: Math.round(height * 0.3) } });
 }
 
-/** Whether anything scrolls or shows a scrollbar sideways on the home, and what the shelf does. */
-const sideways = (p) =>
-  p.evaluate(() => {
-    const doc = document.documentElement;
-    const shelf = document.querySelector(".tree-shelf");
-    const wide = [...document.querySelectorAll("body *")]
-      .filter((el) => {
-        const style = getComputedStyle(el);
-        return (
-          el !== shelf &&
-          el.scrollWidth > el.clientWidth + 1 &&
-          /auto|scroll/.test(style.overflowX) &&
-          style.display !== "none"
-        );
-      })
-      .map((el) => el.className || el.tagName);
-    return {
-      page: Math.max(doc.scrollWidth, document.body.scrollWidth) - doc.clientWidth,
-      scrolled: scrollX,
-      wide,
-      shelfOverflow: shelf.scrollWidth - shelf.clientWidth,
-      shelfBar: shelf.offsetHeight - shelf.clientHeight,
-      shelfBarStyle: getComputedStyle(shelf).scrollbarWidth,
-      shelfLeft: Math.round(shelf.scrollLeft),
-      climb: getComputedStyle(document.querySelector(".tree-climb")).visibility,
-    };
-  });
-const noBar = (b) =>
-  b.page <= 0 &&
-  b.scrolled === 0 &&
-  b.wide.length === 0 &&
-  b.shelfBar === 0 &&
-  b.shelfBarStyle === "none" &&
-  b.climb === "hidden";
-
-/**
- * The ring has one landmark per shelf slot (tales, then the invitation) plus the opening view, so a
- * full turn is `slots + 1` swipes. Landmark 0 is the opening view (`near` -1), landmark k the slot k-1.
- * Returns the `near` values seen after `count` swipes (to the "right" or "left") from landmark `start`.
- */
-function ringNears(slots, start, to, count) {
-  const ring = slots + 1;
-  return Array.from({ length: count }, (_, i) => {
-    const at = (((start + (to === "right" ? 1 : -1) * (i + 1)) % ring) + ring) % ring;
-    return at - 1;
-  });
-}
-/** Number of slots on the shelf (the tales and the invitation). */
-const slotCount = (p) => p.evaluate(() => document.querySelectorAll(".tree-shelf-book").length);
-/**
- * The climb value `t` of each slot at rest, read from a fresh page by selecting the slot from the
- * shelf: what the swipes must land on, whatever the number of tales.
- */
-async function slotClimbs(browser) {
-  const { ctx, p, cdp } = await open(browser, "phone");
-  const climbs = [];
-  for (let i = 0; i < (await slotCount(p)); i++) {
-    await tap(cdp, p.locator(".tree-shelf-book").nth(i));
-    climbs.push((await settled(p)).t);
-  }
-  await ctx.close();
-  return climbs;
-}
-
-/** Turns the home to the landmark of card `index` and presses its cover with a trembling finger. */
+/** Presses the book `index` of the library with a trembling finger. */
 async function enterByCover(p, cdp, index) {
-  for (let i = 0; i < 6 && (await settled(p)).near !== index; i++) await turn(p, cdp, "right");
-  await shakyTap(cdp, await centre(p.locator(".tree-book:not([hidden])")));
+  const book = p.locator(BOOKS).nth(index);
+  await book.scrollIntoViewIfNeeded();
+  await shakyTap(cdp, await centre(book));
+  await p.waitForURL(/\/lire\//, { timeout: 10000 });
+}
+/** Back in the library with the way back: the tale's book has the focus and stands on the screen. */
+async function checkReturn(run, p, id) {
+  await inLibrary(p, 15000);
+  await p.waitForTimeout(800);
+  const seen = await p.evaluate((tale) => {
+    const r = document.querySelector(`[data-tale="${tale}"] .album`).getBoundingClientRect();
+    return r.top < innerHeight && r.bottom > 0;
+  }, id);
+  const focus = await focusedTale(p);
+  check(run, "back-control-returns-to-its-book", seen && focus === id, `focus on ${focus}`);
 }
 
 /* ---------- journeys ---------- */
-async function runHome(browser) {
-  const run = "home";
-  const climbs = await slotClimbs(browser);
-  const { ctx, p, cdp, errors } = await open(browser, "phone");
-  const slots = await slotCount(p);
-  const atSlot = (s, i) => s.near === i && Math.abs(s.t - climbs[i]) < 0.01;
-  check(
-    run,
-    "slot-climbs-rise-one-per-slot",
-    climbs.length === slots && slots >= 3 && climbs.every((t, i) => i === 0 || t > climbs[i - 1]),
-    climbs.join(" "),
-  );
-  const { width, height } = size(p);
-  const mid = [width / 2, height / 2];
-  let s = await settled(p);
-  check(
-    run,
-    "phone-detected",
-    await p.evaluate(() => "phone" in document.querySelector("#app").dataset),
-  );
-  check(run, "hint-invites-swipe", s.hint === "Glisse pour explorer", s.hint);
-  await p.screenshot({ path: OUT + "home-0-hint.png" });
-
-  let bars = await sideways(p);
-  check(run, "no-horizontal-scrollbar", noBar(bars), JSON.stringify(bars));
-
-  await turn(p, cdp, "right");
-  s = await settled(p);
-  check(
-    run,
-    "left-to-right-from-the-opening-moves-to-the-first-cover",
-    atSlot(s, 0),
-    `t=${s.t} near=${s.near} (slot 0 at t=${climbs[0]})`,
-  );
-  check(run, "hint-removed-after-first-navigation", s.hint === null);
-  await p.screenshot({ path: OUT + "home-1-first-cover.png" });
-  await turn(p, cdp, "right");
-  s = await settled(p);
-  check(
-    run,
-    "second-swipe-reaches-second-cover",
-    atSlot(s, 1),
-    `t=${s.t} near=${s.near} (slot 1 at t=${climbs[1]})`,
-  );
-  await turn(p, cdp, "left");
-  s = await settled(p);
-  check(run, "right-to-left-comes-back", atSlot(s, 0), `t=${s.t} near=${s.near}`);
-
-  // the scene follows the finger while it is down, both ways, and goes back if the finger does
-  const rest = s.t;
-  await send(cdp, "touchStart", [[mid[0], height * 0.3]]);
-  for (const dx of [8, 14]) {
-    await send(cdp, "touchMove", [[mid[0] + dx, height * 0.3]]);
-    await sleep(30);
-  }
-  await sleep(700);
-  const right = await home(p);
-  for (const dx of [30, 0, -30, -60]) {
-    await send(cdp, "touchMove", [[mid[0] + dx, height * 0.3]]);
-    await sleep(30);
-  }
-  await sleep(700);
-  const left = await home(p);
-  await p.screenshot({ path: OUT + "home-2-under-the-finger.png" });
-  check(
-    run,
-    "cover-follows-the-finger-to-the-right",
-    right.labelX !== null && right.labelX > s.labelX + 10 && right.t > rest + 0.008,
-    `cover x ${s.labelX} → ${right.labelX}, t ${rest} → ${right.t}`,
-  );
-  check(
-    run,
-    "cover-follows-the-finger-to-the-left",
-    left.labelX !== null && left.labelX < s.labelX - 15 && left.t < rest - 0.03,
-    `cover x ${s.labelX} → ${left.labelX}, t ${rest} → ${left.t}`,
-  );
-  for (const dx of [-30, -10, 5]) {
-    await send(cdp, "touchMove", [[mid[0] + dx, height * 0.3]]);
-    await sleep(30);
-  }
-  await send(cdp, "touchEnd", []);
-  const still = async (name) => {
-    const now = await settled(p);
-    check(run, name, Math.abs(now.t - rest) < 0.005 && now.book === null, `t=${now.t}`);
-  };
-  await still("finger-that-comes-back-gives-the-scene-back");
-
-  await drag(cdp, [mid[0], height * 0.7], [mid[0] + 10, height * 0.25]);
-  await still("vertical-move-keeps-the-scene");
-  await drag(cdp, [mid[0] + 80, height * 0.65], [mid[0] - 70, height * 0.4]);
-  await still("diagonal-move-keeps-the-scene");
-  await drag(cdp, [mid[0] + 15, mid[1]], [mid[0] - 15, mid[1]]);
-  await still("short-move-keeps-the-scene");
-  await drag(cdp, [width * 0.8, mid[1]], [width * 0.2, mid[1]], { end: "cancel" });
-  await still("cancelled-swipe-keeps-the-scene");
-  await drag2(cdp, [width * 0.8, mid[1] - 40], [width * 0.8, mid[1] + 60], [-width * 0.55, 0]);
-  await still("two-finger-move-keeps-the-scene");
-
-  await drag(cdp, [width * 0.03, mid[1]], [width * 0.95, mid[1] + 4], { steps: 3, ms: 30 });
-  s = await settled(p);
-  check(run, "fast-long-swipe-moves-one-scene", s.near === 1, `t=${s.t} near=${s.near}`);
-  await turn(p, cdp, "left");
-  await settled(p);
-
-  const cover = await centre(p.locator(".tree-book:not([hidden])"));
-  await drag(cdp, cover, [cover[0] + 190, cover[1] + 5]);
-  s = await settled(p);
-  check(
-    run,
-    "swipe-from-a-cover-explores-without-opening",
-    s.near === 1 && s.book === null,
-    `near=${s.near} book=${s.book}`,
-  );
-  await turn(p, cdp, "left");
-  await turn(p, cdp, "left");
-  s = await settled(p);
-  check(run, "back-to-the-opening-view", s.t < 0.01 && s.near === -1, `t=${s.t} near=${s.near}`);
-  check(run, "hint-stays-removed", s.hint === null);
-
-  // the ring: from the opening view, to the left the tree turns round its back to the last slot
-  await turn(p, cdp, "left");
-  await p.waitForTimeout(450);
-  await p.screenshot({ path: OUT + "home-3-round-the-back.png" });
-  s = await settled(p);
-  check(
-    run,
-    "right-to-left-from-the-opening-moves-too",
-    atSlot(s, slots - 1) && s.path === "/",
-    `t=${s.t} near=${s.near} path=${s.path} (last slot at t=${climbs[slots - 1]})`,
-  );
-  await turn(p, cdp, "right");
-  s = await settled(p);
-  check(run, "and-back-to-the-opening-view", s.t < 0.01 && s.near === -1, `t=${s.t}`);
-
-  // several full turns each way: opening view, then every slot, again and again
-  const lap = async (to, count) => {
-    const seen = [];
-    for (let i = 0; i < count; i++) {
-      await turn(p, cdp, to);
-      seen.push((await settled(p)).near);
-    }
-    return seen.join(" ");
-  };
-  const ring = slots + 1;
-  let seen = await lap("right", 2 * ring + 1);
-  let expected = ringNears(slots, 0, "right", 2 * ring + 1).join(" ");
-  check(
-    run,
-    "two-full-turns-to-the-right-and-on",
-    seen === expected,
-    `${seen} (expected ${expected})`,
-  );
-  seen = await lap("left", 3 * ring + 1);
-  expected = ringNears(slots, 1, "left", 3 * ring + 1).join(" ");
-  check(
-    run,
-    "three-full-turns-to-the-left-and-on",
-    seen === expected,
-    `${seen} (expected ${expected})`,
-  );
-  s = await settled(p);
-  check(run, "the-turns-end-on-the-opening-view", s.t < 0.01 && s.book === null, `t=${s.t}`);
-  bars = await sideways(p);
-  check(run, "still-no-horizontal-scrollbar", noBar(bars), JSON.stringify(bars));
-
-  // the shelf keeps its own horizontal scroll (without a scrollbar) and its taps
-  const shelf = await p.locator(".tree-shelf").boundingBox();
-  const sy = shelf.y + shelf.height / 2;
-  await drag(cdp, [shelf.x + shelf.width * 0.8, sy], [shelf.x + shelf.width * 0.2, sy]);
-  await p.waitForTimeout(600);
-  bars = await sideways(p);
-  s = await settled(p);
-  check(
-    run,
-    "shelf-scrolls-under-the-finger-and-keeps-the-scene",
-    bars.shelfOverflow > 0 && bars.shelfLeft > 0 && s.t < 0.01,
-    `overflow ${bars.shelfOverflow}px, scrolled ${bars.shelfLeft}px, t=${s.t}`,
-  );
-  await tap(cdp, p.locator(".tree-shelf-book").nth(1));
-  s = await settled(p);
-  check(run, "shelf-still-turns-to-a-book", s.near === 1, `near=${s.near}`);
-  await turn(p, cdp, "left");
-  await settled(p);
-
-  await shakyTap(cdp, await centre(p.locator(".tree-book:not([hidden])")));
-  await p.waitForSelector(".reading:not([hidden])", { timeout: 20000 });
-  const k = await kannot(p);
-  check(run, "trembling-tap-on-the-cover-opens-its-tale", k.book === "ti-kannot", k.book);
-  check(run, "no-console-error", errors.length === 0, errors.join(" | "));
-  await ctx.close();
-}
-
 async function runKannot(browser) {
   const run = "kannot";
   const { ctx, p, cdp, errors } = await open(browser, "phone");
@@ -678,15 +395,7 @@ async function runKannot(browser) {
   k = await kannot(p);
   check(run, "swipe-works-in-french", k.count === "12 / 12" && k.lang === "fr", k.count);
   await tap(cdp, p.locator(".reading-back"));
-  await p.waitForFunction(() => !document.querySelector("#app").dataset.book, undefined, {
-    timeout: 15000,
-  });
-  await p.waitForTimeout(2500);
-  let s = await settled(p);
-  check(run, "back-control-returns-to-the-tree", s.book === null && s.near === 0, `near=${s.near}`);
-  await turn(p, cdp, "right");
-  s = await settled(p);
-  check(run, "home-swipe-works-after-the-return", s.near === 1, `near=${s.near}`);
+  await checkReturn(run, p, "ti-kannot");
   check(run, "no-console-error", errors.length === 0, errors.join(" | "));
   await ctx.close();
 }
@@ -785,12 +494,7 @@ async function runMila(browser) {
     `${m.lang} ${m.heading === heading ? "same heading" : "heading changed"}`,
   );
   await tap(cdp, p.locator(".mila-back"));
-  await p.waitForFunction(() => !document.querySelector("#app").dataset.book, undefined, {
-    timeout: 15000,
-  });
-  await p.waitForTimeout(2500);
-  const s = await settled(p);
-  check(run, "back-control-returns-to-the-tree", s.book === null && s.near === 1, `near=${s.near}`);
+  await checkReturn(run, p, "mila");
   check(run, "no-console-error", errors.length === 0, errors.join(" | "));
   await ctx.close();
 }
@@ -799,42 +503,7 @@ async function runMila(browser) {
 async function runEnds(browser) {
   const run = "ends";
   const { ctx, p, cdp, errors } = await open(browser, "landscape", { reducedMotion: "reduce" });
-  let s = await settled(p);
-  check(run, "landscape-hint-invites-swipe", s.hint === "Glisse pour explorer", s.hint);
-  await p.screenshot({ path: OUT + "home-landscape-hint.png" });
-  const bars = await sideways(p);
-  check(run, "landscape-no-horizontal-scrollbar", noBar(bars), JSON.stringify(bars));
-  await turn(p, cdp, "right");
-  s = await settled(p);
-  check(run, "landscape-home-left-to-right", s.near === 0, `t=${s.t} near=${s.near}`);
-  await turn(p, cdp, "right");
-  s = await settled(p);
-  check(run, "landscape-home-second-swipe", s.near === 1, `t=${s.t} near=${s.near}`);
-  await turn(p, cdp, "left");
-  s = await settled(p);
-  check(run, "landscape-home-right-to-left", s.near === 0, `t=${s.t} near=${s.near}`);
-  const slots = await slotCount(p);
-  const seen = [];
-  const turns = [...Array(slots + 2).fill("left"), ...Array(slots + 1).fill("right")];
-  for (const to of turns) {
-    await turn(p, cdp, to);
-    seen.push((await settled(p)).near);
-  }
-  const expected = [
-    ...ringNears(slots, 1, "left", slots + 2),
-    ...ringNears(slots, 1 - (slots + 2), "right", slots + 1),
-  ].join(" ");
-  check(
-    run,
-    "landscape-full-turn-each-way",
-    seen.join(" ") === expected,
-    `${seen.join(" ")} (expected ${expected})`,
-  );
-  await p.screenshot({ path: OUT + "home-landscape-after-turns.png" });
-  await turn(p, cdp, "right");
-  await turn(p, cdp, "right");
-  await settled(p);
-  await shakyTap(cdp, await centre(p.locator(".tree-book:not([hidden])")));
+  await enterByCover(p, cdp, 1);
   let m = await milaArrived(p, 40000);
   check(
     run,
@@ -1036,108 +705,13 @@ async function runText(browser) {
   }
 }
 
-/**
- * Desktop, narrow desktop window and tablet: the values a build gives to the same wheel, keyboard
- * and finger input. Run on the base and on the branch; the two legacy.json must be identical.
- */
-async function runLegacy(browser) {
-  const out = {};
-  for (const profile of ["desktop", "narrow", "tablet"]) {
-    const touch = profile === "tablet";
-    const { ctx, p, cdp } = await open(browser, profile, { reducedMotion: "reduce" });
-    const { width, height } = size(p);
-    const v = (out[profile] = {});
-    const t = async () => (await settled(p)).t;
-    v.phone = await p.evaluate(() => "phone" in document.querySelector("#app").dataset);
-    v.homeHint = (await home(p)).hint;
-    await p.mouse.move(width / 2, height / 2);
-    await p.mouse.wheel(0, 300);
-    v.homeWheel = await t();
-    await p.keyboard.press("ArrowDown");
-    v.homeKeyDown = await t();
-    await p.keyboard.press("ArrowUp");
-    await p.keyboard.press("ArrowUp");
-    v.homeKeyUp = await t();
-    if (touch) {
-      await drag(cdp, [width / 2, height * 0.6], [width / 2, height * 0.4]);
-      v.homeFingerUp = await t();
-      await drag(cdp, [width * 0.8, height * 0.5], [width * 0.2, height * 0.5]);
-      v.homeFingerSideways = await t();
-    }
-    const shelf = p.locator(".tree-shelf-book").first();
-    for (let i = 0; i < 2; i++) {
-      if (i === 1 || !(await shelf.evaluate((b) => b.classList.contains("is-near")))) {
-        await (touch ? shelf.tap() : shelf.click());
-        await settled(p);
-      }
-    }
-    await p.waitForSelector(".reading:not([hidden])", { timeout: 20000 });
-    await p.waitForTimeout(2500);
-    const count = async () => (await kannot(p)).count;
-    v.kannotHint = await p.locator(".reading-hint").textContent();
-    await p.mouse.move(width / 2, height * 0.3);
-    await p.mouse.wheel(0, 120);
-    await p.waitForTimeout(900);
-    v.kannotWheel = await count();
-    await p.keyboard.press("ArrowRight");
-    await p.keyboard.press("PageDown");
-    v.kannotKeysNext = await count();
-    await p.keyboard.press("ArrowLeft");
-    v.kannotKeyPrev = await count();
-    if (touch) {
-      await p.waitForTimeout(900);
-      await drag(cdp, [width / 2, height * 0.35], [width / 2, height * 0.15]);
-      await p.waitForTimeout(900);
-      v.kannotFingerUp = await count();
-      await drag(cdp, [width * 0.8, height * 0.3], [width * 0.2, height * 0.3]);
-      await p.waitForTimeout(900);
-      v.kannotFingerSideways = await count();
-    }
-    await (touch ? p.locator(".reading-back").tap() : p.keyboard.press("Escape"));
-    await p.waitForFunction(() => !document.querySelector("#app").dataset.book, undefined, {
-      timeout: 15000,
-    });
-    await p.waitForTimeout(2500);
-    const milaShelf = p.locator(".tree-shelf-book").nth(1);
-    await (touch ? milaShelf.tap() : milaShelf.click());
-    await settled(p);
-    await (touch ? milaShelf.tap() : milaShelf.click());
-    await milaArrived(p, 40000);
-    await p.mouse.move(width * 0.7, height * 0.5);
-    await p.mouse.wheel(0, 120);
-    v.milaWheel = (await milaArrived(p)).num;
-    await p.waitForTimeout(800);
-    await p.keyboard.press("ArrowRight");
-    v.milaKeyNext = (await milaArrived(p)).num;
-    await p.keyboard.press("ArrowLeft");
-    v.milaKeyPrev = (await milaArrived(p)).num;
-    if (touch) {
-      await p.waitForTimeout(800);
-      await drag(cdp, [width * 0.7, height * 0.6], [width * 0.7, height * 0.4]);
-      v.milaFingerUp = (await milaArrived(p)).num;
-      await p.waitForTimeout(800);
-      await drag(cdp, [width * 0.8, height * 0.5], [width * 0.2, height * 0.5]);
-      await p.waitForTimeout(1200);
-      v.milaFingerSideways = (await mila(p)).num;
-    }
-    console.log(profile, JSON.stringify(v));
-    await ctx.close();
-  }
-  results.legacy = out;
-  writeFileSync(OUT + "legacy.json", JSON.stringify(out, null, 2) + "\n");
-}
-
-/** Short recordings: a round trip on the home, then in each tale. */
+/** Short recordings: a round trip in each tale. */
 async function runVideo(browser) {
   const { ctx, p, cdp } = await open(browser, "phone", {
     recordVideo: { dir: OUT + "video/", size: { width: 390, height: 844 } },
   });
   await p.waitForTimeout(1000);
-  for (const to of ["left", "left", "left", "left", "right", "right", "left"]) {
-    await turn(p, cdp, to, { ms: 320 });
-    await settled(p);
-  }
-  await shakyTap(cdp, await centre(p.locator(".tree-book:not([hidden])")));
+  await enterByCover(p, cdp, 0);
   await p.waitForSelector(".reading:not([hidden])", { timeout: 20000 });
   await p.waitForTimeout(4500);
   for (const direction of ["next", "next", "previous"]) {
@@ -1145,13 +719,9 @@ async function runVideo(browser) {
     await p.waitForTimeout(3500);
   }
   await tap(cdp, p.locator(".reading-back"));
-  await p.waitForFunction(() => !document.querySelector("#app").dataset.book, undefined, {
-    timeout: 15000,
-  });
-  await p.waitForTimeout(3000);
-  await turn(p, cdp, "right", { ms: 320 });
-  await settled(p);
-  await shakyTap(cdp, await centre(p.locator(".tree-book:not([hidden])")));
+  await inLibrary(p, 15000);
+  await p.waitForTimeout(1500);
+  await enterByCover(p, cdp, 1);
   await milaArrived(p, 40000);
   for (const direction of ["next", "next", "previous"]) {
     await swipe(p, cdp, direction, { at: 0.4, ms: 320 });
@@ -1183,12 +753,10 @@ try {
     );
   }
   const runs = {
-    home: runHome,
     kannot: runKannot,
     mila: runMila,
     ends: runEnds,
     text: runText,
-    legacy: runLegacy,
     video: runVideo,
   };
   for (const name of ONLY) {

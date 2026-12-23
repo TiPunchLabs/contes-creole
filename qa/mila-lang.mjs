@@ -6,8 +6,9 @@
 import { chromium } from "@playwright/test";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { BOOKS, goLibrary, inLibrary, readerUrl } from "./lib/tale.mjs";
 
-const SITE = process.env.SITE ?? "http://localhost:4199/arbre/";
+const SITE = process.env.SITE ?? "http://localhost:4199/";
 const OUT = (process.env.OUT ?? new URL("./out/mila-lang/", import.meta.url).pathname).replace(
   /\/?$/,
   "/",
@@ -75,8 +76,7 @@ async function newPage(browser, vp, extra = {}) {
   const errors = [];
   p.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   p.on("console", (m) => m.type() === "error" && errors.push("console: " + m.text()));
-  await p.goto(SITE);
-  await p.waitForSelector(".loader.is-done", { state: "attached", timeout: 20000 });
+  await goLibrary(p, SITE);
   await p.waitForTimeout(1500);
   return { ctx, p, errors };
 }
@@ -84,13 +84,9 @@ async function newPage(browser, vp, extra = {}) {
 const press = async (loc, touch) => (touch ? loc.tap() : loc.click());
 const pad = (n) => String(n).padStart(2, "0");
 
-/** Opens a book from the tree (0 Ti Kannot, 1 Mila). */
+/** Opens a book from the library (0 Ti Kannot, 1 Mila). */
 async function openBook(p, index, touch) {
-  const shelf = p.locator(".tree-shelf-book").nth(index);
-  if (!(await shelf.evaluate((b) => b.classList.contains("is-near")))) {
-    await press(shelf, touch);
-    await p.waitForTimeout(2800);
-  }
+  const shelf = p.locator(BOOKS).nth(index);
   await press(shelf, touch);
   if (index === 1) await settled(p, 1);
   else {
@@ -350,13 +346,13 @@ async function session(browser) {
   await settled(p, 1, 60000);
   check(run, "replay-page-1-same-language", matches(await shown(p), "fr", 1));
   await p.locator(".mila-back").click();
-  await p.waitForSelector(".app-tree:not([hidden])", { timeout: 10000 });
-  check(run, "switch-gone-in-tree", await p.locator(".reading").isHidden());
+  await inLibrary(p, 10000);
+  check(run, "switch-gone-in-library", (await p.locator(".reading").count()) === 0);
   await p.waitForTimeout(2600);
   await openBook(p, 1, false);
   check(run, "reopen-page-1-same-language", matches(await shown(p), "fr", 1));
   await p.keyboard.press("Escape");
-  await p.waitForSelector(".app-tree:not([hidden])", { timeout: 10000 });
+  await inLibrary(p, 10000);
   await p.waitForTimeout(2600);
   await openBook(p, 0, false);
   const kannot = await p.evaluate(() => ({
@@ -370,11 +366,13 @@ async function session(browser) {
     kannot.pressed === "fr" && kannot.card === "fr" && !kannot.langsOnly,
     JSON.stringify(kannot),
   );
+  await p.goto(readerUrl(SITE, "mila", "fr"));
+  await settled(p, 1);
+  await p.locator('.reading-langs button[data-lang="gcf"]').click();
+  await p.waitForTimeout(700);
   await p.reload();
-  await p.waitForSelector(".loader.is-done", { state: "attached", timeout: 20000 });
-  await p.waitForTimeout(1500);
-  await openBook(p, 1, false);
-  check(run, "reload-starts-in-kreyol", matches(await shown(p), "gcf", 1));
+  await settled(p, 1);
+  check(run, "reload-keeps-the-reading-language", matches(await shown(p), "gcf", 1));
   check(run, "no-errors", errors.length === 0, errors.join(" | "));
   await ctx.close();
 }

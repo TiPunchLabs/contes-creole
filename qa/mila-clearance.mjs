@@ -26,8 +26,9 @@ import { chromium } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { clearanceGeometry } from "./mila-clearance-gap.mjs";
+import { readerUrl } from "./lib/tale.mjs";
 
-const SITE = process.env.SITE ?? "http://localhost:4196/arbre/";
+const SITE = process.env.SITE ?? "http://localhost:4196/";
 const OUT = (process.env.OUT ?? new URL("./out/mila-clearance/", import.meta.url).pathname).replace(
   /\/?$/,
   "/",
@@ -454,8 +455,8 @@ try {
       `(${pageProbe.toString()})((${clearanceGeometry.toString()})(), ${TOL}, ` +
         `${JSON.stringify(SOLIDS)}, ${JSON.stringify(wanted)}, ${JSON.stringify(KINDS)}, ${LIVING})`,
     );
-    await p.goto(SITE);
-    for (let i = 0; i < 200 && !(await p.locator(".loader.is-done").count()); i++) await run(250);
+    await p.goto(readerUrl(SITE, "mila"));
+    for (let i = 0; i < 200 && !(await p.locator(".app[data-book]").count()); i++) await run(250);
     const renderer = await p.evaluate(() => {
       const gl = document.createElement("canvas").getContext("webgl2");
       const e = gl?.getExtension("WEBGL_debug_renderer_info");
@@ -464,10 +465,6 @@ try {
     console.log(`${vp}: renderer ${renderer}`);
     if (!/NVIDIA/i.test(renderer)) throw new Error(`renderer "${renderer}" is not NVIDIA`);
     await run(1500);
-    const shelf = p.locator(".tree-shelf-book").nth(1);
-    await press(shelf);
-    await run(2800);
-    await press(shelf);
     const num = () => p.evaluate(() => document.querySelector(".mila-num")?.textContent);
     const shown = () =>
       p.evaluate(() => document.querySelector(".mila-story")?.classList.contains("is-on"));

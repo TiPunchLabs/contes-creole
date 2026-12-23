@@ -9,11 +9,13 @@ import {
   CLASSES_OLD_ROUTE,
   CLASSES_ROUTE,
   NOT_FOUND_ROUTE,
+  OLD_TREE_ROUTE,
+  READER_ROUTE,
   SECTIONS,
-  TREE_ROUTE,
   taleIdAt,
   type Section,
 } from "./src/site/sections.ts";
+import { BRAND_NAME } from "./src/shared/brand.ts";
 import type * as Static from "./src/site/static.ts";
 
 /** Absolute path of a folder relative to this config file. */
@@ -51,7 +53,6 @@ const NOT_FOUND = NOT_FOUND_ROUTE.slice(1);
 const ALIAS = {
   "@app": dir("./src/app"),
   "@shared": dir("./src/shared"),
-  "@tree": dir("./src/tree"),
   "@books": dir("./src/books"),
 };
 
@@ -73,7 +74,10 @@ function site(): Promise<typeof Static> {
   return staticSite;
 }
 
-/** Whether a route has a hand-written page (the tree, the library) rather than the shared one. */
+/** Pages that are no section of the site: the reader, and the former address of the tales. */
+const OTHER_ROUTES = [READER_ROUTE, OLD_TREE_ROUTE];
+
+/** Whether a route has a hand-written page (the library, the reader) rather than the shared one. */
 const hasOwnPage = (route: string): boolean => existsSync(dir(`.${route}index.html`));
 
 /** Escapes a text for an HTML attribute or text node. */
@@ -106,7 +110,7 @@ const fill = (html: string, section: Section): string =>
  *   answers an unknown address with it and status 404, as the host does.
  */
 function sectionPages(sections: readonly Section[]): Plugin {
-  const routes = sections.map((section) => section.route);
+  const routes = [...sections.map((section) => section.route), ...OTHER_ROUTES];
   const shared = sections.filter((section) => !hasOwnPage(section.route));
   const sharedAt = (url: string | undefined): Section | undefined =>
     shared.find((section) => section.route === (url ?? "").split("?")[0]);
@@ -140,8 +144,8 @@ function sectionPages(sections: readonly Section[]): Plugin {
     config: () => ({
       build: {
         rolldownOptions: {
-          // One HTML entry per page: the home, the pages written by hand (the tree, the library)
-          // and the shared section page.
+          // One HTML entry per page: the home, the pages written by hand (the library, the
+          // reader…) and the shared section page.
           input: {
             main: dir("./index.html"),
             ...Object.fromEntries(
@@ -178,6 +182,7 @@ function sectionPages(sections: readonly Section[]): Plugin {
     transformIndexHtml: {
       order: "pre",
       async handler(html, ctx) {
+        html = html.replaceAll("%BRAND%", esc(BRAND_NAME));
         const section = sharedAt(ctx.originalUrl);
         if (section) return fill(html, section);
         const id = ctx.originalUrl && taleIdAt(pathOf(ctx.originalUrl));
@@ -223,9 +228,9 @@ const routeOf = (fileName: string): string => `/${fileName.replace(/index\.html$
 /**
  * Makes every built page readable and findable as it is delivered, before any script runs
  * (src/site/static.ts says what and why):
- * - its content, as its view draws it in French, is written into `#page` (the tree page gets a
+ * - its content, as its view draws it in French, is written into `#page` (the reader gets a
  *   `<noscript>` text instead); the page's script draws it again on load;
- * - its head gets the icons and, unless it is the 404 page, its canonical address, link preview
+ * - its head gets the icons and, unless it is unlisted (404, reader), its canonical address, link preview
  *   and structured data, from the title and description the page already carries;
  * - sitemap.xml (the pages to be found, as built: no list kept by hand), robots.txt and llms.txt
  *   are written at the root.
@@ -236,8 +241,16 @@ function staticPages(sections: readonly Section[]): Plugin {
     apply: "build",
     enforce: "post",
     async generateBundle(_options, bundle) {
-      const { pageBody, pageHead, pageNote, rootFiles, treeNoscript } = await site();
+      const { pageBody, pageHead, readerNoscript, rootFiles } = await site();
       const pages: Static.PageFacts[] = [];
+      // The views name the pictures of the books by their source file, as in dev: here they get
+      // the names they are built under.
+      const built = new Map<string, string>();
+      for (const file of Object.values(bundle))
+        if (file.type === "asset")
+          for (const source of file.originalFileNames) built.set(`/${source}`, `/${file.fileName}`);
+      const withAssets = (content: string): string =>
+        content.replace(/\/src\/[^"\s,]+/g, (source) => built.get(source) ?? source);
       for (const file of Object.values(bundle)) {
         if (file.type !== "asset" || !file.fileName.endsWith(".html")) continue;
         const html = String(file.source);
@@ -253,9 +266,11 @@ function staticPages(sections: readonly Section[]): Plugin {
         pages.push(page);
         const body = pageBody(page.route, sections);
         const [slot, content] =
-          body === null
-            ? ['<div id="app"></div>', `${treeNoscript(sections)}\n    <div id="app"></div>`]
-            : ['<div id="page"></div>', `<div id="page">${body}</div>${pageNote(page.route)}`];
+          page.route === OLD_TREE_ROUTE
+            ? ["</body>", "</body>"]
+            : body === null
+              ? ['<div id="app"></div>', `${readerNoscript()}\n    <div id="app"></div>`]
+              : ['<div id="page"></div>', `<div id="page">${withAssets(body)}</div>`];
         if (!html.includes(slot)) this.error(`${file.fileName}: no ${slot} to fill`);
         // Function replacements: the content is written as it is, "$" included.
         file.source = html
@@ -269,14 +284,14 @@ function staticPages(sections: readonly Section[]): Plugin {
   };
 }
 
-/** The display face's file for Latin text, among the built assets. */
-const DISPLAY_FONT = /bricolage-grotesque-latin-wdth-normal.*\.woff2$/;
+/** The title face's file for Latin text, among the built assets. */
+const DISPLAY_FONT = /newsreader-latin-wght-normal.*\.woff2$/;
 
 /**
  * The first render of a built site page: it waits for the page's script (`blocking="render"`),
- * since the pages are drawn by that script and a change of page (view transition) must show the
- * page itself, never an empty one; and the display face is preloaded, so the headings are set in
- * it from that first render. The tree page keeps its loader as first render.
+ * since the pages are drawn by that script and a change of page must show the page itself, never an
+ * empty one (the reader: the tale's first picture); and the title face is preloaded, so the
+ * headings are set in it from that first render. The former address of the tales shows nothing.
  */
 function firstRender(): Plugin {
   return {
@@ -285,7 +300,7 @@ function firstRender(): Plugin {
     transformIndexHtml: {
       order: "post",
       handler(html, ctx) {
-        if (ctx.path.startsWith(TREE_ROUTE)) return html;
+        if (ctx.path.startsWith(OLD_TREE_ROUTE)) return html;
         const font = Object.keys(ctx.bundle ?? {}).find((name) => DISPLAY_FONT.test(name));
         const preload = font
           ? `<link rel="preload" as="font" type="font/woff2" crossorigin href="/${font}">\n  `

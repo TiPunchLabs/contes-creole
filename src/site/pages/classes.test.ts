@@ -20,7 +20,7 @@ describe("En classe, the classes' page", () => {
     expect(CLASSES_ROUTE).toBe("/en-classe/");
     for (const lang of ["fr", "gcf"] as const) {
       document.body.innerHTML = classesView({ lang });
-      expect(document.querySelector<HTMLElement>("main")?.lang).toBe("fr");
+      expect(document.querySelector<HTMLElement>("main .classes")?.lang).toBe("fr");
       expect(document.querySelectorAll("h1")).toHaveLength(1);
       expect(text(document.querySelector("h1"))).toBe(
         "Et si le prochain conte venait de votre classe ?",
@@ -30,25 +30,26 @@ describe("En classe, the classes' page", () => {
       );
       expect(document.querySelectorAll(".site-footer")).toHaveLength(1);
     }
-    expect(text(document.querySelector(".site-links a[aria-current]"))).toBe("An klas");
+    expect(text(document.querySelector(".site-menu a[aria-current]"))).toBe("An klas");
   });
 
-  it("is where the home's band leads, and no longer a part of the home", () => {
+  it("is where the home leads, and no longer a part of the home", () => {
     document.body.innerHTML = homeView({ lang: "fr" });
-    expect(document.querySelector(".band a")?.getAttribute("href")).toBe(CLASSES_ROUTE);
+    expect(
+      document.querySelector(`.home-ways a[href="${CLASSES_ROUTE}"]`)?.getAttribute("href"),
+    ).toBe(CLASSES_ROUTE);
     expect(document.querySelector(".classes-part, #proposer")).toBeNull();
   });
 
-  it("opens on the mockup's notebook: the invitation and three checked steps", () => {
-    expect(text(document.querySelector(".notebook-intro"))).toBe(
+  it("opens on the invitation and its three steps", () => {
+    expect(text(document.querySelector(".classes-intro-line"))).toBe(
       "Votre classe imagine une histoire. Construisons ensemble son adaptation.",
     );
-    expect([...document.querySelectorAll(".notebook-steps li")].map(text)).toEqual([
+    expect([...document.querySelectorAll(".classes-steps li")].map(text)).toEqual([
       "Imaginer le conte",
       "Préparer le projet",
       "Partager votre proposition",
     ]);
-    expect(document.querySelectorAll(".notebook svg[aria-hidden=true]").length).toBeGreaterThan(3);
   });
 
   it("keeps the page's text as it was written", () => {
@@ -119,7 +120,7 @@ describe("En classe, the classes' page", () => {
   });
 
   it("jumps to its own way to propose, and has no way back to a tree slot", () => {
-    expect(document.querySelector(".classes-go .btn-link")?.getAttribute("href")).toBe("#proposer");
+    expect(document.querySelector(".classes-invite .more")?.getAttribute("href")).toBe("#proposer");
     expect(document.querySelector("#proposer")).not.toBeNull();
     expect(document.body.innerHTML).not.toContain("#invitation");
   });

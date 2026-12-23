@@ -3,8 +3,9 @@
 // Usage: [SITE=url] [OUT=dir] [VPS=desktop,mobile,narrow] [LANGS=gcf,fr] [QA_INJECT_CSS=css] node qa/tk-reading.mjs
 import { chromium } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { BOOKS, goLibrary, inLibrary } from "./lib/tale.mjs";
 
-const SITE = process.env.SITE ?? "http://localhost:4199/arbre/";
+const SITE = process.env.SITE ?? "http://localhost:4199/";
 const OUT = (process.env.OUT ?? new URL("./out/tk-reading/", import.meta.url).pathname).replace(
   /\/?$/,
   "/",
@@ -130,18 +131,15 @@ async function run(browser, vp) {
   const errors = [];
   p.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   p.on("console", (m) => m.type() === "error" && errors.push("console: " + m.text()));
-  await p.goto(SITE);
-  if (process.env.QA_INJECT_CSS) await p.addStyleTag({ content: process.env.QA_INJECT_CSS });
-  await p.waitForSelector(".loader.is-done", { state: "attached", timeout: 20000 });
+  await goLibrary(p, SITE);
   await p.waitForTimeout(1500);
   const touch = Boolean(VIEWPORTS[vp].hasTouch);
   const press = (loc) => (touch ? loc.tap() : loc.click());
-  const shelf = p.locator(".tree-shelf-book").nth(0);
-  await press(shelf);
-  await p.waitForTimeout(3000);
+  const shelf = p.locator(BOOKS).nth(0);
   await press(shelf);
   await p.waitForSelector(".reading:not([hidden]) .reading-card", { timeout: 25000 });
   await p.waitForTimeout(3500);
+  if (process.env.QA_INJECT_CSS) await p.addStyleTag({ content: process.env.QA_INJECT_CSS });
   for (const lang of LANGS) {
     await press(p.locator(`.reading-langs button[data-lang="${lang}"]`));
     await p.waitForTimeout(600);
@@ -204,10 +202,8 @@ async function run(browser, vp) {
     await p.waitForTimeout(3000);
   }
   await p.keyboard.press("Escape");
-  await p.waitForFunction(() => !document.querySelector(".app")?.dataset.book, null, {
-    timeout: 15000,
-  });
-  check(vp, "back-to-tree", true);
+  await inLibrary(p, 15000);
+  check(vp, "back-to-library", true);
   check(vp, "no-console-errors", errors.length === 0, errors.join(" | "));
   await ctx.close();
 }

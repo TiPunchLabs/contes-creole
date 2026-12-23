@@ -4,8 +4,9 @@
 // Frames: turn-<from>-<k>.png, k = 0 (before the turn) to FRAMES.
 import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { readerUrl } from "./lib/tale.mjs";
 
-const SITE = process.env.SITE ?? "http://localhost:4199/arbre/";
+const SITE = process.env.SITE ?? "http://localhost:4199/";
 const OUT = (process.env.OUT ?? new URL("./out/tk-turn/", import.meta.url).pathname).replace(
   /\/?$/,
   "/",
@@ -33,13 +34,8 @@ try {
   p.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   await p.clock.install({ time: new Date("2026-11-02T12:00:00Z") });
   const wait = (ms) => p.clock.runFor(ms);
-  await p.goto(SITE);
-  await p.waitForSelector(".loader.is-done", { state: "attached", timeout: 20000 });
-  await wait(1500);
-  const book = p.locator(".tree-shelf-book").nth(0);
-  await book.click();
-  await wait(2600);
-  await book.click();
+  await p.goto(readerUrl(SITE, "ti-kannot"));
+  await p.waitForSelector(".app[data-book]", { timeout: 20000 });
   await wait(4000);
   await p.waitForSelector(".reading:not([hidden])", { timeout: 15000 });
   await wait(6000);

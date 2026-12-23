@@ -136,10 +136,13 @@ describe("reading UI", () => {
     expect(events.onBack).toHaveBeenCalledOnce();
     expect($(".reading-prev").getAttribute("aria-label")).toBe("Page précédente");
     expect($(".reading-next").getAttribute("aria-label")).toBe("Page suivante");
+    ui.render({ page: 1, lang: "gcf", showHint: false, textHidden: false });
     expect($(".reading-back").lang).toBe("gcf");
     // Phones hide the visible text, so the name must not depend on it.
-    expect($(".reading-back").getAttribute("aria-label")).toBe("Pyébwa a Konesans");
+    expect($(".reading-back").getAttribute("aria-label")).toBe("Bibliyotèk");
     ui.render({ page: 0, lang: "fr", showHint: false, textHidden: false });
+    expect($(".reading-back").lang).toBe("fr");
+    expect($(".reading-back").getAttribute("aria-label")).toBe("Bibliothèque");
     expect($(".reading-label").textContent).toBe("Un");
     expect($(".reading-label").hasAttribute("lang")).toBe(false);
   });

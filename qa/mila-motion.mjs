@@ -7,8 +7,9 @@
 import { chromium } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { BOOKS, goLibrary } from "./lib/tale.mjs";
 
-const SITE = process.env.SITE ?? "http://localhost:4199/arbre/";
+const SITE = process.env.SITE ?? "http://localhost:4199/";
 const OUT = (process.env.OUT ?? new URL("./out/mila-motion/", import.meta.url).pathname).replace(
   /\/?$/,
   "/",
@@ -108,8 +109,7 @@ async function run(browser, vp) {
   const p = await ctx.newPage();
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
-  await p.goto(SITE);
-  await p.waitForSelector(".loader.is-done", { state: "attached", timeout: 20000 });
+  await goLibrary(p, SITE);
   const renderer = await p.evaluate(() => {
     const gl = document.createElement("canvas").getContext("webgl2");
     const ext = gl?.getExtension("WEBGL_debug_renderer_info");
@@ -119,9 +119,7 @@ async function run(browser, vp) {
   console.log(`${vp}: renderer ${renderer}`);
   if (!/NVIDIA/i.test(renderer)) throw new Error("no NVIDIA renderer, refusing to run on the CPU");
   await p.waitForTimeout(1500);
-  const shelf = p.locator(".tree-shelf-book").nth(1);
-  await press(shelf, touch);
-  await p.waitForTimeout(2800);
+  const shelf = p.locator(BOOKS).nth(1);
   await press(shelf, touch);
   await p.waitForFunction(
     () => document.querySelector(".mila-num")?.textContent === "Page 01",

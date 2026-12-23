@@ -1,4 +1,5 @@
 import "./reading-ui.css";
+import { libraryLabel } from "@shared/brand";
 import type { Stories, StoryPage } from "../contract";
 import { LANG_NAMES, readingLangs, storyFor, type ReadingLang } from "../languages";
 
@@ -60,7 +61,7 @@ export function createReadingUI(
   el.className = "reading";
   el.hidden = true;
   el.innerHTML = `
-    <button type="button" class="reading-back" lang="gcf" aria-label="Pyébwa a Konesans">${BACK}<span>Pyébwa a Konesans</span></button>
+    <button type="button" class="reading-back">${BACK}<span></span></button>
     <div class="reading-langs" role="group"></div>
     <article class="reading-card" aria-live="polite">
       <div class="reading-head"><div class="reading-label"></div><div class="reading-num"></div></div>
@@ -101,7 +102,8 @@ export function createReadingUI(
   let shown = -1;
   let fadeTimer: ReturnType<typeof setTimeout> | undefined;
 
-  part(".reading-back").addEventListener("click", () => events.onBack());
+  const back = part(".reading-back");
+  back.addEventListener("click", () => events.onBack());
   part(".reading-prev").addEventListener("click", () => events.onPage(current.page - 1));
   next.addEventListener("click", () => events.onPage(current.page + 1));
   reread.addEventListener("click", () => events.onPage(0));
@@ -138,6 +140,10 @@ export function createReadingUI(
       const page = story.pages[state.page];
       if (!page) return;
       card.lang = story === stories.fr ? "fr" : story === stories.en ? "en" : "gcf";
+      const library = libraryLabel(state.lang);
+      back.lang = state.lang === "fr" ? "fr" : "gcf";
+      back.setAttribute("aria-label", library);
+      part(".reading-back span").textContent = library;
       label.textContent = page.label;
       // A translation without its own label shows the Kréyòl one (registry withLabels).
       const inherited =

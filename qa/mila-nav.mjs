@@ -4,8 +4,9 @@
 // `survey` alone also runs on a build from before the alignment (no assertions on the controls).
 import { chromium } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { BOOKS, goLibrary, inLibrary } from "./lib/tale.mjs";
 
-const SITE = process.env.SITE ?? "http://localhost:4199/arbre/";
+const SITE = process.env.SITE ?? "http://localhost:4199/";
 const OUT = (process.env.OUT ?? new URL("./out/mila-nav/", import.meta.url).pathname).replace(
   /\/?$/,
   "/",
@@ -47,21 +48,16 @@ async function newPage(browser, vp, extra = {}) {
   const errors = [];
   p.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   p.on("console", (m) => m.type() === "error" && errors.push("console: " + m.text()));
-  await p.goto(SITE);
-  await p.waitForSelector(".loader.is-done", { state: "attached", timeout: 20000 });
+  await goLibrary(p, SITE);
   await p.waitForTimeout(1500);
   return { ctx, p, errors };
 }
 
 const press = async (loc, touch) => (touch ? loc.tap() : loc.click());
 
-/** Opens the book on the shelf at `index` (0 Ti Kannot, 1 Mila) from the tree. */
+/** Opens the book on the shelf at `index` (0 Ti Kannot, 1 Mila) from the library. */
 async function openBook(p, index, touch) {
-  const shelf = p.locator(".tree-shelf-book").nth(index);
-  if (!(await shelf.evaluate((b) => b.classList.contains("is-near")))) {
-    await press(shelf, touch);
-    await p.waitForTimeout(2800);
-  }
+  const shelf = p.locator(BOOKS).nth(index);
   await press(shelf, touch);
   if (index === 1) await waitMila(p, "Page 01");
   else {
@@ -230,16 +226,16 @@ async function journey(browser, vp) {
   await settled(p, 60000);
   check(run, "reread-returns-to-page-1", (await milaNum(p)) === "Page 01");
   await press(p.locator(".mila-back"), touch);
-  await p.waitForSelector(".app-tree:not([hidden])", { timeout: 10000 });
-  check(run, "back-returns-to-tree", (await p.locator(".mila").count()) === 0);
+  await inLibrary(p, 10000);
+  check(run, "back-returns-to-library", (await p.locator(".mila").count()) === 0);
   await p.waitForTimeout(2600);
   await openBook(p, 1, touch);
   check(run, "reopens-on-page-1", (await milaNum(p)) === "Page 01");
   if (!touch) {
     await settled(p);
     await p.keyboard.press("Escape");
-    await p.waitForSelector(".app-tree:not([hidden])", { timeout: 10000 });
-    check(run, "escape-returns-to-tree", (await p.locator(".mila").count()) === 0);
+    await inLibrary(p, 10000);
+    check(run, "escape-returns-to-library", (await p.locator(".mila").count()) === 0);
   }
   check(run, "no-errors", errors.length === 0, errors.join(" | "));
   await ctx.close();
@@ -491,8 +487,8 @@ async function kannot(browser, vp) {
     await p.waitForTimeout(900);
     check(run, "wheel", /^3 \//.test(await count()));
     await p.keyboard.press("Escape");
-    await p.waitForSelector(".app-tree:not([hidden])", { timeout: 10000 });
-    check(run, "escape-returns-to-tree", true);
+    await inLibrary(p, 10000);
+    check(run, "escape-returns-to-library", true);
   }
   check(run, "no-errors", errors.length === 0, errors.join(" | "));
   await ctx.close();

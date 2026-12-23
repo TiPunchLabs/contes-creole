@@ -54,17 +54,16 @@ export default tseslint.config(
     extends: [js.configs.recommended],
     languageOptions: { ecmaVersion: 2024, globals: { ...globals.node, ...globals.browser } },
   },
-  ...universe("src/tree", "^@(books|tree)(/|$)|^@app/(?!contract$)"),
-  ...universe("src/books/*", "^@(books|tree)(/|$)|^@app/(?!contract$)"),
+  ...universe("src/books/*", "^@books(/|$)|^@app/(?!contract$)"),
   layer(
     ["src/app/**/*.ts"],
-    ["tree", "books"],
-    "The app reaches books only through the registry glob.",
+    ["site", "books"],
+    "The reader reaches books only through the registry glob, and knows no site page.",
   ),
   layer(
     ["src/site/**/*.ts"],
     ["books"],
     "The site pages reach books only through the registry (src/site/tales.ts).",
   ),
-  layer(["src/shared/**/*.ts"], ["app", "tree", "books"], "src/shared is a leaf toolbox."),
+  layer(["src/shared/**/*.ts"], ["app", "site", "books"], "src/shared is a leaf toolbox."),
 );

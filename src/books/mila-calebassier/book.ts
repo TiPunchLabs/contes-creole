@@ -1,5 +1,5 @@
 import { defineBook } from "@app/contract";
-import { paintCover } from "./cover";
+import { cover, opening } from "./cover";
 
 export default defineBook({
   id: "mila-calebassier",
@@ -7,10 +7,12 @@ export default defineBook({
   ready: true,
   card: {
     title: "Mila et le calebassier magique",
+    titles: { gcf: "Mila é pyé kalbas majik-la" },
     sub: "Une lumière confiée, une promesse",
     theme: "Le jardin",
     lang: "fr",
   },
-  cover: paintCover,
+  cover,
+  opening,
   world: () => import("./world/index"),
 });

@@ -1,14 +1,20 @@
-import { imageCover } from "@shared/cover";
-import posterUrl from "./assets/cover.webp";
+import type { CoverDesign, OpeningPicture } from "@app/contract";
+import small from "./cover/360.webp";
+import large from "./cover/720.webp";
+import tall from "./opening/tall.webp";
+import wide from "./opening/wide.webp";
 
-/**
- * Ti Kannot's card, laid out like every tale's: the owner's poster cut to its island, river and
- * village, between the painted title above and the "Un conte créole" line below (the card's frame
- * carries the tale's title); the poster's peach sky while it loads.
- */
-export const paintCover = imageCover({
-  url: posterUrl,
-  background: "#f6c9a0",
-  crop: { x0: 0, y0: 270 / 960, x1: 1, y1: 832 / 960 },
-  align: { x: 0.5, y: 0.5 },
-});
+/** Écru linen, brick hand lettering, Ti Kannot and Gwo Rako in ink (art/editions/). */
+export const cover: CoverDesign = {
+  cloth: "#ecdfcd",
+  ink: "#a5341c",
+  lettering: "brush",
+  art: [
+    { width: 360, url: small },
+    { width: 720, url: large },
+  ],
+  title: { left: 9, top: 8.5, width: 86, size: 19, tilt: -4 },
+};
+
+/** The tale's first scene, taken from its own world by qa/openings.mjs. */
+export const opening: OpeningPicture = { wide, tall };

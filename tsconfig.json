@@ -18,7 +18,6 @@
     "paths": {
       "@app/*": ["./src/app/*"],
       "@shared/*": ["./src/shared/*"],
-      "@tree/*": ["./src/tree/*"],
       "@books/*": ["./src/books/*"]
     }
   },

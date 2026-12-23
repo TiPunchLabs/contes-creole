@@ -253,7 +253,9 @@
   box-shadow: var(--shadow-dusk);
   color: var(--reading-chrome-ink);
   cursor: pointer;
-  transition: background 0.25s;
+  transition:
+    opacity 0.7s ease,
+    background 0.25s;
 }
 
 @media (hover: hover) {

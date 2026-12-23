@@ -1,4 +1,4 @@
-import { classesBand, esc, page, searchField, sectionTitle, type Chrome } from "../layout";
+import { classesBand, esc, page, searchField, type Chrome } from "../layout";
 import { PROVERBS, WORDS, type Proverb, type Word } from "../lexicon";
 import type { SiteLang } from "../sections";
 import { LEXICON_ROUTE, sectionAt } from "../sections";
@@ -20,25 +20,22 @@ export function wordMatches(word: Word, query: string): boolean {
   return fold(word.gcf).includes(q) || fold(word.fr).includes(q);
 }
 
-/** One entry: the Kréyòl word, a rule, its French. */
+/** One entry: the Kréyòl word, its French. */
 const entry = (word: Word): string => `
-  <div class="word" data-word="${esc(word.gcf)}" data-reveal>
-    <span class="tile-quote" aria-hidden="true">“</span>
+  <div class="word" data-word="${esc(word.gcf)}">
     <dt lang="gcf">${esc(word.gcf)}</dt>
-    <span class="tile-rule" aria-hidden="true"></span>
     <dd lang="fr">${esc(word.fr)}</dd>
   </div>`;
 
 /**
- * One proverb, as a row of the same list: the Kréyòl, a rule, then what it says word for word
+ * One proverb, as a row of the same list: the Kréyòl, then what it says word for word
  * and what it means, each under its label (in the site's language; the French stays French).
  */
 const proverbEntry = (proverb: Proverb, lang: SiteLang): string => {
   const t = STRINGS[lang];
   return `
-  <div class="word proverb" data-proverb="${esc(proverb.gcf)}" data-reveal>
+  <div class="word proverb" data-proverb="${esc(proverb.gcf)}">
     <dt lang="gcf">${esc(proverb.gcf)}</dt>
-    <span class="tile-rule" aria-hidden="true"></span>
     <dd>
       <p><span class="proverb-label">${esc(t.proverbLiteral)}</span> <span lang="fr">${esc(proverb.literal)}</span></p>
       <p><span class="proverb-label">${esc(t.proverbMoral)}</span> <span lang="fr">${esc(proverb.moral)}</span></p>
@@ -47,8 +44,8 @@ const proverbEntry = (proverb: Proverb, lang: SiteLang): string => {
 };
 
 /**
- * The lexicon, after the owner's mockup: the heading, the search field, the « Mots » and
- * « Proverbes » tabs, the first word put forward on a blue tile and the others as a ruled list,
+ * The lexicon: the heading, the search field, the « Mots » and « Proverbes » tabs, the first word
+ * put forward and the others as a ruled list,
  * the way back to every word; under « Proverbes », each proverb with its literal translation and
  * its moral (an empty list says so).
  */
@@ -61,16 +58,14 @@ export function lexiconView(chrome: Chrome, state: LexiconState): string {
   const tab = (id: LexiconTab): string =>
     `<button type="button" role="tab" id="onglet-${id}" data-tab="${id}" aria-controls="panneau-${id}" aria-selected="${id === state.tab}" tabindex="${id === state.tab ? 0 : -1}">${esc(labels[id])}</button>`;
   const head = `
-    <div class="wrap page-head-in is-stacked">
-      ${sectionTitle(section, lang)}
-      ${searchField("recherche-mot", t.searchWord, state.query)}
-    </div>`;
+
+      <h1>${esc(section.text[lang].title)}</h1>
+      ${searchField("recherche-mot", t.searchWord, state.query)}`;
   const proverbs = PROVERBS.length
     ? `<dl class="lexicon">${PROVERBS.map((proverb) => proverbEntry(proverb, lang)).join("")}</dl>`
     : `<p class="lexicon-soon">${esc(t.proverbsSoon)}</p>`;
   const main = `
-    <main id="contenu" class="page-content"><div class="wrap">
-      <div class="tabs" role="tablist" data-reveal aria-label="${esc(section.text[lang].title)}">${TABS.map(tab).join("")}</div>
+      <div class="tabs" role="tablist" aria-label="${esc(section.text[lang].title)}">${TABS.map(tab).join("")}</div>
       <div role="tabpanel" id="panneau-mots" aria-labelledby="onglet-mots" tabindex="0"${state.tab === "mots" ? "" : " hidden"}>
         <p class="lexicon-empty" role="status" hidden>${esc(t.noWord)}</p>
         <dl class="lexicon">${WORDS.map(entry).join("")}</dl>
@@ -79,8 +74,7 @@ export function lexiconView(chrome: Chrome, state: LexiconState): string {
       <div role="tabpanel" id="panneau-proverbes" aria-labelledby="onglet-proverbes" tabindex="0"${state.tab === "proverbes" ? "" : " hidden"}>
         ${proverbs}
       </div>
-      ${classesBand()}
-    </div></main>`;
+      ${classesBand()}`;
   return page(chrome, section.id, head, main);
 }
 

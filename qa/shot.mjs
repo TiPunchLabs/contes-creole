@@ -1,5 +1,5 @@
 // Screenshots of any page on the GPU (headless): one PNG per viewport.
-// Usage: URL=http://localhost:4199/arbre/ OUT=dir NAME=arbre [VPS=desktop,mobile] [WAIT=ms] [FULL=1]
+// Usage: URL=http://localhost:4199/contes/ OUT=dir NAME=contes [VPS=desktop,mobile] [WAIT=ms] [FULL=1]
 //        [SITE_LANG=gcf] node qa/shot.mjs
 import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
@@ -44,8 +44,6 @@ try {
     const p = await ctx.newPage();
     p.on("pageerror", (e) => console.log("pageerror:", e.message));
     await p.goto(URL_, { waitUntil: "networkidle" });
-    if (await p.locator(".loader").count())
-      await p.waitForSelector(".loader", { state: "detached", timeout: 20000 });
     await p.waitForTimeout(WAIT);
     await p.screenshot({ path: `${OUT}${NAME}-${vp}.png`, fullPage: Boolean(process.env.FULL) });
     console.log(`${OUT}${NAME}-${vp}.png`);
