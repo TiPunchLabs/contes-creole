@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr" class="reader-page">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Un conte de %BRAND%, page après page, en kréyòl ou en français."
+    />
+    <title>Lire un conte — %BRAND%</title>
+    <script
+      defer
+      src="https://cloud.umami.is/script.js"
+      data-website-id="3a73dff5-de28-4518-ad61-601cc2512a64"
+    ></script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      // The picture the book opened on, from the first frame: src/app/veil.ts takes it over.
+      try {
+        const { id, url } = JSON.parse(sessionStorage.getItem("pyebwa:image") || "{}");
+        if (url && id === new URLSearchParams(location.search).get("conte")) {
+          const veil = document.createElement("div");
+          veil.className = "app-veil is-waiting";
+          veil.innerHTML = '<div class="app-veil-picture"><img alt="" decoding="sync"></div>';
+          veil.querySelector("img").src = url;
+          const app = document.querySelector("#app");
+          app.className = "app";
+          app.append(veil);
+        }
+      } catch {
+        // No storage: the reader brings its picture itself.
+      }
+    </script>
+    <script type="module" src="/src/site/pages/reader.entry.ts"></script>
+  </body>
+</html>

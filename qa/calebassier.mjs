@@ -9,8 +9,8 @@
 //   journey    1 → 12 → 1 with the buttons: data-page / data-hero / data-settled, the gift of
 //              pages 3 and 11 must not replay, no console error
 //   rapid      quick presses (2→3→4→3, 6→8→6, 10→11→12→11), keyboard, wheel
-//   escape     ONE Escape during the dive, while the files load (held .glb responses) and during
-//              a page change: back on the tree each time, a late world neither shown nor kept
+//   escape     ONE Escape while the book opens, while the files load (held .glb responses) and
+//              during a page change: in the library each time, nothing left over it
 //              [QA_NO_ESCAPE=1: negative control, the key is not pressed while the files load]
 //   lifecycle  ten open → page 5 → back cycles (heap, canvases, WebGL contexts)
 //   framing    fruit, faces, hands and lantern (canvas data-framing) whole on the screen and clear
@@ -22,7 +22,8 @@
 //   touch      emulated phone, real swipes and taps
 //   reduced    prefers-reduced-motion: pages settle within 2 s
 //   contrast   text against the scene behind it, pages 7 and 9, desktop and 390×844
-//   failure    a blocked .glb, then a blocked rt_*.webp: notice and back to the tree
+//   failure    a blocked .glb, then a blocked rt_*.webp: the tale still read, over its picture; then the story's text
+//              blocked: notice, a new try and the way to the library
 //   shots      stills of the 12 pages per viewport (VPS) and contact sheets (ImageMagick montage)
 // The default ONLY is every mode. Needs the Chrome channel on Ubuntu 26.04 (QA_CHANNEL=chrome).
 import { chromium } from "@playwright/test";
@@ -30,8 +31,9 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { cropped, required, under } from "./calebassier-subjects.mjs";
+import { focusedTale, goLibrary, inLibrary } from "./lib/tale.mjs";
 
-const SITE = process.env.SITE ?? "http://localhost:4199/arbre/";
+const SITE = process.env.SITE ?? "http://localhost:4199/";
 const OUT = (
   process.env.OUT ?? new URL("./out/calebassier-run/", import.meta.url).pathname
 ).replace(/\/?$/, "/");
@@ -74,7 +76,6 @@ const PROFILES = {
   small: touchVp(360, 640),
 };
 const CANVAS = ".app-book canvas";
-const BOOK = "calebassier";
 const EXPECTED_HERO = [
   "branch",
   "branch",
@@ -109,7 +110,11 @@ async function open(browser, profile, extra = {}) {
     "console",
     (m) => m.type() === "error" && errors.push(`console.error: ${m.text()} ${m.location().url}`),
   );
-  p.on("requestfailed", (r) => errors.push(`requestfailed: ${r.url()} ${r.failure()?.errorText}`));
+  p.on("requestfailed", (r) => {
+    // The opening picture asked for on hover is given up when the page changes at once.
+    if (/\/(wide|tall)-[^/]*\.webp$/.test(r.url())) return;
+    errors.push(`requestfailed: ${r.url()} ${r.failure()?.errorText}`);
+  });
   // QA visits stay out of the site's audience statistics.
   await ctx.route(/umami\.is/, (route) =>
     route.fulfill({ status: 200, contentType: "text/javascript", body: "" }),
@@ -117,13 +122,16 @@ async function open(browser, profile, extra = {}) {
   return { ctx, p, errors, touch: Boolean(PROFILES[profile]?.hasTouch) };
 }
 
-/** Loads the home and waits for the tree. */
+/** Loads the library. */
 async function home(p) {
-  await p.goto(SITE);
-  await p.waitForSelector(".loader.is-done", { state: "attached", timeout: 30000 });
-  await p.waitForTimeout(1500);
+  await goLibrary(p, SITE);
   // Negative-control hook: QA_INJECT_CSS breaks the page under test on purpose to prove a check can fail.
-  if (process.env.QA_INJECT_CSS) await p.addStyleTag({ content: process.env.QA_INJECT_CSS });
+  if (process.env.QA_INJECT_CSS)
+    await p.addInitScript((css) => {
+      addEventListener("DOMContentLoaded", () => {
+        document.head.append(Object.assign(document.createElement("style"), { textContent: css }));
+      });
+    }, process.env.QA_INJECT_CSS);
 }
 
 /** Presses `locator` with a mouse click, or a touch tap on a touch context. */
@@ -131,29 +139,16 @@ async function press(s, locator, options = {}) {
   await (s.touch ? locator.tap({ timeout: 10000, ...options }) : locator.click(options));
 }
 
-/**
- * Activates a tale of the tree's list as a keyboard reader does: since R4 the list is only for the
- * keyboard and screen readers, a pointer meets the canvas over it.
- */
-async function choose(s, book) {
-  await book.focus();
-  await s.p.keyboard.press("Enter");
-}
+/** The tale's book in the library. */
+const bookOf = (p, id = "mila-calebassier") => p.locator(`[data-tale="${id}"] .album`);
 
 /**
- * Opens the tale from the home tree (first press turns to its card, the second opens it) and
- * switches to French; resolves once the world's canvas publishes its page.
+ * Opens the tale from its book in the library and switches to French; resolves once the world's
+ * canvas publishes its page.
  */
 async function openTale(s, { lang = "Français", wait = true } = {}) {
   const { p } = s;
-  const book = p.locator(".tree-shelf-book", { hasText: new RegExp(BOOK, "i") });
-  // Back from a tale the tree already faces its card: one press opens it.
-  const facing = await book.evaluate((b) => b.classList.contains("is-near"));
-  if (!facing) {
-    await choose(s, book);
-    await p.waitForTimeout(2800);
-  }
-  await choose(s, book);
+  await press(s, bookOf(p));
   if (!wait) return;
   await p.waitForSelector(".reading-card", { state: "visible", timeout: 40000 });
   await p.waitForSelector(`${CANVAS}[data-page]`, { timeout: 40000 });
@@ -163,15 +158,13 @@ async function openTale(s, { lang = "Français", wait = true } = {}) {
   }
 }
 
-/** Leaves the tale with the back button or Escape and waits for the tree to rest. */
+/** Leaves the tale with the back button or Escape and waits for the library. */
 async function leaveTale(s, how = "button") {
   const { p } = s;
   if (how === "escape") await p.keyboard.press("Escape");
   else await press(s, p.locator(".reading-back"));
-  await p.waitForFunction(() => !document.querySelector("#app").dataset.book, undefined, {
-    timeout: 20000,
-  });
-  await p.waitForTimeout(2800);
+  await inLibrary(p, 20000);
+  await p.waitForTimeout(600);
 }
 
 /** What the page shows: the canvas' published state, the text card and the counter. */
@@ -502,40 +495,38 @@ const trackGl = (p) =>
     };
   });
 
-/** What the shell shows: the open book, the reading interface, the tree, the book's canvases. */
+/** What the page holds: its address, the open book, the reading interface, an opening left over. */
 const shell = (p) =>
   p.evaluate((sel) => {
     const alive = (window.__gl ?? []).map((r) => r.deref()).filter(Boolean);
     return {
-      book: document.querySelector("#app").dataset.book ?? null,
-      reading: !document.querySelector(".reading")?.hidden,
-      tree: !document.querySelector(".app-tree")?.hidden,
+      path: location.pathname,
+      book: document.querySelector("#app")?.dataset.book ?? null,
+      opening: document.querySelectorAll(".livre-ouvert").length,
+      hidden: [...document.querySelectorAll(".album .volume")].filter(
+        (v) => getComputedStyle(v).visibility === "hidden",
+      ).length,
       canvases: document.querySelectorAll(sel).length,
       cards: document.querySelectorAll(".reading-card").length,
       backs: document.querySelectorAll(".reading-back").length,
       nexts: document.querySelectorAll(".reading-next").length,
-      notice: document.querySelector(".app-notice")?.textContent ?? null,
       gl: alive.filter((g) => !g.isContextLost()).length,
     };
   }, CANVAS);
 
-/** True when the shell is back on the tree within `ms`, without any further key. */
-const backOnTree = (p, ms) =>
-  p
-    .waitForFunction(
-      () =>
-        !document.querySelector("#app").dataset.book &&
-        !document.querySelector(".app-tree")?.hidden,
-      undefined,
-      { timeout: ms },
-    )
+/** True when the reader is in the library within `ms`, without any further key. */
+const backInLibrary = (p, ms) =>
+  inLibrary(p, ms)
     .then(() => true)
     .catch(() => false);
 
+/** Whether the library is whole: no tale, no book left open over it, no volume left hidden. */
+const clean = (d) => d.path === "/contes/" && !d.book && d.opening === 0 && d.hidden === 0;
+
 /**
- * One Escape, never a second: during the opening dive, while the tale's files load (their responses
- * are held, then released after the key) and during a page change. Each must bring the tree back by
- * itself; a world that ends loading after the key is neither shown nor kept.
+ * One Escape, never a second: while the book opens in the library, while the tale's files load
+ * (their responses are held, then released after the key) and during a page change. Each must
+ * leave the reader in the library, with nothing over it.
  */
 async function runEscape(browser) {
   const mode = "escape";
@@ -543,8 +534,7 @@ async function runEscape(browser) {
   const { p } = s;
   await trackGl(p);
   await home(p);
-  const rest = (await shell(p)).gl;
-  /** Reopens the tale and checks it starts clean: page 1, one card, one canvas, one context more. */
+  /** Reopens the tale and checks it starts clean: page 1, one card, one canvas, one context. */
   const reopen = async (after) => {
     await openTale(s);
     await waitPage(p, "p01", false);
@@ -560,7 +550,7 @@ async function runEscape(browser) {
     check(
       mode,
       `reopen-after-${after}-no-duplicates`,
-      d.cards === 1 && d.canvases === 1 && d.backs === 1 && d.nexts === 1 && d.gl === rest + 1,
+      d.cards === 1 && d.canvases === 1 && d.backs === 1 && d.nexts === 1 && d.gl === 1,
       JSON.stringify(d),
     );
     // One press of a page key turns one page: no handler was left behind by the cancelled opening.
@@ -577,80 +567,46 @@ async function runEscape(browser) {
     await leaveTale(s);
   };
 
-  // 1. During the dive, before anything is mounted.
-  await openTale(s, { wait: false });
-  await p.waitForTimeout(200);
-  await p.keyboard.press("Escape");
-  let back = await backOnTree(p, 4000);
-  await p.waitForTimeout(6000);
-  let now = await shell(p);
-  check(
-    mode,
-    "dive-first-escape-back-on-tree",
-    back && now.book === null && !now.reading && now.tree && now.canvases === 0 && !now.notice,
-    `back within 4 s: ${back}; 6 s later ${JSON.stringify(now)}`,
-  );
-  await p.waitForTimeout(1500);
-  await reopen("dive");
-
-  // 1b. The shell change serves every tale: the same key during the dive into each other one.
-  const titles = await p
-    .locator(".tree-shelf-book:not(.is-invitation)")
-    .evaluateAll((list) => list.map((b) => b.textContent.trim()));
-  for (const title of titles.filter((t) => !new RegExp(BOOK, "i").test(t))) {
-    const other = p.locator(".tree-shelf-book", { hasText: title });
-    await choose(s, other);
-    await p.waitForTimeout(2800);
-    await choose(s, other);
+  // 1. While the book opens, before the page changes: every tale.
+  const ids = await p
+    .locator("[data-tale]")
+    .evaluateAll((list) => list.map((item) => item.dataset.tale));
+  for (const id of ids) {
+    await press(s, bookOf(p, id));
     await p.waitForTimeout(200);
+    const during = (await shell(p)).opening;
     await p.keyboard.press("Escape");
-    back = await backOnTree(p, 4000);
-    await p.waitForTimeout(6000);
-    now = await shell(p);
+    await p.waitForTimeout(2500);
+    const now = await shell(p);
     check(
       mode,
-      `dive-first-escape-other-tale-${title
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .slice(0, 24)}`,
-      back && now.book === null && !now.reading && now.tree && !now.notice && now.gl === rest,
-      `"${title}": back within 4 s: ${back}; 6 s later ${JSON.stringify(now)}`,
+      `opening-first-escape-${id}`,
+      during === 1 && clean(now) && (await focusedTale(p)) === id,
+      `opening ${during}; 2.5 s after the key ${JSON.stringify(now)}`,
     );
   }
+  await reopen("opening");
 
   // 2. While the world loads its files: the .glb responses are held until after the key.
   const held = [];
   const hold = (route) => void held.push(route);
   await s.ctx.route("**/*.glb", hold);
   await openTale(s, { wait: false });
-  await p.waitForSelector(".calebassier-status", { state: "visible", timeout: 30000 });
+  await p.waitForSelector(".app-veil.is-waiting", { timeout: 30000 });
+  for (let i = 0; i < 100 && !held.length; i++) await p.waitForTimeout(100);
   const loading = await shell(p);
   if (!process.env.QA_NO_ESCAPE) await p.keyboard.press("Escape");
-  back = await backOnTree(p, 4000);
-  now = await shell(p);
-  check(
-    mode,
-    "loading-first-escape-back-on-tree",
-    held.length > 0 && loading.book !== null && back && !now.reading && !now.notice,
-    `held responses ${held.length}; while loading ${JSON.stringify(loading)}; back within 4 s: ${back}; then ${JSON.stringify(now)}`,
-  );
+  let back = await backInLibrary(p, 4000);
   await s.ctx.unroute("**/*.glb", hold);
   await Promise.all(held.map((route) => route.continue().catch(() => {})));
-  await p.waitForTimeout(8000);
-  now = await shell(p);
+  await p.waitForTimeout(3000);
+  let now = await shell(p);
   check(
     mode,
-    "loading-late-world-not-shown",
-    now.book === null && !now.reading && now.tree && now.canvases === 0 && !now.notice,
-    `8 s after the responses were released: ${JSON.stringify(now)}`,
+    "loading-first-escape-back-in-library",
+    held.length > 0 && loading.path === "/lire/" && back && clean(now),
+    `held responses ${held.length}; while loading ${JSON.stringify(loading)}; back within 4 s: ${back}; then ${JSON.stringify(now)}`,
   );
-  check(
-    mode,
-    "loading-late-world-not-kept",
-    now.gl === rest,
-    `WebGL contexts alive and not lost: ${now.gl} (the tree alone: ${rest})`,
-  );
-  if (now.book !== null) await leaveTale(s, "escape");
   await reopen("loading");
 
   // 3. During a page change: the tale closes on the one key.
@@ -659,17 +615,22 @@ async function runEscape(browser) {
   await press(s, p.locator(".reading-next"));
   await p.waitForTimeout(150);
   await p.keyboard.press("Escape");
-  back = await backOnTree(p, 5000);
-  await p.waitForTimeout(3500);
+  back = await backInLibrary(p, 5000);
+  await p.waitForTimeout(1500);
   now = await shell(p);
   check(
     mode,
-    "page-change-first-escape-back-on-tree",
-    back && now.book === null && !now.reading && now.canvases === 0 && now.gl === rest,
+    "page-change-first-escape-back-in-library",
+    back && clean(now),
     `back within 5 s: ${back}; then ${JSON.stringify(now)}`,
   );
   await reopen("page-change");
-  errorCheck(mode, "no-console-error", s.errors);
+  // Held responses given up with their page are not errors of the site.
+  errorCheck(
+    mode,
+    "no-console-error",
+    s.errors.filter((e) => !/^requestfailed: .*ERR_ABORTED/.test(e)),
+  );
   await s.ctx.close();
 }
 
@@ -1077,56 +1038,54 @@ async function runContrast(browser) {
 
 async function runFailure(browser) {
   const mode = "failure";
-  const cases = [
+  // The world cannot be built: the tale is read all the same, over its opening picture.
+  for (const [name, pattern] of [
     ["glb", "**/*.glb"],
     ["rt-webp", "**/rt_garden-*.webp"],
-  ];
-  for (const [name, pattern] of cases) {
+  ]) {
     const s = await open(browser, "desktop");
     const { p } = s;
     await s.ctx.route(pattern, (route) => route.abort());
     await home(p);
     await openTale(s, { wait: false });
-    let notice;
-    try {
-      await p.waitForSelector(".app-notice", { timeout: 40000 });
-      notice = await p.locator(".app-notice").textContent();
-    } catch {
-      notice = null;
-    }
-    await p.waitForTimeout(1500);
-    const now = await p.evaluate(() => ({
-      book: document.querySelector("#app").dataset.book ?? null,
-      reading: !document.querySelector(".reading")?.hidden,
-      canvases: document.querySelectorAll(".app-book canvas").length,
-    }));
+    const still = await p
+      .waitForSelector(".app[data-still] .reading-card", { timeout: 40000 })
+      .then(() => true)
+      .catch(() => false);
+    await p.waitForTimeout(1000);
     const shot = await p.screenshot({ path: `${OUT}failure-${name}.png` });
     const lum = await luminance(p, shot);
-    check(
-      mode,
-      `${name}-notice`,
-      notice !== null && notice.includes("Kont-la pa ka chajé"),
-      `notice ${JSON.stringify(notice)}`,
-    );
-    check(mode, `${name}-back-on-tree`, now.book === null, JSON.stringify(now));
-    check(
-      mode,
-      `${name}-not-blank`,
-      lum.std > 0.02,
-      `luminance std ${lum.std.toFixed(3)} mean ${lum.mean.toFixed(3)}; failure-${name}.png`,
-    );
-    // Focus alone turns the tree to the book; Enter would dive into it.
-    const other = p.locator(".tree-shelf-book").first();
-    await other.focus();
-    await p.waitForTimeout(1500);
-    const near = await other.evaluate((b) => b.classList.contains("is-near"));
-    check(mode, `${name}-shelf-usable`, near, `first shelf book is-near=${near}`);
+    check(mode, `${name}-tale-read-over-its-picture`, still && lum.std > 0.02, `std ${lum.std}`);
+    for (let n = 2; n <= 12; n++) await press(s, p.locator(".reading-next"));
+    const count = await p.locator(".reading-count").textContent();
+    check(mode, `${name}-reads-to-page-12`, count?.trim() === "12 / 12", count ?? "");
+    await leaveTale(s);
+    check(mode, `${name}-back-in-library`, clean(await shell(p)), JSON.stringify(await shell(p)));
     results.extras[`${mode}/${name}-console`] = [...new Set(s.errors)];
-    console.log(
-      `INFO failure/${name} console (expected): ${[...new Set(s.errors)].join(" | ") || "none"}`,
-    );
     await s.ctx.close();
   }
+  // The text itself cannot be fetched: said, with a new try and the way back.
+  const s = await open(browser, "desktop");
+  const { p } = s;
+  await home(p);
+  const story = /\/assets\/(gcf|fr)-[^/]*\.js$/;
+  await s.ctx.route(story, (route) => route.abort());
+  await openTale(s, { wait: false });
+  const notice = await p
+    .waitForSelector(".app-fallback-title", { timeout: 40000 })
+    .then((el) => el.textContent())
+    .catch(() => null);
+  check(mode, "text-notice", notice?.includes("Kont-la pa ka chajé"), `notice ${notice}`);
+  await p.screenshot({ path: `${OUT}failure-text.png` });
+  await s.ctx.unroute(story);
+  await press(s, p.locator(".app-fallback-retry"));
+  const again = await waitPage(p, "p01", false, 40000)
+    .then(() => true)
+    .catch(() => false);
+  check(mode, "text-a-new-try-opens-the-tale", again);
+  await leaveTale(s);
+  check(mode, "text-back-in-library", clean(await shell(p)), JSON.stringify(await shell(p)));
+  await s.ctx.close();
 }
 
 async function runShots(browser) {

@@ -1,6 +1,7 @@
 import { build } from "vite";
 import { describe, expect, it } from "vitest";
 import { createConfig } from "../../vite.config.ts";
+import { BRAND_NAME } from "../shared/brand.ts";
 import { SECTIONS } from "./sections.ts";
 
 /** A section that exists only as a configuration entry: no file of its own anywhere. */
@@ -34,7 +35,7 @@ describe("production build", () => {
     const page = files.get("demo/index.html");
     expect(page).toBeDefined();
     const html = String(page.source);
-    expect(html).toContain("<title>Rubrique démo — Pyébwa a Konesans</title>");
+    expect(html).toContain(`<title>Rubrique démo — ${BRAND_NAME}</title>`);
     expect(html).toContain('content="Une &quot;phrase&quot; &amp; plus."');
     // The page loads the shared section script and styles, the same as the other sections do.
     const script = /<script type="module"[^>]* src="\/([^"]+)"/.exec(html)?.[1];
@@ -44,9 +45,7 @@ describe("production build", () => {
     expect(html).toContain(
       '<link rel="canonical" href="https://contes-creoles.tipunchlabs.fr/demo/">',
     );
-    expect(html).toMatch(
-      /<div id="page">[\s\S]*<h1>Rubrique <span class="accent">démo<\/span><\/h1>/,
-    );
+    expect(html).toMatch(/<div id="page">[\s\S]*<h1>Rubrique démo<\/h1>/);
     expect(String(files.get("sitemap.xml").source)).toContain(
       "<loc>https://contes-creoles.tipunchlabs.fr/demo/</loc>",
     );
@@ -66,6 +65,7 @@ describe("production build", () => {
       "en-classe/index.html",
       "index.html",
       "lexique/index.html",
+      "lire/index.html",
     ]);
     expect(String(files.get("a-propos/index.html").source)).not.toContain("__SECTION_");
     expect(String(files.get("contes/mila/index.html").source)).not.toContain("__TALE_");
@@ -75,7 +75,8 @@ describe("production build", () => {
     const files = await emitted(SECTIONS);
     const html = (name) => String(files.get(name).source);
     const pages = [...files.keys()].filter((name) => name.endsWith(".html"));
-    const indexable = pages.filter((name) => name !== "404.html");
+    const unlisted = ["404.html", "arbre/index.html", "lire/index.html"];
+    const indexable = pages.filter((name) => !unlisted.includes(name));
     const heads = indexable.map((name) => ({
       name,
       title: /<title>([^<]*)<\/title>/.exec(html(name))?.[1],
@@ -94,9 +95,10 @@ describe("production build", () => {
       expect(page).toContain('<link rel="apple-touch-icon"');
       expect(page).toContain('<link rel="manifest" href="/site.webmanifest">');
       // No address of the source tree is left in a page written at build time.
-      expect(page).not.toMatch(/(href|src)="\/src\//);
+      expect(page).not.toContain("/src/");
+      expect(page).not.toContain("%BRAND%");
       const h1 = page.match(/<h1[\s>]/g) ?? [];
-      expect(h1).toHaveLength(1);
+      expect(h1).toHaveLength(name === "arbre/index.html" ? 0 : 1);
     }
     for (const name of indexable) {
       const page = html(name);
@@ -121,17 +123,38 @@ describe("production build", () => {
     expect(String(files.get("robots.txt").source)).toContain(
       "Sitemap: https://contes-creoles.tipunchlabs.fr/sitemap.xml",
     );
-    expect(String(files.get("llms.txt").source)).toMatch(/^# Pyébwa a Konesans\n/);
+    expect(String(files.get("llms.txt").source)).toMatch(new RegExp(`^# ${BRAND_NAME}\n`));
 
-    // The home says what the site is where its script does not run.
-    expect(html("index.html")).toMatch(/<noscript><p class="wrap">Des contes de Guadeloupe à lire/);
-    // The tree needs scripts: its text is there for a reader without them.
-    expect(html("arbre/index.html")).toMatch(/<noscript>[\s\S]*href="\/contes\/ti-kannot\/"/);
+    // The home says what the site is, before its books and any script.
+    expect(html("index.html")).toMatch(/réunit des contes de Guadeloupe[\s\S]*<h1>/);
+    // The reader needs scripts: its text is there for a reader without them.
+    expect(html("lire/index.html")).toMatch(/<noscript>[\s\S]*href="\/contes\/ti-kannot\/"/);
+    for (const name of unlisted) {
+      expect(html(name)).toContain('<meta name="robots" content="noindex">');
+      expect(html(name)).not.toContain('rel="canonical"');
+    }
     // A tale's page carries its title and how it opens, in both languages.
     const tale = html("contes/ti-kannot/index.html");
     expect(tale).toMatch(/<h1 lang="gcf">/);
     expect(tale).toContain('<section class="tale-opening" lang="gcf"');
     expect(tale).toContain('<section class="tale-opening" lang="fr"');
     expect(tale).toContain('"@type":"Book"');
+  }, 60000);
+
+  it("ships nothing of the former 3D tree, and a light page at its address", async () => {
+    const files = await emitted(SECTIONS);
+    const names = [...files.keys()].join("\n");
+    expect(names).not.toMatch(/hero|konteur|bricolage|andika|figtree/i);
+    /** Every script a page loads before anything is asked of it. */
+    const scripts = (page) =>
+      [...String(files.get(page).source).matchAll(/(?:src|href)="\/(assets\/[^"]+\.js)"/g)].map(
+        (match) => match[1],
+      );
+    const size = (page) =>
+      scripts(page).reduce((sum, name) => sum + files.get(name).code.length, 0);
+    expect(size("arbre/index.html")).toBeLessThan(8000);
+    // No site page loads Three.js, before or after a click: only the reader's worlds do.
+    for (const page of ["index.html", "contes/index.html"])
+      for (const name of scripts(page)) expect(files.get(name).code).not.toContain("WebGLRenderer");
   }, 60000);
 });

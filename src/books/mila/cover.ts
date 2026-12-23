@@ -1,13 +1,20 @@
-import { imageCover } from "@shared/cover";
-import coverUrl from "./assets/cover.webp";
+import type { CoverDesign, OpeningPicture } from "@app/contract";
+import small from "./cover/360.webp";
+import large from "./cover/720.webp";
+import tall from "./opening/tall.webp";
+import wide from "./opening/wide.webp";
 
-/**
- * Mila's card: Mila, the moon and the big conch, cut from the supplied painting with its own
- * proportions; trimmed from the left (open sky) first; the prototype's night while it loads.
- */
-export const paintCover = imageCover({
-  url: coverUrl,
-  background: "#06161b",
-  crop: { x0: 507 / 1536, y0: 124 / 1024, x1: 1, y1: 1 },
-  align: { x: 1, y: 1 },
-});
+/** Deep blue cloth, the conch engraved in ivory on its sea (art/editions/). */
+export const cover: CoverDesign = {
+  cloth: "#143a63",
+  ink: "#f4ead6",
+  lettering: "serif",
+  art: [
+    { width: 360, url: small },
+    { width: 720, url: large },
+  ],
+  title: { left: 9, top: 7.5, width: 86, size: 10.4 },
+};
+
+/** The tale's first scene, taken from its own world by qa/openings.mjs. */
+export const opening: OpeningPicture = { wide, tall };

@@ -1,10 +1,10 @@
-# Pyébwa a Konesans — Kont Gwadloup
+# Pyébbwa a Konesans Édition — Kont Gwadloup
 
 🇬🇧 [English](README.md) | 🇫🇷 **Français**
 
-Des contes créoles de Guadeloupe, interactifs et en 3D. Grimpez dans le _Pyébwa a Konesans_ (l'arbre
-aux contes), choisissez un livre sur ses branches et plongez dans l'univers du conte, page après
-page, en Kréyòl, en français ou en mode bilingue.
+Une petite maison d'albums : des contes créoles de Guadeloupe illustrés, à lire en ligne. Choisissez
+un livre dans la bibliothèque : sa couverture tourne et le conte s'ouvre dans son propre univers
+animé, page après page, en Kréyòl, en français ou en mode bilingue.
 
 En ligne : <https://contes-creoles.tipunchlabs.fr/>
 
@@ -23,9 +23,9 @@ pnpm install
 pnpm dev
 ```
 
-Ouvrez ensuite <http://localhost:5173/> dans un navigateur compatible WebGL : la page d'accueil,
-avec l'arbre en 3D sur `/arbre/`. Si le port 5173 est occupé, Vite prend le suivant et affiche
-l'adresse.
+Ouvrez ensuite <http://localhost:5173/> : la page d'accueil, avec la bibliothèque sur `/contes/`. Si
+le port 5173 est occupé, Vite prend le suivant et affiche l'adresse. Les univers des contes sont
+dessinés en WebGL ; sans lui, un conte se lit quand même, sur son image d'ouverture.
 
 ## Prérequis
 
@@ -54,7 +54,7 @@ pnpm format       # prettier
 
 ## Documentation
 
-- [`doc/architecture.md`](doc/architecture.md) : comment le site, l'arbre et les livres
+- [`doc/architecture.md`](doc/architecture.md) : comment le site, le lecteur et les livres
   s'articulent (en anglais).
 - [`doc/development.md`](doc/development.md) : outillage, tests, contrôles de qualité (en anglais).
 

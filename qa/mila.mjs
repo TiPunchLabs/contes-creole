@@ -1,4 +1,4 @@
-// Mila's book: the card in the tree, the dive, the twelve pages, controls, leave and reopen
+// Mila's book: the shelf, its opening, the twelve pages, controls, leave and reopen
 // (WebGL contexts, render loops and AudioContexts counted), keyboard and focus, reduced motion,
 // the text-only fallback, and the existing tale still opening. Real time (the scene runs on
 // performance.now), GPU only.
@@ -7,8 +7,9 @@
 import { chromium } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { BOOKS, focusedTale, goLibrary, inLibrary } from "./lib/tale.mjs";
 
-const SITE = process.env.SITE ?? "http://localhost:4199/arbre/";
+const SITE = process.env.SITE ?? "http://localhost:4199/";
 const OUT = (process.env.OUT ?? new URL("./out/mila/", import.meta.url).pathname).replace(
   /\/?$/,
   "/",
@@ -23,7 +24,7 @@ const GPU_ENV = {
     process.env.QA_EGL_VENDOR ?? "/usr/share/glvnd/egl_vendor.d/10_nvidia.json",
 };
 /**
- * Card titles of the ready books, in manifest order (the tree's own order: `order`, ascending),
+ * Titles of the ready books, in manifest order (the library's own order: `order`, ascending),
  * read from the `book.ts` files of the source the site was built from (QA_BOOKS_DIR to point at
  * another checkout, e.g. when testing a build of another branch).
  */
@@ -149,26 +150,22 @@ async function newPage(browser, vp, extra = {}) {
     if (m.type() === "error" && !HOST_NOISE.test(url)) errors.push("console: " + m.text());
   });
   p.on("requestfailed", (r) => {
+    // The opening picture asked for on hover is given up when the page changes at once.
+    if (/\/(wide|tall)-[^/]*\.webp$/.test(r.url())) return;
     if (!HOST_NOISE.test(r.url())) errors.push(`requestfailed: ${r.url()}`);
   });
   await p.addInitScript(INSTRUMENT);
-  await p.goto(SITE);
-  await p.waitForSelector(".loader.is-done", { state: "attached", timeout: 20000 });
+  await goLibrary(p, SITE);
   await p.waitForTimeout(1500);
   return { ctx, p, errors };
 }
 
 const press = async (loc, touch) => (touch ? loc.tap() : loc.click());
 
-/** Selects Mila's card from the shelf, then opens it; returns ms from the press to page 1's text. */
+/** Opens Mila's book from the library; returns ms from the press to page 1's text. */
 async function openMila(p, run, touch, shoot) {
-  const shelf = p.locator(".tree-shelf-book").nth(1);
-  // Back from the book, the tree already rests on Mila's card: one press opens it.
-  if (!(await shelf.evaluate((b) => b.classList.contains("is-near")))) {
-    await press(shelf, touch);
-    await p.waitForTimeout(2800);
-  }
-  if (shoot) await p.screenshot({ path: `${OUT}${run}-tree-card.png` });
+  const shelf = p.locator(BOOKS).nth(1);
+  if (shoot) await p.screenshot({ path: `${OUT}${run}-library.png` });
   const t0 = Date.now();
   await press(shelf, touch);
   await waitPageOne(p);
@@ -196,7 +193,7 @@ const arrival = (p) =>
     audio: window.__qa.audio.map((a) => a.state),
   }));
 
-/** Checks the arrival on page 1 straight from the tree. */
+/** Checks the arrival on page 1 straight from the library. */
 function checkArrival(run, a, ms) {
   check(
     run,
@@ -282,45 +279,23 @@ async function journey(browser, vp) {
   if (!/NVIDIA/i.test(renderer)) throw new Error("no GPU renderer, refusing to run on the CPU");
 
   const shelf = await p.evaluate(() =>
-    [...document.querySelectorAll(".tree-shelf-book")].map((b) => ({
-      lang: b.lang,
-      label: b.getAttribute("aria-label"),
-      title: b.querySelector(".tree-shelf-title")?.textContent,
+    [...document.querySelectorAll("[data-tale]")].map((item) => ({
+      lang: item.querySelector(".album-title")?.lang,
+      title: item.querySelector(".album-title")?.textContent.trim(),
     })),
   );
-  // Every ready tale in manifest order (the tree's own order), then the invitation, last.
   const manifest = readyTitles();
-  const titles = shelf.map((s) => s.title);
-  const invitationLast = await p.evaluate(() => {
-    const books = [...document.querySelectorAll(".tree-shelf-book")];
-    return (
-      books.filter((b) => b.classList.contains("is-invitation")).length === 1 &&
-      books.at(-1)?.classList.contains("is-invitation")
-    );
-  });
   check(
     run,
-    "tree-slots-tales-then-invitation",
-    manifest.length >= 2 &&
-      shelf.length === manifest.length + 1 &&
-      manifest.every((title, i) => titles[i] === title) &&
-      invitationLast,
-    titles.join(" | "),
+    "library-tales-in-order",
+    manifest.length >= 2 && shelf.length === manifest.length && shelf[1]?.title === TITLE,
+    shelf.map((s) => s.title).join(" | "),
   );
-  check(
-    run,
-    "shelf-mila-name",
-    shelf[1]?.title === TITLE && shelf[1]?.label?.startsWith(TITLE),
-    shelf[1]?.label,
-  );
-  check(run, "shelf-mila-lang-fr", shelf[1]?.lang === "fr");
+  check(run, "library-mila-lang-fr", shelf[1]?.lang === "fr");
 
   const openMs = await openMila(p, run, touch, true);
   await p.waitForTimeout(600);
-  const fiche = await p.evaluate(() => ({
-    lang: document.querySelector("button.tree-book .tree-book-title")?.lang,
-  }));
-  results.runs[run] = { fiche, openMs };
+  results.runs[run] = { openMs };
   const first1 = await arrival(p);
   checkArrival(run, first1, openMs);
   check(run, "sound-starts-on-opening", first1.audio.length === 1, JSON.stringify(first1.audio));
@@ -342,7 +317,7 @@ async function journey(browser, vp) {
   }));
   check(
     run,
-    "dive-opens-mila",
+    "opens-mila",
     cover.immersive && cover.title === TITLE && cover.readingOnlySwitch,
     JSON.stringify(cover),
   );
@@ -448,19 +423,15 @@ async function journey(browser, vp) {
 
     // leave by the way back, then reopen and leave by Escape
     await press(p.locator(".mila-back"), touch);
-    await p.waitForSelector(".app-tree:not([hidden])", { timeout: 10000 });
+    await inLibrary(p, 10000);
     await p.waitForTimeout(2600);
-    const focusBack = await p.evaluate(
-      () => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.tagName,
-    );
-    check(run, "focus-back-on-shelf", focusBack?.startsWith(TITLE), focusBack);
+    const focusBack = await focusedTale(p);
+    check(run, "focus-back-on-its-book", focusBack === "mila", focusBack);
     const left = await counters(p);
     check(
       run,
       "leave-releases",
-      left.milaContextsLive === 0 &&
-        left.audio.every((a) => a === "closed") &&
-        left.milaDrawsPerSec === 0,
+      left.milaContexts === 0 && left.audio.length === 0 && left.milaDrawsPerSec === 0,
       JSON.stringify(left),
     );
     check(run, "mila-dom-removed", (await p.locator(".mila").count()) === 0);
@@ -490,18 +461,16 @@ async function journey(browser, vp) {
       JSON.stringify(second.audio),
     );
     await p.keyboard.press("Escape");
-    await p.waitForSelector(".app-tree:not([hidden])", { timeout: 10000 });
+    await inLibrary(p, 10000);
     await p.waitForTimeout(2600);
     const left2 = await counters(p);
     check(
       run,
       "escape-leaves-and-releases",
-      left2.milaContexts === 2 &&
-        left2.milaContextsLive === 0 &&
-        left2.audio.every((a) => a === "closed"),
+      left2.milaContexts === 0 && left2.audio.length === 0,
       JSON.stringify(left2),
     );
-    await p.screenshot({ path: `${OUT}${run}-tree-after.png` });
+    await p.screenshot({ path: `${OUT}${run}-library-after.png` });
   }
   check(run, "no-errors", errors.length === 0, errors.join(" | "));
   await ctx.close();
@@ -510,10 +479,8 @@ async function journey(browser, vp) {
 async function keys(browser) {
   const run = "keys";
   const { ctx, p, errors } = await newPage(browser, "desktop");
-  const shelf = p.locator(".tree-shelf-book").nth(1);
+  const shelf = p.locator(BOOKS).nth(1);
   await shelf.focus();
-  await p.keyboard.press("Enter");
-  await p.waitForTimeout(2800);
   await p.keyboard.press("Enter");
   await waitPageOne(p);
   await p.waitForTimeout(600);
@@ -533,10 +500,10 @@ async function keys(browser) {
   });
   check(run, "visible-focus-ring", ring.outline === "solid", JSON.stringify(ring));
   await p.keyboard.press("Escape");
-  await p.waitForSelector(".app-tree:not([hidden])", { timeout: 10000 });
+  await inLibrary(p, 10000);
   await p.waitForTimeout(2600);
-  const back = await p.evaluate(() => document.activeElement?.getAttribute("aria-label"));
-  check(run, "escape-returns-focus-to-shelf", back?.startsWith(TITLE), back);
+  const back = await focusedTale(p);
+  check(run, "escape-returns-focus-to-its-book", back === "mila", back);
   check(run, "no-errors", errors.length === 0, errors.join(" | "));
   await ctx.close();
 }
@@ -565,18 +532,12 @@ async function nogl(browser, vp) {
   const errors = [];
   p.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   await p.addInitScript(INSTRUMENT);
-  await p.goto(SITE);
-  await p.waitForSelector(".loader.is-done", { state: "attached", timeout: 20000 });
+  await goLibrary(p, SITE);
   await p.waitForTimeout(1500);
   const openMs = await openMila(p, run, vp !== "desktop", false);
   check(run, "text-fallback", (await p.locator(".mila.is-nogl").count()) === 1);
   checkArrival(run, await arrival(p), openMs);
-  // the shell's flash fades out after the mount: capture what the reader then sees
-  await p.waitForFunction(
-    () => Number(getComputedStyle(document.querySelector(".app-flash")).opacity) === 0,
-    null,
-    { timeout: 10000 },
-  );
+  await p.waitForTimeout(1000);
   await p.screenshot({ path: `${OUT}${run}-p01.png` });
   for (let i = 1; i < 12; i++) await press(p.locator(".mila-next"), vp !== "desktop");
   check(run, "reads-to-page-12", (await p.locator(".mila-num").textContent()) === "Page 12");
@@ -590,11 +551,7 @@ async function kannot(browser, vp) {
   const run = `kannot-${vp}`;
   const touch = vp !== "desktop";
   const { ctx, p, errors } = await newPage(browser, vp);
-  const shelf = p.locator(".tree-shelf-book").nth(0);
-  if (!(await shelf.evaluate((b) => b.classList.contains("is-near")))) {
-    await press(shelf, touch);
-    await p.waitForTimeout(2600);
-  }
+  const shelf = p.locator(BOOKS).nth(0);
   await press(shelf, touch);
   await p.waitForSelector(".reading:not([hidden])", { timeout: 20000 });
   await p.waitForTimeout(4000);
@@ -603,12 +560,11 @@ async function kannot(browser, vp) {
     book: document.querySelector(".app")?.dataset.book,
     immersive: document.querySelector(".app")?.hasAttribute("data-immersive"),
     mila: document.querySelectorAll(".mila").length,
-    vignette: getComputedStyle(document.querySelector(".app-vignette")).display,
   }));
   check(
     run,
     "ti-kannot-opens-in-its-own-reading-ui",
-    state.book === "ti-kannot" && !state.immersive && state.mila === 0 && state.vignette !== "none",
+    state.book === "ti-kannot" && !state.immersive && state.mila === 0,
     JSON.stringify(state),
   );
   await press(p.locator(".reading-next"), touch);
@@ -620,7 +576,7 @@ async function kannot(browser, vp) {
     /2 \//.test((await p.locator(".reading-count").textContent()) ?? ""),
   );
   await press(p.locator(".reading-back"), touch);
-  await p.waitForSelector(".app-tree:not([hidden])", { timeout: 10000 });
+  await inLibrary(p, 10000);
   check(run, "no-errors", errors.length === 0, errors.join(" | "));
   await ctx.close();
 }
@@ -636,12 +592,8 @@ async function guarded(run, fn) {
         await page.screenshot({ path: `${OUT}${run}-crash.png` }).catch(() => undefined);
         const state = await page
           .evaluate(() => ({
-            tree: document.querySelector(".app-tree")?.hidden,
+            path: location.pathname,
             book: document.querySelector(".app")?.dataset.book,
-            shelf: [...document.querySelectorAll(".tree-shelf-book")].map((b) => {
-              const r = b.getBoundingClientRect();
-              return [b.className, Math.round(r.x), Math.round(r.y), Math.round(r.width)];
-            }),
           }))
           .catch(() => null);
         check(run, "crash-state", false, JSON.stringify(state));

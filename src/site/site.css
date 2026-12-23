@@ -1,80 +1,107 @@
-@import "./controls.css";
+/* The site pages: warm white paper, ink, one accent; the colours belong to the books. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-/*
- * Site pages (home and sections), after the owner's mockup: striped cream paper, navy outlines,
- * heavy display type, peach and blue panels. This file holds what every page shares; home.css and
- * pages.css add their own. The tree page never loads these files.
- */
 [hidden] {
   display: none !important;
 }
 
+:root {
+  --marge: clamp(1rem, 4vw, 4rem);
+}
+
 html {
+  background: var(--papier);
   -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 1.5rem;
 }
 
 body {
   margin: 0;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 31px, rgb(35 38 74 / 0.035) 31px 32px),
-    var(--papier);
+  background: var(--papier);
   color: var(--encre);
-  font: 400 17px/1.5 var(--font-texte);
+  font: 1.125rem/1.55 var(--interface);
+}
+
+#page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+#page > main {
+  flex: 1 0 auto;
+  outline: none;
+}
+
+.contenu {
+  width: min(80rem, 100% - 2 * var(--marge));
+  margin-inline: auto;
 }
 
 h1,
 h2,
-h3,
-p {
+h3 {
+  margin: 0;
+  font-family: var(--titre);
+  font-weight: 600;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(1.8rem, 4vw, 3.5rem);
+  letter-spacing: -0.012em;
+}
+
+h2 {
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+}
+
+h3 {
+  font-size: 1.35rem;
+}
+
+p,
+ul,
+ol,
+dl,
+dd {
   margin: 0;
 }
 
-/* The display face: heavy and condensed, set tight. */
-h1,
-h2,
-h3,
-.site-brand {
-  font-family: var(--font-titre);
-  font-weight: 800;
-  font-stretch: 75%;
-  line-height: 0.95;
-  letter-spacing: -0.01em;
-}
-
-.accent {
-  color: var(--rouge);
+ul,
+ol {
+  padding: 0;
 }
 
 a {
-  color: var(--encre);
+  color: inherit;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.2em;
 }
 
 a:hover {
-  color: var(--rouge-fonce);
+  color: var(--accent);
+}
+
+button,
+input {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
 }
 
 :focus-visible {
-  outline: 3px solid var(--encre);
-  outline-offset: 3px;
-}
-
-.wrap {
-  box-sizing: border-box;
-  width: 90%;
-  max-width: 1280px;
-  margin: 0 auto;
-}
-
-.kicker {
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--rouge);
-}
-
-.icon-arrow {
-  flex: none;
+  outline: 3px solid var(--accent);
+  outline-offset: 5px;
 }
 
 .sr-only {
@@ -88,571 +115,1156 @@ a:hover {
 
 .site-skip {
   position: absolute;
-  left: 16px;
-  top: -80px;
-  z-index: 30;
-  padding: 12px 18px;
-  border-radius: var(--rayon-bouton);
+  left: 1rem;
+  top: -5rem;
+  z-index: 5;
+  padding: 0.75rem 1rem;
   background: var(--encre);
-  color: var(--creme);
-  font-weight: 600;
+  color: var(--papier);
 }
 
 .site-skip:focus {
-  top: 12px;
-  color: var(--creme);
+  top: 0.5rem;
 }
 
-/* Buttons: links drawn as stickers, outlined, with a hard shadow. */
-.btn {
-  display: inline-flex;
+.icon-arrow {
+  flex: none;
+  width: 1.15em;
+  height: auto;
+  color: var(--accent);
+  transition: transform 0.2s;
+}
+
+/* ---------- Header ---------- */
+.site-head > .contenu {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 54px;
-  box-sizing: border-box;
-  padding: 0 24px;
-  border: var(--trait);
-  border-radius: var(--rayon-bouton);
-  background: var(--carte);
-  box-shadow: var(--ombre-dure);
-  color: var(--encre);
-  font-size: 18px;
-  font-weight: 700;
+  gap: 1.5rem 2.5rem;
+  min-height: 6.75rem;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--filet);
+}
+
+.signature {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-right: auto;
   text-decoration: none;
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
 }
 
-.btn:hover {
-  color: var(--encre);
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--encre);
+.signature:hover {
+  color: inherit;
 }
 
-.btn-small {
-  min-height: 48px;
-  padding: 0 20px;
-  font-size: 16px;
+.signature-emblem {
+  flex: none;
+  width: 6.9rem;
+  height: auto;
 }
 
-.btn-card {
-  min-height: 44px;
-  padding: 0 16px;
-  font-size: 16px;
+.signature-text {
+  display: grid;
+  gap: 0.3rem;
 }
 
-.btn-solid,
-.btn-solid:hover {
-  background: var(--encre);
-  color: var(--creme);
-  box-shadow: 4px 4px 0 var(--peche-forte);
-}
-
-.btn-link,
-.btn-link:hover {
-  gap: 8px;
-  padding: 0 10px;
-  border-color: transparent;
-  background: none;
-  box-shadow: none;
-  color: var(--rouge);
-  transform: none;
-}
-
-.btn-link:hover {
-  color: var(--rouge-fonce);
-  text-decoration: underline;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .btn {
-    transition: none;
-  }
-
-  .btn:hover {
-    transform: none;
-  }
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 8px;
-}
-
-/* Shared navigation: one rounded, outlined bar; the name, the menu between two rules, the switch. */
-.site-nav {
-  position: relative;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 24px;
-  box-sizing: border-box;
-  width: 90%;
-  max-width: 1280px;
-  margin: 20px auto 0;
-  padding: 8px 12px 8px 26px;
-  border: var(--trait);
-  border-radius: 20px;
-  background: var(--carte);
-}
-
-.site-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.25em;
-  min-height: 44px;
-  font-size: 28px;
+.signature-name {
+  font: 600 clamp(1.9rem, 2.9vw, 2.65rem)/1 var(--titre);
+  letter-spacing: -0.015em;
   white-space: nowrap;
+}
+
+.signature-suffix {
+  font: 600 0.8rem/1 var(--interface);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+}
+
+.site-menu {
+  display: flex;
+  gap: 0.25rem 2rem;
+  list-style: none;
+}
+
+.site-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 1.2rem;
   text-decoration: none;
 }
 
-.site-brand:hover {
-  color: var(--encre);
+.site-menu a:hover,
+.site-menu a[aria-current] {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.45em;
 }
 
 .site-menu-toggle {
   display: none;
 }
 
-.site-menu {
-  flex: 1;
+/* A choice between languages: the one in use is underlined, in the accent colour. */
+.choices {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 24px;
+  gap: 0.35rem;
 }
 
-.site-links {
-  flex: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-evenly;
-  gap: 0 8px;
-  margin: 4px 0;
-  padding: 0 16px;
-  border-left: var(--trait);
-  border-right: var(--trait);
+.choices button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.6rem;
+  border: 0;
+  background: none;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.45em;
 }
 
-.site-links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  box-sizing: border-box;
-  padding: 0 14px;
-  font-weight: 700;
-  text-decoration: none;
+.choices button:hover {
+  color: var(--accent);
 }
 
-.site-links a[aria-current="page"] {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 7px;
-  text-decoration-color: var(--rouge);
+.choices button[aria-pressed="true"] {
+  color: var(--accent);
+  text-decoration-line: underline;
 }
 
-/* The closing band of a page: peach, a display sentence, a rule, one button. */
-.band {
-  display: flex;
-  align-items: center;
-  gap: 28px 44px;
-  margin: 72px 0 96px;
-  padding: 40px 52px;
-  border-radius: 30px;
-  background: var(--peche);
+.site-lang {
+  font-size: 1.2rem;
 }
 
-.band h2 {
-  flex: 1;
-  font-size: var(--t-section);
+@media (min-width: 64.01rem) {
+  .site-nav,
+  .site-lang {
+    padding-left: 2.25rem;
+    border-left: 1px solid var(--encre-douce);
+  }
+
+  .site-lang {
+    padding-left: 1.65rem;
+    margin-right: -0.6rem;
+  }
 }
 
-.band-rule {
-  align-self: stretch;
-  border-left: var(--trait);
+@media (max-width: 80rem) {
+  .site-head > .contenu {
+    column-gap: 1.5rem;
+  }
+
+  .site-menu {
+    column-gap: 1.35rem;
+  }
+
+  .site-nav {
+    padding-left: 1.5rem;
+  }
+
+  .site-lang {
+    padding-left: 0.9rem;
+  }
 }
 
-.band .btn {
-  flex: none;
+/* The signature on two lines, the menu under its button, the languages always in sight. */
+@media (max-width: 64rem) {
+  .site-head > .contenu {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0 1rem;
+    min-height: 0;
+    padding-block: 0.8rem 0.6rem;
+  }
+
+  .signature-emblem {
+    width: 5.6rem;
+  }
+
+  .signature-name {
+    font-size: 1.6rem;
+  }
+
+  .site-nav {
+    display: contents;
+  }
+
+  .site-menu-toggle {
+    display: grid;
+    place-items: center;
+    grid-area: 1 / 3;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .site-lang {
+    grid-area: 1 / 2;
+  }
+
+  .site-menu:not([data-open]) {
+    display: none;
+  }
+
+  .site-menu {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    display: block;
+    margin-top: 0.4rem;
+    border-top: 1px solid var(--filet);
+  }
+
+  .site-menu a {
+    min-height: 3rem;
+  }
 }
 
-/* Shared footer, in columns: a navy panel closing the paper. */
-.site-footer {
-  padding: 56px 0 48px;
-  background: var(--encre);
-  color: var(--creme);
+@media (max-width: 40rem) {
+  .signature {
+    gap: 0.75rem;
+  }
+
+  .signature-name {
+    max-width: 7em;
+    font-size: 1.5rem;
+    line-height: 1.02;
+    white-space: normal;
+  }
+
+  .signature-suffix {
+    font-size: 0.72rem;
+  }
+
+  .site-lang {
+    grid-area: 2 / 1 / auto / -1;
+    justify-content: center;
+    gap: 1rem;
+  }
 }
 
-.site-footer > .wrap {
+/* ---------- Books ---------- */
+.volume {
+  position: relative;
+  display: block;
+  width: min(100%, 21rem);
+  aspect-ratio: 4 / 5;
+  border-radius: 2px 5px 5px 2px;
+  box-shadow:
+    0 2px 3px #24160624,
+    0 12px 17px -8px #2b1d0f59;
+  transition: transform 0.25s;
+}
+
+.volume-board {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--cloth);
+  container-type: inline-size;
+}
+
+/* The binding: the hinge along the spine, a thin light on the board's edges. */
+.volume-board::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    #18100933,
+    #ffffff35 1.4%,
+    transparent 3%,
+    #160d062b 4%,
+    #ffffff22 4.6%,
+    transparent 6%
+  );
+  box-shadow:
+    inset 0 1px 0 #ffffff40,
+    inset -1px -1px 0 #1810091f;
+}
+
+.volume img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.volume-title {
+  position: absolute;
+  left: var(--tl);
+  top: var(--tt);
+  width: var(--tw);
+  color: var(--ink);
+  font: 500 var(--ts) / 1.14 var(--titre);
+  text-align: center;
+  text-wrap: balance;
+  transform: rotate(var(--tr));
+}
+
+.volume-title.is-brush {
+  font: 400 var(--ts) / 1.02 var(--pinceau);
+  letter-spacing: -0.005em;
+}
+
+/* Tales as volumes standing side by side. */
+.shelf {
   display: grid;
-  grid-template-columns: minmax(240px, 2fr) 1fr 1.4fr;
-  gap: 32px 48px;
-}
-
-.footer-brand {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.site-footer .site-brand,
-.site-footer a {
-  color: var(--creme);
-}
-
-.site-footer .accent {
-  color: var(--peche);
-}
-
-.site-footer p {
-  color: var(--encre-claire);
-}
-
-.site-footer strong {
-  color: var(--creme);
-}
-
-/* The credit: the TiPunchLabs mark and name, one link, in the footer's own colours. */
-.footer-credit a {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  text-underline-offset: 4px;
-}
-
-.footer-credit img {
-  flex: none;
-  width: 40px;
-  height: 32px;
-}
-
-.footer-credit a:hover strong {
-  color: var(--peche);
-}
-
-.site-footer h2 {
-  margin-bottom: 4px;
-  font: 700 14px/1.5 var(--font-texte);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--peche);
-}
-
-.footer-col ul {
-  margin: 0;
-  padding: 0;
+  grid-template-columns: repeat(3, minmax(0, 21rem));
+  justify-content: center;
+  gap: 2.5rem clamp(1.75rem, 4vw, 3.6rem);
   list-style: none;
 }
 
-.footer-col a {
+.shelf[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 21rem));
+}
+
+.shelf[data-count="1"] {
+  grid-template-columns: minmax(0, 21rem);
+}
+
+.shelf.is-library {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 21rem));
+  row-gap: 3rem;
+}
+
+.album {
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+
+.album:hover {
+  color: inherit;
+}
+
+.album-title {
+  font-size: 1.45rem;
+}
+
+.theme {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  text-underline-offset: 4px;
+  gap: 0.6rem;
+  font: 500 1.45rem/1.2 var(--titre);
 }
 
-.site-footer a:hover {
-  color: var(--peche);
+.album:hover .theme {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
-.site-footer :focus-visible {
-  outline-color: var(--creme);
+.album:hover .icon-arrow,
+.more:hover .icon-arrow {
+  transform: translateX(3px);
 }
 
-/*
- * The stage of the tree's scene (hero-tree.ts), on the home page and the library: in the hero's
- * frame, or grown to the window from the frame, a tale's tile or its cover.
- */
-/* The live scene fades in over the still picture it matches. */
-.hero-stage:not(.is-full) {
+.album-more {
+  margin-top: 0.35rem;
+  color: var(--encre-douce);
+  text-align: center;
+}
+
+.tale-page-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration-color: var(--filet);
+}
+
+@media (hover: hover) and (min-width: 56.01rem) {
+  .album:hover .volume {
+    transform: translateY(-3px);
+  }
+}
+
+/* Large covers carry the title: the caption's own is only heard. The library keeps it in sight. */
+@media (min-width: 56.01rem) {
+  .home .album-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Small screens: a list, one tale per line, the small volume beside its full title. */
+@media (max-width: 56rem) {
+  .shelf,
+  .shelf[data-count],
+  .shelf.is-library {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+
+  .shelf-item {
+    position: relative;
+    border-bottom: 1px solid var(--filet);
+  }
+
+  .album {
+    grid-template-columns: clamp(6.25rem, 31vw, 8.25rem) minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    gap: clamp(1rem, 6vw, 2rem);
+    padding-block: 1.1rem;
+    text-align: left;
+  }
+
+  .legende {
+    display: grid;
+    gap: 0.6rem;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .album-title {
+    font-size: clamp(1.3rem, 6vw, 1.6rem);
+    text-wrap: balance;
+  }
+
+  .theme {
+    font-size: 1.2rem;
+  }
+
+  .is-library .album {
+    padding-bottom: 0.2rem;
+  }
+
+  .album-more {
+    margin: 0 0 0.3rem;
+    padding-left: calc(clamp(6.25rem, 31vw, 8.25rem) + clamp(1rem, 6vw, 2rem));
+    text-align: left;
+  }
+}
+
+/* ---------- Home ---------- */
+.home-intro {
+  max-width: 44rem;
+  margin: clamp(1.4rem, 2.6vw, 2.2rem) auto 0;
+  color: var(--encre-douce);
+  font-size: clamp(1.125rem, 1.6vw, 1.3rem);
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.home h1 {
+  margin-block: clamp(1.3rem, 2.4vw, 2rem) clamp(0.9rem, 3vw, 2.2rem);
+  text-align: center;
+}
+
+/* A way further on: serif, underlined, its arrow. */
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  color: var(--accent);
+  font: 500 1.3rem/1.25 var(--titre);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+.home-all {
+  margin-block: 1.4rem;
+  text-align: center;
+}
+
+.home-all .more {
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+}
+
+.home-ways {
+  display: flex;
+  justify-content: center;
+  padding-block: 0.9rem;
+  border-top: 1px solid var(--filet);
+  list-style: none;
+}
+
+.home-ways li + li {
+  border-left: 1px solid var(--encre-douce);
+}
+
+.home-ways a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding-inline: 2.4rem;
+  font: 500 1.4rem/1.2 var(--titre);
+  text-decoration: none;
+}
+
+.home-ways a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 40rem) {
+  .home-ways a {
+    gap: 0.4rem;
+    padding-inline: clamp(0.4rem, 3.4vw, 1.4rem);
+    font-size: clamp(1.02rem, 4.6vw, 1.2rem);
+  }
+
+  .home-ways li:first-child a {
+    padding-left: 0;
+  }
+
+  .home-ways li:last-child a {
+    padding-right: 0;
+  }
+}
+
+/* ---------- Other pages ---------- */
+.page {
+  padding-bottom: 3rem;
+}
+
+.page-head {
+  max-width: 52rem;
+  margin: clamp(1.75rem, 4vw, 3rem) auto clamp(1.5rem, 3vw, 2.25rem);
+  text-align: center;
+}
+
+.page-head > * + * {
+  margin-top: 0.8rem;
+}
+
+.lede,
+.page-motto {
+  color: var(--encre-douce);
+  font: 500 1.3rem/1.4 var(--titre);
+}
+
+.kicker {
+  color: var(--encre-douce);
+}
+
+.kicker a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  min-height: 3rem;
+  padding: 0.6rem 1.3rem;
+  border: 1px solid var(--encre);
+  border-radius: 3px;
+  background: var(--encre);
+  color: var(--papier);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--papier);
+}
+
+.btn .icon-arrow {
+  color: inherit;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+  margin-top: 1.5rem;
+}
+
+/* A page's closing invitation, between two rules' width of paper. */
+.band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2.5rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--filet);
+}
+
+.band h2 {
+  font-size: 1.6rem;
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: min(100%, 23rem);
+}
+
+.search .icon-search {
   position: absolute;
-  inset: 0;
-  opacity: 0;
+  left: 0.9rem;
   pointer-events: none;
-  transition: opacity 0.9s ease;
 }
 
-.hero-stage.is-ready {
+.search input {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.4rem 1rem 0.4rem 2.8rem;
+  border: 1px solid #857d73;
+  border-radius: 3px;
+  background: var(--papier);
+}
+
+.search input:focus-visible {
+  outline-offset: 2px;
+}
+
+.search input::placeholder {
+  color: var(--encre-douce);
   opacity: 1;
 }
 
-/* Grown to full screen: the tree page, in place. Same duration as GROW_MS in hero-tree.ts. */
-.hero-stage.is-full {
+.page-head .search {
+  margin-inline: auto;
+}
+
+/* ---------- Library ---------- */
+.library-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  max-width: 71rem;
+  margin: 0 auto clamp(1rem, 3vw, 2.5rem);
+}
+
+.library-reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+  color: var(--encre-douce);
+}
+
+.library-reading button {
+  color: var(--encre);
+}
+
+.library-empty {
+  margin-bottom: 1.5rem;
+  text-align: center;
+  font: 500 1.3rem/1.4 var(--titre);
+}
+
+/* Phones: the page's title starts at the margin, as on the library's mockup. */
+@media (max-width: 40rem) {
+  .page-head {
+    text-align: left;
+  }
+}
+
+@media (max-width: 56rem) {
+  .library-tools {
+    max-width: 40rem;
+  }
+
+  .page-head {
+    margin-block: 1.4rem 1rem;
+  }
+}
+
+/* ---------- Lexicon ---------- */
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--filet);
+}
+
+.tabs button {
+  min-height: 3rem;
+  margin-bottom: -1px;
+  padding: 0 0.4rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  font: 500 1.35rem/1 var(--titre);
+}
+
+.tabs button[aria-selected="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+[role="tabpanel"] {
+  max-width: 52rem;
+  margin-inline: auto;
+}
+
+.word {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0.3rem 2rem;
+  align-items: baseline;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--filet);
+}
+
+.word dt {
+  font: 600 1.35rem/1.25 var(--titre);
+  overflow-wrap: anywhere;
+}
+
+.word.is-feature {
+  padding: 1.6rem 1.5rem;
+  border: 0;
+  background: var(--lin);
+}
+
+.word.is-feature dt {
+  font-size: 1.9rem;
+}
+
+.word.proverb {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.word dd p + p {
+  margin-top: 0.5rem;
+}
+
+.proverb-label {
+  color: var(--encre-douce);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.lexicon-all {
+  margin-top: 1.25rem;
+}
+
+.lexicon-all a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.lexicon-empty,
+.lexicon-soon {
+  padding-block: 1.5rem;
+}
+
+@media (max-width: 40rem) {
+  .word {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Classes, about, coming pages ---------- */
+.classes,
+.about-intro,
+.about-facts,
+.contribute,
+.soon {
+  max-width: 60rem;
+  margin-inline: auto;
+}
+
+.classes-intro-line,
+.about-line {
+  font: 500 1.45rem/1.4 var(--titre);
+}
+
+.classes-steps {
+  margin-top: 1.25rem;
+  padding-left: 1.4em;
+}
+
+.classes-steps li,
+.classes-card li {
+  padding-left: 0.3em;
+}
+
+.classes-steps li + li,
+.classes-card li + li {
+  margin-top: 0.45rem;
+}
+
+.classes-steps li::marker,
+.classes-card li::marker {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.classes-head,
+.classes-part {
+  margin-top: 2.75rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--filet);
+}
+
+.classes-head > * + *,
+.classes-part > * + *,
+.classes-card > * + *,
+.about-intro > * + * {
+  margin-top: 0.9rem;
+}
+
+.classes-head .lede {
+  color: inherit;
+}
+
+.classes-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 2rem 3.5rem;
+}
+
+.classes-card ul {
+  padding-left: 1.2em;
+}
+
+.classes-subject {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.7rem;
+}
+
+.classes-copy {
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--encre);
+  border-radius: 3px;
+  background: none;
+}
+
+.classes-copy-status:empty {
+  display: none;
+}
+
+.classes-note {
+  color: var(--encre-douce);
+}
+
+.classes-privacy {
+  font-weight: 600;
+}
+
+.about-facts,
+.contribute {
+  margin-top: 2.5rem;
+}
+
+.about-facts dl {
+  margin-top: 1rem;
+}
+
+.about-facts dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: 0.2rem 2rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--filet);
+}
+
+.about-facts dt {
+  font: 600 1.3rem/1.3 var(--titre);
+}
+
+.ways {
+  margin-top: 0.75rem;
+  list-style: none;
+}
+
+.ways a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.9rem;
+  color: var(--accent);
+  font: 500 1.3rem/1.3 var(--titre);
+}
+
+.soon {
+  text-align: center;
+}
+
+.soon .actions {
+  justify-content: center;
+}
+
+@media (max-width: 40rem) {
+  .about-facts dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- A tale's page ---------- */
+.tale-page {
+  display: grid;
+  grid-template-columns: minmax(0, 21rem) minmax(0, 36rem);
+  justify-content: center;
+  align-items: start;
+  gap: 2rem clamp(2rem, 5vw, 4.5rem);
+}
+
+.tale-openings .actions {
+  margin-top: 0;
+}
+
+.tale-opening {
+  margin-top: 1.9rem;
+  font: 400 1.2rem/1.6 var(--titre);
+}
+
+.tale-opening h2 {
+  margin-bottom: 0.6rem;
+}
+
+.tale-opening p + p {
+  margin-top: 0.4rem;
+}
+
+@media (max-width: 56rem) {
+  .tale-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tale-page > .volume {
+    width: min(62vw, 16rem);
+    margin-inline: auto;
+  }
+}
+
+/* ---------- Footer ---------- */
+.site-footer > .contenu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding-block: 0.9rem 1.1rem;
+  border-top: 1px solid var(--filet);
+  font-size: 1rem;
+}
+
+.home + .site-footer > .contenu {
+  border-top-color: transparent;
+}
+
+.footer-credit a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  list-style: none;
+}
+
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration-color: var(--filet);
+}
+
+/* ---------- A book opening (open-album.ts) ---------- */
+.livre-ouvert {
   position: fixed;
-  z-index: 100;
-  top: 0;
-  left: 0;
-  right: auto;
-  bottom: auto;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+}
+
+.livre-ouvert > * {
+  position: absolute;
+  will-change: transform, opacity;
+}
+
+.livre-fond {
+  inset: 0;
+  background: var(--papier);
+  opacity: 0;
+}
+
+/* The picture a tale was left on, over a page its reader comes back to (script in the page's HTML);
+   the page stays hidden under it until its book closes, and shows by itself if that never comes. */
+.retour-image {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  animation: retour-fin 0.4s 4s forwards;
 }
 
-/*
- * Where the tree starts only when asked for (hero-tree.ts, `eager: false`), the stage first holds
- * the still picture itself: it grows like the live scene, waits under a turning mark while the
- * tree is built, and the scene then fades in over it.
- */
-.hero-stage {
-  outline: none;
+.retour #page {
+  visibility: hidden;
+  animation: retour-page 0s 4s forwards;
 }
 
-.hero-stage.is-waking > * {
-  transition: opacity 0.6s ease;
+@keyframes retour-fin {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
-.hero-stage.is-still > * {
-  opacity: 0;
+@keyframes retour-page {
+  to {
+    visibility: visible;
+  }
 }
 
-.hero-stage.is-still.is-full:not(.is-moving)::after {
+/* The page under the cover: the reader's frame, shrunk to the volume (see `growth`). */
+.livre-page {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: #f4ecdd;
+}
+
+.livre-page img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 0 0;
+}
+
+/* The cover's shadow on the page, gone as it turns. */
+.livre-ombre {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(20, 16, 10, 0.75), rgba(20, 16, 10, 0.25) 60%);
+}
+
+.livre-reliure {
+  perspective: 1800px;
+  transform-origin: 0 0;
+}
+
+.livre-plat {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+}
+
+.livre-plat .volume {
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  transition: none;
+}
+
+.livre-plat::after {
   content: "";
   position: absolute;
-  left: 50%;
-  bottom: 12%;
-  width: 40px;
-  height: 40px;
-  margin-left: -20px;
-  border: 4px solid rgb(255 255 255 / 0.55);
-  border-top-color: var(--trait);
-  border-radius: 50%;
-  animation: stage-wait 0.9s linear infinite;
+  inset: 0;
+  border-radius: 5px 2px 2px 5px;
+  background: linear-gradient(90deg, #efe5d3, #f8f1e4 70%, #d9ccb6);
+  backface-visibility: hidden;
+  transform: rotateY(180deg);
 }
 
-@keyframes stage-wait {
-  to {
-    transform: rotate(360deg);
-  }
+/* ---------- From one page to another (page-turn.ts) ---------- */
+.mot {
+  display: inline-block;
 }
 
-/* Leaving the frame and joining it again, the stage keeps the frame's own window (`clip-path`). */
-.hero-stage.is-moving {
-  transition:
-    top 0.7s cubic-bezier(0.45, 0, 0.15, 1),
-    left 0.7s cubic-bezier(0.45, 0, 0.15, 1),
-    width 0.7s cubic-bezier(0.45, 0, 0.15, 1),
-    height 0.7s cubic-bezier(0.45, 0, 0.15, 1),
-    clip-path 0.7s cubic-bezier(0.45, 0, 0.15, 1);
-}
-
-/* The tree's own interface comes after the scene has grown, and goes before it shrinks. */
-.hero-stage .tree-overlay,
-.hero-stage .tree-bar {
-  transition: opacity 0.3s ease;
-}
-
-.hero-stage.is-veiled .tree-overlay,
-.hero-stage.is-veiled .tree-bar {
-  opacity: 0;
-}
-
-/*
- * Motion, with the effects of depi.security and this site's own style. Text rises in on a page's
- * first display (`data-enter`, motion.ts), one block after the other; each `[data-reveal]` block
- * rises in as it enters the window; going from one page to another, the old one lifts away and the
- * new one rises in while the navigation bar stays in place (cross-document view transition).
- * Only opacity and `translate` move: no layout shifts. Under reduced motion none of it runs.
- */
-@keyframes rise {
-  from {
-    opacity: 0;
-    translate: 0 22px;
-  }
-}
-
-@keyframes slide-up {
-  from {
-    translate: 0 28px;
-  }
-}
-
-@keyframes page-leave {
-  to {
-    opacity: 0;
-    translate: 0 -14px;
-  }
-}
-
-@keyframes page-enter {
-  from {
-    opacity: 0;
-    translate: 0 22px;
-  }
-}
-
+/* The content goes the way of the menu (`--sens`: 1 forwards, -1 back), under a header that stays. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
   }
 
-  .site-nav {
-    view-transition-name: site-nav;
+  html:active-view-transition-type(suivant) {
+    --sens: 1;
+  }
+
+  html:active-view-transition-type(precedent) {
+    --sens: -1;
+  }
+
+  html:not(.tete-loin) .site-head {
+    view-transition-name: tete;
+  }
+
+  ::view-transition {
+    background: var(--papier);
   }
 
   ::view-transition-old(root) {
-    animation: 0.18s ease-in both page-leave;
+    animation: page-part 0.22s ease-in both;
   }
 
   ::view-transition-new(root) {
-    animation: 0.3s cubic-bezier(0.22, 0.68, 0.28, 1) 0.12s both page-enter;
+    animation: page-vient 0.45s cubic-bezier(0.25, 0.6, 0.3, 1) 0.12s both;
   }
 
-  [data-enter] :is(.hero h1, .page-head h1) {
-    animation: 0.5s cubic-bezier(0.25, 0, 0.2, 1) both rise;
+  ::view-transition-group(tete),
+  ::view-transition-old(tete),
+  ::view-transition-new(tete) {
+    animation-duration: 0.35s;
   }
 
-  [data-enter] :is(.hero h1, .page-head h1) .accent {
-    animation: 0.5s cubic-bezier(0.25, 0, 0.2, 1) 0.1s both rise;
+  /* Left from further down: the header comes once the page it would cover has gone. */
+  ::view-transition-new(tete):only-child {
+    --sens: 0;
+    animation: page-vient 0.35s ease-out 0.2s both;
   }
+}
 
-  [data-enter] :is(.hero-gloss, .page-side, .page-head .search) {
-    animation: 0.5s cubic-bezier(0.25, 0, 0.2, 1) 0.2s both rise;
-  }
-
-  /* The scene holds the page's largest picture: it rises without fading, so it paints at once. */
-  [data-enter] .hero-view {
-    animation: 0.65s cubic-bezier(0.22, 0.68, 0.28, 1) both slide-up;
-  }
-
-  html.has-motion [data-reveal] {
+@keyframes page-part {
+  to {
     opacity: 0;
-    translate: 0 30px;
-    transition:
-      opacity 0.55s ease-out,
-      translate 0.65s cubic-bezier(0.22, 0.68, 0.28, 1),
-      transform 0.15s ease;
-  }
-
-  html.has-motion [data-reveal][data-revealed] {
-    opacity: 1;
-    translate: none;
-  }
-
-  /* Blocks of one group come one after the other. */
-  html.has-motion [data-reveal]:nth-child(2) {
-    transition-delay: 0.08s, 0.08s, 0s;
-  }
-
-  html.has-motion [data-reveal]:nth-child(3) {
-    transition-delay: 0.16s, 0.16s, 0s;
-  }
-
-  html.has-motion [data-reveal]:nth-child(n + 4) {
-    transition-delay: 0.24s, 0.24s, 0s;
+    transform: translateX(calc(var(--sens, 0) * -0.4rem));
   }
 }
 
-/* Narrow windows: the band stacks. */
-@media (max-width: 900px) {
-  .band {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 32px;
-  }
-
-  .band-rule {
-    display: none;
+@keyframes page-vient {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--sens, 0) * 0.9rem));
   }
 }
 
-/* Phone: one column (reference width 390 px); the menu folds under a button. */
-@media (max-width: 720px) {
-  body {
-    font-size: 16px;
-  }
-
-  .wrap {
-    width: auto;
-    margin: 0 20px;
-  }
-
-  .site-nav {
-    gap: 12px;
-    width: auto;
-    margin: 12px 12px 0;
-    padding: 6px 6px 6px 16px;
-  }
-
-  .site-brand {
-    font-size: 24px;
-  }
-
-  .site-menu-toggle {
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    border: var(--trait);
-    border-radius: 14px;
-    background: var(--papier);
-    color: var(--encre);
-    cursor: pointer;
-  }
-
-  .site-menu {
-    display: none;
-    position: absolute;
-    top: 68px;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
-    padding: 12px;
-    border: var(--trait);
-    border-radius: 20px;
-    background: var(--carte);
-    box-shadow: var(--ombre-dure);
-  }
-
-  .site-menu[data-open] {
-    display: flex;
-  }
-
-  .site-links {
-    flex-direction: column;
-    align-items: stretch;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .site-links a {
-    min-height: 52px;
-    font: 800 26px/1 var(--font-titre);
-    font-stretch: 75%;
-  }
-
-  .site-menu .site-lang {
-    margin: 8px 0 0;
-  }
-
-  .site-menu .site-lang button {
-    flex: 1 1 0;
-    min-height: 48px;
-    font-size: 16px;
-  }
-
-  .band {
-    margin: 48px 0 64px;
-    padding: 28px 24px;
-    border-radius: 24px;
-  }
-
-  .site-footer {
-    padding: 48px 0 40px;
-  }
-
-  .site-footer > .wrap {
-    grid-template-columns: 1fr;
+@media (prefers-reduced-motion: reduce) {
+  .volume,
+  .icon-arrow {
+    transition: none;
   }
 }

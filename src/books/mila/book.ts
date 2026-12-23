@@ -1,5 +1,5 @@
 import { defineBook } from "@app/contract";
-import { paintCover } from "./cover";
+import { cover, opening } from "./cover";
 
 export default defineBook({
   id: "mila",
@@ -11,6 +11,7 @@ export default defineBook({
     theme: "La mer",
     lang: "fr",
   },
-  cover: paintCover,
+  cover,
+  opening,
   immersive: () => import("./world/index"),
 });

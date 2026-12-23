@@ -1,5 +1,6 @@
 import type { Stories } from "@app/contract";
 import { registry } from "@app/registry";
+import { BRAND_NAME } from "@shared/brand";
 import { esc, type Chrome } from "./layout";
 import { CREDIT_URL, LICENCE_URL } from "./links";
 import { aboutView } from "./pages/about";
@@ -17,8 +18,9 @@ import {
   LEXICON_ROUTE,
   LIBRARY_ROUTE,
   NOT_FOUND_ROUTE,
+  OLD_TREE_ROUTE,
+  READER_ROUTE,
   SECTIONS,
-  TREE_ROUTE,
   sectionAt,
   taleIdAt,
   taleRoute,
@@ -38,13 +40,13 @@ import { TALES, type Tale } from "./tales";
 
 /** The site's public address: every canonical address, the sitemap and the structured data use it. */
 export const ORIGIN = "https://contes-creoles.tipunchlabs.fr";
-export const SITE_NAME = "Pyébwa a Konesans";
+export const SITE_NAME = BRAND_NAME;
 /** The picture of a shared link, 1200 x 630 (public/og/, made by art/brand/make_icons.py). */
 export const SHARE_IMAGE = { path: "/og/pyebwa-a-konesans.jpg", width: 1200, height: 630 };
 const SHARE_ALT =
-  "Un flamboyant en fleurs au crépuscule, des contes accrochés à ses branches, un conteur assis à son pied.";
-/** The cream paper of the pages (tokens.css `--creme`), as the browser's own colour around them. */
-const THEME_COLOR = "#f9f6ec";
+  "Trois livres de contes côte à côte : Ti Kannot é Gwo Rako, Mila et le lambi qui avait perdu son chant, Mila et le calebassier magique.";
+/** The paper of the pages (edition.css `--papier`), as the browser's own colour around them. */
+const THEME_COLOR = "#fffefa";
 const PUBLISHER = "TiPunchLabs";
 const ORG_ID = `${CREDIT_URL}#organization`;
 const SITE_ID = `${ORIGIN}/#website`;
@@ -70,7 +72,7 @@ export interface TalePage {
 // Read while this module loads: the build calls the functions below after the runner has closed.
 const STORIES = new Map<string, Stories>(
   await Promise.all(
-    TALES.tales.map(async (tale) => [tale.id, await registry.loadStories(tale.id)] as const),
+    TALES.map(async (tale) => [tale.id, await registry.loadStories(tale.id)] as const),
   ),
 );
 
@@ -90,31 +92,38 @@ function langPhrase(tale: Tale): string {
     .join(" et en ");
 }
 
-/** The published tales' pages, in the tree's order. */
+/** The published tales' pages, in editorial order. */
 export function talePages(): TalePage[] {
-  return TALES.tales.map((tale) => ({
+  return TALES.map((tale) => ({
     id: tale.id,
     route: taleRoute(tale.id),
-    title: tale.title,
-    description: `« ${tale.title} », un conte de Guadeloupe (${tale.theme}) à lire en ${langPhrase(tale)}, page après page, dans l'arbre des contes ${SITE_NAME}.`,
+    title: tale.titles[LANG].text,
+    description: `« ${tale.titles[LANG].text} », un conte de Guadeloupe (${tale.theme}) à lire en ${langPhrase(tale)}, page après page. ${SITE_NAME}.`,
   }));
 }
 
-/** Whether a page is the one unknown addresses get: out of the search engines and the sitemap. */
+/** Whether a page is the one unknown addresses get. */
 export const isNotFound = (route: string): boolean => route === NOT_FOUND_ROUTE;
 
 /**
+ * Whether a page stays out of the search engines and the sitemap: the unknown addresses' page, the
+ * reader (each tale has its own page to be found by) and the former address of the tales.
+ */
+export const isUnlisted = (route: string): boolean =>
+  isNotFound(route) || route === READER_ROUTE || route === OLD_TREE_ROUTE;
+
+/**
  * The content of a site page as its view draws it, in French, for the page's `#page`; null for a
- * page the views do not draw (the tree, which has `treeNoscript`).
+ * page the views do not draw: the reader, and the former address of the tales.
  */
 export function pageBody(route: string, sections: readonly Section[] = SECTIONS): string | null {
   const chrome: Chrome = { lang: LANG, sections };
   if (route === HOME) return homeView(chrome);
   if (isNotFound(route)) return notFoundView(chrome);
-  const tale = TALES.tales.find((entry) => entry.id === taleIdAt(route));
+  const tale = TALES.find((entry) => entry.id === taleIdAt(route));
   if (tale) return taleView(chrome, tale, storiesOf(tale));
   const section = sectionAt(route, sections);
-  if (!section || section.route === TREE_ROUTE) return null;
+  if (!section) return null;
   if (section.route === LIBRARY_ROUTE) return libraryView(chrome, { reading: LANG, query: "" });
   if (section.route === LEXICON_ROUTE) return lexiconView(chrome, { tab: "mots", query: "" });
   if (section.route === ABOUT_ROUTE) return aboutView(chrome);
@@ -123,37 +132,19 @@ export function pageBody(route: string, sections: readonly Section[] = SECTIONS)
 }
 
 /**
- * What the tree page says where scripts do not run (the tree itself needs them): what it is, and
- * the tales as links to their pages.
+ * What the reader says where scripts do not run (the tales' scenes need them): the tales as links
+ * to their pages, which hold how each one opens.
  */
-export function treeNoscript(sections: readonly Section[] = SECTIONS): string {
-  const tree = sectionAt(TREE_ROUTE, sections);
-  const library = sectionAt(LIBRARY_ROUTE, sections);
-  const tales = TALES.tales
-    .map(
-      (tale) =>
-        `<li><a href="${taleRoute(tale.id)}" lang="${tale.lang}">${esc(tale.title)}</a></li>`,
-    )
-    .join("");
+export function readerNoscript(): string {
+  const tales = TALES.map((tale) => {
+    const title = tale.titles[LANG];
+    return `<li><a href="${taleRoute(tale.id)}" lang="${title.lang}">${esc(title.text)}</a></li>`;
+  }).join("");
   return `<noscript>
-      <div class="no-script">
-        <h1>${esc(tree?.text[LANG].title ?? "")}</h1>
-        <p>${esc(STRINGS[LANG].lede)}</p>
-        <p>L'arbre en 3D a besoin de JavaScript et de WebGL. Sans eux, les contes se lisent depuis leurs pages&nbsp;:</p>
-        <ul>${tales}</ul>
-        <p><a href="${HOME}">${esc(STRINGS[LANG].home)}</a> · <a href="${LIBRARY_ROUTE}">${esc(library?.text[LANG].title ?? "")}</a></p>
-      </div>
+      <h1>${esc(SITE_NAME)}</h1>
+      <p>La lecture d'un conte a besoin de JavaScript. Sans lui, le début de chaque conte se lit sur sa page&nbsp;:</p>
+      <ul>${tales}</ul>
     </noscript>`;
-}
-
-/**
- * What a page says beside its content where scripts do not run: on the home, whose drawn page
- * opens on the motto alone, the sentence saying what the site is. Empty for the other pages.
- */
-export function pageNote(route: string): string {
-  return route === HOME
-    ? `<noscript><p class="wrap">${esc(STRINGS[LANG].lede)}</p></noscript>`
-    : "";
 }
 
 /** TiPunchLabs, which makes and publishes the site. */
@@ -182,10 +173,13 @@ const breadcrumb = (steps: readonly (readonly [string, string])[]): object => ({
  */
 function book(tale: Tale): object {
   const url = absolute(taleRoute(tale.id));
+  const { fr, gcf } = tale.titles;
+  const alternate = gcf.text === fr.text ? {} : { alternateName: gcf.text };
   return {
     "@type": "Book",
     "@id": `${url}#book`,
-    name: tale.title,
+    name: tale.titles[LANG].text,
+    ...alternate,
     url,
     inLanguage: taleLangs(storiesOf(tale)),
     genre: "Conte",
@@ -200,15 +194,15 @@ function book(tale: Tale): object {
 /**
  * A page's structured data (schema.org, one graph): the site and its publisher on the home, each
  * tale as a book on its page, the tales as a list on the library, and the trail from the home on
- * every page under it. None for the 404 page.
+ * every page under it. None for an unlisted page.
  */
 export function structuredData(
   page: PageFacts,
   sections: readonly Section[] = SECTIONS,
 ): object | null {
-  if (isNotFound(page.route)) return null;
+  if (isUnlisted(page.route)) return null;
   const graph: object[] = [];
-  const tale = TALES.tales.find((entry) => entry.id === taleIdAt(page.route));
+  const tale = TALES.find((entry) => entry.id === taleIdAt(page.route));
   const section = sectionAt(page.route, sections);
   const library = sectionAt(LIBRARY_ROUTE, sections);
   if (page.route === HOME) {
@@ -217,7 +211,7 @@ export function structuredData(
         "@type": "WebSite",
         "@id": SITE_ID,
         name: SITE_NAME,
-        alternateName: ["Pyébwa a Konesans — Kont Gwadloup", "Contes Créoles"],
+        alternateName: ["Pyébwa a Konesans", "Pyébwa a Konesans — Kont Gwadloup", "Contes Créoles"],
         url: absolute(HOME),
         description: page.description,
         inLanguage: ["fr", "gcf"],
@@ -232,16 +226,16 @@ export function structuredData(
       organization(),
       breadcrumb([
         ...(library ? [[library.text[LANG].title, library.route] as const] : []),
-        [tale.title, page.route],
+        [tale.titles[LANG].text, page.route],
       ]),
     );
   } else if (section) {
-    if (section.route === LIBRARY_ROUTE || section.route === TREE_ROUTE) {
+    if (section.route === LIBRARY_ROUTE) {
       graph.push(
         {
           "@type": "ItemList",
-          name: "Sé kont-la",
-          itemListElement: TALES.tales.map((entry, index) => ({
+          name: section.text[LANG].title,
+          itemListElement: TALES.map((entry, index) => ({
             "@type": "ListItem",
             position: index + 1,
             item: book(entry),
@@ -282,11 +276,11 @@ const ICON_LINKS = [
 
 /**
  * What the build adds to a page's `<head>`: the icons; then, for a page to be found, its
- * canonical address, its link preview (Open Graph, Twitter) and its structured data; for the 404
- * page, `noindex` alone.
+ * canonical address, its link preview (Open Graph, Twitter) and its structured data; for an
+ * unlisted page, `noindex` alone.
  */
 export function pageHead(page: PageFacts, sections: readonly Section[] = SECTIONS): string {
-  if (isNotFound(page.route))
+  if (isUnlisted(page.route))
     return [...ICON_LINKS, `<meta name="robots" content="noindex">`].join("\n    ");
   const url = absolute(page.route);
   const image = absolute(SHARE_IMAGE.path);
@@ -325,7 +319,7 @@ export function pageHead(page: PageFacts, sections: readonly Section[] = SECTION
 /** sitemap.xml: the canonical address of every page to be found. */
 export function sitemap(pages: readonly PageFacts[]): string {
   const urls = pages
-    .filter((page) => !isNotFound(page.route))
+    .filter((page) => !isUnlisted(page.route))
     .map((page) => `  <url><loc>${esc(absolute(page.route))}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }
@@ -345,12 +339,10 @@ export function llmsTxt(
 ): string {
   const found = (route: string): PageFacts | undefined =>
     pages.find((page) => page.route === route);
-  const tales = TALES.tales
-    .filter((tale) => found(taleRoute(tale.id)))
-    .map(
-      (tale) =>
-        `- [${tale.title}](${absolute(taleRoute(tale.id))}): conte n° ${tale.number}, thème « ${tale.theme} », en ${langPhrase(tale)}.`,
-    );
+  const tales = TALES.filter((tale) => found(taleRoute(tale.id))).map(
+    (tale) =>
+      `- [${tale.titles[LANG].text}](${absolute(taleRoute(tale.id))}): conte n° ${tale.number}, thème « ${tale.theme} », en ${langPhrase(tale)}.`,
+  );
   const rubrics = sections
     .filter((section) => found(section.route))
     .map(
@@ -361,7 +353,7 @@ export function llmsTxt(
 
 > ${found(HOME)?.description ?? STRINGS[LANG].lede}
 
-${SITE_NAME} (sous-titre « Kont Gwadloup ») est un site de ${PUBLISHER} : des contes de Guadeloupe à lire en créole guadeloupéen (kréyòl, code de langue gcf) et en français. Chaque conte est une feuille d'un flamboyant en 3D ; il se lit page après page dans l'arbre. Le site s'adresse aux enfants, à leurs familles et aux classes du primaire de Guadeloupe. Adresse : ${absolute(HOME)}
+${SITE_NAME} (sous-titre « Kont Gwadloup ») est un site de ${PUBLISHER} : des contes de Guadeloupe à lire en créole guadeloupéen (kréyòl, code de langue gcf) et en français. Chaque conte est un livre de la bibliothèque ; il se lit page après page, dans son propre univers illustré. Le site s'adresse aux enfants, à leurs familles et aux classes du primaire de Guadeloupe. Adresse : ${absolute(HOME)}
 
 ## Contes
 

@@ -7,6 +7,7 @@ import "@fontsource/spectral/400-italic.css";
 import "@fontsource/karla/400.css";
 import "@fontsource/karla/600.css";
 import "./mila.css";
+import { libraryLabel } from "@shared/brand";
 import { defineImmersive, type ImmersiveText, type StoryPage } from "@app/contract";
 import { bindSwipe, isPhone } from "@shared/gesture";
 import { createPager } from "@shared/paging";
@@ -19,7 +20,7 @@ const ICON_ARROW = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" 
 const ICON_SOUND = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg>`;
 const ICON_PAUSE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>`;
 const ICON_PLAY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>`;
-/** The shell's back arrow (reading UI), so the way back to the tree reads the same in every book. */
+/** The shell's back arrow (reading UI), so the way back to the library reads the same in every book. */
 const ICON_BACK = `<svg width="20" height="12" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 1 2 6l5 5M2 6h17"/></svg>`;
 
 /** The shell's "read again" arrow: the last page's main action, as in Ti Kannot's reading row. */
@@ -28,7 +29,7 @@ const ICON_REREAD = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" 
 /** The prototype's page, with classes instead of global ids and the shell's way back added. */
 const TEMPLATE = `
   <canvas class="mila-gl" aria-hidden="true" tabindex="-1"></canvas>
-  <button type="button" class="mila-back" lang="gcf" aria-label="Pyébwa a Konesans">${ICON_BACK}<span>Pyébwa a Konesans</span></button>
+  <button type="button" class="mila-back">${ICON_BACK}<span></span></button>
   <h1 class="mila-title">Mila <span>et le lambi qui avait perdu son chant</span></h1>
   <article class="mila-story" aria-live="polite">
     <div class="mila-voile"></div>
@@ -154,6 +155,11 @@ export default defineImmersive({
       const p = text.story.pages[i - 1];
       const french = text.gloss?.pages[i - 1];
       story.lang = text.story.lang;
+      const library = libraryLabel(text.story.lang);
+      const back = part(".mila-back");
+      back.lang = text.story.lang;
+      back.setAttribute("aria-label", library);
+      part(".mila-back span").textContent = library;
       num.textContent = `Page ${pad(i)}`;
       heading.textContent = p.title;
       body.innerHTML = paragraphs(p);
@@ -358,7 +364,7 @@ export default defineImmersive({
       });
     }
 
-    // The tale opens straight on page 1: the tree's dive is its only way in.
+    // The tale opens straight on page 1: the library's cover is its title page.
     audio.start();
     if (audio.waiting) {
       root.addEventListener("pointerdown", onGesture);
@@ -369,9 +375,15 @@ export default defineImmersive({
     if (scene) scene.show(1);
     else go(1);
     updateCount();
-    // The tree's button that opened the book is hidden now: page 1's controls take the focus.
+    // The tale has just appeared: page 1's controls take the focus, its ring kept for the first
+    // key pressed (nobody asked for it yet, and a finger never will).
     const opener = document.activeElement;
     if (opener instanceof HTMLElement && !root.contains(opener)) opener.blur();
+    root.classList.add("is-fresh");
+    window.addEventListener("keydown", () => root.classList.remove("is-fresh"), {
+      once: true,
+      capture: true,
+    });
     restoreFocus();
 
     return {

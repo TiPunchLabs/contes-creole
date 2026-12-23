@@ -1,7 +1,7 @@
 /*
  * Mila's night world (prototype "Le monde de Mila V3"). Everything is scoped under .mila: the
- * prototype's :root, html and body rules live on the book's own root, so neither the tree nor
- * another book sees them, and the night stays whatever the host's theme.
+ * prototype's :root, html and body rules live on the book's own root, so no
+ * other page or book sees them, and the night stays whatever the host's theme.
  */
 .mila {
   --nuit: #06161b; /* behind the render */
@@ -47,7 +47,7 @@
   outline-offset: 3px;
 }
 
-/* ---------- Way back to the tree (shell convention and colors, see "Shell chips" below) ---------- */
+/* ---------- Way back to the library (shell convention and colors, see "Shell chips" below) ---------- */
 .mila-back {
   position: absolute;
   z-index: 3;
@@ -64,6 +64,7 @@
   font-size: 0.92rem;
   font-weight: 600;
   transition:
+    opacity 0.7s ease,
     background 0.25s,
     border-color 0.25s;
 }
@@ -384,9 +385,8 @@
 }
 
 /* ---------- Shell chips ---------- */
-/* The way back and the reading row take the shell's paper chips (--reading-chrome-*, the tree's
-   HUD and Ti Kannot's controls), so they read the same in every book, "Relire le conte" on the
-   last page included. */
+/* The way back and the reading row take the shell's paper chips (--reading-chrome-*, as Ti Kannot's
+   controls), so they read the same in every book, "Relire le conte" on the last page included. */
 .mila-back,
 .mila-ui .mila-btn,
 .mila-count {
@@ -410,6 +410,10 @@
   outline: 3px solid transparent;
   outline-offset: 2px;
   box-shadow: var(--focus-ring);
+}
+
+.mila.is-fresh .mila-ui button:focus-visible {
+  box-shadow: var(--shadow-dusk);
 }
 
 @media (hover: hover) {

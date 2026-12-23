@@ -1,16 +1,17 @@
-// Ti Kannot poster redesign (TKP) on the GPU: Ti Kannot's card in the tree (Mila's layout since TREE-COVER), no language panel in the
-// tale, the three languages, all twelve pages, the way back, the foliage wind and its stillness under
-// reduced motion, and Mila still opening on page 1. Real time.
-// Usage: [SITE=url] [OUT=dir] [ONLY=cover,cards,tale,wind,mila] [VPS=desktop,mobile,...] node qa/tkp.mjs
+// Ti Kannot (TKP) on the GPU: no language panel in the tale, the three languages, all twelve pages,
+// the way back, the foliage wind and its stillness under reduced motion, and Mila still opening on
+// page 1. Real time.
+// Usage: [SITE=url] [OUT=dir] [ONLY=tale,wind,mila] [VPS=desktop,mobile,...] node qa/tkp.mjs
 import { chromium } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { BOOKS, goLibrary, inLibrary } from "./lib/tale.mjs";
 
-const SITE = process.env.SITE ?? "http://localhost:4199/arbre/";
+const SITE = process.env.SITE ?? "http://localhost:4199/";
 const OUT = (process.env.OUT ?? new URL("./out/tkp/", import.meta.url).pathname).replace(
   /\/?$/,
   "/",
 );
-const ONLY = (process.env.ONLY ?? "cover,cards,tale,wind,mila").split(",");
+const ONLY = (process.env.ONLY ?? "tale,wind,mila").split(",");
 mkdirSync(OUT, { recursive: true });
 const GPU = ["--enable-gpu", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=gl-egl"];
 const GPU_ENV = {
@@ -46,32 +47,12 @@ async function newPage(browser, vp, extra = {}) {
   const errors = [];
   p.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   p.on("console", (m) => m.type() === "error" && errors.push("console: " + m.text()));
-  await p.goto(SITE);
-  await p.waitForSelector(".loader.is-done", { state: "attached", timeout: 20000 });
-  await p.waitForTimeout(1500);
+  await goLibrary(p, SITE);
   return { ctx, p, errors };
 }
 
 const touchOf = (vp) => Boolean(VIEWPORTS[vp].hasTouch);
 const press = async (loc, touch) => (touch ? loc.tap() : loc.click());
-
-/** Index of the invitation in the shelf: the last slot, found by its class rather than by a count. */
-const invitationIndex = (p) =>
-  p.evaluate(() =>
-    [...document.querySelectorAll(".tree-shelf-book")].findIndex((b) =>
-      b.classList.contains("is-invitation"),
-    ),
-  );
-
-/** Brings the camera to the shelf book at `index` (0 Ti Kannot, 1 Mila). */
-async function approach(p, index, touch) {
-  const shelf = p.locator(".tree-shelf-book").nth(index);
-  if (!(await shelf.evaluate((b) => b.classList.contains("is-near")))) {
-    await press(shelf, touch);
-    await p.waitForTimeout(3200);
-  }
-  return shelf;
-}
 
 /** Share of pixels that differ by more than `tol` (0..255 per channel) between two PNG buffers. */
 async function changed(page, a, b, tol = 10) {
@@ -101,103 +82,11 @@ async function changed(page, a, b, tol = 10) {
   );
 }
 
-const docked = (vp) => VIEWPORTS[vp].viewport.width < 900;
-
-/**
- * The near card whole on screen, above the shelf (since TREE-PANEL there is no fiche to clear): its
- * keyboard entry point covers the card, so its box is the card's.
- */
-async function clears(p, run, name, knownLimit = false) {
-  const fit = await p.evaluate(() => {
-    const el = [...document.querySelectorAll(".tree-book")].find((e) => !e.hidden);
-    const r = el?.getBoundingClientRect();
-    const shelf = document.querySelector(".tree-shelf").getBoundingClientRect();
-    return r
-      ? { top: Math.round(r.top), bottom: Math.round(r.bottom), shelfTop: Math.round(shelf.top) }
-      : null;
-  });
-  const pass = fit !== null && fit.top >= 0 && fit.bottom <= fit.shelfTop + 1;
-  if (!pass && knownLimit) {
-    // Owner ruling TKP-R2: on very short phones the invitation's card may not fit whole; recorded,
-    // not failed, until the tree's book layout is reworked.
-    results.checks.push({ run, name, pass: true, known: true, detail: JSON.stringify(fit) });
-    console.log(`KNOWN ${run} ${name} — ${JSON.stringify(fit)} (TKP-R2)`);
-    return;
-  }
-  check(run, name, pass, JSON.stringify(fit));
-}
-
-/** Mila's and the invitation's cards on a docked screen, as they come near and after a return. */
-async function cards(browser, vp) {
-  if (!docked(vp)) return;
-  const touch = touchOf(vp);
-  const { ctx, p, errors } = await newPage(browser, vp);
-  const run = `cards.${vp}`;
-  const short = VIEWPORTS[vp].viewport.height < 640;
-  const invitation = await invitationIndex(p);
-  check(run, "invitation is the last slot", invitation >= 2, `index ${invitation}`);
-  for (const [index, name] of [
-    [1, "mila"],
-    [invitation, "invitation"],
-  ]) {
-    await approach(p, index, touch);
-    await p.waitForTimeout(2500);
-    await p.screenshot({ path: `${OUT}${vp}-${name}-near.png` });
-    await clears(p, run, `${name} card whole above the shelf`, name === "invitation" && short);
-  }
-  // Back from Mila: the tree comes back on Mila's card.
-  const mila = await approach(p, 1, touch);
-  await p.waitForTimeout(1500);
-  await press(mila, touch);
-  await p.waitForFunction(
-    () => document.querySelector(".mila-num")?.textContent === "Page 01",
-    null,
-    {
-      timeout: 25000,
-    },
-  );
-  await p.keyboard.press("Escape");
-  await p.waitForTimeout(5000);
-  await p.screenshot({ path: `${OUT}${vp}-mila-returned.png` });
-  await clears(p, run, "mila card whole after the way back");
-  // Back from the classes page: the tree comes back on the invitation.
-  await approach(p, invitation, touch);
-  await p.waitForTimeout(1500);
-  await press(p.locator(".tree-shelf-book.is-invitation"), touch);
-  await p.waitForURL("**/contes-des-classes/");
-  await press(p.locator(".cc-top .cc-back"), touch);
-  await p.waitForSelector(".loader.is-done", { state: "attached", timeout: 20000 });
-  await p.waitForTimeout(7000);
-  await p.screenshot({ path: `${OUT}${vp}-invitation-returned.png` });
-  await clears(p, run, "invitation card whole after the way back", short);
-  check(run, "no errors", errors.length === 0, errors.join(" | "));
-  await ctx.close();
-}
-
-/** The poster card in the tree, near and readable, and its accessible name. */
-async function cover(browser, vp) {
-  const { ctx, p, errors } = await newPage(browser, vp);
-  const shelf = await approach(p, 0, touchOf(vp));
-  await p.waitForTimeout(1500);
-  await p.screenshot({ path: `${OUT}${vp}-cover.png` });
-  if (docked(vp)) await clears(p, `cover.${vp}`, "the whole card above the shelf");
-  const name = await shelf.getAttribute("aria-label");
-  const text = (await shelf.textContent()) ?? "";
-  check(
-    `cover.${vp}`,
-    "shelf keeps the tale's title",
-    /Ti Kannot é Gwo Rako/.test(name ?? text),
-    name ?? text,
-  );
-  check(`cover.${vp}`, "no errors", errors.length === 0, errors.join(" | "));
-  await ctx.close();
-}
-
 /** The tale: no language panel, the three languages, all pages, the way back. */
 async function tale(browser, vp) {
   const touch = touchOf(vp);
   const { ctx, p, errors } = await newPage(browser, vp);
-  const shelf = await approach(p, 0, touch);
+  const shelf = p.locator(BOOKS).nth(0);
   await press(shelf, touch);
   await p.waitForSelector(".reading:not([hidden])", { timeout: 20000 });
   await p.waitForTimeout(3000);
@@ -265,12 +154,8 @@ async function tale(browser, vp) {
   );
   await press(p.locator(`.reading-langs button[data-lang="gcf"]`), touch);
   await press(p.locator(".reading-back"), touch);
-  await p.waitForTimeout(3500);
-  const back = await p.evaluate(() => ({
-    tree: !document.querySelector(".app-tree")?.hidden,
-    reading: !document.querySelector(".reading")?.hidden,
-  }));
-  check(run, "way back to the tree", back.tree && !back.reading, JSON.stringify(back));
+  await inLibrary(p);
+  check(run, "way back to the library", (await p.locator(BOOKS).count()) === 3);
   check(run, "no errors", errors.length === 0, errors.join(" | "));
   await ctx.close();
 }
@@ -281,7 +166,7 @@ async function wind(browser, vp) {
   for (const motion of ["no-preference", "reduce"]) {
     const touch = touchOf(vp);
     const { ctx, p, errors } = await newPage(browser, vp, { reducedMotion: motion });
-    const shelf = await approach(p, 0, touch);
+    const shelf = p.locator(BOOKS).nth(0);
     await press(shelf, touch);
     await p.waitForSelector(".reading:not([hidden])", { timeout: 20000 });
     await press(p.locator(".reading-next"), touch);
@@ -313,12 +198,12 @@ async function wind(browser, vp) {
   );
 }
 
-/** Mila still opens straight on its page 1 and goes back to the tree. */
+/** Mila still opens straight on its page 1 and goes back to the library. */
 async function mila(browser, vp) {
   const touch = touchOf(vp);
   const { ctx, p, errors } = await newPage(browser, vp);
-  const shelf = await approach(p, 1, touch);
-  await p.screenshot({ path: `${OUT}${vp}-mila-card.png` });
+  const shelf = p.locator(BOOKS).nth(1);
+  await p.screenshot({ path: `${OUT}${vp}-library.png` });
   await press(shelf, touch);
   await p.waitForFunction(
     () =>
@@ -329,9 +214,8 @@ async function mila(browser, vp) {
   );
   check(`mila.${vp}`, "opens on page 1", true);
   await p.keyboard.press("Escape");
-  await p.waitForTimeout(3500);
-  const tree = await p.evaluate(() => !document.querySelector(".app-tree")?.hidden);
-  check(`mila.${vp}`, "Escape goes back to the tree", tree);
+  await inLibrary(p);
+  check(`mila.${vp}`, "Escape goes back to the library", true);
   check(`mila.${vp}`, "no errors", errors.length === 0, errors.join(" | "));
   await ctx.close();
 }
@@ -352,8 +236,6 @@ try {
   console.log("renderer", results.renderer);
   if (!/NVIDIA/.test(results.renderer)) throw new Error("not on the NVIDIA GPU, abort");
   for (const vp of VPS) {
-    if (ONLY.includes("cover")) await cover(browser, vp);
-    if (ONLY.includes("cards")) await cards(browser, vp);
     if (ONLY.includes("tale")) await tale(browser, vp);
     if (ONLY.includes("wind")) await wind(browser, vp);
     if (ONLY.includes("mila")) await mila(browser, vp);

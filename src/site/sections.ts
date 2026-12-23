@@ -7,8 +7,6 @@ export interface SectionText {
   nav: string;
   /** Full name: the section page's heading. */
   title: string;
-  /** The end of `title` set on a line of its own in the accent colour; its last word when absent. */
-  accent?: string;
   /** One sentence, under the section page's heading and in its description. */
   description: string;
 }
@@ -27,7 +25,10 @@ export interface Section {
 }
 
 export const HOME = "/";
-export const TREE_ROUTE = "/arbre/";
+/** The reader: one tale, "/lire/?conte=<id>&lire=<lang>" (links.ts). */
+export const READER_ROUTE = "/lire/";
+/** Where the tales were read before; it sends each of its links to the reader (old-tree.entry.ts). */
+export const OLD_TREE_ROUTE = "/arbre/";
 export const LIBRARY_ROUTE = "/contes/";
 export const LEXICON_ROUTE = "/lexique/";
 export const ABOUT_ROUTE = "/a-propos/";
@@ -58,14 +59,12 @@ export const SECTIONS: readonly Section[] = [
     text: {
       fr: {
         nav: "Bibliothèque",
-        title: "Bibliothèque de contes",
-        accent: "de contes",
+        title: "Bibliothèque",
         description: "Tous les contes en liste, à lire en kréyòl ou en français.",
       },
       gcf: {
         nav: "Bibliyotèk",
-        title: "Bibliyotèk a kont",
-        accent: "a kont",
+        title: "Bibliyotèk",
         description: "Tout sé kont-la an lis, pou li an kréyòl oben an fransé.",
       },
     },
@@ -112,7 +111,6 @@ export const SECTIONS: readonly Section[] = [
       fr: {
         nav: "À propos",
         title: "À propos du projet",
-        accent: "du projet",
         description:
           "Le projet, tipunchlabs, et comment votre classe peut écrire le prochain conte.",
       },
@@ -120,24 +118,6 @@ export const SECTIONS: readonly Section[] = [
         nav: "Pwojé-la",
         title: "Pwojé-la, é jan pou patisipé",
         description: "Pwojé-la, tipunchlabs, é kijan klas a-zòt pé maké pwochen kont-la.",
-      },
-    },
-  },
-  {
-    id: "arbre",
-    route: TREE_ROUTE,
-    text: {
-      fr: {
-        nav: "L'arbre",
-        title: "L'arbre des contes",
-        description:
-          "L'animation 3D en plein écran. Tournez autour du flamboyant pour trouver votre conte.",
-      },
-      gcf: {
-        nav: "Pyébwa-la",
-        title: "Pyébwa a kont-la",
-        description:
-          "Animasyon 3D-la asi tout ékran-la. Tounen alantou flanbwayan-la pou touvé kont a-zòt.",
       },
     },
   },

@@ -1,0 +1,16 @@
+/*
+ * The publishing house's palette and type (kit "Pyébbwa a Konesans Édition"), shared by the site
+ * pages and the frame around a tale. A book's own universe never reads these.
+ */
+:root {
+  --papier: #fffefa;
+  --encre: #20364c;
+  --encre-douce: #4d6074;
+  --accent: #9c3d21;
+  --filet: #d3ccc2;
+  --lin: #f6f1e7;
+
+  --titre: "Newsreader Variable", Georgia, serif;
+  --pinceau: "Caveat Brush", "Newsreader Variable", cursive;
+  --interface: "Source Sans 3", system-ui, sans-serif;
+}

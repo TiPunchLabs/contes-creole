@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Tous les contes de Pyébwa a Konesans, à lire en kréyòl ou en français."
+      content="Tous les contes de %BRAND%, à lire en kréyòl ou en français."
     />
-    <title>Bibliothèque de contes — Pyébwa a Konesans</title>
+    <title>Bibliothèque — %BRAND%</title>
     <script
       defer
       src="https://cloud.umami.is/script.js"
@@ -15,6 +15,28 @@
     ></script>
   </head>
   <body>
+    <script>
+      // Back from a tale: its picture covers the page from the first frame (src/site/open-album.ts).
+      try {
+        const opened = sessionStorage.getItem("pyebwa:album");
+        const { id, url } = JSON.parse(sessionStorage.getItem("pyebwa:image") || "{}");
+        const back = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+        const fromTale = document.referrer.startsWith(location.origin + "/lire/");
+        const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (url && opened === id && (back || fromTale) && !calm) {
+          const image = new Image();
+          image.className = "retour-image";
+          image.alt = "";
+          image.decoding = "sync";
+          image.onerror = () => image.remove();
+          image.src = url;
+          document.body.prepend(image);
+          document.documentElement.classList.add("retour");
+        }
+      } catch {
+        // No storage: the page shows as it is.
+      }
+    </script>
     <div id="page"></div>
     <script type="module" src="/src/site/pages/library.entry.ts"></script>
   </body>

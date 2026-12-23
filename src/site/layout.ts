@@ -1,9 +1,8 @@
-import { ICON_SEARCH } from "./drawings";
+import { BRAND } from "@shared/brand";
 import { getLang, onLang, setLang, syncLang } from "./lang";
-import { CREDIT_URL, treeHref } from "./links";
-import { createMotion } from "./motion";
+import { CREDIT_URL, LICENCE_URL } from "./links";
+import { enterTitle } from "./page-turn";
 import { CLASSES_ROUTE, HOME, SECTIONS, type Section, type SiteLang } from "./sections";
-import { TALES, type TaleList } from "./tales";
 import { LANG_LABELS, STRINGS } from "./strings";
 
 /** Escapes a text for HTML content and attribute values. */
@@ -14,32 +13,23 @@ export function esc(text: string): string {
   );
 }
 
-/** A click that follows a link in place: main button, no modifier key. */
-export function plainClick(event: MouseEvent): boolean {
-  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
-}
+/** The arrow of a link that leads somewhere, in the accent colour. */
+export const ICON_ARROW = `<svg class="icon-arrow" width="24" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 7h20M16 1.5 21.5 7 16 12.5"/></svg>`;
+const ICON_MENU = `<svg width="28" height="22" viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1 2h26M1 11h26M1 20h26"/></svg>`;
+const ICON_CLOSE = `<svg width="28" height="22" viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 2l18 18M23 2 5 20"/></svg>`;
+/** The magnifier of a search field. */
+const ICON_SEARCH = `<svg class="icon-search" width="20" height="20" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="M17 17l6 6"/></svg>`;
 
-/** The arrow closing a button or a link that leads somewhere, as on the owner's mockup. */
-export const ICON_ARROW = `<svg class="icon-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg>`;
-export const ICON_BACK = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>`;
-const ICON_MENU = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6H17M3 10H17M3 14H17"/></svg>`;
-const ICON_CLOSE = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5 15 15M15 5 5 15"/></svg>`;
-/** The site's name as its logo: display type, "Konesans" in the accent colour. */
-const BRAND = `<a class="site-brand" href="${HOME}" lang="gcf">Pyébwa a <span class="accent">Konesans</span></a>`;
+/** Said after a link that opens a new tab. */
+export const NEW_TAB = `<span class="sr-only" lang="fr"> (s'ouvre dans un nouvel onglet)</span>`;
 
 /**
- * A heading's text with its end in the accent colour: `tail` when the text ends with it, its last
- * word otherwise.
+ * The signature: the emblem (an open book whose fold grows into a tree), the name in real text
+ * and « Édition » in spaced small capitals. It leads home.
  */
-export function accent(text: string, tail?: string): string {
-  const clean = text.trimEnd();
-  const cut =
-    tail && clean.endsWith(tail) ? clean.length - tail.length : clean.lastIndexOf(" ") + 1;
-  const head = clean.slice(0, cut).trimEnd();
-  return `${head ? `${esc(head)} ` : ""}<span class="accent">${esc(clean.slice(cut))}</span>`;
-}
+const SIGNATURE = `<a class="signature" href="${HOME}"><img class="signature-emblem" src="/brand/embleme.svg" alt="" width="112" height="72"><span class="signature-text"><span class="signature-name" lang="gcf">${esc(BRAND.name)}</span> <span class="signature-suffix" lang="fr">${esc(BRAND.suffix)}</span></span></a>`;
 
-/** A search field as on the mockups: a magnifier, the label as its placeholder. */
+/** A search field: a magnifier, the label as its placeholder. */
 export function searchField(id: string, label: string, value: string): string {
   return `
     <div class="search">
@@ -49,11 +39,11 @@ export function searchField(id: string, label: string, value: string): string {
     </div>`;
 }
 
-/** The two-position Kréyòl / Français switch; `pressed` is the language shown as chosen. */
-export function langSwitch(pressed: SiteLang, label: string, name = "lang"): string {
+/** The Kréyòl / Français switch; `pressed` is the language in use, underlined and announced. */
+export function langSwitch(pressed: SiteLang, label: string): string {
   const button = (lang: SiteLang): string =>
-    `<button type="button" data-${name}="${lang}" lang="${lang}" aria-pressed="${lang === pressed}">${LANG_LABELS[lang]}</button>`;
-  return `<div class="site-lang" role="group" aria-label="${esc(label)}">${button("gcf")}${button("fr")}</div>`;
+    `<button type="button" data-lang="${lang}" lang="${lang}" aria-pressed="${lang === pressed}">${LANG_LABELS[lang]}</button>`;
+  return `<div class="site-lang choices" role="group" aria-label="${esc(label)}">${button("gcf")}${button("fr")}</div>`;
 }
 
 export interface Chrome {
@@ -62,91 +52,63 @@ export interface Chrome {
   current?: string;
   menuOpen?: boolean;
   sections?: readonly Section[];
-  /** The tales the footer lists; the site's own when absent. */
-  tales?: TaleList;
 }
 
 /**
- * The navigation shared by every page, a rounded bar: the name, one link per section of the menu
- * (`menu`), the language switch.
+ * The header shared by every page: the signature, one link per section of the menu (`menu`,
+ * folded under a button on small screens), the language switch, always in sight.
  */
-export function siteNav({ lang, current, menuOpen = false, sections = SECTIONS }: Chrome): string {
+export function siteHead({ lang, current, menuOpen = false, sections = SECTIONS }: Chrome): string {
   const t = STRINGS[lang];
   const links = sections
     .filter((section) => section.menu)
     .map(
       (section) =>
-        `<a href="${section.route}"${section.id === current ? ' aria-current="page"' : ""}>${esc(section.text[lang].nav)}</a>`,
+        `<li><a href="${section.route}"${section.id === current ? ' aria-current="page"' : ""}>${esc(section.text[lang].nav)}</a></li>`,
     )
     .join("");
   return `
-    <nav class="site-nav" aria-label="${esc(t.mainNav)}">
-      ${BRAND}
-      <button type="button" class="site-menu-toggle" aria-expanded="${menuOpen}" aria-controls="site-menu" aria-label="${esc(menuOpen ? t.closeMenu : t.openMenu)}">${menuOpen ? ICON_CLOSE : ICON_MENU}</button>
-      <div class="site-menu" id="site-menu"${menuOpen ? " data-open" : ""}><div class="site-links">${links}</div>${langSwitch(lang, t.language)}</div>
-    </nav>`;
+    <header class="site-head"><div class="contenu">
+      ${SIGNATURE}
+      <nav class="site-nav" aria-label="${esc(t.mainNav)}">
+        <button type="button" class="site-menu-toggle" aria-expanded="${menuOpen}" aria-controls="site-menu" aria-label="${esc(menuOpen ? t.closeMenu : t.openMenu)}">${menuOpen ? ICON_CLOSE : ICON_MENU}</button>
+        <ul class="site-menu" id="site-menu"${menuOpen ? " data-open" : ""}>${links}</ul>
+      </nav>
+      ${langSwitch(lang, t.language)}
+    </div></header>`;
 }
 
-/**
- * The footer's credit: the TiPunchLabs mark, in the footer's colours (public/brand/, made from the
- * owner's logo), and the name, as one link to its site. The picture is decoration inside the
- * named link.
- */
-const CREDIT = `<a href="${CREDIT_URL}" target="_blank" rel="noopener"><img src="/brand/tipunchlabs-40.webp" srcset="/brand/tipunchlabs-40.webp 1x, /brand/tipunchlabs-80.webp 2x" alt="" width="40" height="32" loading="lazy" decoding="async"><strong>tipunchlabs</strong><span class="sr-only" lang="fr"> (s'ouvre dans un nouvel onglet)</span></a>`;
+/** The TiPunchLabs mark and name, one link to its site (public/brand/, from the owner's logo). */
+const CREDIT = `<a href="${CREDIT_URL}" target="_blank" rel="noopener"><img src="/brand/tipunchlabs-40.webp" srcset="/brand/tipunchlabs-40.webp 1x, /brand/tipunchlabs-80.webp 2x" alt="" width="40" height="32" loading="lazy" decoding="async"><strong>tipunchlabs</strong>${NEW_TAB}</a>`;
 
-/**
- * The footer shared by every page, in columns: the name and its presenting line, one link per
- * section (the menu's, then the about page and the tree), and the tales, each leading to its card
- * in the tree.
- */
-export function siteFooter({ lang, sections = SECTIONS, tales = TALES }: Chrome): string {
+/** The footer shared by every page: the credit, the sections the menu leaves out, the licence. */
+export function siteFooter({ lang, sections = SECTIONS }: Chrome): string {
   const t = STRINGS[lang];
   const links = sections
+    .filter((section) => !section.menu)
     .map((section) => `<li><a href="${section.route}">${esc(section.text[lang].nav)}</a></li>`)
     .join("");
-  const taleLinks = tales.tales
-    .map(
-      (tale) =>
-        `<li><a href="${treeHref(tale.id)}" lang="${tale.lang}">${esc(tale.title)}</a></li>`,
-    )
-    .join("");
+  const licence = `<li><a href="${LICENCE_URL}deed.fr" target="_blank" rel="noopener license">${esc(t.licence)} CC BY-NC 4.0${NEW_TAB}</a></li>`;
   return `
-    <footer class="site-footer"><div class="wrap">
-      <div class="footer-brand">
-        ${BRAND}
-        <p class="footer-credit">${CREDIT}</p>
-      </div>
-      <nav class="footer-col" aria-label="${esc(t.footerNav)}">
-        <h2>${esc(t.sections)}</h2>
-        <ul>${links}</ul>
-      </nav>
-      <nav class="footer-col" aria-labelledby="pied-contes">
-        <h2 id="pied-contes" lang="gcf">Sé kont-la</h2>
-        <ul>${taleLinks}</ul>
-      </nav>
+    <footer class="site-footer"><div class="contenu">
+      <p class="footer-credit">${CREDIT}</p>
+      <nav aria-label="${esc(t.footerNav)}"><ul class="footer-links">${links}${licence}</ul></nav>
     </div></footer>`;
 }
 
-/**
- * A peach band closing a page: one display sentence (`title`, markup), a rule, one button
- * (`action`, markup). `lang` when its text is not in the page's language.
- */
-export function band(title: string, action: string, lang?: SiteLang): string {
+/** A page's closing invitation: `body` (markup) and one link (`href`, `label`). */
+export function band(title: string, body: string, href: string, label: string, lang = ""): string {
   return `
-    <section class="band"${lang ? ` lang="${lang}"` : ""} aria-labelledby="bande-titre" data-reveal>
-      <h2 id="bande-titre">${title}</h2>
-      <span class="band-rule" aria-hidden="true"></span>
-      ${action}
+    <section class="band"${lang ? ` lang="${lang}"` : ""} aria-labelledby="bande-titre">
+      <div><h2 id="bande-titre">${title}</h2>${body}</div>
+      <a class="more" href="${href}">${esc(label)}${ICON_ARROW}</a>
     </section>`;
 }
 
-/** The band inviting classes to write the next tale, leading to the "En classe" page; in French. */
+/** The invitation to classes to write the next tale, leading to the "En classe" page; in French. */
 export function classesBand(): string {
-  return band(
-    `Et si le prochain conte venait de <span class="accent">votre classe</span>&nbsp;?`,
-    `<a class="btn" href="${CLASSES_ROUTE}">En classe${ICON_ARROW}</a>`,
-    "fr",
-  );
+  const title = "Et si le prochain conte venait de votre classe&nbsp;?";
+  return band(title, "", CLASSES_ROUTE, "En classe", "fr");
 }
 
 /** Link jumping over the navigation, shown on keyboard focus. */
@@ -155,47 +117,31 @@ export function skipLink(lang: SiteLang): string {
 }
 
 /**
- * A page in the family of the home: the skip link, the shared navigation with `current` marked,
- * `head` (the display heading and what stands beside it), `main`, the shared footer.
+ * A page of the site: the skip link, the shared header with `current` marked, the content opening
+ * on `head` (the heading and what stands beside it), the shared footer.
  */
 export function page(chrome: Chrome, current: string, head: string, main: string): string {
   return `
     ${skipLink(chrome.lang)}
-    <header class="page-head">
-      ${siteNav({ ...chrome, current })}
-      ${head}
-    </header>
-    ${main}
+    ${siteHead({ ...chrome, current })}
+    <main id="contenu" class="contenu page" tabindex="-1">
+      <div class="page-head">${head}</div>
+      ${main}
+    </main>
     ${siteFooter(chrome)}`;
 }
 
-/** A section's display heading: its title, the end in the accent colour on a line of its own. */
-export function sectionTitle(section: Section, lang: SiteLang): string {
-  const text = section.text[lang];
-  return `<h1>${accent(text.title, text.accent)}</h1>`;
-}
-
-/**
- * The template of a section that has no page written for it: its heading, its sentence,
- * `content`, the classes' band.
- */
+/** The page of a section with no page written for it: its heading, its sentence, `content`. */
 export function sectionPage(section: Section, chrome: Chrome, content: string): string {
-  const { lang } = chrome;
-  return page(
-    chrome,
-    section.id,
-    `<div class="wrap page-head-in">
-      ${sectionTitle(section, lang)}
-      <p class="page-side lede">${esc(section.text[lang].description)}</p>
-    </div>`,
-    `<main id="contenu" class="page-content"><div class="wrap">${content}${classesBand()}</div></main>`,
-  );
+  const text = section.text[chrome.lang];
+  const head = `<h1>${esc(text.title)}</h1><p class="lede">${esc(text.description)}</p>`;
+  return page(chrome, section.id, head, `${content}${classesBand()}`);
 }
 
 /**
  * Renders a page into `root` and again on every language change (made here, or on another page
- * before the browser brought this one back from its cache); wires the shared navigation (language
- * switch, mobile menu, Escape) and the page's motion (motion.ts). `view` gets the current language and menu state, `bind`
+ * before the browser brought this one back from its cache); wires the shared header (language
+ * switch, small-screen menu, Escape). `view` gets the current language and menu state, `bind`
  * the fresh DOM. Returns `render`, for a page that redraws on its own state.
  */
 export function mountPage(
@@ -204,15 +150,14 @@ export function mountPage(
   bind?: (root: HTMLElement) => void,
 ): { render(): void } {
   let menuOpen = false;
-  const motion = createMotion(root);
+  const focusToggle = (): void =>
+    root.querySelector<HTMLButtonElement>(".site-menu-toggle")?.focus();
   const render = (): void => {
     root.innerHTML = view({ lang: getLang(), menuOpen });
-    motion.apply();
-    const toggle = root.querySelector<HTMLButtonElement>(".site-menu-toggle");
-    toggle?.addEventListener("click", () => {
+    root.querySelector(".site-menu-toggle")?.addEventListener("click", () => {
       menuOpen = !menuOpen;
       render();
-      root.querySelector<HTMLButtonElement>(".site-menu-toggle")?.focus();
+      focusToggle();
     });
     for (const button of root.querySelectorAll<HTMLButtonElement>("[data-lang]")) {
       button.addEventListener("click", () => {
@@ -227,7 +172,7 @@ export function mountPage(
     if (event.key !== "Escape" || !menuOpen) return;
     menuOpen = false;
     render();
-    root.querySelector<HTMLButtonElement>(".site-menu-toggle")?.focus();
+    focusToggle();
   });
   onLang(render);
   // A page restored from the back/forward cache kept its old texts: follow the stored language.
@@ -235,5 +180,6 @@ export function mountPage(
     if (event.persisted) syncLang();
   });
   render();
+  void enterTitle(root);
   return { render };
 }

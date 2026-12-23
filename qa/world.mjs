@@ -5,8 +5,9 @@
 // Shots: <vp>-p<N>.png with the reading card, <vp>-p<N>-scene.png in "scène seule".
 import { chromium } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { readerUrl } from "./lib/tale.mjs";
 
-const SITE = process.env.SITE ?? "http://localhost:4199/arbre/";
+const SITE = process.env.SITE ?? "http://localhost:4199/";
 const OUT = (process.env.OUT ?? new URL("./out/world/", import.meta.url).pathname).replace(
   /\/?$/,
   "/",
@@ -73,13 +74,8 @@ async function openTale(browser, vp, clock) {
   if (clock) await p.clock.install({ time: new Date("2026-11-02T12:00:00Z") });
   else await p.addInitScript(COUNTER);
   const wait = (ms) => (clock ? p.clock.runFor(ms) : p.waitForTimeout(ms));
-  await p.goto(SITE);
-  await p.waitForSelector(".loader.is-done", { state: "attached", timeout: 20000 });
-  await wait(1500);
-  const book = p.locator(".tree-shelf-book").nth(0);
-  await book.click();
-  await wait(2600);
-  await book.click();
+  await p.goto(readerUrl(SITE, "ti-kannot"));
+  await p.waitForSelector(".app[data-book]", { timeout: 20000 });
   await wait(4000);
   await p.waitForSelector(".reading:not([hidden])", { timeout: 15000 });
   await wait(6000);

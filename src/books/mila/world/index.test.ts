@@ -89,7 +89,7 @@ describe("Mila's world", () => {
     expect(heading()).toBe("Page 6");
   });
 
-  it("opens straight on page 1 in French, with no cover screen and the way back to the tree", async () => {
+  it("opens straight on page 1 in French, with no cover screen and the way back to the library", async () => {
     const opener = document.createElement("button");
     document.body.append(opener);
     opener.focus();

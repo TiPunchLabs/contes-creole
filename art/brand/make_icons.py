@@ -1,4 +1,4 @@
-"""Builds the site's icons and share image.
+"""Builds the site's icons. The share image is art/editions/share-image.mjs's.
 
 Run from the repository root:
 
@@ -19,16 +19,14 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 MASTER = ROOT / "art/brand/tipunchlabs-mark.png"
 PUBLIC = ROOT / "public"
-HERO = PUBLIC / "hero/tree-wide-1920.webp"
 
 MASTER_SIZE = 1024
 # Alpha below LOW becomes transparent, above HIGH opaque, linear between.
 LOW, HIGH = 24, 240
 # Share of the square left empty around the mark.
 MARGIN = 0.04
-# The site's cream paper (tokens.css --creme): behind the mark where a platform wants no alpha.
+# The icons' cream ground: behind the mark where a platform wants no alpha.
 CREAM = (249, 246, 236)
-SHARE_SIZE = (1200, 630)
 
 
 def clean_master(source: Path) -> Image.Image:
@@ -60,17 +58,8 @@ def on_cream(master: Image.Image, size: int, inset: float) -> Image.Image:
     return tile.convert("RGB")
 
 
-def share_image() -> Image.Image:
-    """The tree scene's still picture cut to the 1200 x 630 of a link preview."""
-    width, height = SHARE_SIZE
-    still = Image.open(HERO).convert("RGB")
-    scaled = still.resize((width, round(still.height * width / still.width)), Image.LANCZOS)
-    top = (scaled.height - height) // 2
-    return scaled.crop((0, top, width, top + height))
-
-
 def main() -> None:
-    """Writes the master when a source is given, then every icon and the share image."""
+    """Writes the master when a source is given, then every icon."""
     if len(sys.argv) > 1:
         clean_master(Path(sys.argv[1])).save(MASTER, optimize=True)
     master = Image.open(MASTER).convert("RGBA")
@@ -79,8 +68,6 @@ def main() -> None:
     sized(master, 192).save(PUBLIC / "icon-192.png", optimize=True)
     sized(master, 512).save(PUBLIC / "icon-512.png", optimize=True)
     on_cream(master, 180, 0.1).save(PUBLIC / "apple-touch-icon.png", optimize=True)
-    (PUBLIC / "og").mkdir(exist_ok=True)
-    share_image().save(PUBLIC / "og/pyebwa-a-konesans.jpg", quality=86, optimize=True, progressive=True)
 
 
 if __name__ == "__main__":

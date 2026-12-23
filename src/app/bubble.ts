@@ -4,8 +4,7 @@ const EDGE = 12;
 
 /**
  * Speech bubble following a universe-provided screen anchor each frame, kept inside the screen. Its
- * lang is set by the shell (tree lines open in Kréyòl; a book speaks the language of the story shown)
- * and applies from the next line, so a line already on screen keeps its own.
+ * lang is set by the shell (the language of the story shown) and applies from the next line, so a line already on screen keeps its own.
  */
 export function createBubble(
   root: HTMLElement,

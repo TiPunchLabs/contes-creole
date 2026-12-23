@@ -114,8 +114,9 @@ export async function focusIndicator(page, locator) {
 
 // ---------- Self-test: the check must pass on the real UI and fail when the ring is removed ----------
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const SITE = process.env.SITE ?? "http://localhost:4199/arbre/";
+  const SITE = process.env.SITE ?? "http://localhost:4199/contes/";
   const browser = await chromium.launch({
+    channel: process.env.QA_CHANNEL || undefined,
     args: [
       "--enable-gpu",
       "--ignore-gpu-blocklist",
@@ -128,26 +129,26 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     { id: "forced-colors", expect: true, ctx: { forcedColors: "active" } },
     { id: "real-ui at device pixel ratio 2", expect: true, ctx: { deviceScaleFactor: 2 } },
     {
-      id: "box-shadow-removed at device pixel ratio 2",
+      id: "outline-removed at device pixel ratio 2",
       expect: false,
       ctx: { deviceScaleFactor: 2 },
-      css: ".tree-overlay :focus-visible { box-shadow: none !important; }",
+      css: ".album:focus-visible { outline: none !important; }",
     },
     {
-      id: "box-shadow-removed (transparent outline left)",
+      id: "outline-removed",
       expect: false,
-      css: ".tree-overlay :focus-visible { box-shadow: none !important; }",
+      css: ".album:focus-visible { outline: none !important; }",
     },
     {
       id: "all-indicators-removed",
       expect: false,
-      css: ".tree-overlay :focus-visible { box-shadow: none !important; outline: none !important; }",
+      css: ".album:focus-visible { box-shadow: none !important; outline: none !important; }",
     },
     {
       id: "forced-colors + outline removed",
       expect: false,
       ctx: { forcedColors: "active" },
-      css: ".tree-overlay :focus-visible { outline: none !important; }",
+      css: ".album:focus-visible { outline: none !important; }",
     },
   ];
   let bad = 0;
@@ -156,10 +157,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...c.ctx });
       const p = await ctx.newPage();
       await p.goto(SITE);
-      await p.waitForSelector(".loader.is-done", { state: "attached", timeout: 20000 });
+      await p.waitForSelector("[data-tale] .album");
       await p.waitForTimeout(1200);
       if (c.css) await p.addStyleTag({ content: c.css });
-      const r = await focusIndicator(p, p.locator(".tree-shelf-book").nth(1));
+      const r = await focusIndicator(p, p.locator("[data-tale] .album").nth(1));
       const ok = r.visible === c.expect;
       if (!ok) bad++;
       console.log(

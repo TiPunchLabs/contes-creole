@@ -38,9 +38,10 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { join, relative } from "node:path";
+import { BOOKS, readerUrl } from "./lib/tale.mjs";
 
 const expand = (p) => (p.startsWith("~/") ? join(homedir(), p.slice(2)) : p);
-const SITE = process.env.SITE ?? "http://localhost:4199/arbre/";
+const SITE = process.env.SITE ?? "http://localhost:4199/";
 const OUT = expand(
   process.env.OUT ?? new URL("./out/mila-underwater/", import.meta.url).pathname,
 ).replace(/\/?$/, "/");
@@ -378,15 +379,10 @@ function driver(p, touch, fake) {
   }
   const next = (onStep) => turn(".mila-next", onStep);
   const prev = (onStep) => turn(".mila-prev", onStep);
-  /** Selects Mila's shelf card then opens it; returns ms from the last press to page 1 (real clock). */
+  /** Opens Mila's tale at its address; returns ms from there to page 1 (real clock). */
   async function open() {
-    const shelf = p.locator(".tree-shelf-book").nth(1);
-    if (!(await shelf.evaluate((b) => b.classList.contains("is-near")))) {
-      await press(shelf, touch);
-      await wait(2800);
-    }
     const t0 = Date.now();
-    await press(shelf, touch);
+    await p.goto(readerUrl(siteOverride ?? SITE, "mila"));
     if (fake) {
       await p.clock.runFor(2000);
       for (let i = 0; i < 800; i++) {
@@ -441,14 +437,14 @@ async function newPage(browser, vp, { fake = false, instrument = false, throttle
   return { ctx, p };
 }
 
-/** Loads the site, and on a fake clock freezes time just after the loader so only runFor advances it. */
+/** Loads the library, and on a fake clock freezes time once the library stands, so only runFor advances it. */
 let siteOverride = null;
 async function load(p, fake) {
   if (fake) {
     // paused before the first byte: only runFor moves time, so the load duration cannot leak in
     await p.clock.pauseAt(new Date(FAKE_TIME.getTime() + 1000));
-    await p.goto(siteOverride ?? SITE);
-    for (let i = 0; i < 600 && !(await p.locator(".loader.is-done").count()); i++) {
+    await p.goto(new URL("/contes/", siteOverride ?? SITE).href);
+    for (let i = 0; i < 600 && !(await p.locator(BOOKS).count()); i++) {
       await p.clock.runFor(100);
       await p.waitForTimeout(20);
     }
@@ -458,8 +454,8 @@ async function load(p, fake) {
     await p.clock.runFor(Math.max(0, 65000 - now));
     return;
   }
-  await p.goto(siteOverride ?? SITE);
-  await p.waitForSelector(".loader.is-done", { state: "attached", timeout: 30000 });
+  await p.goto(new URL("/contes/", siteOverride ?? SITE).href);
+  await p.waitForSelector(BOOKS, { timeout: 30000 });
   await p.waitForTimeout(1500);
 }
 
@@ -552,8 +548,8 @@ async function longframes() {
   const variants = (process.env.LF_VARIANTS ?? "B1,B2,B3,B4").split(",");
   const runs = Number(process.env.LF_RUNS ?? 3);
   const sites = {
-    old: process.env.LF_SITE_OLD ?? "http://localhost:4198/arbre/",
-    new: process.env.LF_SITE_NEW ?? "http://localhost:4197/arbre/",
+    old: process.env.LF_SITE_OLD ?? "http://localhost:4198/",
+    new: process.env.LF_SITE_NEW ?? "http://localhost:4197/",
   };
   const slowMs = Number(process.env.LF_SLOW_MS ?? 0.4);
   const smallWin = (process.env.LF_WIN ?? "960x600").split("x").map(Number);
@@ -986,20 +982,20 @@ async function motion() {
 const MOTION_FROMS = (process.env.MOTION_FROMS ?? "6,7,8,9,10").split(",").map(Number);
 const pad3 = (n) => String(n).padStart(3, "0");
 
-/** Cold and warm load times: goto to the loader, the last press to page 1, and goto to page 1. */
+/** Cold and warm load times: goto to the library, the tale's address to page 1, and goto to page 1. */
 async function timedLoad(p, d, reload) {
   const t0 = Date.now();
   if (reload) await p.reload();
-  else await p.goto(SITE);
-  await p.waitForSelector(".loader.is-done", { state: "attached", timeout: 30000 });
-  const loaderMs = Date.now() - t0;
+  else await p.goto(new URL("/contes/", SITE).href);
+  await p.waitForSelector(BOOKS, { timeout: 30000 });
+  const libraryMs = Date.now() - t0;
   await p.waitForTimeout(1500);
   const openMs = await d.open();
   return {
-    gotoToLoaderDoneMs: loaderMs,
+    gotoToLibraryMs: libraryMs,
     openPressToPage1Ms: openMs,
     gotoToPage1Ms: Date.now() - t0,
-    note: "gotoToPage1Ms includes the fixed waits of the opening flow (1.5 s + 2.8 s card select)",
+    note: "gotoToPage1Ms includes the fixed waits of the opening flow (1.5 s)",
   };
 }
 
@@ -1194,7 +1190,7 @@ async function heap(cdp) {
   return { usedMB: round(h.usedSize / 1048576), totalMB: round(h.totalSize / 1048576) };
 }
 
-/** Six open -> page 8 -> back cycles: Mila GL contexts, live objects and JS heap, in the tale and on the tree. */
+/** Six open -> page 8 -> back cycles: Mila GL contexts, live objects and JS heap, in the tale and in the library. */
 async function leak() {
   const browser = await launch();
   const cycles = Number(process.env.LEAK_CYCLES ?? 6);
@@ -1232,9 +1228,9 @@ async function leak() {
         const inTale = await sample();
         await press(p.locator(".mila-back"), touch);
         await d.wait(2000);
-        const onTree = await sample();
-        rec.push({ cycle: c, inTalePage8: inTale, onTree });
-        console.log("leak", vp, "cycle", c, JSON.stringify(onTree));
+        const inLibrary = await sample();
+        rec.push({ cycle: c, inTalePage8: inTale, inLibrary });
+        console.log("leak", vp, "cycle", c, JSON.stringify(inLibrary));
         writeJSON("leak.json", out);
       }
       await ctx.close();
@@ -1244,7 +1240,7 @@ async function leak() {
   }
 }
 
-/** Journey 1 -> 12, back to 6, forward to 10, resizes, language switch, back to the tree and reopen. */
+/** Journey 1 -> 12, back to 6, forward to 10, resizes, language switch, back to the library and reopen. */
 async function journey() {
   const out = { label: LABEL, date: new Date().toISOString(), viewports: {} };
   const browser = await launch();
@@ -1269,7 +1265,7 @@ async function journey() {
         try {
           current = (await d.pageNo()) || current;
         } catch {
-          /* tree: no page counter */
+          /* library: no page counter */
         }
       };
       const shot = (name) => p.screenshot({ path: `${OUT}journey-${vp}-${name}.png` });
@@ -1329,7 +1325,7 @@ async function journey() {
           }
         });
       }
-      await step("back-to-tree", async () => {
+      await step("back-to-library", async () => {
         await p.locator(".mila-back").click();
         await d.wait(2000);
       });

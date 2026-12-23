@@ -1,6 +1,6 @@
 /* Card defaults ("Veillée claire" paper and ink) for books without a theme; a book's theme.css
    overrides the card aliases. The controls around the card (--reading-chrome-*) are the shell's
-   and stay the same in every book, like the tree's HUD. */
+   and stay the same in every book. */
 :root {
   --reading-accent: var(--color-ember);
   --reading-text: var(--color-night-ink);
@@ -39,7 +39,7 @@
   box-shadow: var(--focus-ring);
 }
 
-/* Paper chips over the scene, as on the tree: the controls read the same over any world. The
+/* Paper chips over the scene: the controls read the same over any world. The
    z-index keeps them above a book's scrim over its world (Ti Kannot's .app-book::after). */
 .reading-back,
 .reading-langs,

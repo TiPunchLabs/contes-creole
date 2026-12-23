@@ -86,13 +86,48 @@ export interface Bubble {
 }
 
 export interface BookCard {
+  /** The tale's title, in the language it was first published in (`lang`). */
   title: string;
+  /**
+   * Its title in another language, where the tale has one: the same as that story file's own title
+   * (checked by books.test.ts). A language without an entry shows `title`.
+   */
+  titles?: Partial<Record<Lang, string>>;
   sub: string;
   theme: string;
-  /** Language of the card texts; Kréyòl when absent. */
+  /** Language of `title`; Kréyòl when absent. */
   lang?: Lang;
   /** One sentence that makes one want to read the tale, for the site's lists; optional. */
   hook?: string;
+}
+
+/** A picture at one width, in pixels. */
+export interface SizedPicture {
+  width: number;
+  url: string;
+}
+
+/**
+ * How a book is bound: the cloth, the drawing (no lettering in it) and how the title is set over
+ * it, as real text in the reader's language. Sizes and places are shares of the cover's width and
+ * height, so the volume is the same at every size.
+ */
+export interface CoverDesign {
+  /** Colour of the cloth, under the drawing and on the edges. */
+  cloth: string;
+  /** Colour of the title. */
+  ink: string;
+  lettering: "brush" | "serif";
+  /** The drawing, 4:5, narrowest first. */
+  art?: readonly SizedPicture[];
+  /** Title box (left, top, width) and type size, in % of the cover's width (top: of its height). */
+  title: { left: number; top: number; width: number; size: number; tilt?: number };
+}
+
+/** The first scene of a tale as a picture: landscape and portrait. */
+export interface OpeningPicture {
+  wide: string;
+  tall: string;
 }
 
 export interface BookContext {
@@ -124,7 +159,7 @@ export interface ImmersiveText {
 
 /** What the shell gives a world that brings its own reading interface. */
 export interface ImmersiveContext {
-  /** Goes back to the tree with the shell's usual rise transition. */
+  /** Leaves the tale, as the shell's own way back does. */
   exit(): void;
   /** The book's `story/*.md` in the shell's current reading language. */
   text: ImmersiveText;
@@ -139,7 +174,7 @@ export interface ImmersiveHandle {
 
 /**
  * A world that owns its page text, page controls and sound: the shell adds only the transitions,
- * Escape back to the tree and its language switch, never the rest of its reading UI.
+ * Escape back to the library and its language switch, never the rest of its reading UI.
  */
 export interface ImmersiveWorld {
   mount(container: HTMLElement, ctx: ImmersiveContext): ImmersiveHandle | Promise<ImmersiveHandle>;
@@ -150,44 +185,18 @@ export interface BookManifest {
   order: number;
   ready: boolean;
   card: BookCard;
+  /** The bound volume shown on the shelves; a plain cloth one with the title when absent. */
+  cover?: CoverDesign;
   /**
-   * Paints the card cover; the tree calls it on a 512×720 canvas. Locked books omit it. A returned
-   * promise (an image still loading) asks for one more paint once it settles.
+   * The tale's own first scene, without its text, for a landscape and a portrait screen: the page
+   * the opening book ends on, then what covers the reader until the scene itself is drawn.
    */
-  cover?: (ctx: CanvasRenderingContext2D, width: number, height: number) => void | Promise<void>;
+  opening?: OpeningPicture;
   /** Lazy world module; its import also pulls the book's theme.css. Absent when !ready. */
   world?: () => Promise<{ default: BookWorld }>;
   /** Lazy world with its own reading interface, used instead of `world`; it still reads story/*.md. */
   immersive?: () => Promise<{ default: ImmersiveWorld }>;
 }
-
-export interface TreeContext {
-  books: BookManifest[];
-  bubble: Bubble;
-  onEnter(bookId: string): void;
-  /** Starts as the quiet show (see `TreeHandle.setAmbient`). */
-  ambient?: boolean;
-}
-
-export interface TreeHandle {
-  /** Resolves when the dive animation ends and the flash may cover the screen. */
-  dive(bookId: string): Promise<void>;
-  pause(): void;
-  /** Restarts the loop; with a book id, the camera is back at that book's card. */
-  resume(fromBookId?: string): void;
-  /**
-   * The quiet show, on or off: the camera holds its first picture, then turns slowly around the
-   * tree; the HUD is hidden and the tree takes no wheel, pointer or key, so the page around it
-   * scrolls and reads as usual. Asked for again while on, the show starts over.
-   */
-  setAmbient?(on: boolean): void;
-  /** Turns the view to the card of a book, as a press on its shelf entry would. */
-  rest?(bookId: string): void;
-  dispose(): void;
-}
-
-/** Mounts the tree universe. Throws when WebGL is unavailable. */
-export type MountTree = (container: HTMLElement, ctx: TreeContext) => TreeHandle;
 
 /** Identity helper giving type checking to a book's `book.ts`. */
 export function defineBook(manifest: BookManifest): BookManifest {

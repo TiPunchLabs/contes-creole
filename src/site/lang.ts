@@ -1,3 +1,4 @@
+import { forgetReading } from "./reading-lang";
 import type { SiteLang } from "./sections";
 
 /** localStorage key of the site-wide Kréyòl / Français choice. */
@@ -28,6 +29,8 @@ export function getLang(): SiteLang {
 
 /** Changes the language everywhere: stored, set on `<html lang>`, and told to every listener. */
 export function setLang(lang: SiteLang): void {
+  // Choosing the site's language chooses the tales' too.
+  forgetReading();
   if (lang === getLang()) return;
   current = lang;
   document.documentElement.lang = lang;

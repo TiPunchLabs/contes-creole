@@ -30,7 +30,7 @@ describe("books", () => {
     it("is enterable only with a world, a cover, a story and a staging", () => {
       if (!book.ready || book.immersive) return;
       expect(book.world).toBeTypeOf("function");
-      expect(book.cover).toBeTypeOf("function");
+      expect(book.cover).toBeDefined();
       expect(storyFolders.has(id)).toBe(true);
       expect(stagings[`./${id}/staging.ts`]).toBeDefined();
     });
@@ -38,7 +38,7 @@ describe("books", () => {
     it("brings its own reading interface with a cover and a story, without a staging", () => {
       if (!book.ready || !book.immersive) return;
       expect(book.immersive).toBeTypeOf("function");
-      expect(book.cover).toBeTypeOf("function");
+      expect(book.cover).toBeDefined();
       expect(book.world).toBeUndefined();
       expect(storyFolders.has(id)).toBe(true);
       expect(stagings[`./${id}/staging.ts`]).toBeUndefined();

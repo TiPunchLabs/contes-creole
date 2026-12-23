@@ -1,7 +1,4 @@
-import "../fonts";
-import "../tokens.css";
-import "../site.css";
-import "../pages.css";
+import "../site.entry";
 import { mountPage } from "../layout";
 import { ABOUT_ROUTE, CLASSES_ID, LEXICON_ROUTE, sectionAt } from "../sections";
 import { aboutView } from "./about";
