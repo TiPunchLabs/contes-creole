@@ -39,14 +39,15 @@ converted by `meshkit.py`; the glTF exporter converts back.
 
 ## Scripts
 
-| Script                      | Role                                                                                                       |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `scripts/wc.py`             | watercolour painter: washes as optical density, pooled edges, granulation, cut-outs without pale fringes   |
-| `scripts/paint_layers.py`   | every 2D layer and material texture (`--only name,name`)                                                   |
-| `scripts/meshkit.py`        | mesh builder for bpy (tubes, lathes, boxes, walls, UVs, vertex colours, skin weights)                      |
-| `scripts/build_assets.py`   | tree, branches A and B (armature, clip, socket), fruits, houses, bedroom, gate, props, rooster; GLB export |
-| `scripts/render_compare.py` | one EEVEE still through a lens given in the engine's axes, to compare with the browser                     |
-| `scripts/draw_plan.py`      | ground plan with each page's reading lens                                                                  |
+| Script                      | Role                                                                                                           |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `scripts/wc.py`             | watercolour painter: washes as optical density, pooled edges, granulation, cut-outs without pale fringes       |
+| `scripts/botany.py`         | painted plants: single veined leaves, sprays, bushes, banana clumps, heliconias, hibiscus, ferns, palms, grass |
+| `scripts/paint_layers.py`   | every 2D layer and material texture (`--only name,name`)                                                       |
+| `scripts/meshkit.py`        | mesh builder for bpy (tubes, lathes, boxes, walls, UVs, vertex colours, skin weights)                          |
+| `scripts/build_assets.py`   | tree, branches A and B (armature, clip, socket), fruits, houses, bedroom, gate, props, rooster; GLB export     |
+| `scripts/render_compare.py` | one EEVEE still through a lens given in the engine's axes, to compare with the browser                         |
+| `scripts/draw_plan.py`      | ground plan with each page's reading lens                                                                      |
 
 ## Conventions
 
@@ -54,7 +55,17 @@ converted by `meshkit.py`; the glTF exporter converts back.
   boards, which are not in the repository and are never used as textures.
 - GLB materials are placeholders named by surface (`bark`, `wall_mila`, `gourd`…): the engine
   paints each surface by its material name (`world/garden.ts`).
-- Vertex colours carry data, not tint: foliage (r sway, g phase), ground (r path, g shade),
+- Atlases: `leaves` 2x2, `foreground` 2x2, `garden` 4x2, `tufts` 4x1, `room` 4x2 (quilt, pictures, blanket, basket, cushion).
+  Every form keeps inside its cell. Tiled sheets (`hills`, `sky`, `ground`, `bark`…) use wrapped noise,
+  so they repeat without a seam; the night windows of `hills_lights` fall on the houses of `hills`.
+- Colour is bled under the transparent parts and resized apart from the alpha: no dark rim.
+- What the staging relies on (low branches, crossing root, props) draws from the first build's random
+  sequence; later additions use their own generators. After a rebuild, compare `world/assets.json`.
+- Fruits hang on a visible stalk, clear of the wood, and never in line with the trunk or a thick limb
+  in the lenses of pages 2, 5, 11 and 12 (`CROWN_EYES` in `build_assets.py`, copied from `staging.ts`:
+  update it if those lenses move).
+- The mesh `ground_tufts` keeps its `ground` prefix: the engine leaves it out of what feet can meet.
+- Vertex colours carry data, not tint: foliage and tufts (r sway, g phase), ground (r path, g shade),
   fruits in the branches (r light group).
 - Clips: `A_offer`, `B_offer` (branches), `rooster_stir`, `rooster_crow`; sockets `socket_A`,
   `socket_B` under the last bone of each branch.

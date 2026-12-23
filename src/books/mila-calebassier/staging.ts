@@ -139,16 +139,13 @@ export const STAGING: Record<string, PageStaging> = {
       from: { pos: [11.6, 1.15, 6.1], look: [5.4, 1.0, -0.02], fov: 36 },
       to: { pos: [10.9, 1.1, 5.5], look: [5.4, 1.0, -0.02], fov: 36 },
       seconds: 5,
-      foreground: [
-        { cell: [0, 1], forward: 2.6, right: 0.72, foot: 0, height: 0.9 },
-        { cell: [0, 0], forward: 3.4, right: -1.75, foot: 0, height: 2.1 },
-      ],
+      foreground: [{ cell: [0, 0], forward: 3.2, right: -2.15, foot: 0, height: 2.0 }],
     },
     tall: {
       from: { pos: [12.1, 1.3, 7.4], look: [6.7, 0.95, 1.7], fov: 58 },
       to: { pos: [11.6, 1.25, 6.8], look: [6.7, 0.95, 1.7], fov: 58 },
       seconds: 5,
-      foreground: [{ cell: [0, 1], forward: 3.2, right: 0.5, foot: 0, height: 0.85 }],
+      foreground: [],
     },
     portrait: "Gate and Mila together, Man Ninon in front of them.",
     continuity: "Establishes the axis: house and tree to the left, gate and lane to the right.",
@@ -162,7 +159,7 @@ export const STAGING: Record<string, PageStaging> = {
       from: { pos: [2.4, 1.35, 4.4], look: [-0.9, 1.9, -2.4], fov: 40 },
       to: { pos: [1.7, 1.0, 3.3], look: [-1.0, 2.3, -2.6], fov: 42 },
       seconds: 6,
-      foreground: [{ cell: [1, 0], forward: 1.0, right: 0.64, foot: 0, height: 0.9, flip: true }],
+      foreground: [],
     },
     tall: {
       from: { pos: [0.6, 1.3, 4.6], look: [-1.2, 2.2, -2.2], fov: 60 },
@@ -200,9 +197,9 @@ export const STAGING: Record<string, PageStaging> = {
     space: "garden",
     wide: {
       from: { pos: [9.3, 1.05, 6.6], look: [8.7, 0.85, 1.4], fov: 36 },
-      to: { pos: [10.6, 1.05, 6.2], look: [11.2, 0.85, 0.3], fov: 36 },
+      to: { pos: [10.9, 1.1, 5.0], look: [11.0, 0.95, 0.3], fov: 36 },
       seconds: 8,
-      foreground: [{ cell: [0, 1], forward: 2.6, right: -1.35, foot: 0, height: 0.85 }],
+      foreground: [],
     },
     tall: {
       from: { pos: [8.95, 1.2, 6.9], look: [8.35, 0.8, 1.5], fov: 54 },
@@ -224,13 +221,13 @@ export const STAGING: Record<string, PageStaging> = {
       from: { pos: [1.75, 1.02, 3.55], look: [0.66, 0.98, 1.49], fov: 34 },
       to: { pos: [1.65, 1.02, 3.35], look: [0.66, 0.98, 1.49], fov: 34 },
       seconds: 6,
-      foreground: [{ cell: [1, 0], forward: 0.9, right: -0.36, foot: 0, height: 0.75 }],
+      foreground: [],
     },
     tall: {
       from: { pos: [0.95, 1.05, 3.7], look: [0.45, 1.0, 1.4], fov: 50 },
       to: { pos: [0.9, 1.05, 3.5], look: [0.45, 1.0, 1.4], fov: 50 },
       seconds: 6,
-      foreground: [{ cell: [0, 1], forward: 1.0, right: 0.26, foot: 0, height: 0.55, flip: true }],
+      foreground: [],
     },
     portrait: "Face and calabash.",
     continuity: "She now faces left: the way back to the tree, and to her house beyond it.",
@@ -264,16 +261,13 @@ export const STAGING: Record<string, PageStaging> = {
       from: { pos: [10.9, 1.1, 5.5], look: [5.4, 1.3, -0.02], fov: 38 },
       to: { pos: [10.9, 1.1, 5.5], look: [5.4, 1.3, -0.02], fov: 38 },
       seconds: 0,
-      foreground: [
-        { cell: [0, 1], forward: 2.6, right: 0.72, foot: 0, height: 0.9 },
-        { cell: [0, 0], forward: 3.4, right: -1.75, foot: 0, height: 2.1 },
-      ],
+      foreground: [{ cell: [0, 0], forward: 3.2, right: -2.15, foot: 0, height: 2.0 }],
     },
     tall: {
       from: { pos: [10.7, 1.2, 5.8], look: [6.6, 1.5, 1.2], fov: 58 },
       to: { pos: [10.7, 1.2, 5.8], look: [6.6, 1.5, 1.2], fov: 58 },
       seconds: 0,
-      foreground: [{ cell: [0, 1], forward: 3.2, right: 0.5, foot: 0, height: 0.85 }],
+      foreground: [],
     },
     portrait: "Landmarks still perceptible: gate, tree, the glow at Mila's window.",
     continuity: "Same camera as page 1: the reader measures what has gone.",
@@ -307,16 +301,13 @@ export const STAGING: Record<string, PageStaging> = {
       from: { pos: [3.1, 0.5, 3.7], look: [0.89, 0.81, 0.83], fov: 36 },
       to: { pos: [3.6, 0.5, 3.6], look: [1.89, 0.81, 1.03], fov: 36 },
       seconds: 8,
-      foreground: [
-        { cell: [0, 1], forward: 1.9, right: 0.8, foot: 0, height: 0.6, flip: true },
-        { cell: [0, 1], forward: 2.2, right: -1.45, foot: 0, height: 0.7 },
-      ],
+      foreground: [],
     },
     tall: {
       from: { pos: [2.4, 0.6, 4.3], look: [0.6, 0.85, 1.2], fov: 54 },
       to: { pos: [3.3, 0.6, 4.3], look: [2.1, 0.85, 1.5], fov: 54 },
       seconds: 8,
-      foreground: [{ cell: [0, 1], forward: 2.2, right: 0.45, foot: 0, height: 0.5, flip: true }],
+      foreground: [],
     },
     portrait: "Feet and calabash.",
     continuity: "She has passed the tree without seeing it and drifts right, towards the gate.",
@@ -328,13 +319,13 @@ export const STAGING: Record<string, PageStaging> = {
     space: "garden",
     wide: {
       // The lens holds the meeting, then follows the two of them as they leave to the left.
-      from: { pos: [2.9, 1.05, 5.2], look: [4.2, 0.9, 1.6], fov: 36 },
-      to: { pos: [2.9, 1.05, 5.2], look: [2.92, 0.9, 1.2], fov: 36 },
+      from: { pos: [3.1, 1.1, 4.7], look: [4.15, 0.95, 1.6], fov: 36 },
+      to: { pos: [2.9, 1.1, 4.9], look: [2.9, 0.95, 1.2], fov: 36 },
       after: 8.6,
       seconds: 2.9,
       // On the text side and low: nothing stands between the lens and the two figures, during
       // the held meeting or the pan.
-      foreground: [{ cell: [0, 1], forward: 2.4, right: -1.5, foot: 0, height: 0.8 }],
+      foreground: [],
     },
     tall: {
       from: { pos: [2.9, 1.2, 5.9], look: [3.95, 1.02, 1.7], fov: 54 },
@@ -354,9 +345,9 @@ export const STAGING: Record<string, PageStaging> = {
     space: "garden",
     wide: {
       from: { pos: [-0.5, 1.15, 0.9], look: [-2.1, 1.3, -1.75], fov: 38 },
-      to: { pos: [1.1, 1.05, 4.6], look: [-1.3, 2.15, -2.4], fov: 46 },
+      to: { pos: [0.7, 0.95, 4.0], look: [-1.42, 1.9, -2.4], fov: 46 },
       seconds: 10,
-      foreground: [{ cell: [0, 1], forward: 2.4, right: 1.0, foot: 0, height: 0.75, flip: true }],
+      foreground: [],
     },
     tall: {
       from: { pos: [-1.1, 1.2, 1.5], look: [-2.1, 1.3, -1.75], fov: 54 },
@@ -370,25 +361,21 @@ export const STAGING: Record<string, PageStaging> = {
   p12: {
     intent: "Dawn: the tree gives a green calabash to Man Ninon; a place is set at Mila's table.",
     size: "Calm wide shot: tree, terrace and table.",
-    move: "Very slow pull back.",
+    move: "Slow push in from the whole garden to the two of them over the fruit.",
     space: "garden",
     wide: {
-      from: { pos: [5.0, 1.5, 2.9], look: [-0.9, 1.45, -2.9], fov: 40 },
-      to: { pos: [5.5, 1.55, 3.4], look: [-0.9, 1.45, -2.9], fov: 40 },
+      from: { pos: [5.4, 1.6, 3.3], look: [-0.7, 1.45, -2.9], fov: 40 },
+      to: { pos: [4.0, 1.3, 1.7], look: [0.1, 1.2, -2.5], fov: 40 },
       seconds: 10,
-      foreground: [
-        { cell: [0, 0], forward: 3.3, right: 1.3, foot: 0, height: 2.0, flip: true },
-        { cell: [0, 1], forward: 3.2, right: -2.2, foot: 0, height: 0.85 },
-      ],
+      foreground: [{ cell: [0, 0], forward: 2.6, right: 1.95, foot: 0, height: 1.9, flip: true }],
     },
     tall: {
-      from: { pos: [4.2, 1.5, 4.3], look: [0.6, 1.3, -2.0], fov: 60 },
-      to: { pos: [4.5, 1.55, 4.8], look: [0.6, 1.3, -2.0], fov: 60 },
+      from: { pos: [4.4, 1.5, 4.5], look: [0.6, 1.3, -2.0], fov: 60 },
+      to: { pos: [3.4, 1.3, 2.6], look: [0.75, 1.15, -1.9], fov: 60 },
       seconds: 10,
-      foreground: [{ cell: [0, 1], forward: 3.6, right: 0.62, foot: 0, height: 0.9, flip: true }],
+      foreground: [],
     },
     portrait: "The two of them, the terrace and the tree.",
-    continuity:
-      "Back to the wide garden of page 1 in daylight; they leave to the left, to the table.",
+    continuity: "Back to the garden of page 1 in daylight; the table is set behind them.",
   },
 };

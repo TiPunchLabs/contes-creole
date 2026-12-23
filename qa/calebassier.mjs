@@ -132,6 +132,15 @@ async function press(s, locator, options = {}) {
 }
 
 /**
+ * Activates a tale of the tree's list as a keyboard reader does: since R4 the list is only for the
+ * keyboard and screen readers, a pointer meets the canvas over it.
+ */
+async function choose(s, book) {
+  await book.focus();
+  await s.p.keyboard.press("Enter");
+}
+
+/**
  * Opens the tale from the home tree (first press turns to its card, the second opens it) and
  * switches to French; resolves once the world's canvas publishes its page.
  */
@@ -141,10 +150,10 @@ async function openTale(s, { lang = "Français", wait = true } = {}) {
   // Back from a tale the tree already faces its card: one press opens it.
   const facing = await book.evaluate((b) => b.classList.contains("is-near"));
   if (!facing) {
-    await press(s, book);
+    await choose(s, book);
     await p.waitForTimeout(2800);
   }
-  await press(s, book);
+  await choose(s, book);
   if (!wait) return;
   await p.waitForSelector(".reading-card", { state: "visible", timeout: 40000 });
   await p.waitForSelector(`${CANVAS}[data-page]`, { timeout: 40000 });
@@ -590,9 +599,9 @@ async function runEscape(browser) {
     .evaluateAll((list) => list.map((b) => b.textContent.trim()));
   for (const title of titles.filter((t) => !new RegExp(BOOK, "i").test(t))) {
     const other = p.locator(".tree-shelf-book", { hasText: title });
-    await press(s, other);
+    await choose(s, other);
     await p.waitForTimeout(2800);
-    await press(s, other);
+    await choose(s, other);
     await p.waitForTimeout(200);
     await p.keyboard.press("Escape");
     back = await backOnTree(p, 4000);
@@ -1106,8 +1115,9 @@ async function runFailure(browser) {
       lum.std > 0.02,
       `luminance std ${lum.std.toFixed(3)} mean ${lum.mean.toFixed(3)}; failure-${name}.png`,
     );
+    // Focus alone turns the tree to the book; Enter would dive into it.
     const other = p.locator(".tree-shelf-book").first();
-    await press(s, other);
+    await other.focus();
     await p.waitForTimeout(1500);
     const near = await other.evaluate((b) => b.classList.contains("is-near"));
     check(mode, `${name}-shelf-usable`, near, `first shelf book is-near=${near}`);

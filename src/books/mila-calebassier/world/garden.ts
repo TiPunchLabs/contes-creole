@@ -85,7 +85,7 @@ export function createGarden(
   ): THREE.Material => washed(wash, ramp, { color, map, ...extra });
   const lampGlass = new THREE.MeshBasicMaterial({ color: "#ffd58a" });
   const materials: Record<string, THREE.Material> = {
-    bark: paint("#ffffff", tex.bark, { gran: 0.45, pool: 0.32 }),
+    bark: paint("#ffffff", tex.bark, { kind: "bark", gran: 0.3, pool: 0.32 }),
     leaves: paint("#ffffff", tex.leaves, {
       alphaTest: 0.5,
       side: THREE.DoubleSide,
@@ -96,7 +96,7 @@ export function createGarden(
     gourd: paint("#ffffff", tex.gourd, { kind: "gourds", gran: 0.12, pool: 0.3, scale: 9 }),
     wall_mila: paint("#f7e4b6", tex.wall, { kind: "wall", vary: 1.3 }),
     wall_ninon: paint("#f3cdbf", tex.wall, { kind: "wall", vary: 1.3 }),
-    wall_in: paint("#f1e3cd", tex.wall, { kind: "wall", vary: 1.1 }),
+    wall_in: paint("#f1e3cd", tex.wall, { kind: "inner", vary: 1.1 }),
     trim: paint("#faf4ea", tex.wall, { kind: "wall", gran: 0.2, vary: 0.6 }),
     roof: paint("#ffffff", tex.roof, { side: THREE.DoubleSide }),
     slab: paint("#ddd1bf", tex.wall, { vary: 0.8 }),
@@ -104,6 +104,7 @@ export function createGarden(
     louver: paint("#e3ece5", null, { side: THREE.DoubleSide, gran: 0.2 }),
     door: paint("#5f8f86"),
     wood: paint("#a67c58", null, { gran: 0.5 }),
+    oak: paint("#dcb385", null, { gran: 0.4 }),
     metal: paint("#3f6b5c", null, { gran: 0.15 }),
     ground: paint("#ffffff", tex.ground, {
       kind: "ground",
@@ -117,6 +118,19 @@ export function createGarden(
     cloth: paint("#f3e9dc", tex.cloth),
     bedding: paint("#eab8a6", tex.cloth),
     pillow: paint("#f6f0e6", tex.cloth),
+    tufts: paint("#ffffff", tex.tufts, {
+      alphaTest: 0.5,
+      side: THREE.DoubleSide,
+      kind: "leaves",
+      gran: 0.15,
+      pool: 0,
+    }),
+    room: paint("#ffffff", tex.room, { side: THREE.DoubleSide, pool: 0, gran: 0.15 }),
+    linen: paint("#f4ebdb", tex.cloth),
+    honey: paint("#e0b25c", tex.cloth),
+    leaf: paint("#5f8f5a", null, { side: THREE.DoubleSide, gran: 0.3 }),
+    book_red: paint("#b8564e"),
+    book_blue: paint("#5b7f9a"),
     ceramic: paint("#f4f0e7", null, { gran: 0.15 }),
     bread: paint("#d9a868"),
     lamp_metal: paint("#59666c", null, { gran: 0.15 }),
@@ -190,24 +204,24 @@ export function createGarden(
   dome.renderOrder = -4;
   dome.frustumCulled = false;
   group.add(dome);
-  const rng = createRng(23);
-  const starCount = 300;
+  const starRng = createRng(24);
+  const starCount = 420;
   const starPos = new Float32Array(starCount * 3);
   const starGroup = new Float32Array(starCount);
   const starSize = new Float32Array(starCount);
   for (let i = 0; i < starCount; i++) {
-    const a = rng() * Math.PI * 2;
-    const y = 0.1 + rng() * 0.88;
+    const a = starRng() * Math.PI * 2;
+    const y = 0.1 + starRng() * 0.88;
     const r = Math.sqrt(1 - y * y);
     starPos.set([Math.cos(a) * r * 300, y * 300, Math.sin(a) * r * 300], i * 3);
-    starGroup[i] = rng() * 0.86;
-    starSize[i] = 1.6 + rng() * rng() * 3.2;
+    starGroup[i] = starRng() * 0.86;
+    starSize[i] = 1.4 + starRng() ** 3 * 3.8;
   }
   const starGeometry = new THREE.BufferGeometry();
   starGeometry.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
   starGeometry.setAttribute("aGroup", new THREE.BufferAttribute(starGroup, 1));
   starGeometry.setAttribute("aSize", new THREE.BufferAttribute(starSize, 1));
-  const stars = starMaterial();
+  const stars = starMaterial(wash);
   stars.uniforms.uPixel.value = pixelRatio;
   const starPoints = new THREE.Points(starGeometry, stars);
   starPoints.renderOrder = -3;
@@ -277,7 +291,7 @@ export function createGarden(
     const key = `${atlas}:${cx}:${cy}`;
     let mat = massMaterials.get(key);
     if (!mat) {
-      const cell: Cell = atlas === "garden" ? [cx, cy, 3, 2] : [cx, cy, 2, 2];
+      const cell: Cell = atlas === "garden" ? [cx, cy, 4, 2] : [cx, cy, 2, 2];
       mat = cardMaterial(wash, tex[atlas], cell, "#ffffff", atlas === "garden" ? 0.03 : 0.02);
       massMaterials.set(key, mat);
     }
@@ -300,26 +314,25 @@ export function createGarden(
     group.add(mesh);
     return mesh;
   };
-  MASSES.forEach(([cx, cy, x, z, h], i) => stand("garden", cx, cy, x, 0, z, h, i % 3 === 1));
+  MASSES.forEach(([cx, cy, x, z, h, y = 0], i) => stand("garden", cx, cy, x, y, z, h, i % 3 === 1));
   // A ring of taller masses beyond the fences closes the garden before the hills.
-  for (let i = 0; i < 26; i++) {
-    const a = (i / 26) * Math.PI * 2 + rng() * 0.15;
+  const rng = createRng(23);
+  const RING = 34;
+  for (let i = 0; i < RING; i++) {
+    const a = (i / RING) * Math.PI * 2 + rng() * 0.15;
     const r = 19 + rng() * 9;
     const x = 1 + Math.sin(a) * r * 1.15;
     const z = -2 - Math.cos(a) * r * 0.8;
     // Nothing in front of the cameras, which all stand in the south-east of the garden.
     if (z > 7 && x > -8 && x < 16) continue;
-    const tall = rng() < 0.6;
-    stand(
-      "garden",
-      tall ? 1 : Math.floor(rng() * 3),
-      tall ? 1 : 0,
-      x,
-      0,
-      z,
-      tall ? 5 + rng() * 2.5 : 3 + rng() * 1.5,
-      rng() < 0.5,
-    );
+    const pick = rng();
+    const [cx, cy, height] =
+      pick < 0.3
+        ? [3, 0, 7 + rng() * 3]
+        : pick < 0.65
+          ? [1, 1, 5 + rng() * 2.5]
+          : [Math.floor(rng() * 3), 0, 3.2 + rng() * 1.6];
+    stand("garden", cx, cy, x, 0, z, height, rng() < 0.5);
   }
   const foregrounds = new Map<string, THREE.Mesh[]>();
   for (const [id, page] of Object.entries(STAGING)) {

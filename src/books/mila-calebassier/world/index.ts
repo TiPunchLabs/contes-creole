@@ -8,20 +8,31 @@ import { defineWorld, type Story } from "@app/contract";
 import { clamp, lerp } from "@shared/math";
 import { createRng } from "@shared/random";
 import { softSprite } from "@shared/three/soft-sprite";
+import { createHalo } from "./halo";
 import { createStage } from "@shared/three/stage";
 import { fitLens, STAGING, textShift, type Lens, type PageStaging, type Vec3 } from "../staging";
 import { loadAssets, type Assets } from "./assets";
 import report from "./assets.json";
+import { applyMood } from "./face";
 import { createFinish, finishQuality } from "./finish";
 import { createGarden, GOURD_DROP, GOURD_R, type Garden } from "./garden";
 import { createMixedKey, mixKeys } from "./keys";
 import LAYOUT from "./layout.json";
 import { createMila, MILA_DIMS } from "./mila";
+import { createMotes } from "./motes";
 import { createNinon, NINON_DIMS } from "./ninon";
-import { createWash, softRamp } from "./paint";
+import { createWash, MAX_FRUITS, softRamp } from "./paint";
 import { createTerrain, highestUnderSole } from "./terrain";
 import { createFrame, PAGES, resetFrame, type Anchor, type Carry, type Places } from "./pages";
-import { applyPose, armDepth, type Dims, type Figure, type Grip, type Pose } from "./puppet";
+import {
+  applyPose,
+  armDepth,
+  frontOf,
+  type Dims,
+  type Figure,
+  type Grip,
+  type Pose,
+} from "./puppet";
 
 /** Seconds the paper takes to lift when the tale opens. */
 const LIFT = 0.5;
@@ -37,7 +48,11 @@ const NINON_CARRY: Carry = { side: 0, height: 1.02, forward: 0.3 };
 // The lantern is carried by her right arm (body +x): out to that side, never across her body.
 const LAMP_HAND: Carry = { side: 0.3, height: 0.98, forward: 0.3 };
 /** Reach of the warm lights on the painted layers (metres). */
-const GLOW_RANGE = [4.6, 5, 9] as const;
+const GLOW_RANGE = [5.2, 5.6, 9] as const;
+/** How far behind its light a halo is drawn (metres): figures stand before it, whole. */
+const HALO_BACK = { open: 0.55, table: 0.17 } as const;
+/** The lens breathes by this much once settled (metres): depth stays alive while one reads. */
+const DRIFT = 0.022;
 /** Distance from a shutter's hinge to the edge where the two leaves meet. */
 const SHUTTER_EDGE = 0.6;
 
@@ -130,7 +145,7 @@ export interface Probe {
     shutters: number;
     /**
      * Deepest point of each figure's arms inside her clothes, in metres (0 or less: clear, with
-     * the gap of `ARM_GAP`); null when she is not on the page.
+     * the air of `ARM_AIR`); null when she is not on the page.
      */
     arms: { mila: number | null; ninon: number | null };
     /**
@@ -210,9 +225,15 @@ export default defineWorld({
       const ramp = softRamp();
       const built = createGarden(assets, wash, ramp, renderer.getPixelRatio());
       garden = built;
+      wash.uRoot.value.set(...(LAYOUT.tree.at as [number, number, number]));
+      const fruits = report.tree.gourds.slice(0, MAX_FRUITS);
+      fruits.forEach(([x, y, z], i) =>
+        wash.uFruits.value[i].set(x, y - 0.05 - GOURD_DROP, z, (i % 4) / 3),
+      );
+      wash.uFruitCount.value = fruits.length;
       const rnd = createRng(31);
       const mila = createMila(wash, ramp, rnd);
-      const ninon = createNinon(wash, ramp, assets.tex.cloth);
+      const ninon = createNinon(wash, ramp, assets.tex.cloth, rnd);
       // The figures are always in the shot; their parts are never culled one by one.
       for (const figure of [mila.g, ninon.g]) {
         figure.traverse((object) => {
@@ -229,18 +250,55 @@ export default defineWorld({
       const sun = new THREE.DirectionalLight();
       const warm = [0, 1, 2].map(() => {
         // A slow falloff: hands on the fruit are not burnt out, the ground a few steps away is still lit.
-        const light = new THREE.PointLight("#ffd08a", 0, 5, 0.6);
+        const light = new THREE.PointLight("#ffc070", 0, 5, 0.75);
         scene.add(light);
         return light;
       });
       scene.add(hemi, sun, sun.target);
-      const heroHalo = softSprite("#ffd58a", 1, 0.5);
-      const lampHalo = softSprite("#ffc070", 1, 0.45);
-      const treeHalo = softSprite("#ffe2a0", 9, 0);
+      // One shadow map for the sun or the moon: the crown dapples the ground, the eaves shade the
+      // walls, the figures stand on the grass. Painted cut-outs neither cast nor take it.
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+      renderer.shadowMap.autoUpdate = false;
+      sun.castShadow = true;
+      sun.shadow.mapSize.setScalar(coarse ? 1024 : 2048);
+      sun.shadow.radius = 5;
+      sun.shadow.bias = -0.0006;
+      sun.shadow.normalBias = 0.035;
+      Object.assign(sun.shadow.camera, {
+        left: -15,
+        right: 15,
+        top: 13,
+        bottom: -13,
+        near: 4,
+        far: 62,
+      });
+      sun.target.position.set(0.5, 0, -2.5);
+      for (const root of [built.group, mila.g, ninon.g]) {
+        root.traverse((object) => {
+          if (
+            !(object instanceof THREE.Mesh) ||
+            !(object.material instanceof THREE.MeshToonMaterial)
+          )
+            return;
+          object.receiveShadow = true;
+          // A nostril or a lash casts nothing one could see: only the parts that shape a shadow do.
+          object.geometry.computeBoundingSphere();
+          const radius = object.geometry.boundingSphere?.radius ?? 1;
+          object.castShadow = object.name !== "ground" && radius > 0.03;
+        });
+      }
+      const heroHalo = createHalo("#ffb04a");
+      const lampHalo = createHalo("#ff9c3c");
+      const treeHalo = createHalo("#ffcf80");
+      treeHalo.scale.setScalar(12);
       treeHalo.position.set(LAYOUT.tree.at[0], 3.6, LAYOUT.tree.at[2]);
       scene.add(heroHalo, lampHalo, treeHalo);
       const sparks = createSparks();
       scene.add(sparks.points);
+      const [tx, , tz] = LAYOUT.tree.at;
+      const motes = createMotes(wash, createRng(47), [tx, 4, tz], renderer.getPixelRatio());
+      scene.add(motes.points);
       // Contact shadows: a soft dark disc under each figure, laid on the ground.
       const blob = (): THREE.Mesh => {
         const tex = (softSprite("#000000", 1, 1, false).material as THREE.SpriteMaterial).map;
@@ -354,20 +412,25 @@ export default defineWorld({
       const inked = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
       const hiddenForInk = new Map<THREE.Object3D, boolean>();
 
-      /** A carried point in world space: `carry` in the body space of a figure standing in `p`. */
-      const carried = (p: Pose, c: Carry, out: THREE.Vector3): THREE.Vector3 => {
+      /**
+       * A carried point in world space: `carry` in the body space of a figure standing in `p`. A
+       * fruit, given with her measures, is kept in front of her clothes.
+       */
+      const carried = (p: Pose, dims: Dims | null, c: Carry, out: THREE.Vector3): THREE.Vector3 => {
+        const clear = dims ? frontOf(dims, p, c.side, c.height, GOURD_R) : 0;
+        const forward = Math.max(c.forward, clear);
         const s = Math.sin(p.yaw);
         const co = Math.cos(p.yaw);
         return out.set(
-          p.x + c.side * co + c.forward * s,
+          p.x + c.side * co + forward * s,
           p.y + c.height,
-          p.z - c.side * s + c.forward * co,
+          p.z - c.side * s + forward * co,
         );
       };
       /** Where an anchor holds the hero calabash's centre this frame. */
       const anchorPoint = (anchor: Anchor, out: THREE.Vector3): THREE.Vector3 => {
         if (anchor === "table") return out.copy(tableTop);
-        if (anchor === "carry") return carried(frameState.mila, frameState.carry, out);
+        if (anchor === "carry") return carried(frameState.mila, MILA_DIMS, frameState.carry, out);
         built.branchA.socket.getWorldPosition(out);
         out.y -= GOURD_DROP;
         return out;
@@ -385,7 +448,7 @@ export default defineWorld({
             p.z - sd * rx * s + rz * co,
           );
           // Cupped under the fruit's sides, a little towards her: the shell stays in view.
-          const reach = GOURD_R + 0.008;
+          const reach = GOURD_R + 0.031;
           const on = new THREE.Vector3(
             centre.x + sd * reach * co * 0.86 - 0.035 * s,
             centre.y - 0.058,
@@ -425,12 +488,16 @@ export default defineWorld({
         wash.uShimmer.value = f.shimmer * f.gourd.glow;
         wash.uLit.value = f.lit;
         wash.uGold.value = f.gold;
+        wash.uHome.value = f.home;
+        wash.uRun.value = f.run;
+        wash.uRunK.value = f.runK;
+        motes.update(f.flies * f.lit * f.gold, f.leap);
         hemi.color.copy(key.hemiSky);
         hemi.groundColor.copy(key.hemiGround);
         hemi.intensity = key.hemi * Math.PI;
         sun.color.copy(key.sun);
         sun.intensity = key.sunK * Math.PI;
-        sun.position.copy(key.sunFrom).multiplyScalar(30);
+        sun.position.copy(key.sunFrom).multiplyScalar(30).add(sun.target.position);
 
         // Branches first: the sockets say where their fruits hang.
         const clipA = built.branchA.action;
@@ -456,12 +523,12 @@ export default defineWorld({
         // The dawn gift: on branch B until the tree lets it down into Man Ninon's hands.
         built.branchB.socket.getWorldPosition(from);
         from.y -= GOURD_DROP;
-        carried(f.ninon, NINON_CARRY, to);
+        carried(f.ninon, NINON_DIMS, NINON_CARRY, to);
         giftAt.lerpVectors(from, to, f.gift.k);
         built.gift.position.set(giftAt.x, giftAt.y + GOURD_DROP, giftAt.z);
         holdFruit(f.ninon, NINON_DIMS, giftAt, f.gift.hold);
         if (f.lamp > 0 && f.ninon.visible) {
-          carried(f.ninon, LAMP_HAND, lampAt);
+          carried(f.ninon, null, LAMP_HAND, lampAt);
           f.ninon.right = {
             at: lampAt.clone(),
             face: lampAt.clone().add(scratch.set(0, -1, 0)),
@@ -512,6 +579,8 @@ export default defineWorld({
         }
         applyPose(mila as Figure, MILA_DIMS, f.mila, calm ? 0 : time, terrain);
         applyPose(ninon, NINON_DIMS, f.ninon, calm ? 0 : time + 2, terrain);
+        applyMood(mila.face, f.mila.mood, calm ? 0 : time);
+        applyMood(ninon.face, f.ninon.mood, calm ? 0 : time + 5);
         milaShadow.visible = f.mila.visible;
         milaShadow.position.set(f.mila.x, f.mila.y + 0.03, f.mila.z);
         ninonShadow.visible = f.ninon.visible;
@@ -522,11 +591,11 @@ export default defineWorld({
         // Warm sources: the hero calabash, the lantern, the tree's own glow.
         const glow = f.gourd.glow * f.gold;
         const sources: [THREE.Vector3, number][] = [
-          [heroAt, 0.2 * glow],
-          [lampAt.clone().setY(lampAt.y - 0.14), built.lamp.visible ? 0.28 * f.lamp : 0],
+          [heroAt, 0.34 * glow],
+          [lampAt.clone().setY(lampAt.y - 0.14), built.lamp.visible ? 0.42 * f.lamp : 0],
           [
             scratch.set(LAYOUT.tree.at[0], 3.4, LAYOUT.tree.at[2]).clone(),
-            0.13 * f.lit * f.gold + 0.34 * f.treeGlow,
+            0.2 * f.lit * f.gold + 0.4 * f.treeGlow,
           ],
         ];
         sources.forEach(([at, k], i) => {
@@ -537,12 +606,10 @@ export default defineWorld({
           wash.uGlowCol.value[i].set("#ffcf88").multiplyScalar(k * 2.2);
           wash.uGlowRange.value[i] = GLOW_RANGE[i];
         });
-        heroHalo.position.copy(heroAt);
-        heroHalo.scale.setScalar(0.25 + 0.75 * glow);
-        heroHalo.material.opacity = 0.5 * glow;
+        heroHalo.scale.setScalar(1.2 + 1.8 * glow);
+        heroHalo.material.opacity = 0.42 * glow;
         lampHalo.visible = built.lamp.visible;
-        lampHalo.position.copy(lampAt).setY(lampAt.y - 0.15);
-        lampHalo.scale.setScalar(0.5 * f.lamp);
+        lampHalo.scale.setScalar(2.4 * f.lamp);
         treeHalo.material.opacity = 0.1 * f.lit * f.gold + 0.3 * f.treeGlow;
         sparks.update(heroAt, f.sparks, calm ? 0 : time);
 
@@ -562,6 +629,17 @@ export default defineWorld({
         lens((l) => l.pos, camera.position);
         lens((l) => l.look, look);
         camera.lookAt(look);
+        if (!calm) {
+          camera.translateX(DRIFT * Math.sin(time * 0.37));
+          camera.translateY(DRIFT * 0.6 * Math.sin(time * 0.29 + 1.3));
+          camera.lookAt(look);
+        }
+        // Halos hang behind their light, seen from the lens: they never cut through a face.
+        const behind = (halo: THREE.Sprite, at: THREE.Vector3, back: number): void => {
+          halo.position.copy(at).sub(camera.position).setLength(back).add(at);
+        };
+        behind(heroHalo, heroAt, heroOwner === "table" ? HALO_BACK.table : HALO_BACK.open);
+        behind(lampHalo, scratch.copy(lampAt).setY(lampAt.y - 0.15), HALO_BACK.open);
         // A screen narrower than its design frame keeps that frame's horizontal view: a tall phone
         // shows what a 9:16 one shows from side to side, never less.
         camera.fov = fitLens(lerp(shot.from.fov, shot.to.fov, u), view.x / view.y, tall);
@@ -780,8 +858,49 @@ export default defineWorld({
         });
       };
 
+      /**
+       * Keeps the tale fluid on a slow machine: when a second of frames averages under 40 a second,
+       * the picture is drawn a step coarser (the brush hides it), down to three quarters of a pixel.
+       * A step that gains nothing (a screen held at 30 frames to save its battery) is taken back.
+       */
+      const load = { last: 0, time: 0, frames: 0, settle: 2, before: 0, from: 0, done: false };
+      const setDensity = (ratio: number): void => {
+        renderer.setPixelRatio(ratio);
+        for (const points of [built.stars, built.halos]) points.uniforms.uPixel.value = ratio;
+        motes.setPixelRatio(ratio);
+        load.settle = 0.8;
+      };
+      const ease = (): void => {
+        const now = performance.now() / 1000;
+        const dt = now - load.last;
+        load.last = now;
+        // Resizing clears the canvas, which a page wash copies: never while a page turns. The first
+        // seconds (shaders, textures) and a tab coming back say nothing of the machine.
+        if (load.done || frozen || shown !== target || washLeft > 0 || dt > 0.5) return;
+        if ((load.settle -= dt) > 0) return;
+        load.time += dt;
+        load.frames++;
+        if (load.time < 1.2) return;
+        const mean = load.time / load.frames;
+        load.time = load.frames = 0;
+        if (load.before > 0 && mean > load.before * 0.92) {
+          load.done = true;
+          setDensity(load.from);
+          return;
+        }
+        const ratio = renderer.getPixelRatio();
+        if (mean < 1 / 40 || ratio <= 0.75) {
+          load.before = 0;
+          return;
+        }
+        load.before = mean;
+        load.from = ratio;
+        setDensity(Math.max(0.75, ratio * 0.8));
+      };
+
       /** Advances the page clock, the page-change wash and the text shift, then composes the frame. */
       const frame = (time: number, dt: number): void => {
+        ease();
         if (!frozen) {
           veilLevel = clamp(veilLevel - dt / LIFT, 0, 1);
           if (shown !== target) {
@@ -813,8 +932,11 @@ export default defineWorld({
       status.remove();
       // The finish renders in several passes: the counters are read over a whole frame.
       renderer.info.autoReset = false;
+      let tick = 0;
       stage.start(frame, () => {
         renderer.info.reset();
+        // Shadows are drawn every other frame: nothing in this garden moves fast enough to tell.
+        renderer.shadowMap.needsUpdate = frozen || tick++ % 2 === 0;
         sheet.render(washLeft, washWay, calm);
       });
 
@@ -927,6 +1049,8 @@ export default defineWorld({
           grey.dispose();
           ink.dispose();
           sparks.dispose();
+          motes.dispose();
+          sun.dispose();
           release();
         },
         probe,
@@ -965,13 +1089,21 @@ function createSparks(): {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
   const material = new THREE.PointsMaterial({
-    color: "#fff1c2",
-    size: 0.022,
+    color: "#ffd98a",
+    size: 0.034,
     transparent: true,
     opacity: 0,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
+  // A round soft grain of light, where a bare point would be a white square on a phone.
+  material.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace(
+      "#include <color_fragment>",
+      `#include <color_fragment>
+      { float d=length(gl_PointCoord-.5)*2.; diffuseColor.a*=exp(-d*d*4.)*smoothstep(1.,.6,d); }`,
+    );
+  };
   const points = new THREE.Points(geometry, material);
   points.frustumCulled = false;
   const axis = new THREE.Vector3(0.3, 1, 0.2).normalize();
