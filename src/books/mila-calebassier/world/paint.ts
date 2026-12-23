@@ -2,6 +2,8 @@ import * as THREE from "three";
 
 /** Warm lights the painted (unlit) layers answer to: hero calabash, lantern, the tree's glow. */
 export const GLOW_LIGHTS = 3;
+/** Most calabashes in the branches whose light the leaves, bark and ground around them take. */
+export const MAX_FRUITS = 24;
 
 /** Uniforms shared by every material of the tale; the world updates them once per frame. */
 export interface Wash {
@@ -22,6 +24,16 @@ export interface Wash {
   /** Share of the calabashes in the branches that are lit (0..1), and their look (0 green, 1 gold). */
   uLit: { value: number };
   uGold: { value: number };
+  /** Calabashes in the branches: centre (world) and light group (w), and how many there are. */
+  uFruits: { value: THREE.Vector4[] };
+  uFruitCount: { value: number };
+  /** The light running through the tree (page 11): its front, metres from the roots; its strength. */
+  uRun: { value: number };
+  uRunK: { value: number };
+  /** Lamps lit inside the houses, seen through their windows (0..1). */
+  uHome: { value: number };
+  /** Foot of the tree the running light starts from. */
+  uRoot: { value: THREE.Vector3 };
 }
 
 /** Creates the shared uniforms around the paper-grain texture. */
@@ -39,6 +51,12 @@ export function createWash(grain: THREE.Texture): Wash {
     uWind: { value: 1 },
     uLit: { value: 0 },
     uGold: { value: 0 },
+    uFruits: { value: Array.from({ length: MAX_FRUITS }, () => new THREE.Vector4()) },
+    uFruitCount: { value: 0 },
+    uRun: { value: 0 },
+    uRunK: { value: 0 },
+    uHome: { value: 0 },
+    uRoot: { value: new THREE.Vector3() },
   };
 }
 
@@ -50,6 +68,32 @@ export function softRamp(): THREE.DataTexture {
   t.magFilter = THREE.LinearFilter;
   t.needsUpdate = true;
   return t;
+}
+
+/** What a skirt follows (body space): the legs under it, and the way its hem trails. */
+export interface Skirt {
+  /** Right then left leg: hip, knee and ankle. */
+  uHip: { value: THREE.Vector3[] };
+  uKnee: { value: THREE.Vector3[] };
+  uAnkle: { value: THREE.Vector3[] };
+  /** Room a leg takes under the cloth from its axis; 0 for a skirt too wide to be touched. */
+  uLegRoom: { value: number };
+  /** The hem trails: sideways, along her way (metres) and round her (radians). */
+  uTrail: { value: THREE.Vector3 };
+}
+
+/** A skirt at rest. */
+export function createSkirt(room: number): Skirt {
+  const pair = (): { value: THREE.Vector3[] } => ({
+    value: [new THREE.Vector3(), new THREE.Vector3()],
+  });
+  return {
+    uHip: pair(),
+    uKnee: pair(),
+    uAnkle: pair(),
+    uLegRoom: { value: room },
+    uTrail: { value: new THREE.Vector3() },
+  };
 }
 
 export interface WashedOptions {
@@ -69,7 +113,7 @@ export interface WashedOptions {
   /** How far the paper's tooth breaks the edge of each shade (0 smooth, 1 ragged). */
   ragged?: number;
   /** Extra shader code; each kind is its own program. */
-  kind?: "plain" | "wall" | "leaves" | "ground" | "gourd" | "gourds" | "dress";
+  kind?: "plain" | "bark" | "wall" | "inner" | "leaves" | "ground" | "gourd" | "gourds" | "dress";
   /** Ground only: the earth texture blended in by the vertex colour. */
   earth?: THREE.Texture;
   /**
@@ -77,13 +121,32 @@ export interface WashedOptions {
    * finish never smears eyes and mouths; the value travels in the frame's alpha.
    */
   brush?: number;
+  /** Sky light caught on the outline (0..1): figures stand out from the dark behind them. */
+  rim?: number;
+  /** Dresses only: what the skirt follows. */
+  skirt?: Skirt;
   /** Hero calabash only: its own light (0..1). */
   glow?: { value: number };
 }
 
+/** Light the lit calabashes and the running light lay on a vertex: x fruits, y the runner's front. */
+const FRUIT_PARS = `
+uniform vec4 uFruits[${MAX_FRUITS}]; uniform int uFruitCount; uniform float uLit; uniform float uGold;
+uniform float uRun; uniform vec3 uRoot; varying vec2 vFruit; varying vec3 vPlace;
+`;
+const FRUIT_VERTEX = `
+{ vec3 fw=(modelMatrix*vec4(transformed,1.)).xyz; vPlace=fw; float sum=0.;
+  for(int i=0;i<uFruitCount;i++){ vec4 fr=uFruits[i];
+    float on=smoothstep(fr.w*.72,fr.w*.72+.28,uLit)*step(.001,uLit);
+    float d=distance(fw,fr.xyz); sum+=on/(1.+7.*d*d)*(1.-smoothstep(1.4,2.6,d)); }
+  vec3 fromRoot=fw-uRoot;
+  vFruit=vec2(sum*uGold,fromRoot.y*.9+length(fromRoot.xz)*.75); }
+`;
+
 const WASH_PARS = `
+varying vec2 vFruit; varying vec3 vPlace; uniform float uRun; uniform float uRunK;
 uniform sampler2D uGrain; uniform float uGran; uniform float uPool; uniform float uWcScale; uniform float uVary;
-uniform vec3 uAir; uniform float uAirK;
+uniform vec3 uAir; uniform float uAirK; uniform float uRim; uniform vec3 uAmbient;
 varying vec3 vWcP; varying vec3 vWcN;
 float wcGrain(vec3 p, vec3 n){ vec3 w=abs(n)+1e-3; w/=w.x+w.y+w.z;
   return texture2D(uGrain,p.yz).r*w.x+texture2D(uGrain,p.xz).r*w.y+texture2D(uGrain,p.xy).r*w.z; }
@@ -100,6 +163,8 @@ const WASH_FRAGMENT = `
   outgoingLight*=mix(vec3(1.),vec3(1.07,1.,.9),clamp(.5+drift*uVary*1.6,0.,1.))*mix(1.,.97,uVary);
   outgoingLight*=1.+uGran*((wg-.5)*1.1+(wb-.5)*.5);
   outgoingLight*=1.-uPool*smoothstep(.5,1.,wf+(wg-.5)*.4);
+  // Sky light on the upper edge of a figure.
+  outgoingLight+=uAmbient*uRim*smoothstep(.55,.95,wf)*clamp(.45+.55*normal.y,0.,1.);
   // Distance takes the colour of the air: far planes go lighter and bluer, near ones stay rich.
   outgoingLight=mix(outgoingLight,uAir,1.-exp(-length(vViewPosition)*uAirK)); }
 `;
@@ -134,6 +199,7 @@ export function washed(
     alphaTest: options.alphaTest ?? 0,
   });
   const glow = options.glow ?? { value: 0 };
+  const skirt = options.skirt ?? createSkirt(0);
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uGrain = wash.uGrain;
     sh.uniforms.uGran = { value: gran };
@@ -151,32 +217,80 @@ export function washed(
     sh.uniforms.uAirK = wash.uAirK;
     sh.uniforms.uShimmer = wash.uShimmer;
     sh.uniforms.uGlowPos = wash.uGlowPos;
+    sh.uniforms.uGlowCol = wash.uGlowCol;
+    sh.uniforms.uGlowRange = wash.uGlowRange;
+    sh.uniforms.uFruits = wash.uFruits;
+    sh.uniforms.uFruitCount = wash.uFruitCount;
+    sh.uniforms.uRun = wash.uRun;
+    sh.uniforms.uRunK = wash.uRunK;
+    sh.uniforms.uHome = wash.uHome;
+    sh.uniforms.uAmbient = wash.uAmbient;
+    sh.uniforms.uRim = { value: options.rim ?? 0 };
+    sh.uniforms.uRoot = wash.uRoot;
     if (options.earth) sh.uniforms.uEarth = { value: options.earth };
-    let vertexHead = "varying vec3 vWcP; varying vec3 vWcN;\n";
+    let vertexHead = "varying vec3 vWcP; varying vec3 vWcN;\n" + FRUIT_PARS;
     let vertexBody = "vWcP=position; vWcN=normal;\n";
     let fragmentHead = WASH_PARS + "uniform float uBrush; uniform float uRagged;\n";
     let diffuse = "";
-    let emissive = "";
+    // The calabashes in the branches light what grows around them.
+    let emissive = `totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.66,.26)*min(vFruit.x,1.5)*.8;\n`;
     if (kind === "leaves") {
       // Colour attribute (not a tint): r = how far the card's corner sways, g = its phase.
       vertexHead += "attribute vec4 color; uniform float uTime; uniform float uWind;\n";
       vertexBody += `{ float ph=color.g*6.283; float k=color.r*uWind;
         transformed.x+=sin(uTime*.9+ph)*.035*k; transformed.z+=cos(uTime*.7+ph*1.3)*.03*k;
         transformed.y+=sin(uTime*1.3+ph*2.1)*.012*k; }\n`;
-    } else if (kind === "wall") {
+      // A leaf is thin: a light near it shines through, turning it yellow-green from behind.
+      fragmentHead += `uniform vec3 uGlowPos[${GLOW_LIGHTS}]; uniform vec3 uGlowCol[${GLOW_LIGHTS}]; uniform float uGlowRange[${GLOW_LIGHTS}];\n`;
+      emissive += `{ vec3 through=vec3(0.); for(int i=0;i<${GLOW_LIGHTS};i++){
+          float k=max(0.,1.-distance(vPlace,uGlowPos[i])/uGlowRange[i]); through+=uGlowCol[i]*k*k; }
+        totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.1,.84,.36)*through*.62;
+        float behind=(vFruit.y-uRun)*1.1; float crest=exp(-behind*behind)+.4*smoothstep(1.,-1.,vFruit.y-uRun);
+        totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.5,.92,.32)*crest*uRunK; }\n`;
+    } else if (kind === "wall" || kind === "inner") {
       // A rendered wall takes its wash from the top: paler under the eaves, pigment settled low.
       diffuse = `{ float low=smoothstep(1.5,0.,vWcP.y-.3); float high=smoothstep(1.6,3.,vWcP.y);
         diffuseColor.rgb*=1.-.2*low*(.6+.8*texture2D(uGrain,vWcP.xz*.4+vWcP.y*.13).g)+.06*high; }\n`;
       // The calabash's light plays on the walls around it: soft golden patches, slowly drifting.
       fragmentHead += "uniform float uShimmer; uniform float uTime; uniform vec3 uGlowPos[3];\n";
-      emissive = `{ vec2 q=vec2(vWcP.x+vWcP.z,vWcP.y)*.55; float t=uTime*.035;
-        float a=texture2D(uGrain,q+vec2(t,-t*.6)).g; float b=texture2D(uGrain,q*1.7-vec2(t*.8,t)).g;
-        float gleam=smoothstep(.46,.8,a*.6+b*.5)+.3*smoothstep(.4,.66,b);
-        float reach=max(0.,1.-distance(vWcP,uGlowPos[0])/4.2);
-        totalEmissiveRadiance+=vec3(1.,.76,.34)*uShimmer*gleam*reach*reach*.3; }\n`;
+      emissive += `{ vec2 q=vec2(vWcP.x+vWcP.z,vWcP.y)*.2; float s=uTime*.012;
+        float a=texture2D(uGrain,q+vec2(s,-s*.6)).g; float b=texture2D(uGrain,q*2.3-vec2(s*.8,s)).g;
+        float d=distance(vPlace,uGlowPos[0]); float bloom=smoothstep(.3,.72,a*.65+b*.35);
+        float pool=exp(-d*d*.42);
+        vec3 gold=mix(vec3(1.,.5,.17),vec3(1.,.74,.34),pool);
+        totalEmissiveRadiance+=diffuseColor.rgb*gold*uShimmer*pool*(.5+.75*bloom); }\n`;
+      if (kind === "inner") {
+        // A lamp is lit in the house: a pool of warmth on its walls, brown in the corners.
+        fragmentHead += "uniform float uHome;\n";
+        diffuse += "diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.36,.15),uHome);\n";
+        emissive += `{ float up=vPlace.y-1.55; float along=sin((vPlace.x-vPlace.z)*1.15+.6);
+          float lamp=exp(-up*up*1.1)*(.55+.45*along); float wash=texture2D(uGrain,vWcP.xy*.35+vWcP.z*.2).g;
+          totalEmissiveRadiance+=diffuseColor.rgb*mix(vec3(.9,.5,.2),vec3(1.9,1.3,.75),lamp)
+            *(.3+.8*lamp)*(.75+.5*wash)*uHome; }\n`;
+      }
+    } else if (kind === "bark") {
+      // Page 11: light rises in the wood, brightest in its fissures, a crest leading it.
+      emissive += `{ float gap=vFruit.y-uRun; float crest=exp(-gap*gap*1.6); float wake=smoothstep(.6,-1.4,gap);
+        float vein=texture2D(uGrain,vPlace.xz*.9+vPlace.y*vec2(.16,.31)).g;
+        vein=smoothstep(.25,.85,vein);
+        totalEmissiveRadiance+=vec3(1.,.47,.09)*uRunK*(crest*(.3+.5*vein)+wake*(.1+.3*vein)); }\n`;
     } else if (kind === "dress") {
-      // Mila's flounces: each hem (aHem 0 at the seam, 1 at the edge) stirs a little in the air.
-      vertexHead += "attribute float aHem; uniform float uTime; uniform float uWind;\n";
+      // Each hem (aHem 0 at the seam, 1 at the edge) stirs a little in the air and trails behind
+      // the walk; where a leg comes against the cloth, the cloth goes with it.
+      Object.assign(sh.uniforms, skirt);
+      vertexHead += `attribute float aHem; uniform float uTime; uniform float uWind;
+        uniform vec3 uHip[2]; uniform vec3 uKnee[2]; uniform vec3 uAnkle[2];
+        uniform float uLegRoom; uniform vec3 uTrail;\n`;
+      vertexBody += `{ float hh=aHem*aHem; float tw=uTrail.z*hh; float c=cos(tw); float s=sin(tw);
+        transformed.xz=vec2(c*transformed.x+s*transformed.z,c*transformed.z-s*transformed.x);
+        transformed.xz+=uTrail.xy*hh;
+        if(uLegRoom>0.&&aHem>0.) for(int i=0;i<2;i++){
+          vec3 k=uKnee[i]; float y=transformed.y;
+          vec3 l=y>k.y?mix(k,uHip[i],clamp((y-k.y)/max(.01,uHip[i].y-k.y),0.,1.))
+            :mix(uAnkle[i],k,clamp((y-uAnkle[i].y)/max(.01,k.y-uAnkle[i].y),0.,1.));
+          float near=(transformed.x-l.x)/.16; near=exp(-near*near)*smoothstep(0.,.25,aHem);
+          float side=position.z>0.?1.:-1.;
+          transformed.z+=side*near*max(0.,side*l.z+uLegRoom+.006*aHem-side*transformed.z); } }\n`;
       vertexBody += `{ float an=atan(transformed.z,transformed.x); float hh=aHem*aHem*uWind;
         transformed.x+=sin(uTime*1.6+an*3.+transformed.y*9.)*.009*hh;
         transformed.z+=cos(uTime*1.3+an*2.)*.008*hh; }\n`;
@@ -190,6 +304,7 @@ export function washed(
         diffuseColor.rgb*=1.-vMask.g*.42; }\n`;
     } else if (kind === "gourd" || kind === "gourds") {
       fragmentHead += "uniform float uLit; uniform float uGold; uniform float uGlow;\n";
+      const spot = "vWcP.xy*2.4+vWcP.z*1.7";
       if (kind === "gourds") {
         vertexHead += "attribute vec4 color; varying float vGroup;\n";
         vertexBody += "vGroup=color.r;\n";
@@ -198,13 +313,19 @@ export function washed(
       // Lit from inside: the shell warms to gold and glows most where it faces the eye.
       const lit =
         kind === "gourds" ? "smoothstep(vGroup*.72,vGroup*.72+.28,uLit)*step(.001,uLit)" : "uGlow";
-      diffuse = `float gLit=${lit}; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.22,1.08,.62),uGold*gLit);\n`;
+      diffuse = `float gLit=${lit}; diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.2,.92,.42),uGold*gLit);\n`;
+      // The heart of the light sits low in the fruit; the shell stays green where it turns away.
       emissive = `{ float gf=clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.);
-        totalEmissiveRadiance+=vec3(1.,.72,.26)*gLit*uGold*(.12+.4*gf*gf); }\n`;
+        float heart=${kind === "gourds" ? "gf*.72+.1" : "pow(gf,1.6)"}; float cloud=texture2D(uGrain,${spot}).g;
+        vec3 inside=mix(vec3(.62,.42,.05),vec3(1.,.62,.13),smoothstep(.1,.7,heart));
+        inside=mix(inside,vec3(1.,.8,.36),smoothstep(.7,1.05,heart+(cloud-.5)*.35));
+        totalEmissiveRadiance+=inside*gLit*uGold*(.16+.62*heart)*(.82+.36*cloud); }\n`;
     }
     sh.vertexShader =
       vertexHead +
-      sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n" + vertexBody);
+      sh.vertexShader
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\n" + vertexBody)
+        .replace("#include <project_vertex>", FRUIT_VERTEX + "#include <project_vertex>");
     sh.fragmentShader =
       fragmentHead +
       sh.fragmentShader
@@ -330,25 +451,30 @@ export function skyMaterial(washMap: THREE.Texture): THREE.ShaderMaterial {
 
 const STAR_VERTEX = `
 attribute float aGroup; attribute float aSize; uniform float uLit; uniform float uPixel;
-varying float vOn;
+uniform float uTime; varying float vOn; varying float vBig;
 void main(){ vOn=smoothstep(aGroup,aGroup+.12,uLit)*step(.001,uLit);
+  vBig=smoothstep(3.2,4.6,aSize); vOn*=.78+.22*sin(uTime*(.7+aGroup*1.6)+aGroup*61.);
   vec4 mv=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mv; gl_Position.z=gl_Position.w;
-  gl_PointSize=aSize*uPixel*1.35; }
+  gl_PointSize=aSize*uPixel*(1.7+2.2*vBig); }
 `;
 
 const STAR_FRAGMENT = `
-uniform vec3 uColor; varying float vOn;
-void main(){ float d=length(gl_PointCoord-.5); float a=smoothstep(.5,.05,d)*vOn; if(a<.01) discard;
+uniform vec3 uColor; varying float vOn; varying float vBig;
+void main(){ vec2 q=gl_PointCoord-.5; float d=length(q);
+  // The brightest are left as small crosses of bare paper, the others as dots.
+  float ray=max(0.,1.-abs(q.x)*22.)*smoothstep(.5,.0,abs(q.y))+max(0.,1.-abs(q.y)*22.)*smoothstep(.5,.0,abs(q.x));
+  float a=mix(smoothstep(.5,.05,d),smoothstep(.2,.03,d)+ray*.5,vBig)*vOn; a=min(a,1.); if(a<.01) discard;
   gl_FragColor=vec4(uColor,a);
   #include <colorspace_fragment>
 }
 `;
 
 /** Stars as steady points in ordered groups: `uLit` 1 lights them all, 0 puts every one out. */
-export function starMaterial(): THREE.ShaderMaterial {
+export function starMaterial(wash?: Pick<Wash, "uTime">): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
       uLit: { value: 1 },
+      uTime: wash?.uTime ?? { value: 0 },
       uPixel: { value: 1 },
       uColor: { value: new THREE.Color("#fff3cf") },
     },

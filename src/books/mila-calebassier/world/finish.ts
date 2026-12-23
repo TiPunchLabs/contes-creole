@@ -14,38 +14,45 @@ export function finishQuality(coarsePointer: boolean, pixelRatio: number): Finis
 const VERTEX = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
 
 // One brush for the whole sheet, so painted cut-outs and lit volumes end in the same hand: a small
-// Kuwahara stroke whose edges wander with the paper's tooth, pigment pooled along value edges,
+// round stroke whose edges wander with the paper's tooth, pigment pooled along value edges,
 // granulation in the darks. The grain is a painted, static texture: nothing crawls between frames.
 const FRAGMENT = `uniform sampler2D tDiffuse; uniform sampler2D uGrain; uniform vec2 uTexel; uniform float uAspect; uniform vec3 uPaper; varying vec2 vUv;
-  vec3 kuwahara(vec2 uv){
-    vec3 m0=vec3(0.),m1=vec3(0.),m2=vec3(0.),m3=vec3(0.),s0=vec3(0.),s1=vec3(0.),s2=vec3(0.),s3=vec3(0.);
-    for(int j=0;j<=RADIUS;j++){ for(int i=0;i<=RADIUS;i++){
-      vec2 o=vec2(float(i),float(j))*uTexel*SPREAD; vec3 c;
-      c=texture2D(tDiffuse,uv-o).rgb; m0+=c; s0+=c*c;
-      c=texture2D(tDiffuse,uv+vec2(o.x,-o.y)).rgb; m1+=c; s1+=c*c;
-      c=texture2D(tDiffuse,uv+vec2(-o.x,o.y)).rgb; m2+=c; s2+=c*c;
-      c=texture2D(tDiffuse,uv+o).rgb; m3+=c; s3+=c*c; } }
-    float n=float((RADIUS+1)*(RADIUS+1));
-    m0/=n; m1/=n; m2/=n; m3/=n;
-    vec3 v0=abs(s0/n-m0*m0), v1=abs(s1/n-m1*m1), v2=abs(s2/n-m2*m2), v3=abs(s3/n-m3*m3);
-    float e0=v0.r+v0.g+v0.b, e1=v1.r+v1.g+v1.b, e2=v2.r+v2.g+v2.b, e3=v3.r+v3.g+v3.b;
-    vec3 best=m0; float e=e0;
-    if(e1<e){ e=e1; best=m1; } if(e2<e){ e=e2; best=m2; } if(e3<e){ best=m3; }
-    return best; }
+  // Generalised Kuwahara: eight soft overlapping sectors instead of four squares, so a stroke has
+  // a round tip and follows the form. Values are compared after a square root: darks keep detail.
+  vec3 stroke(vec2 uv){
+    vec4 m[8]; vec3 s[8]; for(int k=0;k<8;k++){ m[k]=vec4(0.); s[k]=vec3(0.); }
+    const float zeta=2./float(RADIUS); const float eta=(zeta+.38268)/.85355;
+    for(int j=-RADIUS;j<=RADIUS;j++){ for(int i=-RADIUS;i<=RADIUS;i++){
+      vec2 v=vec2(float(i),float(j))/float(RADIUS); float r2=dot(v,v); if(r2>1.05) continue;
+      vec3 c=sqrt(max(texture2D(tDiffuse,uv+vec2(float(i),float(j))*uTexel*SPREAD).rgb,0.));
+      float w[8]; float z; float xx=zeta-eta*v.x*v.x; float yy=zeta-eta*v.y*v.y;
+      z=max(0.,v.y+xx); w[0]=z*z; z=max(0.,-v.x+yy); w[2]=z*z; z=max(0.,-v.y+xx); w[4]=z*z; z=max(0.,v.x+yy); w[6]=z*z;
+      vec2 d=.70711*vec2(v.x-v.y,v.x+v.y); xx=zeta-eta*d.x*d.x; yy=zeta-eta*d.y*d.y;
+      z=max(0.,d.y+xx); w[1]=z*z; z=max(0.,-d.x+yy); w[3]=z*z; z=max(0.,-d.y+xx); w[5]=z*z; z=max(0.,d.x+yy); w[7]=z*z;
+      float sum=w[0]+w[1]+w[2]+w[3]+w[4]+w[5]+w[6]+w[7]; float g=exp(-3.125*r2)/max(sum,1e-5);
+      for(int k=0;k<8;k++){ float wk=w[k]*g; m[k]+=vec4(c*wk,wk); s[k]+=c*c*wk; } } }
+    vec4 o=vec4(0.);
+    for(int k=0;k<8;k++){ vec3 mean=m[k].rgb/max(m[k].a,1e-5); vec3 var=abs(s[k]/max(m[k].a,1e-5)-mean*mean);
+      float w=1./(1.+pow(min(900.*(var.r+var.g+var.b),24.),4.)); o+=vec4(mean*w,w); }
+    vec3 r=o.rgb/max(o.a,1e-6); return r*r; }
   float luma(vec3 c){ return dot(c,vec3(.299,.587,.114)); }
   void main(){
     vec2 g=vUv*vec2(uAspect,1.)*3.2;
     vec3 tooth=texture2D(uGrain,g).rgb;
-    vec2 wander=(texture2D(uGrain,g*.31).gb-.5)*uTexel*7.;
+    vec2 wander=(texture2D(uGrain,g*.31).gb-.5)*uTexel*4.;
     vec4 raw=texture2D(tDiffuse,vUv);
     // Additive lights (halos, sparks) can push the mask past 1 in a float target.
     raw.a=clamp(raw.a,0.,1.);
-    vec3 c=mix(raw.rgb,kuwahara(vUv+wander),raw.a);
+    vec3 c=mix(raw.rgb,stroke(vUv+wander),raw.a);
     float l0=luma(texture2D(tDiffuse,vUv+vec2(uTexel.x*2.,0.)).rgb);
     float l1=luma(texture2D(tDiffuse,vUv-vec2(uTexel.x*2.,0.)).rgb);
     float l2=luma(texture2D(tDiffuse,vUv+vec2(0.,uTexel.y*2.)).rgb);
     float l3=luma(texture2D(tDiffuse,vUv-vec2(0.,uTexel.y*2.)).rgb);
-    float edge=clamp(length(vec2(l0-l1,l2-l3))*5.,0.,1.);
+    // Only a real edge pools pigment: a star or a spark is gone again a few pixels away.
+    vec2 far=uTexel*7.;
+    float f0=luma(texture2D(tDiffuse,vUv+vec2(far.x,0.)).rgb)-luma(texture2D(tDiffuse,vUv-vec2(far.x,0.)).rgb);
+    float f1=luma(texture2D(tDiffuse,vUv+vec2(0.,far.y)).rgb)-luma(texture2D(tDiffuse,vUv-vec2(0.,far.y)).rgb);
+    float edge=clamp(length(min(abs(vec2(l0-l1,l2-l3)),abs(vec2(f0,f1))*1.4))*5.,0.,1.);
     // Pigment pools on the dark side of an edge; small lights (stars, sparks) are left alone.
     edge*=1.-smoothstep(0.,.06,luma(raw.rgb)-(l0+l1+l2+l3)*.25);
     c*=1.-edge*(.3+.4*tooth.b)*raw.a;
@@ -56,6 +63,9 @@ const FRAGMENT = `uniform sampler2D tDiffuse; uniform sampler2D uGrain; uniform 
     float bare=smoothstep(.74,.93,tooth.r)*smoothstep(.25,.8,l)*raw.a;
     c=mix(c,max(c,uPaper*(.55+.45*l)),bare*.32);
     c=mix(c,c*uPaper,.14);
+    // Bright lights roll off instead of clipping to flat yellow; the sheet's corners sit back.
+    c=mix(c,.7+.3*(1.-exp(-(c-.7)/.3)),step(.7,c));
+    vec2 q=(vUv-.5)*vec2(1.05,1.); c*=1.-.34*smoothstep(.16,.62,dot(q,q));
     gl_FragColor=vec4(c,1.); }`;
 
 // Page change: the picture of the page just left stays on the sheet and the new page soaks through
@@ -109,7 +119,7 @@ export function createFinish(
       uAspect: { value: 1 },
       uPaper: { value: new THREE.Color("#fbf1df") },
     },
-    defines: { RADIUS: quality === "high" ? 3 : 2, SPREAD: quality === "high" ? "1.1" : "1.4" },
+    defines: { RADIUS: quality === "high" ? 3 : 2, SPREAD: quality === "high" ? "1.15" : "1.5" },
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
   });
@@ -119,6 +129,7 @@ export function createFinish(
   const size = new THREE.Vector2();
   let width = 0;
   let height = 0;
+  let density = 0;
   let held: THREE.FramebufferTexture | null = null;
   const wash = new THREE.ShaderMaterial({
     uniforms: {
@@ -154,10 +165,11 @@ export function createFinish(
     },
     render(left = 0, way = 1, plain = false) {
       renderer.getSize(size);
-      if (size.x !== width || size.y !== height) {
+      const ratio = renderer.getPixelRatio();
+      if (size.x !== width || size.y !== height || ratio !== density) {
         width = size.x;
         height = size.y;
-        const ratio = renderer.getPixelRatio();
+        density = ratio;
         composer.setPixelRatio(ratio);
         composer.setSize(width, height);
         brush.uniforms.uTexel.value.set(1 / (width * ratio), 1 / (height * ratio));

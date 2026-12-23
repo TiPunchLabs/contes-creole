@@ -16,7 +16,9 @@ import hillsUrl from "../assets/tex/rt_hills.webp";
 import hillsLightsUrl from "../assets/tex/rt_hills_lights.webp";
 import leavesUrl from "../assets/tex/rt_leaves.webp";
 import roofUrl from "../assets/tex/rt_roof.webp";
+import roomUrl from "../assets/tex/rt_room.webp";
 import skyUrl from "../assets/tex/rt_sky.webp";
+import tuftsUrl from "../assets/tex/rt_tufts.webp";
 import wallUrl from "../assets/tex/rt_wall.webp";
 
 /** Painted textures, by the name the painter gave them (`art/.../paint_layers.py`). */
@@ -34,7 +36,9 @@ const TEXTURES = {
   hillsLights: { url: hillsLightsUrl, repeat: true, data: false },
   leaves: { url: leavesUrl, repeat: false, data: false },
   roof: { url: roofUrl, repeat: true, data: false },
+  room: { url: roomUrl, repeat: false, data: false },
   sky: { url: skyUrl, repeat: true, data: true },
+  tufts: { url: tuftsUrl, repeat: false, data: false },
   wall: { url: wallUrl, repeat: true, data: false },
 } as const;
 

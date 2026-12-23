@@ -79,10 +79,11 @@ class Mesh:
             if key not in skip:
                 self.quad(pts, mat, col=col, scale=scale)
 
-    def tube(self, pts, radii, mat: str, sides: int = 8, col=(1.0, 1.0, 1.0, 1.0), tile: float = 1.0, cap: bool = True, squash: float = 1.0):
+    def tube(self, pts, radii, mat: str, sides: int = 8, col=(1.0, 1.0, 1.0, 1.0), tile: float = 1.0, cap: bool = True, squash: float = 1.0, bumps=None):
         """Sweeps a round section along `pts`; returns the vertex rings (for skinning).
 
-        `squash` flattens the section vertically (half-buried roots)."""
+        `squash` flattens the section vertically (half-buried roots); `bumps(i, a)` scales the
+        radius of ring `i` at the angle `a`, so a limb or a trunk is not a perfect pipe."""
         pts = [Vector(p) for p in pts]
         n = len(pts)
         tangents = []
@@ -106,7 +107,8 @@ class Mesh:
             ring = []
             for j in range(sides):
                 a = j / sides * math.tau
-                off = normal * math.cos(a) * radii[i] + binormal * math.sin(a) * radii[i]
+                r = radii[i] * (bumps(i, a) if bumps else 1.0)
+                off = normal * math.cos(a) * r + binormal * math.sin(a) * r
                 off.y *= squash
                 ring.append(self.vert(pts[i] + off))
             rings.append(ring)

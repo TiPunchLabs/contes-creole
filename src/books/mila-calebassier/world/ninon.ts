@@ -1,101 +1,232 @@
 import * as THREE from "three";
-import {
-  arc,
-  HEAD_R,
-  makeHand,
-  onHead,
-  sculpt,
-  skinnedLimb,
-  taper,
-  type Arm,
-  type Leg,
-} from "@shared/mila/figure";
-import { washed, type Wash } from "./paint";
+import { makeHand, skinnedLimb, taper, type Arm, type Leg } from "@shared/mila/figure";
+import type { Rand } from "@shared/mila/textures";
+import type { FaceRig } from "./face";
+import { shoeSole, shoeUpper, skinArm, type Last } from "./joints";
+import { createNinonHead, paintGreyHair } from "./ninon-head";
+import { createSkirt, washed, type Wash } from "./paint";
 import { ELDER_STEP, type Dims, type Figure } from "./puppet";
 
 const V3 = (x = 0, y = 0, z = 0): THREE.Vector3 => new THREE.Vector3(x, y, z);
 
-/** Her dress in profile: radius and height, hem last (body space). */
-const DRESS_PROFILE: [number, number][] = [
-  [0.07, 1.31],
-  [0.152, 1.275],
-  [0.192, 1.21],
-  [0.208, 1.12],
-  [0.196, 1.0],
-  [0.226, 0.88],
-  [0.248, 0.74],
-  [0.254, 0.58],
-  [0.264, 0.44],
-  [0.284, 0.33],
-  [0.292, 0.3],
-];
-
 /**
- * Widest radius of her dress at a height, folds included; 0 below the hem and above the bust,
- * where the sleeves and shoulders are the dress.
+ * The cut of her dress, hem last: height, half width, depth in front and behind, and how far the
+ * middle sits forward (body space). A woman's trunk, wider than it is deep, upright, with a waist.
  */
-export function ninonDressRadius(y: number): number {
-  if (y > 1.12 || y < DRESS_PROFILE[DRESS_PROFILE.length - 1][1]) return 0;
-  for (let i = 1; i < DRESS_PROFILE.length; i++) {
-    const [r0, y0] = DRESS_PROFILE[i - 1];
-    const [r1, y1] = DRESS_PROFILE[i];
-    if (y <= y0 && y >= y1) return (r0 + ((r1 - r0) * (y0 - y)) / (y0 - y1)) * 1.045;
-  }
-  return 0;
+const CUT: readonly (readonly [number, number, number, number, number])[] = [
+  [1.318, 0.058, 0.05, 0.052, 0.006],
+  [1.3, 0.09, 0.056, 0.06, 0.003],
+  [1.28, 0.132, 0.068, 0.07, 0],
+  [1.25, 0.165, 0.085, 0.08, -0.002],
+  [1.19, 0.166, 0.108, 0.086, 0],
+  [1.12, 0.152, 0.126, 0.085, 0.002],
+  [1.05, 0.144, 0.115, 0.08, 0.003],
+  [0.985, 0.136, 0.101, 0.079, 0.002],
+  [0.92, 0.149, 0.11, 0.094, -0.002],
+  [0.83, 0.17, 0.12, 0.118, -0.005],
+  [0.7, 0.18, 0.129, 0.13, -0.004],
+  [0.54, 0.194, 0.146, 0.147, 0],
+  [0.4, 0.211, 0.166, 0.167, 0],
+  [0.34, 0.219, 0.174, 0.175, 0],
+];
+const WAIST = 0.985;
+const HEM = CUT[CUT.length - 1][0];
+
+/** The cut at a height, eased between its measures. */
+function cutAt(y: number): { wide: number; front: number; back: number; mid: number } {
+  let i = 0;
+  while (i < CUT.length - 2 && y < CUT[i + 1][0]) i++;
+  const at = (k: number): readonly number[] => CUT[Math.min(CUT.length - 1, Math.max(0, k))];
+  const [p, a, b, n] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+  const u = THREE.MathUtils.clamp((a[0] - y) / (a[0] - b[0]), 0, 1);
+  const curve = (k: number): number => {
+    const span = b[0] - a[0];
+    const from = i > 0 ? ((b[k] - p[k]) / (b[0] - p[0])) * span : b[k] - a[k];
+    const to = i < CUT.length - 2 ? ((n[k] - a[k]) / (n[0] - a[0])) * span : b[k] - a[k];
+    const u2 = u * u;
+    const u3 = u2 * u;
+    return (
+      (2 * u3 - 3 * u2 + 1) * a[k] +
+      (u3 - 2 * u2 + u) * from +
+      (3 * u2 - 2 * u3) * b[k] +
+      (u3 - u2) * to
+    );
+  };
+  return { wide: curve(1), front: curve(2), back: curve(3), mid: curve(4) };
 }
+
+/** A point of the dress at a height and an angle round her (0 on her left, a quarter turn in front). */
+function onDress(y: number, angle: number, ease = 1): THREE.Vector3 {
+  const { wide, front, back, mid } = cutAt(y);
+  const x = Math.cos(angle);
+  const z = Math.sin(angle);
+  // Soft folds open under the waist, deeper towards the hem; none of them the twin of another.
+  const low = THREE.MathUtils.clamp((WAIST - 0.06 - y) / 0.55, 0, 1);
+  const fold =
+    1 +
+    low *
+      (0.024 * Math.sin(angle * 7 + 0.6 + 0.5 * Math.sin(angle * 2)) +
+        0.013 * Math.sin(angle * 12 + 1.9 + low));
+  return V3(x * wide * fold * ease, y, mid + z * (z > 0 ? front : back) * fold * ease);
+}
+
+/** Radius of her dress at a height towards (x, z): what her arms stay clear of. */
+export function ninonDressRadius(y: number, x: number, z: number): number {
+  // An upper arm rests against her side: only what is under the bust keeps it away.
+  if (y > 1.03 || y < HEM) return 0;
+  const { wide, front, back, mid } = cutAt(y);
+  const r = Math.hypot(x, z) || 1;
+  const deep = z > 0 ? front + mid : back - mid;
+  return 1.03 / Math.hypot(x / r / wide, z / r / deep);
+}
+
+/** Her arms from the shoulder to the wrist. */
+const ARM = [0.042, 0.042, 0.038, 0.033, 0.0305, 0.0315, 0.027, 0.021];
 
 /** Man Ninon's measures (body space): an elderly woman, a head and a half taller than Mila. */
 export const NINON_DIMS: Dims = {
   thigh: 0.36,
   shin: 0.335,
   pivot: 0.88,
-  // An older woman's step: short, both feet long on the ground (see `plantedWalk`).
-  stride: 0.42,
-  restHand: [0.33, 0.8, 0.04],
+  hip: 0.75,
+  // An older woman's step: unhurried, both feet long on the ground (see `plantedWalk`).
+  stride: 0.52,
+  restHand: [0.232, 0.775, 0.045],
+  clasp: [0.03, 0.935, 0.19],
   swing: 0.1,
   step: ELDER_STEP,
   sole: { front: 0.135, back: 0.05, half: 0.042 },
+  arm: ARM,
   radius: ninonDressRadius,
 };
 
-const SHOULDER_Y = 1.235;
-const HEAD_Y = 1.44;
-/** Her head against Mila's child-sized one. */
-const HEAD_SCALE = 0.9;
+const SHOULDER = { x: 0.15, y: 1.206 } as const;
+const HEAD_Y = 1.448;
+const SHOE: Last = {
+  back: 0.0505,
+  front: 0.1345,
+  half: 0.038,
+  ground: -0.048,
+  sole: 0.012,
+  heel: 0.058,
+  instep: 0.05,
+};
+const SKIN = "#74432e";
 
-/**
- * Her everyday dress: a plain cotton shift to mid-calf, full at the bust and the hips, a little
- * taken in between, flaring at the hem in soft folds.
- */
-function dressGeometry(): THREE.LatheGeometry {
-  const geometry = new THREE.LatheGeometry(
-    DRESS_PROFILE.map(([r, y]) => new THREE.Vector2(r, y)),
-    64,
+/** A mesh of rows of points, each row going round her. */
+function skin(rows: THREE.Vector3[][]): THREE.BufferGeometry {
+  const across = rows[0].length;
+  const index: number[] = [];
+  for (let i = 0; i < rows.length - 1; i++)
+    for (let j = 0; j < across - 1; j++) {
+      const a = i * across + j;
+      const b = a + across;
+      index.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+  const g = new THREE.BufferGeometry().setFromPoints(rows.flat());
+  const uv = rows.flatMap((row, i) =>
+    row.flatMap((_, j) => [(j / (across - 1)) * 2, (i / (rows.length - 1)) * 1.6]),
   );
-  const p = geometry.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i);
-    const y = p.getY(i);
-    const z = p.getZ(i);
-    const a = Math.atan2(z, x);
-    const low = THREE.MathUtils.clamp((1.0 - y) / 0.7, 0, 1);
-    // Flatter back and chest than a turned shape; folds that open towards the hem.
-    // A rounder belly in front; the back stays straight (a rounded upper back read as a hump).
-    const belly = z > 0 ? 0.1 * Math.exp(-(((y - 0.86) / 0.16) ** 2)) : 0;
-    const depth = (z > 0 ? 0.92 : 0.84) + belly;
-    const fold = 1 + (Math.sin(a * 9) * 0.028 + Math.sin(a * 17 + 1.3) * 0.012) * low * low;
-    p.setXYZ(i, x * fold, y, z * depth * fold);
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Closes the shading of a surface that goes all the way round: its first and last points are one. */
+function sew(g: THREE.BufferGeometry, across: number): THREE.BufferGeometry {
+  const n = g.attributes.normal;
+  const v = V3();
+  for (let a = 0; a < n.count; a += across) {
+    const b = a + across - 1;
+    v.set(n.getX(a) + n.getX(b), n.getY(a) + n.getY(b), n.getZ(a) + n.getZ(b)).normalize();
+    n.setXYZ(a, v.x, v.y, v.z);
+    n.setXYZ(b, v.x, v.y, v.z);
   }
-  geometry.computeVertexNormals();
-  return geometry;
+  return g;
+}
+
+/** Marks how much of the hem's movement each point of the cloth takes. */
+function hemmed(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const { position } = g.attributes;
+  const hem = new Float32Array(position.count);
+  for (let i = 0; i < hem.length; i++)
+    hem[i] = THREE.MathUtils.clamp((WAIST - 0.1 - position.getY(i)) / (WAIST - 0.1 - HEM), 0, 1);
+  g.setAttribute("aHem", new THREE.BufferAttribute(hem, 1));
+  return g;
+}
+
+/** Lowers the front of the neckline to a small open point. */
+function openNeck(p: THREE.Vector3): THREE.Vector3 {
+  const top = THREE.MathUtils.clamp((p.y - 1.2) / 0.118, 0, 1);
+  if (top > 0 && p.z > 0) p.y -= 0.05 * top * Math.exp(-((p.x / 0.03) ** 2));
+  return p;
+}
+
+/** A band of the dress between two heights, all round her, a little off the cloth. */
+function band(top: number, bottom: number, rows: number, ease = 1): THREE.BufferGeometry {
+  const across = 97;
+  const lines = Array.from({ length: rows + 1 }, (_, i) =>
+    Array.from({ length: across }, (_, j) =>
+      openNeck(onDress(top + ((bottom - top) * i) / rows, (j / (across - 1)) * Math.PI * 2, ease)),
+    ),
+  );
+  return hemmed(sew(skin(lines), across));
+}
+
+/** A small flat collar, open in front. */
+function collarGeometry(): THREE.BufferGeometry {
+  const rows = [
+    { y: 1.322, out: 0.98 },
+    { y: 1.331, out: 1.06 },
+    { y: 1.318, out: 1.2 },
+    { y: 1.297, out: 1.16 },
+  ].map(({ y, out }, i) =>
+    Array.from({ length: 49 }, (_, j) => {
+      const opening = 0.16 + 0.07 * i;
+      const angle = Math.PI / 2 + opening + (j / 48) * (Math.PI * 2 - 2 * opening);
+      // Its two points come down a little in front.
+      const tip = Math.exp(-((Math.min(j, 48 - j) / 5) ** 2)) * i * 0.006;
+      return onDress(Math.min(y, 1.318), angle, out).setY(y - tip);
+    }),
+  );
+  return hemmed(skin(rows));
+}
+
+/** A short set-in sleeve along the upper arm (bone space): rounded on the shoulder, loose at its hem. */
+function sleeveGeometry(): THREE.LatheGeometry {
+  const profile = [
+    [0.001, -0.04],
+    [0.018, -0.0375],
+    [0.034, -0.028],
+    [0.046, -0.01],
+    [0.0525, 0.03],
+    [0.0535, 0.08],
+    [0.0565, 0.125],
+    [0.058, 0.14],
+    [0.0545, 0.141],
+    [0.048, 0.12],
+  ].map(([r, y]) => new THREE.Vector2(r, y));
+  const g = new THREE.LatheGeometry(profile, 28);
+  g.setAttribute(
+    "aHem",
+    new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1),
+  );
+  return g;
 }
 
 /**
- * Man Ninon: built on the plan of the shared Mila figure (skinned limbs, sculpted head, the same
- * hands and arm IK) so the two stand in one drawing, with her own proportions: grey hair in a bun,
- * a coral cotton dress to mid-calf with short sleeves, light closed shoes. No folklore costume (brief, spec 02).
+ * Man Ninon: built on the plan of the shared Mila figure (skinned limbs, the same hands and arm IK)
+ * so the two stand in one drawing, with an adult's own proportions and her own face. An elegant
+ * older woman of today: short natural grey hair, a coral cotton shirt dress tied at the waist, light
+ * closed shoes. No folklore costume, nothing overdrawn (brief, spec 02).
  */
-export function createNinon(wash: Wash, ramp: THREE.Texture, cloth: THREE.Texture): Figure {
+export function createNinon(
+  wash: Wash,
+  ramp: THREE.Texture,
+  cloth: THREE.Texture,
+  rnd: Rand,
+): Figure & { face: FaceRig } {
   const g = new THREE.Group();
   const pose = new THREE.Group();
   pose.position.y = NINON_DIMS.pivot;
@@ -114,184 +245,144 @@ export function createNinon(wash: Wash, ramp: THREE.Texture, cloth: THREE.Textur
       brush,
       vary: 0.15,
       ragged: brush < 0.5 ? 0.12 : 0.5,
+      rim: 0.35,
     });
   /** Her face: drawn fine, almost untouched by the sheet's brush. */
   const fine = (color: string): THREE.MeshToonMaterial => flat(color, 0, 0.12);
-  const faceSkin = flat("#74432e", 0.18, 0.2);
-  const skin = flat("#74432e");
+  const skinM = flat(SKIN);
   const skinL = flat("#85523a");
-  const dark = fine("#22130d");
-  const dressM = washed(wash, ramp, {
-    color: "#d9837a",
-    map: cloth,
-    side: THREE.DoubleSide,
-    gran: 0.4,
-    pool: 0.22,
-    scale: 6,
-  });
-  const hairM = flat("#b9b4ae", 0.35);
+  const skirt = createSkirt(0.048);
+  const cotton = (color: string): THREE.MeshToonMaterial =>
+    washed(wash, ramp, {
+      color,
+      map: cloth,
+      side: THREE.DoubleSide,
+      gran: 0.4,
+      rim: 0.25,
+      pool: 0.22,
+      scale: 6,
+      kind: "dress",
+      skirt,
+    });
+  const dressM = cotton("#d9837a");
+  const trimM = cotton("#b9615c");
   // Light closed walking shoes of soft sand-coloured leather, pale against her skin and the path so
   // they read at dusk and at night; a darker collar and sole draw the shoe.
   const leather = flat("#cfbf9f", 0.3, 0.55);
   const trim = flat("#8a6f55", 0.15, 0.5);
   const sole = flat("#6d5644", 0.1);
 
-  const dress = new THREE.Mesh(dressGeometry(), dressM);
-  body.add(dress);
+  const buttons = flat("#efe2cb", 0.1, 0.4);
+  body.add(
+    new THREE.Mesh(band(CUT[0][0], HEM, 64), dressM),
+    // A belt of the same cotton draws the waist.
+    new THREE.Mesh(band(WAIST + 0.014, WAIST - 0.016, 3, 1.035), trimM),
+    new THREE.Mesh(collarGeometry(), trimM),
+  );
+  for (const y of [1.25, 1.18, 1.11, 1.04]) {
+    const button = new THREE.Mesh(new THREE.SphereGeometry(0.0062, 10, 8), buttons);
+    button.position.copy(onDress(y, Math.PI / 2, 1.01));
+    button.scale.z = 0.5;
+    body.add(button);
+  }
+
   const legs: Leg[] = [];
   for (const sx of [-1, 1]) {
-    const limb = skinnedLimb(skin, {
+    const limb = skinnedLimb(skinM, {
       lens: [NINON_DIMS.thigh, NINON_DIMS.shin],
       axis: -1,
-      radii: [0.068, 0.062, 0.054, 0.046, 0.05, 0.05, 0.042, 0.034, 0.03],
+      radii: [0.066, 0.061, 0.053, 0.045, 0.044, 0.048, 0.041, 0.031, 0.027],
+      // The calf's round behind, the shin straight in front.
+      offsets: (t) => -0.011 * Math.exp(-(((t - 0.66) / 0.1) ** 2)),
     });
-    limb.mesh.position.set(sx * 0.085, 0.75, 0);
+    limb.mesh.position.set(sx * 0.078, NINON_DIMS.hip, 0);
     inner.add(limb.mesh);
     const [hip, knee, ankle] = limb.bones;
-    // A low closed shoe: a rounded upper over the whole foot, a firmer heel, a collar round the
-    // ankle and a flat sole with a low heel.
-    const upper = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), leather);
-    upper.scale.set(0.74, 0.44, 1.6);
-    upper.position.set(0, -0.022, 0.042);
-    ankle.add(upper);
-    const counter = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), leather);
-    counter.scale.set(1, 0.9, 0.95);
-    counter.position.set(0, -0.012, -0.012);
-    ankle.add(counter);
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.006, 6, 18), trim);
+    // A low closed shoe in one piece, a fine collar round the ankle and a flat sole.
+    ankle.add(new THREE.Mesh(shoeUpper(SHOE), leather), new THREE.Mesh(shoeSole(SHOE), sole));
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.0285, 0.0042, 8, 24), trim);
     collar.rotation.x = Math.PI / 2;
-    collar.position.set(0, 0.012, 0.004);
+    collar.position.set(0, 0.011, 0);
     ankle.add(collar);
-    const tread = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.012, 0.185), sole);
-    tread.position.set(0, -0.042, 0.042);
-    ankle.add(tread);
-    legs.push({ hip, knee, ankle, sx, prevC: 0 });
+    const leg: Leg = { hip, knee, ankle, sx, prevC: 0 };
+    legs.push(leg);
   }
   body.add(
     taper(
-      [V3(0, 1.27, -0.003), V3(0, 1.33, 0.008), V3(0, 1.38, 0.018)],
-      [0.058, 0.048, 0.05],
-      skin,
-      8,
+      [V3(0, 1.255, -0.012), V3(0, 1.315, -0.002), V3(0, 1.385, 0.012)],
+      [0.062, 0.044, 0.044],
+      skinM,
       12,
+      18,
     ),
   );
   const arms: Arm[] = [-1, 1].map((sd) => {
-    const L1 = 0.245;
+    const L1 = 0.255;
     const L2 = 0.225;
-    const limb = skinnedLimb(skin, {
+    const limb = skinnedLimb(skinM, {
       lens: [L1, L2],
       axis: 1,
-      radii: [0.05, 0.05, 0.045, 0.039, 0.036, 0.034, 0.03, 0.026],
+      radii: ARM,
     });
-    limb.mesh.position.set(sd * 0.185, SHOULDER_Y, 0);
+    limb.mesh.position.set(sd * SHOULDER.x, SHOULDER.y, 0);
     body.add(limb.mesh);
-    // Short sleeve: a cap of the dress's cotton over the shoulder, riding the upper arm.
-    const sleeve = new THREE.Mesh(new THREE.SphereGeometry(0.074, 14, 10), dressM);
-    sleeve.scale.set(1.02, 1.4, 1.05);
-    sleeve.position.y = 0.05;
-    limb.bones[0].add(sleeve);
-    const hand = makeHand(skin, skinL);
-    hand.scale.setScalar(1.22);
+    // The sleeve rides the upper arm.
+    limb.bones[0].add(new THREE.Mesh(sleeveGeometry(), dressM));
+    const hand = makeHand(skinM, skinL);
+    hand.scale.setScalar(1.12);
     body.add(hand);
-    return {
+    const arm: Arm = {
       sd,
       L1,
       L2,
       sh: limb.bones[0],
       el: limb.bones[1],
       hand,
-      S: V3(sd * 0.185, SHOULDER_Y, 0),
+      S: V3(sd * SHOULDER.x, SHOULDER.y, 0),
     };
+    skinArm(arm, ARM);
+    return arm;
   });
 
-  const head = new THREE.Group();
-  // Carried upright, barely forward of the shoulders.
-  head.position.set(0, HEAD_Y, 0.026);
-  body.add(head);
-  const face = new THREE.Group();
-  face.scale.setScalar(HEAD_SCALE);
-  head.add(face);
-  const skull = new THREE.SphereGeometry(1, 48, 36);
-  const sp = skull.attributes.position;
-  const v = V3();
-  for (let i = 0; i < sp.count; i++) {
-    v.set(sp.getX(i), sp.getY(i), sp.getZ(i));
-    const q = sculpt(v).multiplyScalar(HEAD_R);
-    // A longer, less round face than the child's.
-    sp.setXYZ(i, q.x * 0.95, q.y * 1.07, q.z);
-  }
-  skull.computeVertexNormals();
-  face.add(new THREE.Mesh(skull, faceSkin));
-  const nose = onHead(V3(0, -0.14, 1), -0.003);
-  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.014, 12, 8), faceSkin);
-  tip.scale.set(1.5, 1, 0.9);
-  tip.position.set(0, -0.004, 0.012);
-  nose.add(tip);
-  face.add(nose);
-  const mouth = onHead(V3(0, -0.47, 0.88), 0);
-  const lips = new THREE.Mesh(new THREE.SphereGeometry(0.02, 14, 8), fine("#7a3b30"));
-  lips.scale.set(1.3, 0.42, 0.45);
-  mouth.add(lips);
-  // A quiet smile line under the lips.
-  mouth.add(
-    arc(V3(-0.024, 0.004, 0.009), V3(0, -0.006, 0.012), V3(0.024, 0.004, 0.009), 0.0016, dark),
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const sheet = canvas.getContext("2d");
+  if (!sheet) throw new Error("mila-calebassier: 2D canvas unavailable");
+  paintGreyHair(sheet, 256, rnd);
+  const curls = new THREE.CanvasTexture(canvas);
+  curls.colorSpace = THREE.SRGBColorSpace;
+  curls.wrapS = curls.wrapT = THREE.RepeatWrapping;
+  curls.repeat.set(5, 3);
+  const built = createNinonHead(
+    {
+      skin: washed(wash, ramp, {
+        vertexColors: true,
+        gran: 0.16,
+        pool: 0.22,
+        scale: 9,
+        brush: 0.2,
+        rim: 0.35,
+        ragged: 0.12,
+      }),
+      ear: flat(SKIN, 0.18, 0.2),
+      hair: washed(wash, ramp, { map: curls, gran: 0.25, pool: 0.15, scale: 9, rim: 0.5 }),
+      lash: fine("#22130d"),
+      lid: fine("#4a2819"),
+      white: fine("#efe7db"),
+      iris: fine("#3b1d10"),
+      pupil: fine("#080403"),
+      shine: new THREE.MeshBasicMaterial({ color: "#ffffff" }),
+      brow: fine("#7f7870"),
+      lipUpper: fine("#6b352b"),
+      lipLower: fine("#824537"),
+      gold: fine("#e9b949"),
+    },
+    SKIN,
   );
-  face.add(mouth);
-  const white = fine("#f2ebe0");
-  const iris = fine("#3b1d10");
-  const brow = fine("#9a958f");
-  for (const sx of [-1, 1]) {
-    const eye = onHead(V3(sx * 0.4, 0.05, 0.91), -0.004);
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.014, 12, 10), white);
-    ball.scale.set(1.25, 0.8, 0.5);
-    eye.add(ball);
-    const ir = new THREE.Mesh(new THREE.SphereGeometry(0.0092, 12, 10), iris);
-    ir.scale.set(1, 1, 0.45);
-    ir.position.z = 0.005;
-    eye.add(ir);
-    // Heavier lids and crow's feet: her age shows in the eyes, not in a costume.
-    eye.add(
-      arc(V3(-0.021, 0.004, 0.004), V3(0, 0.014, 0.008), V3(0.021, 0.003, 0.004), 0.0032, dark),
-    );
-    eye.add(
-      arc(
-        V3(sx * 0.022, 0.002, 0.002),
-        V3(sx * 0.03, 0.001, 0),
-        V3(sx * 0.036, -0.004, -0.003),
-        0.0012,
-        dark,
-      ),
-    );
-    face.add(eye);
-    const b = onHead(V3(sx * 0.42, 0.26, 0.88), 0.001);
-    b.add(arc(V3(-0.02, -0.002, 0), V3(0, 0.005, 0.0015), V3(0.02, -0.002, 0), 0.0026, brow));
-    face.add(b);
-    const ear = onHead(V3(sx, -0.03, -0.05), -0.006);
-    const rim = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), skinL);
-    rim.scale.set(0.5, 1.1, 0.8);
-    ear.add(rim);
-    const stud = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 8, 6), flat("#e9b949", 0));
-    stud.position.set(0, -0.022, 0.006);
-    ear.add(stud);
-    face.add(ear);
-  }
-  // Grey hair drawn back into a low bun.
-  const cap = new THREE.SphereGeometry(1, 40, 28, 0, Math.PI * 2, 0, 1.52);
-  const cp = cap.attributes.position;
-  const xAxis = V3(1, 0, 0);
-  for (let i = 0; i < cp.count; i++) {
-    v.set(cp.getX(i), cp.getY(i), cp.getZ(i)).applyAxisAngle(xAxis, -0.82);
-    const q = sculpt(v).multiplyScalar(HEAD_R * 1.045);
-    cp.setXYZ(i, q.x * 0.95, q.y * 1.07, q.z);
-  }
-  cap.computeVertexNormals();
-  face.add(new THREE.Mesh(cap, hairM));
-  // A full chignon at the back of the crown, clear of the neck and shoulders: it draws her profile
-  // without filling the nape.
-  const bun = new THREE.Mesh(new THREE.SphereGeometry(0.064, 16, 12), hairM);
-  bun.scale.set(1.12, 0.92, 0.95);
-  bun.position.set(0, 0.058, -0.138);
-  face.add(bun);
-  return { g, pose, inner, body, head, legs, arms };
+  const head = new THREE.Group();
+  // Carried upright, over the shoulders.
+  head.position.set(0, HEAD_Y, 0.02);
+  head.add(built.head);
+  body.add(head);
+  return { g, pose, inner, body, head, legs, arms, skirt, face: built.face };
 }

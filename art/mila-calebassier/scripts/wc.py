@@ -50,12 +50,14 @@ def value_noise(h: int, w: int, cell: float, rng: np.random.Generator, tile: boo
     gw = max(2, int(math.ceil(w / cell)))
     grid = rng.random((gh, gw), dtype=np.float32)
     if tile:
-        grid = np.pad(grid, ((0, 1), (0, 1)), mode="wrap")
-        size = (w + int(round(w / gw)), h + int(round(h / gh)))
+        # The lattice holds a whole number of cells and is resampled with its neighbours wrapped
+        # round, so the noise and its slope meet exactly at the sheet's edges.
+        pad = 3
+        grid = np.pad(grid, pad, mode="wrap")
+        img = Image.fromarray(grid, mode="F").resize((w, h), Image.BICUBIC, box=(pad, pad, pad + gw, pad + gh))
     else:
-        size = (w, h)
-    img = Image.fromarray(grid, mode="F").resize(size, Image.BICUBIC)
-    return np.clip(np.asarray(img, dtype=np.float32)[:h, :w], 0, 1)
+        img = Image.fromarray(grid, mode="F").resize((w, h), Image.BICUBIC)
+    return np.clip(np.asarray(img, dtype=np.float32), 0, 1)
 
 
 def fbm(h: int, w: int, cell: float, rng: np.random.Generator, octaves: int = 4, tile: bool = False) -> np.ndarray:

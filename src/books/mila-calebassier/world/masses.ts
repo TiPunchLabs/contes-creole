@@ -1,5 +1,6 @@
-/** A painted mass of the mid garden: atlas cell (column, row), foot (x, z), height. */
-export type Mass = readonly [number, number, number, number, number];
+/** A painted mass of the mid garden: atlas cell (column, row), foot (x, z), height, and the foot's own
+ * height when it stands on a terrace. */
+export type Mass = readonly [number, number, number, number, number, number?];
 
 /** Mid-garden masses, hand placed: clear of every camera position and of the path. */
 export const MASSES: Mass[] = [
@@ -19,9 +20,24 @@ export const MASSES: Mass[] = [
   [0, 0, -4.6, 0.3, 1.5],
   [2, 1, 4.0, -0.9, 1.1],
   [1, 0, 13.6, 5.6, 2.6],
-  [1, 1, 10.6, -9.5, 3.8],
+  [1, 1, 13.6, -10.2, 3.8],
   [0, 0, 19.5, 3.4, 2.4],
   [2, 0, 12.9, 2.6, 1.7],
   [0, 1, 13.2, -7.6, 2.6],
-  [2, 1, 9.3, -1.9, 1.1],
+  [2, 1, 11.6, -7.0, 1.1],
+  // Along the north fence and the hedge.
+  [2, 0, 0.6, -9.1, 2.0],
+  [2, 1, -2.6, -7.4, 1.5],
+  [2, 1, 4.0, -7.2, 1.5],
+  [3, 0, 3.8, -9.7, 5.6],
+  [0, 1, 6.7, -1.5, 1.9],
+  [2, 1, 5.9, -5.0, 1.4],
+  // Against the houses, and pots on their terraces.
+  [3, 0, -12.6, -1.0, 5.4],
+  [0, 1, -7.4, -0.9, 2.0],
+  [3, 0, 14.6, 4.6, 5.0],
+  [3, 1, -5.68, -8.82, 1.1, 0.3],
+  [3, 1, -8.78, -3.02, 1.1, 0.3],
+  [3, 1, 12.95, 1.17, 1.1, 0.3],
+  [3, 1, 11.73, -4.6, 1.1, 0.3],
 ];
