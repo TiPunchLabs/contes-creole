@@ -32,8 +32,8 @@ src/
                                # album.ts (a book as a volume: cloth, drawing, title as real text), page-turn.ts (page changes, titles), open-album.ts (the opening:
                                # the cover turns, the first page grows to the reader; focus back on the book), tales.ts (the one
                                # tale list, from the registry; latestTales: the home's three), sections.ts (routes: menu, footer,
-                               # build entries), links.ts (reader links, former /arbre/ links), layout.ts, strings.ts, lang.ts,
-                               # lexicon.ts, pages/ (home, library, tale: "/contes/<id>/", lexicon, classes, about, soon,
+                               # build entries), links.ts (reader links, former /arbre/ links), layout.ts, flamboyant.ts (the tree in flower: header on the home, footer), strings.ts, lang.ts,
+                               # lexicon.ts, pages/ (home, library, tale: "/contes/<id>/", lexicon, classes, about, contact (one form for classes, corrections and messages; Netlify Forms), soon,
                                # notfound; reader.entry.ts: "/lire/?conte=<id>&lire=<lang>"; old-tree.entry.ts: "/arbre/")
                                # static.ts (build only, loaded by vite.config.ts through Vite's module runner): each page's content
                                # written into the built HTML in French, its head (canonical on the public origin, Open Graph,

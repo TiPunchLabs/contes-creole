@@ -1,12 +1,11 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import TOML from "../../../netlify.toml?raw";
 import { CLASSES_ROUTE, SECTIONS, sectionAt } from "../sections";
-import { classesView, enhanceCopy } from "./classes";
+import { classesView } from "./classes";
 import { homeView } from "./home";
 import { aboutView } from "./about";
 
-const SUBJECT = "Projet Contes Créoles — Classe";
 const text = (el: Element | null | undefined): string | undefined =>
   el?.textContent?.replace(/\s+/g, " ").trim();
 
@@ -73,18 +72,17 @@ describe("En classe, the classes' page", () => {
     );
   });
 
-  it("leads to the owner's existing contact form in a new tab, saying so", () => {
-    const cta = document.querySelector<HTMLAnchorElement>(".classes-cta");
-    expect(cta?.getAttribute("href")).toBe("https://xgueret.tipunchlabs.fr/#tp-contact");
-    const propose = document.querySelector<HTMLAnchorElement>(".classes-propose");
-    expect(propose?.getAttribute("href")).toBe(cta?.getAttribute("href"));
-    expect(propose?.target).toBe("_blank");
-    expect(text(propose)).toBe("Proposer un conte de classe (s'ouvre dans un nouvel onglet)");
-    expect(cta?.target).toBe("_blank");
-    expect(cta?.rel).toContain("noopener");
-    expect(cta?.textContent).toContain("Proposer un projet de classe");
-    expect(cta?.textContent).toContain("nouvel onglet");
-    expect(document.querySelectorAll("form, input, textarea")).toHaveLength(0);
+  it("leads to the site's own form, in the same tab", () => {
+    for (const [name, label] of [
+      [".classes-propose", "Proposer un conte de classe"],
+      [".classes-cta", "Proposer un projet de classe"],
+    ]) {
+      const link = document.querySelector<HTMLAnchorElement>(name);
+      expect(link?.getAttribute("href")).toBe("/contact/?objet=classe");
+      expect(link?.hasAttribute("target")).toBe(false);
+      expect(text(link)).toBe(label);
+    }
+    expect(document.querySelector("main")?.innerHTML).not.toContain("tp-contact");
   });
 
   it("carries no signature line: the credit is the footer's", () => {
@@ -92,8 +90,7 @@ describe("En classe, the classes' page", () => {
     expect(document.querySelector("main")?.textContent).not.toContain("un projet TiPunchLabs");
   });
 
-  it("gives the subject and asks only for school, level, language and a few lines", () => {
-    expect(document.querySelector(".classes-subject-text")?.textContent).toBe(SUBJECT);
+  it("asks only for school, level, language and a few lines", () => {
     const asked = [...document.querySelectorAll("#proposer .classes-card:first-child li")].map(
       text,
     );
@@ -145,31 +142,5 @@ describe("the old page's address", () => {
       ["/contes-des-classes", CLASSES_ROUTE, "301"],
       ["/contes-des-classes/*", CLASSES_ROUTE, "301"],
     ]);
-  });
-});
-
-describe("enhanceCopy", () => {
-  it("keeps the copy button hidden without a clipboard", () => {
-    enhanceCopy(document, undefined);
-    expect(document.querySelector<HTMLButtonElement>(".classes-copy")?.hidden).toBe(true);
-  });
-
-  it("copies the exact subject and announces it", async () => {
-    const writeText = vi.fn(() => Promise.resolve());
-    enhanceCopy(document, { writeText });
-    const button = document.querySelector<HTMLButtonElement>(".classes-copy");
-    expect(button?.hidden).toBe(false);
-    button?.click();
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(writeText).toHaveBeenCalledWith(SUBJECT);
-    expect(document.querySelector(".classes-copy-status")?.textContent).toBe("Objet copié");
-  });
-
-  it("tells the teacher to copy by hand when the clipboard refuses", async () => {
-    enhanceCopy(document, { writeText: () => Promise.reject(new Error("denied")) });
-    document.querySelector<HTMLButtonElement>(".classes-copy")?.click();
-    await new Promise((r) => setTimeout(r));
-    expect(document.querySelector(".classes-copy-status")?.textContent).toContain("recopiez");
   });
 });

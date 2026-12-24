@@ -1,7 +1,8 @@
 import { ICON_ARROW, NEW_TAB, esc, page, type Chrome } from "../layout";
-import { CONTACT_URL, CREDIT_URL, LICENCE_URL } from "../links";
+import { CREDIT_URL, LICENCE_URL } from "../links";
 import { ABOUT_ROUTE, CLASSES_ROUTE, sectionAt } from "../sections";
 import { STRINGS } from "../strings";
+import { contactHref } from "./contact";
 
 /**
  * The site in four plain answers (who, what, for whom, under which licence), in French: the facts
@@ -20,7 +21,7 @@ const FACTS = `
 
 /**
  * The about page: the heading, what the site is, the site in four answers (FACTS),
- * then « Contribuer » and its two ways (a correction goes to the owner's contact form, a
+ * then « Contribuer » and its two ways (a correction goes to the contact form, a
  * contribution to the classes' page). Its texts are French whatever the site's language, but the
  * heading and the presenting sentence.
  */
@@ -36,7 +37,7 @@ export function aboutView(chrome: Chrome): string {
       <section class="contribute" lang="fr" aria-labelledby="contribuer">
         <h2 id="contribuer">Contribuer</h2>
         <ul class="ways">
-          <li><a href="${CONTACT_URL}" target="_blank" rel="noopener">Signaler une correction${ICON_ARROW}${NEW_TAB}</a></li>
+          <li><a href="${contactHref("correction")}">Signaler une correction${ICON_ARROW}</a></li>
           <li><a href="${CLASSES_ROUTE}">Proposer une contribution${ICON_ARROW}</a></li>
         </ul>
       </section>`;

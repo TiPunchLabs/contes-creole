@@ -74,7 +74,7 @@ En clair :
   lien vers <https://contes-creoles.tipunchlabs.fr/> ou vers ce dépôt, le nom de la licence, et
   l'indication des modifications apportées.
 - **Toute utilisation commerciale demande une autorisation écrite préalable.** Demandez-la par le
-  [formulaire de contact de TiPunchLabs](https://xgueret.tipunchlabs.fr/#tp-contact).
+  [formulaire de contact du site](https://contes-creoles.tipunchlabs.fr/contact/).
 
 Les versions publiées avant ce changement étaient sous licence MIT et le restent : une autorisation
 MIT ne peut pas être retirée rétroactivement. La licence CC BY-NC 4.0 s'applique à partir du commit

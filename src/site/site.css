@@ -109,7 +109,8 @@ a:hover {
 }
 
 button,
-input {
+input,
+textarea {
   color: inherit;
   font: inherit;
 }
@@ -161,6 +162,7 @@ button {
   gap: 0.8rem;
   min-height: 3.1rem;
   padding: 0.4rem 0.5rem 0.4rem 1.4rem;
+  border: 0;
   border-radius: 99rem;
   background: var(--encre);
   color: var(--papier);
@@ -185,12 +187,14 @@ button {
 }
 
 a.btn:hover,
+button.btn:hover,
 .album:hover .btn {
   background: var(--accent);
   color: var(--papier);
 }
 
 a.btn:hover .icon-arrow,
+button.btn:hover .icon-arrow,
 .album:hover .icon-arrow {
   background: var(--papier);
   color: var(--accent);
@@ -244,11 +248,13 @@ a.btn:hover .icon-arrow,
   --encre-douce: #c6d6ca;
   --filet: #ffffff30;
 
+  position: relative;
   background: var(--encre);
   color: var(--papier);
 }
 
 .site-head > .contenu {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 1.5rem 2.75rem;
@@ -268,10 +274,55 @@ a.btn:hover .icon-arrow,
   color: inherit;
 }
 
-.signature-emblem {
+.signature-tree {
+  position: relative;
   flex: none;
+  transform-origin: 50% 90%;
+}
+
+.signature-emblem {
+  display: block;
   width: 6.9rem;
   height: auto;
+}
+
+/* The tree in flower (flamboyant.ts): flowers over the emblem, petals behind the texts. */
+.fleurs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.fleurs use {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.fleurs use[hidden] {
+  display: none;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .site-head[data-arrivee] .fleurs,
+  .footer-tree:not([data-fleuri]) .fleurs {
+    visibility: hidden;
+  }
+}
+
+.petales {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.petales i {
+  position: absolute;
+  width: 9px;
+  height: 6px;
+  border-radius: 80% 10%;
 }
 
 .signature-name {
@@ -1123,26 +1174,6 @@ a.btn:hover .icon-arrow,
   color: var(--accent);
 }
 
-.classes-subject {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.7rem;
-}
-
-.classes-copy {
-  min-height: 2.75rem;
-  padding: 0 1.1rem;
-  border: 1px solid var(--encre);
-  border-radius: 99rem;
-  background: none;
-  font-weight: 600;
-}
-
-.classes-copy-status:empty {
-  display: none;
-}
-
 .classes-privacy {
   font-weight: 600;
 }
@@ -1210,6 +1241,117 @@ a.btn:hover .icon-arrow,
   .about-facts dl > div {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* ---------- The contact form ---------- */
+.contact {
+  max-width: 52rem;
+  margin-inline: auto;
+  padding-bottom: clamp(2.5rem, 6vw, 5rem);
+}
+
+.contact > .lede {
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (max-width: 40rem) {
+  .contact > .lede {
+    text-align: left;
+  }
+}
+
+.contact-form {
+  display: grid;
+  gap: clamp(1.75rem, 3.5vw, 2.5rem);
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border-radius: var(--rond);
+  background: var(--lin);
+}
+
+.contact-form fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1.1rem 1.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.contact-form legend {
+  margin-bottom: 0.7rem;
+  padding: 0;
+  font: 600 condensed 1.9rem/1.1 var(--affiche);
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 3.1rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid #857d73;
+  border-radius: 1rem;
+  background: var(--papier);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field-hint,
+.contact-privacy {
+  color: var(--encre-douce);
+  font-size: 1rem;
+}
+
+/* The class's questions follow the request, scripts or not: its first answer asks for them. */
+.contact-form:not(:has([value="Proposer un projet de classe"]:checked)) .contact-class {
+  display: none;
+}
+
+.contact-class > .contact-choices,
+.contact-class > .field-hint {
+  grid-column: 1 / -1;
+}
+
+#langue-envisagee {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+
+.contact-form .contact-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+}
+
+.contact-choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+}
+
+.contact-choices input {
+  width: 1.3rem;
+  height: 1.3rem;
+  accent-color: var(--encre);
+}
+
+.contact-form .actions {
+  margin-top: 0;
 }
 
 /* ---------- A tale's page: a sheet in two panels, on its own colour ---------- */
@@ -1303,21 +1445,30 @@ a.btn:hover .icon-arrow,
 
 /* ---------- Footer ---------- */
 .site-footer {
-  position: relative;
   overflow: hidden;
 }
 
 /* The house's tree, grown large out of the page's corner. */
-.site-footer::after {
-  content: "";
+.footer-tree {
   position: absolute;
   right: -3rem;
   bottom: -2.5rem;
   width: 30rem;
   aspect-ratio: 112 / 72;
+  transform-origin: 50% 90%;
+  pointer-events: none;
+}
+
+.footer-tree::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: url("/brand/embleme-clair.svg") center / contain no-repeat;
   opacity: 0.09;
-  pointer-events: none;
+}
+
+.footer-tree .fleurs {
+  opacity: 0.5;
 }
 
 .site-footer > .contenu {

@@ -5,6 +5,7 @@ import { esc, type Chrome } from "./layout";
 import { CREDIT_URL, LICENCE_URL } from "./links";
 import { aboutView } from "./pages/about";
 import { classesView } from "./pages/classes";
+import { contactView, sentView } from "./pages/contact";
 import { homeView } from "./pages/home";
 import { lexiconView } from "./pages/lexicon";
 import { libraryView } from "./pages/library";
@@ -19,6 +20,8 @@ import {
   LIBRARY_ROUTE,
   NOT_FOUND_ROUTE,
   OLD_TREE_ROUTE,
+  SENT_ROUTE,
+  CONTACT_ROUTE,
   READER_ROUTE,
   SECTIONS,
   sectionAt,
@@ -107,10 +110,14 @@ export const isNotFound = (route: string): boolean => route === NOT_FOUND_ROUTE;
 
 /**
  * Whether a page stays out of the search engines and the sitemap: the unknown addresses' page, the
- * reader (each tale has its own page to be found by) and the former address of the tales.
+ * reader (each tale has its own page to be found by), the former address of the tales and the
+ * sections marked so.
  */
 export const isUnlisted = (route: string): boolean =>
-  isNotFound(route) || route === READER_ROUTE || route === OLD_TREE_ROUTE;
+  isNotFound(route) ||
+  route === READER_ROUTE ||
+  route === OLD_TREE_ROUTE ||
+  sectionAt(route)?.unlisted === true;
 
 /**
  * The content of a site page as its view draws it, in French, for the page's `#page`; null for a
@@ -128,6 +135,8 @@ export function pageBody(route: string, sections: readonly Section[] = SECTIONS)
   if (section.route === LEXICON_ROUTE) return lexiconView(chrome, { tab: "mots", query: "" });
   if (section.route === ABOUT_ROUTE) return aboutView(chrome);
   if (section.id === CLASSES_ID) return classesView(chrome);
+  if (section.route === CONTACT_ROUTE) return contactView(chrome);
+  if (section.route === SENT_ROUTE) return sentView(chrome);
   return soonView(section, chrome);
 }
 
@@ -260,7 +269,14 @@ export function structuredData(
         organization(),
       );
     }
-    graph.push(breadcrumb([[section.text[LANG].title, section.route]]));
+    const parent = section.within ? sectionAt(section.within, sections) : undefined;
+    graph.push(
+      breadcrumb(
+        [parent, section].flatMap((step) =>
+          step ? [[step.text[LANG].title, step.route] as const] : [],
+        ),
+      ),
+    );
   }
   return graph.length ? { "@context": "https://schema.org", "@graph": graph } : null;
 }
@@ -344,7 +360,7 @@ export function llmsTxt(
       `- [${tale.titles[LANG].text}](${absolute(taleRoute(tale.id))}): conte n° ${tale.number}, thème « ${tale.theme} », en ${langPhrase(tale)}.`,
   );
   const rubrics = sections
-    .filter((section) => found(section.route))
+    .filter((section) => found(section.route) && !isUnlisted(section.route))
     .map(
       (section) =>
         `- [${section.text[LANG].title}](${absolute(section.route)}): ${found(section.route)?.description ?? ""}`,
@@ -367,7 +383,7 @@ ${rubrics.join("\n")}
 ## Licence et attribution
 
 - [CC BY-NC 4.0](${LICENCE_URL}): l'utilisation non commerciale est libre (lire, copier, partager, adapter), à condition de citer « Pyébwa a Konesans — Kont Gwadloup », par ${PUBLISHER}, avec un lien vers ${absolute(HOME)}, le nom de la licence et l'indication des modifications apportées. Toute utilisation commerciale demande une autorisation écrite préalable.
-- [${PUBLISHER}](${CREDIT_URL}): l'éditeur du site, et son formulaire de contact.
+- [${PUBLISHER}](${CREDIT_URL}): l'éditeur du site.
 `;
 }
 

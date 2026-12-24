@@ -84,7 +84,7 @@ describe("sections: one config entry", () => {
 
   it("keeps the mockup's menu; the footer holds the rest, without the tales", () => {
     const nav = dom(siteHead({ lang: "fr" }));
-    expect(texts(nav, ".site-menu a")).toEqual(["Bibliothèque", "Lexique", "En classe"]);
+    expect(texts(nav, ".site-menu a")).toEqual(["Bibliothèque", "Lexique", "En classe", "Contact"]);
     expect(texts(nav, ".site-lang button")).toEqual(["Kréyòl", "Français"]);
     expect(nav.querySelector('[data-lang="fr"]')?.getAttribute("aria-pressed")).toBe("true");
     const footer = hrefs(dom(siteFooter({ lang: "fr" })), "nav a");
@@ -133,6 +133,8 @@ describe("sections: one config entry", () => {
       "/lexique/",
       "/en-classe/",
       "/a-propos/",
+      "/contact/",
+      "/contact/merci/",
     ]);
     for (const section of SECTIONS)
       for (const lang of ["fr", "gcf"] as const)
@@ -780,11 +782,10 @@ describe("about", () => {
     expect(about.querySelector(".contribute h2")?.textContent).toBe("Contribuer");
     const cards = [...about.querySelectorAll<HTMLAnchorElement>(".ways a")];
     expect(cards.map((card) => card.getAttribute("href"))).toEqual([
-      "https://xgueret.tipunchlabs.fr/#tp-contact",
+      "/contact/?objet=correction",
       "/en-classe/",
     ]);
-    expect(cards[0].textContent).toBe("Signaler une correction (s'ouvre dans un nouvel onglet)");
-    expect(cards[0].target).toBe("_blank");
+    expect(cards[0].textContent).toBe("Signaler une correction");
     expect(cards[1].textContent).toBe("Proposer une contribution");
   });
 });
