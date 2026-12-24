@@ -58,6 +58,8 @@ describe("production build", () => {
       "404.html",
       "a-propos/index.html",
       "arbre/index.html",
+      "contact/index.html",
+      "contact/merci/index.html",
       "contes/index.html",
       "contes/mila-calebassier/index.html",
       "contes/mila-nwel/index.html",
@@ -76,7 +78,12 @@ describe("production build", () => {
     const files = await emitted(SECTIONS);
     const html = (name) => String(files.get(name).source);
     const pages = [...files.keys()].filter((name) => name.endsWith(".html"));
-    const unlisted = ["404.html", "arbre/index.html", "lire/index.html"];
+    const unlisted = [
+      "404.html",
+      "arbre/index.html",
+      "contact/merci/index.html",
+      "lire/index.html",
+    ];
     const indexable = pages.filter((name) => !unlisted.includes(name));
     const heads = indexable.map((name) => ({
       name,
@@ -126,6 +133,10 @@ describe("production build", () => {
     );
     expect(String(files.get("llms.txt").source)).toMatch(new RegExp(`^# ${BRAND_NAME}\n`));
 
+    // Netlify registers a form from the page as built.
+    expect(html("contact/index.html")).toMatch(
+      /<form[^>]* name="contact"[^>]* data-netlify="true"/,
+    );
     // The home says what the site is, before its books and any script.
     expect(html("index.html")).toMatch(/réunit des contes de Guadeloupe[\s\S]*class="shelf"/);
     // The reader needs scripts: its text is there for a reader without them.

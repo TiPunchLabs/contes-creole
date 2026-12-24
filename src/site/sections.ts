@@ -19,8 +19,12 @@ export interface Section {
   id: string;
   /** Absolute path with both slashes, e.g. "/contes/". */
   route: string;
-  /** Shown in the top menu; every section is in the footer. */
+  /** Shown in the top menu; the footer has the others. */
   menu?: boolean;
+  /** The route of the section this page belongs to: it is then in neither the menu nor the footer. */
+  within?: string;
+  /** Kept out of the search engines and the sitemap. */
+  unlisted?: boolean;
   text: Record<SiteLang, SectionText>;
 }
 
@@ -35,7 +39,10 @@ export const ABOUT_ROUTE = "/a-propos/";
 /** "En classe": the invitation to teachers ("Les contes des classes"), a page of its own. */
 export const CLASSES_ID = "en-classe";
 export const CLASSES_ROUTE = "/en-classe/";
-/** The address that page had first; it redirects to `CLASSES_ROUTE`. */
+/** The form to write to the house, and the page shown once it is sent. */
+export const CONTACT_ROUTE = "/contact/";
+export const SENT_ROUTE = "/contact/merci/";
+/** The address the classes' page had first; it redirects to `CLASSES_ROUTE`. */
 export const CLASSES_OLD_ROUTE = "/contes-des-classes/";
 /** The page the host answers an unknown address with (status 404), at the root of the site. */
 export const NOT_FOUND_ROUTE = "/404.html";
@@ -119,6 +126,38 @@ export const SECTIONS: readonly Section[] = [
         title: "Pwojé-la, é jan pou patisipé",
         description: "Pwojé-la, tipunchlabs, é kijan klas a-zòt pé maké pwochen kont-la.",
       },
+    },
+  },
+  {
+    id: "contact",
+    route: CONTACT_ROUTE,
+    menu: true,
+    text: {
+      fr: {
+        nav: "Contact",
+        title: "Nous écrire",
+        description:
+          "Proposer un projet de classe, signaler une correction ou poser une question : le formulaire de contact du site.",
+      },
+      gcf: {
+        nav: "Ékri nou",
+        title: "Ékri nou",
+        description: "Ékri nou pou on pwojé a klas, on koreksyon oben on kèsyon.",
+      },
+    },
+  },
+  {
+    id: "merci",
+    route: SENT_ROUTE,
+    within: CONTACT_ROUTE,
+    unlisted: true,
+    text: {
+      fr: {
+        nav: "Merci",
+        title: "Merci pour votre message",
+        description: "Votre message est envoyé.",
+      },
+      gcf: { nav: "Mèsi", title: "Mèsi", description: "Nou risivwè mésaj a-w." },
     },
   },
 ];

@@ -118,6 +118,8 @@ function sectionPages(sections: readonly Section[]): Plugin {
   const pathOf = (url: string | undefined): string => (url ?? "").split("?")[0];
 
   const closingSlash: Connect.NextHandleFunction = (req, res, next) => {
+    // The host takes a sent form, then shows the page it names: here only the page is shown.
+    if (req.method === "POST") req.method = "GET";
     const [path, query] = (req.url ?? "").split("?");
     if (`${path.replace(/\/$/, "")}/` === CLASSES_OLD_ROUTE) {
       res.statusCode = 301;

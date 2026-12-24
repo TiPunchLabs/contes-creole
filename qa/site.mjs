@@ -29,6 +29,8 @@ const ROUTES = [
   "/contes/",
   "/lexique/",
   "/en-classe/",
+  "/contact/?objet=classe",
+  "/contact/merci/",
   "/a-propos/",
   "/contes/mila/",
   "/contes/mila-nwel/",
@@ -96,7 +98,8 @@ const audit = () => {
   }
   const small = [...document.querySelectorAll("a, button, input, summary")]
     .filter((el) => shown(el) && !el.closest(".sr-only, .skip-link, p, dd, li:not([data-tale]) p"))
-    .map((el) => ({ el, r: el.getBoundingClientRect() }))
+    // A choice is taken by its whole label.
+    .map((el) => ({ el, r: (el.closest("label") ?? el).getBoundingClientRect() }))
     .filter(
       ({ el, r }) =>
         r.width > 2 &&

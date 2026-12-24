@@ -1,4 +1,5 @@
 import { BRAND_NAME } from "@shared/brand";
+import { bindFlamboyant, flowers } from "./flamboyant";
 import { getLang, onLang, setLang, syncLang } from "./lang";
 import { CREDIT_URL, LICENCE_URL } from "./links";
 import { enterTitle } from "./page-turn";
@@ -29,10 +30,10 @@ const ICON_SEARCH = `<svg class="icon-search" width="20" height="20" viewBox="0 
 export const NEW_TAB = `<span class="sr-only" lang="fr"> (s'ouvre dans un nouvel onglet)</span>`;
 
 /**
- * The signature: the emblem (an open book whose fold grows into a tree), the name in real text.
- * It leads home.
+ * The signature: the emblem (an open book whose fold grows into a tree), in flower, the
+ * name in real text. It leads home.
  */
-const SIGNATURE = `<a class="signature" href="${HOME}"><img class="signature-emblem" src="/brand/embleme-clair.svg" alt="" width="112" height="72"><span class="signature-name" lang="gcf">${esc(BRAND_NAME)}</span></a>`;
+const SIGNATURE = `<a class="signature" href="${HOME}"><span class="signature-tree"><img class="signature-emblem" src="/brand/embleme-clair.svg" alt="" width="112" height="72">${flowers(true)}</span><span class="signature-name" lang="gcf">${esc(BRAND_NAME)}</span></a>`;
 
 /** A search field: a magnifier, the label as its placeholder. */
 export function searchField(id: string, label: string, value: string): string {
@@ -53,7 +54,7 @@ export function langSwitch(pressed: SiteLang, label: string): string {
 
 export interface Chrome {
   lang: SiteLang;
-  /** Id of the section whose page this is, underlined in the menu. */
+  /** Id of the section whose page this is, underlined in the menu; none at all on the home. */
   current?: string;
   menuOpen?: boolean;
   sections?: readonly Section[];
@@ -73,7 +74,7 @@ export function siteHead({ lang, current, menuOpen = false, sections = SECTIONS 
     )
     .join("");
   return `
-    <header class="site-head"><div class="contenu">
+    <header class="site-head"${current === undefined ? " data-arrivee" : ""}><div class="contenu">
       ${SIGNATURE}
       <nav class="site-nav" aria-label="${esc(t.mainNav)}">
         <button type="button" class="site-menu-toggle" aria-expanded="${menuOpen}" aria-controls="site-menu" aria-label="${esc(menuOpen ? t.closeMenu : t.openMenu)}">${menuOpen ? ICON_CLOSE : ICON_MENU}</button>
@@ -93,12 +94,12 @@ const CREDIT = `<a href="${CREDIT_URL}" target="_blank" rel="noopener"><img src=
 export function siteFooter({ lang, sections = SECTIONS }: Chrome): string {
   const t = STRINGS[lang];
   const links = sections
-    .filter((section) => !section.menu)
+    .filter((section) => !section.menu && !section.within)
     .map((section) => `<li><a href="${section.route}">${esc(section.text[lang].nav)}</a></li>`)
     .join("");
   const licence = `<li><a href="${LICENCE_URL}deed.fr" target="_blank" rel="noopener license">${esc(t.licence)} CC BY-NC 4.0${NEW_TAB}</a></li>`;
   return `
-    <footer class="site-footer"><div class="contenu">
+    <footer class="site-footer"><div class="footer-tree">${flowers(false)}</div><div class="contenu">
       <div class="footer-house">
         <p class="footer-name" lang="gcf">${esc(BRAND_NAME)}</p>
         <p class="footer-credit">${CREDIT}</p>
@@ -162,6 +163,7 @@ export function mountPage(
   bind?: (root: HTMLElement) => void,
 ): { render(): void } {
   let menuOpen = false;
+  const flower = bindFlamboyant();
   const focusToggle = (): void =>
     root.querySelector<HTMLButtonElement>(".site-menu-toggle")?.focus();
   const render = (): void => {
@@ -178,6 +180,7 @@ export function mountPage(
         root.querySelector<HTMLButtonElement>(`[data-lang="${next}"]`)?.focus();
       });
     }
+    flower(root);
     bind?.(root);
   };
   root.addEventListener("keydown", (event) => {

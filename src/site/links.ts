@@ -3,8 +3,6 @@ import { LIBRARY_ROUTE, READER_ROUTE } from "./sections";
 
 /** The site of TiPunchLabs, which presents the tales. */
 export const CREDIT_URL = "https://xgueret.tipunchlabs.fr/";
-/** The owner's existing contact form, on the TiPunchLabs site. */
-export const CONTACT_URL = `${CREDIT_URL}#tp-contact`;
 /** The licence of the whole project, CC BY-NC 4.0 (LICENSE); `deed.fr` after it is its French summary. */
 export const LICENCE_URL = "https://creativecommons.org/licenses/by-nc/4.0/";
 

@@ -72,7 +72,7 @@ In plain words:
   <https://contes-creoles.tipunchlabs.fr/> or to this repository, the name of the licence, and a
   note of the changes you made.
 - **Commercial use requires prior written permission.** Ask through the
-  [TiPunchLabs contact form](https://xgueret.tipunchlabs.fr/#tp-contact).
+  [contact form](https://contes-creoles.tipunchlabs.fr/contact/).
 
 Versions published before this change were under the MIT License and remain so: an MIT grant
 cannot be withdrawn retroactively. CC BY-NC 4.0 applies from the commit that introduced it onwards.
