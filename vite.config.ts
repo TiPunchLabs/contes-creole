@@ -284,8 +284,9 @@ function staticPages(sections: readonly Section[]): Plugin {
   };
 }
 
-/** The title face's file for Latin text, among the built assets. */
-const DISPLAY_FONT = /newsreader-latin-wght-normal.*\.woff2$/;
+/** The title face's file for Latin text, among the built assets: the site pages' and the reader's. */
+const SITE_FONT = /fredoka-latin-wdth-normal.*\.woff2$/;
+const READER_FONT = /newsreader-latin-wght-normal.*\.woff2$/;
 
 /**
  * The first render of a built site page: it waits for the page's script (`blocking="render"`),
@@ -301,7 +302,8 @@ function firstRender(): Plugin {
       order: "post",
       handler(html, ctx) {
         if (ctx.path.startsWith(OLD_TREE_ROUTE)) return html;
-        const font = Object.keys(ctx.bundle ?? {}).find((name) => DISPLAY_FONT.test(name));
+        const face = ctx.path.startsWith(READER_ROUTE) ? READER_FONT : SITE_FONT;
+        const font = Object.keys(ctx.bundle ?? {}).find((name) => face.test(name));
         const preload = font
           ? `<link rel="preload" as="font" type="font/woff2" crossorigin href="/${font}">\n  `
           : "";

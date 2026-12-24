@@ -9,7 +9,7 @@ const OUT = new URL("../../public/og/pyebwa-a-konesans.jpg", import.meta.url).pa
 const CSS = `
   html, body { overflow: hidden; }
   .partage { position: fixed; inset: 0; z-index: 99; display: grid; justify-items: center;
-    align-content: center; gap: 30px; background: #fffefa; }
+    align-content: center; gap: 30px; background: var(--papier); }
   .partage .signature { zoom: 1.45; justify-self: center; margin: 0; }
   .partage .books { display: flex; gap: 48px; }
   .partage .book { width: 288px; container-type: inline-size; }
@@ -36,7 +36,10 @@ await page.evaluate(async () => {
     book.append(copy);
     books.append(book);
   }
-  sheet.append(document.querySelector(".signature").cloneNode(true), books);
+  const signature = document.querySelector(".signature").cloneNode(true);
+  // On paper here: the emblem in ink, not the header's light one.
+  signature.querySelector("img").src = "/brand/embleme.svg";
+  sheet.append(signature, books);
   document.body.append(sheet);
   await Promise.all([...sheet.querySelectorAll("img")].map((img) => img.decode()));
   await document.fonts.ready;

@@ -2,9 +2,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BookManifest } from "@app/contract";
 import { publishedBooks, registry } from "@app/registry";
-import { BRAND, BRAND_NAME } from "@shared/brand";
+import { BRAND_NAME } from "@shared/brand";
+import { hue } from "./album";
 import { LANG_KEY, getLang, onLang, resetLang, setLang } from "./lang";
-import { mountPage, siteFooter, siteHead } from "./layout";
+import { mountPage, siteFooter, siteHead, whole } from "./layout";
 import { oldTreeTarget, readHref, readRequest, taleOf, withLang } from "./links";
 import { LATEST_MS, OPENED_KEY, PICTURE_KEY, bindAlbums, growth, stage } from "./open-album";
 import { enterTitle, wayBetween } from "./page-turn";
@@ -78,7 +79,6 @@ describe("sections: one config entry", () => {
     const signature = dom(siteHead({ lang: "fr" })).querySelector(".signature");
     expect(signature?.getAttribute("href")).toBe("/");
     expect(signature?.textContent).toBe(BRAND_NAME);
-    expect(signature?.querySelector(".signature-name")?.textContent).toBe(BRAND.name);
     expect(signature?.querySelector("img")?.getAttribute("alt")).toBe("");
   });
 
@@ -212,7 +212,8 @@ describe("home", () => {
   ])("with %i tales, says « %s » and shows the last three at most", (count, heading) => {
     const tales = taleList(books(count));
     const page = dom(homeView({ lang: "fr" }, tales));
-    expect(page.querySelector("h1")?.textContent).toBe(heading);
+    expect(page.querySelector(".home-latest")?.textContent).toBe(heading);
+    expect(page.querySelectorAll(".home-steps li")).toHaveLength(count ? 3 : 0);
     const shown = [...page.querySelectorAll<HTMLElement>("[data-tale]")].map((e) => e.dataset.tale);
     expect(shown).toEqual(tales.slice(-3).map((t) => t.id));
     expect(page.querySelectorAll(".shelf")).toHaveLength(count ? 1 : 0);
@@ -237,6 +238,18 @@ describe("home", () => {
     expect(latestTales(TALES)).toEqual(TALES.slice(-3));
   });
 
+  it("says what the project is before the tales and how to read one after them", () => {
+    for (const lang of LANGS) {
+      const t = STRINGS[lang];
+      const page = dom(homeView({ lang }));
+      expect(texts(page, "h1")).toEqual([t.promise]);
+      expect(texts(page, ".home-intro p")).toEqual([t.intro, t.animated]);
+      expect(texts(page, ".home-steps h3")).toEqual(t.steps.map((step) => step.title));
+      const order = [...page.querySelectorAll(".home-intro, .shelf, .home-how")];
+      expect(order.map((e) => e.classList[0])).toEqual(["home-intro", "shelf", "home-how"]);
+    }
+  });
+
   it("follows the owner's mockup, in both languages", () => {
     const fr = dom(homeView({ lang: "fr" }));
     expect(texts(fr, ".theme")).toEqual(["La mer", "Le jardin", "La nuit de Noël"]);
@@ -246,7 +259,7 @@ describe("home", () => {
       "En classe",
     ]);
     const gcf = dom(homeView({ lang: "gcf" }));
-    expect(gcf.querySelector("h1")?.textContent).toBe(STRINGS.gcf.latest[3]);
+    expect(gcf.querySelector(".home-latest")?.textContent).toBe(STRINGS.gcf.latest[3]);
     expect(texts(gcf, ".home-ways a")[0]).toBe("Mo é pwovèb");
   });
 });
@@ -620,6 +633,7 @@ describe("library", () => {
 
   it("leads to the classes' page to propose a tale, and to each tale's own page", () => {
     expect(view().querySelector("main .band a")?.getAttribute("href")).toBe("/en-classe/");
+    expect(view().querySelector(".tale-page-link")?.textContent).toContain("Voir les détails");
     expect(hrefs(view(), ".tale-page-link")).toEqual(TALES.map((tale) => taleRoute(tale.id)));
   });
 });
@@ -826,6 +840,43 @@ describe("a tale's own page", () => {
       });
     }
   });
+
+  it("puts one opening in front, the site's language first, and lists the other tales", async () => {
+    const tale = TALES[0];
+    const stories = await registry.loadStories(tale.id);
+    const front = (page: HTMLElement): (string | null)[] => [
+      ...[...page.querySelectorAll('[role="tab"][aria-selected="true"]')].map((el) =>
+        el.getAttribute("lang"),
+      ),
+      ...[...page.querySelectorAll(".tale-opening[data-open]")].map((el) =>
+        el.getAttribute("lang"),
+      ),
+    ];
+    const page = dom(taleView({ lang: "fr" }, tale, stories));
+    expect(front(page)).toEqual(["fr", "fr"]);
+    expect(front(dom(taleView({ lang: "fr" }, tale, stories, "gcf")))).toEqual(["gcf", "gcf"]);
+    for (const tab of page.querySelectorAll('[role="tab"]'))
+      expect(page.querySelector(`#${tab.getAttribute("aria-controls")}`)).not.toBeNull();
+    expect(hrefs(page, ".tale-others .album")).toEqual(
+      TALES.slice(1).map((other) => readHref(other.id, "fr")),
+    );
+    expect(dom(taleView({ lang: "fr" }, tale, stories, "fr", [tale])).textContent).not.toContain(
+      STRINGS.fr.otherTales,
+    );
+  });
+
+  it("holds a hyphenated word together and keeps the title's text", () => {
+    expect(whole("Mila é kantik obliyé-la")).toBe(
+      'Mila é kantik <span class="insecable">obliyé-la</span>',
+    );
+    expect(whole("Mila & moi")).toBe("Mila &amp; moi");
+  });
+
+  it("takes its ground from the hue of its cover", () => {
+    expect([hue("#ff0000"), hue("#00ff00"), hue("#0000ff"), hue("#808080")]).toEqual([
+      0, 120, 240, 0,
+    ]);
+  });
 });
 
 describe("the page of an unknown address", () => {
@@ -874,34 +925,39 @@ describe("from one page to another", () => {
     expect(wayBetween(null, at("/"))).toBeUndefined();
   });
 
-  it("moves the title word by word, then gives back its plain text", async () => {
+  it("raises the title line by line, then gives back its plain text", async () => {
     const root = dom("<h1>Et si le <em>conte</em> venait de votre classe&nbsp;?</h1>");
     const title = root.querySelector("h1")!;
     const before = title.innerHTML;
     let end = (): void => undefined;
     const finished = new Promise<void>((done) => (end = done));
-    const animate = vi.fn(() => ({ finished }) as unknown as Animation);
+    const animate = vi.fn<(frames: Keyframe[], options: KeyframeAnimationOptions) => Animation>(
+      () => ({ finished }) as unknown as Animation,
+    );
     const proto = HTMLElement.prototype as { animate?: unknown };
     const own = proto.animate;
     proto.animate = animate;
+    // Four words on the first line, four on the second.
+    const top = vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return [...title.querySelectorAll(".mot")].indexOf(this) < 4 ? 0 : 60;
+    });
+    const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(60);
     try {
       const entering = enterTitle(root);
-      expect(texts(title, ".mot")).toEqual([
-        "Et",
-        "si",
-        "le",
-        "conte",
-        "venait",
-        "de",
-        "votre",
-        "classe ?",
-      ]);
-      expect(title.textContent).toBe(dom(before).textContent);
+      expect(texts(title, ".mot").join("|")).toBe("Et|si|le|conte|venait|de|votre|classe ?");
+      const delays = animate.mock.calls.map(([, options]) => Number(options.delay));
+      expect(new Set(delays.slice(0, 4)).size).toBe(1);
+      expect(new Set(delays.slice(4)).size).toBe(1);
+      expect(delays[4]).toBeGreaterThan(delays[0]);
       end();
       await entering;
       expect(title.innerHTML).toBe(before);
     } finally {
       proto.animate = own;
+      top.mockRestore();
+      height.mockRestore();
     }
   });
 });

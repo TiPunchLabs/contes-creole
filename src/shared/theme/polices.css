@@ -1,0 +1,30 @@
+/*
+ * The house's two faces, self-hosted from Fontsource (SIL Open Font License 1.1), declared here
+ * rather than by Fontsource's own sheets for `size-adjust`: both draw larger than the layout expects.
+ * Fredoka is used at its narrowest: every rule naming `--affiche` asks for `condensed` (75 %).
+ * Andika has no 600: its bold answers for it.
+ */
+@font-face {
+  font-family: "Fredoka Variable";
+  src: url("@fontsource-variable/fredoka/files/fredoka-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  size-adjust: 92%;
+}
+
+@font-face {
+  font-family: Andika;
+  src: url("@fontsource/andika/files/andika-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 88%;
+}
+
+@font-face {
+  font-family: Andika;
+  src: url("@fontsource/andika/files/andika-latin-700-normal.woff2") format("woff2");
+  font-weight: 600 700;
+  font-display: swap;
+  size-adjust: 88%;
+}

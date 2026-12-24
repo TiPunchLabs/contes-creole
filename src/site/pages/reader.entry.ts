@@ -1,7 +1,6 @@
 import "@fontsource-variable/newsreader/wght.css";
 import "@fontsource-variable/newsreader/wght-italic.css";
-import "@fontsource/source-sans-3/400.css";
-import "@fontsource/source-sans-3/600.css";
+import "@shared/theme/polices.css";
 import "@shared/theme/edition.css";
 import "@shared/theme/tokens.css";
 import "@app/reader.css";

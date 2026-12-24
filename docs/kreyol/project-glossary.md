@@ -75,18 +75,35 @@ phrases dans `docs/missions/2026-11-29-nouvel-accueil/report.md`).
 Mots introduits par l'agent pour `src/books/mila-nwel/story/gcf.md`. Aucune source A/B consultée : **À
 VALIDER PAR UN LOCUTEUR / RÉVISEUR CRÉOLOPHONE** (voir [variants.md](variants.md) § 3, #21).
 
-| Français           | Créole proposé | Source | Notes                                             |
-| ------------------ | -------------- | ------ | ------------------------------------------------- |
-| Chanté Nwèl        | Chanté Nwèl    | —      | nom de la veillée, identique dans les deux textes |
-| cantique           | kantik         | —      | `kantik-la`                                       |
-| chacha             | chacha         | —      | instrument                                        |
-| tambour (ka)       | tanbou         | —      | `tanbou a Misyé Jo`                               |
-| accordéon          | akòdéyon       | —      |                                                   |
-| appeler (une voix) | kriyé          | —      | refrain : `on vwa ka kriyé-mwen`                  |
-| s'asseoir          | sizé           | —      | `Vin sizé bò kòté an mwen !`                      |
-| de travers         | kwochi         | —      | `on zétwal kwochi`                                |
-| quartier           | katyé          | —      | `katyé-la`                                        |
-| cuisine / four     | kizin / fou    | —      |                                                   |
-| page               | paj            | —      | `dènyé paj-la`                                    |
+| Français           | Créole proposé | Source | Notes                                                                                                                  |
+| ------------------ | -------------- | ------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Chanté Nwèl        | Chanté Nwèl    | —      | nom de la veillée, identique dans les deux textes                                                                      |
+| cantique           | kantik         | —      | `kantik-la`                                                                                                            |
+| chacha             | chacha         | —      | instrument                                                                                                             |
+| tambour (ka)       | tanbou         | —      | `tanbou a Misyé Jo`                                                                                                    |
+| accordéon          | akòdéyon       | —      |                                                                                                                        |
+| appeler (une voix) | kriyé          | —      | refrain : `on vwa ka kriyé-mwen`                                                                                       |
+| s'asseoir          | sizé           | —      | `Vin sizé bò kòté an mwen !`                                                                                           |
+| de travers         | kwochi         | —      | `on zétwal kwochi`                                                                                                     |
+| quartier           | katyé          | —      | `katyé-la`                                                                                                             |
+| cuisine / four     | kizin / fou    | —      |                                                                                                                        |
+| page               | paj            | —      | `dènyé paj-la`                                                                                                         |
+| les autres contes  | dòt kont       | —      | `Dòt kont` (titre, page d'un conte) ; `dòt` comme dans `On dòt zétwal` (Mila é pyé kalbas majik-la) ; voir variants.md |
+
+### Présentation de l'accueil (2026-12-24) — À VALIDER
+
+Mots introduits par l'agent pour l'accueil (`src/site/strings.ts`). Aucune source A/B consultée : **À VALIDER
+PAR UN LOCUTEUR / RÉVISEUR CRÉOLOPHONE** (voir [variants.md](variants.md) § 3, #23).
+
+| Français                          | Créole proposé              | Source | Notes              |
+| --------------------------------- | --------------------------- | ------ | ------------------ |
+| bouger                            | boujé                       | —      | `Kont ka boujé`    |
+| monde                             | monn                        | —      | `on monn ka boujé` |
+| personnage                        | pèsonnaj                    | —      | `sé pèsonnaj-la`   |
+| couverture                        | kouvèti                     | —      | `kouvèti-la`       |
+| tourner (une page)                | tounen                      | —      | `Tounen sé paj-la` |
+| bouton                            | bouton                      | —      | `sé bouton-la`     |
+| téléphone / tablette / ordinateur | téléfòn / tablèt / òwdinatè | —      |                    |
+| s'inscrire                        | enskri                      | —      | `enskri-w`         |
 
 > **Mise à jour** : ajouter une ligne par mot récurrent du projet (conte, notes, interface), avec la source (niveau A–E, voir [sources.md](sources.md)).

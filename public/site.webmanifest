@@ -1,13 +1,13 @@
 {
-  "name": "Pyébbwa a Konesans Édition",
-  "short_name": "Pyébbwa",
+  "name": "Pyébwa a Konesans",
+  "short_name": "Pyébwa",
   "description": "Des contes créoles de Guadeloupe à lire en kréyòl et en français.",
   "lang": "fr",
   "start_url": "/",
   "scope": "/",
   "display": "browser",
-  "background_color": "#fffefa",
-  "theme_color": "#fffefa",
+  "background_color": "#fffef6",
+  "theme_color": "#fffef6",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }

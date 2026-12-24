@@ -1,4 +1,4 @@
-import { BRAND } from "@shared/brand";
+import { BRAND_NAME } from "@shared/brand";
 import { getLang, onLang, setLang, syncLang } from "./lang";
 import { CREDIT_URL, LICENCE_URL } from "./links";
 import { enterTitle } from "./page-turn";
@@ -13,6 +13,11 @@ export function esc(text: string): string {
   );
 }
 
+/** A title for HTML, its hyphenated words ("obliyé-la") never cut at the end of a line. */
+export function whole(title: string): string {
+  return esc(title).replace(/[^\s-]+(?:-[^\s-]+)+/g, '<span class="insecable">$&</span>');
+}
+
 /** The arrow of a link that leads somewhere, in the accent colour. */
 export const ICON_ARROW = `<svg class="icon-arrow" width="24" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 7h20M16 1.5 21.5 7 16 12.5"/></svg>`;
 const ICON_MENU = `<svg width="28" height="22" viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1 2h26M1 11h26M1 20h26"/></svg>`;
@@ -24,10 +29,10 @@ const ICON_SEARCH = `<svg class="icon-search" width="20" height="20" viewBox="0 
 export const NEW_TAB = `<span class="sr-only" lang="fr"> (s'ouvre dans un nouvel onglet)</span>`;
 
 /**
- * The signature: the emblem (an open book whose fold grows into a tree), the name in real text
- * and « Édition » in spaced small capitals. It leads home.
+ * The signature: the emblem (an open book whose fold grows into a tree), the name in real text.
+ * It leads home.
  */
-const SIGNATURE = `<a class="signature" href="${HOME}"><img class="signature-emblem" src="/brand/embleme.svg" alt="" width="112" height="72"><span class="signature-text"><span class="signature-name" lang="gcf">${esc(BRAND.name)}</span> <span class="signature-suffix" lang="fr">${esc(BRAND.suffix)}</span></span></a>`;
+const SIGNATURE = `<a class="signature" href="${HOME}"><img class="signature-emblem" src="/brand/embleme-clair.svg" alt="" width="112" height="72"><span class="signature-name" lang="gcf">${esc(BRAND_NAME)}</span></a>`;
 
 /** A search field: a magnifier, the label as its placeholder. */
 export function searchField(id: string, label: string, value: string): string {
@@ -81,7 +86,10 @@ export function siteHead({ lang, current, menuOpen = false, sections = SECTIONS 
 /** The TiPunchLabs mark and name, one link to its site (public/brand/, from the owner's logo). */
 const CREDIT = `<a href="${CREDIT_URL}" target="_blank" rel="noopener"><img src="/brand/tipunchlabs-40.webp" srcset="/brand/tipunchlabs-40.webp 1x, /brand/tipunchlabs-80.webp 2x" alt="" width="40" height="32" loading="lazy" decoding="async"><strong>tipunchlabs</strong>${NEW_TAB}</a>`;
 
-/** The footer shared by every page: the credit, the sections the menu leaves out, the licence. */
+/**
+ * The footer shared by every page, on ink like the header: the house's name, the credit, the
+ * sections the menu leaves out, the licence.
+ */
 export function siteFooter({ lang, sections = SECTIONS }: Chrome): string {
   const t = STRINGS[lang];
   const links = sections
@@ -91,7 +99,10 @@ export function siteFooter({ lang, sections = SECTIONS }: Chrome): string {
   const licence = `<li><a href="${LICENCE_URL}deed.fr" target="_blank" rel="noopener license">${esc(t.licence)} CC BY-NC 4.0${NEW_TAB}</a></li>`;
   return `
     <footer class="site-footer"><div class="contenu">
-      <p class="footer-credit">${CREDIT}</p>
+      <div class="footer-house">
+        <p class="footer-name" lang="gcf">${esc(BRAND_NAME)}</p>
+        <p class="footer-credit">${CREDIT}</p>
+      </div>
       <nav aria-label="${esc(t.footerNav)}"><ul class="footer-links">${links}${licence}</ul></nav>
     </div></footer>`;
 }
@@ -101,7 +112,7 @@ export function band(title: string, body: string, href: string, label: string, l
   return `
     <section class="band"${lang ? ` lang="${lang}"` : ""} aria-labelledby="bande-titre">
       <div><h2 id="bande-titre">${title}</h2>${body}</div>
-      <a class="more" href="${href}">${esc(label)}${ICON_ARROW}</a>
+      <a class="btn" href="${href}">${esc(label)}${ICON_ARROW}</a>
     </section>`;
 }
 
@@ -118,14 +129,15 @@ export function skipLink(lang: SiteLang): string {
 
 /**
  * A page of the site: the skip link, the shared header with `current` marked, the content opening
- * on `head` (the heading and what stands beside it), the shared footer.
+ * on `head` (the heading and what stands beside it; empty when `main` holds the heading), the
+ * shared footer.
  */
 export function page(chrome: Chrome, current: string, head: string, main: string): string {
   return `
     ${skipLink(chrome.lang)}
     ${siteHead({ ...chrome, current })}
     <main id="contenu" class="contenu page" tabindex="-1">
-      <div class="page-head">${head}</div>
+      ${head ? `<div class="page-head">${head}</div>` : ""}
       ${main}
     </main>
     ${siteFooter(chrome)}`;

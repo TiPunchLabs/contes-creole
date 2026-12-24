@@ -4,14 +4,16 @@ Run from the repository root:
 
     python3 art/editions/make_emblem.py
 
-Writes public/brand/embleme.svg: one colour, a few kilobytes, legible at the size of a header.
+Writes public/brand/embleme.svg (ink) and embleme-clair.svg (paper, for the ink header and footer):
+one colour each, a few kilobytes, legible at the size of a header.
 """
 
 import math
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[2] / "public/brand/embleme.svg"
-INK = "#20364c"
+BRAND = Path(__file__).resolve().parents[2] / "public/brand"
+INK = "#17432f"
+PAPER = "#fffef6"
 
 strokes: dict[float, list[str]] = {}
 leaves: list[str] = []
@@ -96,5 +98,6 @@ svg = (
     f'<path fill="{INK}" stroke="none" d="M2 69.8C24 63.4 44 64.6 56 70.4C68 64.6 88 63.4 110 69.8C88 66.6 68 67.6 56 72C44 67.6 24 66.6 2 69.8Z"/>'
     "</svg>\n"
 )
-OUT.write_text(svg)
-print(OUT, len(svg), "bytes")
+for name, colour in (("embleme.svg", INK), ("embleme-clair.svg", PAPER)):
+    (BRAND / name).write_text(svg.replace(INK, colour))
+    print(BRAND / name, len(svg), "bytes")

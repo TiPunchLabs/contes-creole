@@ -34,7 +34,7 @@ sources are in `design/v13/`.
        └────────────────── « Bibliothèque », Esc, browser back ───┘
 ```
 
-- **The house**: « Pyébbwa a Konesans Édition ». The home shows the three latest books, the library
+- **The house**: « Pyébwa a Konesans ». The home shows the three latest books, the library
   every published one (`ready: true`); pending books stay in `src/books/` and are not shown. Until
   December 2026 the tales hung in a 3D tree at `/arbre/`: it is kept whole in the branch
   `archive/arbre-3d-ee570f1`, and its links lead to the reader.

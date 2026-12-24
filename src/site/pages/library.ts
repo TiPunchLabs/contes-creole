@@ -33,7 +33,7 @@ function beside(tale: Tale, lang: SiteLang): string {
   return `
       <div class="album-more">
         ${tale.hook ? `<p class="tale-hook" lang="fr">${esc(tale.hook)}</p>` : ""}
-        <a class="tale-page-link" href="${taleRoute(tale.id)}">${esc(STRINGS[lang].taleNumber)} ${tale.number}<span class="sr-only" lang="${tale.titles[lang].lang}"> — ${esc(tale.titles[lang].text)}</span></a>
+        <a class="tale-page-link" href="${taleRoute(tale.id)}">${esc(STRINGS[lang].taleDetails)}<span class="sr-only" lang="${tale.titles[lang].lang}"> — ${esc(tale.titles[lang].text)}</span></a>
       </div>`;
 }
 

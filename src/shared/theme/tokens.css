@@ -10,7 +10,7 @@
   --color-night-ink: var(--encre);
   --color-night-ink-soft: var(--encre-douce);
   --color-ember: var(--accent);
-  --color-rule: rgba(32, 54, 76, 0.55);
+  --color-rule: rgba(23, 67, 47, 0.55);
   --shadow-dusk: 0 6px 18px rgba(20, 30, 44, 0.18);
   /* Seen on any world: paper, accent, then ink. */
   --focus-ring: 0 0 0 2px var(--papier), 0 0 0 5px var(--accent), 0 0 0 7px var(--papier);

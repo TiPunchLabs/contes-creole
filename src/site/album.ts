@@ -1,12 +1,30 @@
 import type { ReadingLang } from "@app/languages";
 import type { CoverDesign } from "@app/contract";
-import { ICON_ARROW, esc } from "./layout";
+import { ICON_ARROW, esc, whole } from "./layout";
 import { readHref } from "./links";
 import type { SiteLang } from "./sections";
+import { STRINGS } from "./strings";
 import type { Tale } from "./tales";
 
 /** Width a volume is shown at, for the browser to choose the drawing: see `.volume` in site.css. */
-const SIZES = "(max-width: 56rem) 28vw, 21rem";
+const SIZES = "(max-width: 56rem) 28vw, 19rem";
+
+/** The hue of `colour` (#rrggbb), in degrees. */
+export function hue(colour: string): number {
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16));
+  const max = Math.max(r, g, b);
+  const span = max - Math.min(r, g, b);
+  if (!span) return 0;
+  const turn = max === r ? (g - b) / span : max === g ? 2 + (b - r) / span : 4 + (r - g) / span;
+  return Math.round((turn * 60 + 360) % 360);
+}
+
+/**
+ * The grounds a tale lends to what surrounds its cover: its cloth's hue, as light for every tale
+ * whatever the depth of the cloth, and paler still for the page behind.
+ */
+export const grounds = ({ cloth }: CoverDesign): string =>
+  `--fond:hsl(${hue(cloth)} 40% 85%);--fond-pale:hsl(${hue(cloth)} 50% 94%)`;
 
 /** The cover's own values, read by `.volume` in site.css. */
 function binding({ cloth, ink, title }: CoverDesign): string {
@@ -31,7 +49,8 @@ export function volume(tale: Tale, lang: SiteLang, eager = false): string {
 /**
  * A tale on a shelf: one link, its volume and its caption, opening the tale to read in `reading`.
  * `beside` follows the link inside the item. The title is always in the caption: seen beside the
- * small volume of a list, heard only where the large cover already shows it.
+ * small volume of a list, heard only where the large cover already shows it. The item is a panel
+ * tinted with the tale's own cloth.
  */
 export function album(
   tale: Tale,
@@ -45,12 +64,13 @@ export function album(
     ? ` data-wide="${esc(opening.wide)}" data-tall="${esc(opening.tall)}"`
     : "";
   return `
-    <li class="shelf-item" data-tale="${esc(tale.id)}">
+    <li class="shelf-item" data-tale="${esc(tale.id)}" style="${grounds(tale.cover)}">
       <a class="album" href="${esc(readHref(tale.id, reading))}"${pictures}>
         ${volume(tale, lang, eager)}
         <div class="legende">
-          <h2 class="album-title" lang="${title.lang}">${esc(title.text)}</h2>
-          <p class="theme"><span lang="fr">${esc(tale.theme)}</span>${ICON_ARROW}</p>
+          <p class="theme tag" lang="fr">${esc(tale.theme)}</p>
+          <h2 class="album-title" lang="${title.lang}">${whole(title.text)}</h2>
+          <span class="btn album-go">${esc(STRINGS[lang].readTale)}${ICON_ARROW}</span>
         </div>
       </a>${beside}
     </li>`;

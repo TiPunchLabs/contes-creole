@@ -1,4 +1,4 @@
-# Pyébbwa a Konesans Édition — Kont Gwadloup
+# Pyébwa a Konesans — Kont Gwadloup
 
 🇬🇧 **English** | 🇫🇷 [Français](README.fr.md)
 

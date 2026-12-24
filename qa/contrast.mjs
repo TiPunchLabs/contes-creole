@@ -31,6 +31,9 @@ const pairs = [
   ["second-rank text on linen", "encre-douce", "lin", 4.5],
   ["links on linen", "accent", "lin", 4.5],
   ["button text", "papier", "encre", 4.5],
+  ["arrows on their accent disc", "papier", "accent", 4.5],
+  ["accent on the ink ground", "accent-clair", "encre", 4.5],
+  ["text on sand", "encre", "sable", 4.5],
   ["reference: the rules (never text)", "filet", "papier", null],
 ];
 let fail = 0;
