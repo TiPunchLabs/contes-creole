@@ -7,9 +7,14 @@ export default defineBook({
   ready: true,
   card: {
     title: "Mila et le calebassier magique",
-    titles: { gcf: "Mila é pyé kalbas majik-la" },
+    titles: {
+      gcf: "Mila é pyé kalbas majik-la",
+      en: "Mila and the Magic Calabash Tree",
+      es: "Mila y el calabacero mágico",
+    },
     sub: "Une lumière confiée, une promesse",
     theme: "Le jardin",
+    themes: { gcf: "Jaden-la", en: "The garden", es: "El jardín" },
     lang: "fr",
   },
   cover,

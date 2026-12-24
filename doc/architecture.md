@@ -48,7 +48,7 @@ sources are in `design/v13/`.
   `cover.ts`, a world in 2D or 3D). Its class credit fits the card texts and the story file; no
   school or author model is needed until a real tale asks for one.
 - **Characters**: clicking Ti Kannot (bird) or Gwo Rako (crab) shows a speech bubble.
-- **Languages**: Kréyòl / Bileng / Français switch.
+- **Languages**: Kréyòl / Français / English / Español switch, one language at a time.
 - **Scène seule** (teaching option): a toggle hides the text card; the scene, page controls and
   language stay, the book's bubble is silent and the world may reframe (`BookHandle.setCardHidden`).
   Leaving the book resets it.
@@ -76,7 +76,7 @@ arbre/index.html ─ …/old-tree.entry.ts           the former address of the t
 A multi-page Vite build: one HTML entry per route, no client router. No page but the reader loads
 Three.js (`src/site/build.test.mjs`).
 
-- **Sections** (`src/site/sections.ts`): one entry (route, texts in both languages, `menu`) feeds
+- **Sections** (`src/site/sections.ts`): one entry (route, texts in every language, `menu`) feeds
   the menu and the footer, and the `section-pages` plugin in `vite.config.ts` gives it a page. The
   reader and `/arbre/` are not sections: `isUnlisted` keeps them out of the sitemap and marks them
   `noindex`.
@@ -105,9 +105,19 @@ Three.js (`src/site/build.test.mjs`).
   (`pyebwa:lang`), set on `<html lang>` and re-renders the page (`syncLang` when the page comes
   back from the browser's cache).
 
+### Languages
+
+`LANGS` (`src/app/contract.ts`) lists the languages, for the site and the tales alike: gcf, fr, en,
+es. One is shown at a time; there is no bilingual display, and a former `lire=bi` link opens the
+Kréyòl. The pages are built in French and drawn again in the chosen language (`lang.ts`,
+`mountPage`); short texts are in `src/site/strings.ts` and `sections.ts`, the longer pages' in
+`src/site/texts/`. The contact form sends the same French values whatever the language. The lexicon
+gives each Kréyòl word in the chosen language, in French when the site is in Kréyòl
+(`meaningLang`). A tale without a story in the chosen language is read in Kréyòl (`storyFor`).
+
 ### The reader
 
-`/lire/?conte=<id>&lire=gcf|fr|bi` (`reader.entry.ts`). The address follows the language switch, so
+`/lire/?conte=<id>&lire=gcf|fr|en|es` (`reader.entry.ts`). The address follows the language switch, so
 a reload keeps it. An unknown tale goes to the library, which says so. The opening picture covers
 the screen, coming slowly closer, until the world runs smoothly (`veil.ts`, `frames.ts`); the
 scene appears from it, then the words and controls (`data-bare`). Leaving goes back to that picture. When a `world` cannot be built (no WebGL, a file
@@ -136,11 +146,11 @@ controls included, declares `immersive` instead (`BookManifest.immersive`, `Imme
 
 - The shell keeps the opening, Escape back to the library, the load failure screen and its
   language switch
-  (`ReadingUI.open(stories, { langsOnly: true })`: the same Kréyòl / Bileng / Français buttons and
-  the same session language as every book). It shows no other part of its reading UI and no
+  (`ReadingUI.open(stories, { langsOnly: true })`: the same language buttons and the same
+  session language as every book). It shows no other part of its reading UI and no
   language panel, leaves page keys, wheel and touch to the world (`.app[data-immersive]`).
 - The book still keeps its text in `story/<lang>.md` (gcf required), loaded by the registry. The
-  world gets `text` (the story in the reading language, plus the French `gloss` in Bileng) and
+  world gets `text` (the story in the reading language) and
   `exit()` for its own way back; `setText()` changes the language on the same page without touching
   its scene; it must release everything in `dispose()`.
 - `card.lang` names the language of the card texts (Kréyòl when absent); `card.titles` holds the
@@ -219,7 +229,7 @@ light keys, render density, tree and textures). It adds no model file of its own
   `frameOffset` (`world/env.ts`) slides the subject right of the column, or below the text.
 - **Languages**: the page is `lang="fr"`; Kréyòl UI and story text carry `lang="gcf"` explicitly
   (decision A5). The reading card follows the story shown. Bubbles take a plain string (the
-  shell's current language) or `{ lang, text }` segments for bilingual lines (decision T4).
+  shell's current language) or `{ lang, text }` segments for a Kréyòl name or cry inside another language (decision T4).
 - Owner decisions and their wording: `docs/redesign/decisions.md`.
 
 ### Ti Kannot's camera

@@ -62,14 +62,17 @@ describe("the contact form", () => {
     const draft = firstDraft("?objet=classe");
     bindContact(document, draft);
     input("ecole").value = "École du Bourg";
-    choose("langue", 1);
-    document.body.innerHTML = contactView({ lang: "gcf" });
+    choose("langue", 3);
+    document.body.innerHTML = contactView({ lang: "es" });
     bindContact(document, draft);
     expect(input("ecole").value).toBe("École du Bourg");
     expect(input("form-name").value).toBe(FORM_NAME);
     expect(document.querySelector<HTMLInputElement>('[name="langue"]:checked')?.value).toBe(
-      "Créole guadeloupéen",
+      "Espagnol",
     );
+    // What is sent stays in French, for the owner.
+    expect(input("demande").value).toBe("Proposer un projet de classe");
+    expect(document.querySelector(".contact-class legend")?.textContent).toBe("Su clase");
   });
 
   it("says before the button what becomes of the data", () => {

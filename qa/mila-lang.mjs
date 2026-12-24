@@ -68,7 +68,10 @@ function storyFile(lang) {
       return { title: head.replace(/\s*\{#[a-z0-9-]+\}$/, "").trim(), paragraphs };
     });
 }
-const EXPECTED = { gcf: storyFile("gcf"), fr: storyFile("fr") };
+const LANGS = ["gcf", "fr", "en", "es"];
+const EXPECTED = Object.fromEntries(LANGS.map((lang) => [lang, storyFile(lang)]));
+/** What stands before a page's number, in each language. */
+const PAGE = { gcf: "Paj", fr: "Page", en: "Page", es: "Página" };
 
 async function newPage(browser, vp, extra = {}) {
   const ctx = await browser.newContext({ ...VIEWPORTS[vp], ...extra });
@@ -103,12 +106,12 @@ async function settled(p, n, timeout = 40000) {
       const next = document.querySelector(".mila-next");
       return (
         document.querySelector(".mila-story")?.classList.contains("is-on") &&
-        document.querySelector(".mila-num")?.textContent === num &&
-        prev?.disabled === (num === "Page 01") &&
-        next?.disabled === (num === "Page 12")
+        document.querySelector(".mila-num")?.textContent.endsWith(` ${num}`) &&
+        prev?.disabled === (num === "01") &&
+        next?.disabled === (num === "12")
       );
     },
-    `Page ${pad(n)}`,
+    pad(n),
     { timeout, polling: 50 },
   );
 }
@@ -122,9 +125,6 @@ const shown = (p) =>
       lang: q(".mila-story")?.lang,
       title: q(".mila-heading")?.textContent,
       paragraphs: [...document.querySelectorAll(".mila-text p")].map((e) => e.textContent),
-      gloss: q(".mila-gloss")?.hidden
-        ? null
-        : [...document.querySelectorAll(".mila-gloss p")].map((e) => e.textContent),
       pressed: q('.reading-langs [aria-pressed="true"]')?.dataset.lang,
     };
   });
@@ -132,22 +132,19 @@ const shown = (p) =>
 const setLang = async (p, lang, touch) =>
   press(p.locator(`.reading-langs [data-lang="${lang}"]`), touch);
 
-/** Checks the text against story/<lang>.md for page n (Bileng: Kréyòl with the French gloss). */
-function matches(s, mode, n) {
-  const main = EXPECTED[mode === "fr" ? "fr" : "gcf"][n - 1];
-  const okMain =
-    s.num === `Page ${pad(n)}` &&
-    s.lang === (mode === "fr" ? "fr" : "gcf") &&
-    s.title === main.title &&
-    JSON.stringify(s.paragraphs) === JSON.stringify(main.paragraphs);
-  const okGloss =
-    mode === "bi"
-      ? JSON.stringify(s.gloss) === JSON.stringify(EXPECTED.fr[n - 1].paragraphs)
-      : s.gloss === null;
-  return okMain && okGloss && s.pressed === mode;
+/** Checks the text against story/<lang>.md for page n. */
+function matches(s, lang, n) {
+  const page = EXPECTED[lang][n - 1];
+  return (
+    s.num === `${PAGE[lang]} ${pad(n)}` &&
+    s.lang === lang &&
+    s.title === page.title &&
+    JSON.stringify(s.paragraphs) === JSON.stringify(page.paragraphs) &&
+    s.pressed === lang
+  );
 }
 
-/** All twelve pages: Kréyòl, then French, then Bileng, then Kréyòl again, on the same page. */
+/** All twelve pages: French, English, Spanish, then Kréyòl again, on the same page. */
 async function text(browser) {
   const run = "text";
   const { ctx, p, errors } = await newPage(browser, "desktop");
@@ -161,26 +158,33 @@ async function text(browser) {
       .map((e) => e.className),
   );
   check(run, "only-the-shell-switch", switchBox && others.length === 0, others.join(","));
-  const names = await p.$$eval(".reading-langs button", (bs) => bs.map((b) => b.textContent));
-  check(run, "switch-modes", names.join("|") === "Kréyòl|Bileng|Français", names.join("|"));
+  const names = await p.$$eval(".reading-langs button", (bs) =>
+    bs.map((b) => b.getAttribute("aria-label")),
+  );
+  check(
+    run,
+    "switch-modes",
+    names.join("|") === "Kréyòl|Français|English|Español",
+    names.join("|"),
+  );
   for (let n = 1; n <= 12; n++) {
     const bad = [];
-    for (const mode of ["fr", "bi", "gcf", "fr", "gcf"]) {
+    for (const mode of ["fr", "en", "es", "gcf"]) {
       await setLang(p, mode, false);
       await p.waitForTimeout(80);
       const s = await shown(p);
       if (!matches(s, mode, n)) bad.push(`${mode}: ${JSON.stringify(s)}`);
     }
-    check(run, `page-${pad(n)}-fr-bi-gcf`, bad.length === 0, bad.join(" | "));
+    check(run, `page-${pad(n)}-four-languages`, bad.length === 0, bad.join(" | "));
     if (n === 5) {
       const hint = await p.evaluate(() => ({
         hidden: document.querySelector(".mila-hint").hidden,
-        lang: document.querySelector(".mila-hint").lang,
+        text: document.querySelector(".mila-hint").textContent,
       }));
       check(
         run,
-        "crab-hint-kept-and-french",
-        !hint.hidden && hint.lang === "fr",
+        "crab-hint-kept-in-kreyol",
+        !hint.hidden && hint.text.startsWith("Touché sé zòdi-la"),
         JSON.stringify(hint),
       );
     }
@@ -191,9 +195,14 @@ async function text(browser) {
   }
   const end = await p.evaluate(() => ({
     reread: document.querySelector(".mila-reread").hidden === false,
-    lang: document.querySelector(".mila-reread").lang,
+    text: document.querySelector(".mila-reread").textContent.trim(),
   }));
-  check(run, "replay-shown-french", end.reread && end.lang === "fr", JSON.stringify(end));
+  check(
+    run,
+    "replay-shown-in-kreyol",
+    end.reread && end.text === "Li kont-la ankò",
+    JSON.stringify(end),
+  );
   check(run, "no-errors", errors.length === 0, errors.join(" | "));
   await ctx.close();
 }
@@ -220,8 +229,8 @@ async function scene(browser) {
   const clip = { x: 760, y: 120, width: 640, height: 640 };
   for (const n of [1, 5, 7, 12]) {
     if (n > 1) {
-      while ((await p.locator(".mila-num").textContent()) !== `Page ${pad(n)}`) {
-        const cur = Number((await p.locator(".mila-num").textContent()).slice(5));
+      while ((await p.locator(".mila-num").textContent()) !== `Paj ${pad(n)}`) {
+        const cur = Number((await p.locator(".mila-num").textContent()).slice(4));
         await p.keyboard.press("ArrowRight");
         await settled(p, cur + 1);
       }
@@ -235,7 +244,7 @@ async function scene(browser) {
     await p.screenshot({ path: a, clip });
     await setLang(p, "fr", false);
     await p.waitForTimeout(400);
-    await setLang(p, "bi", false);
+    await setLang(p, "es", false);
     await p.waitForTimeout(400);
     await setLang(p, "gcf", false);
     await p.waitForTimeout(600);
@@ -288,7 +297,7 @@ async function flight(browser, reduced) {
   await p.keyboard.press("ArrowRight");
   await p.waitForTimeout(reduced ? 20 : 600);
   await setLang(p, "fr", false);
-  await setLang(p, "bi", false);
+  await setLang(p, "es", false);
   await settled(p, 2);
   await p.waitForTimeout(1500);
   const s2 = await shown(p);
@@ -296,9 +305,9 @@ async function flight(browser, reduced) {
   check(
     run,
     "switch-mid-flight-lands-once",
-    matches(s2, "bi", 2) &&
-      !seen1.some((t) => t.startsWith("Page 01")) &&
-      !seen1.includes("Page 03:gcf"),
+    matches(s2, "es", 2) &&
+      seen1.some((t) => t.includes(" 02:")) &&
+      !seen1.some((t) => t.includes(" 03:")),
     JSON.stringify(seen1),
   );
   for (let n = 3; n <= 5; n++) {
@@ -322,12 +331,12 @@ async function flight(browser, reduced) {
     busy &&
       matches(during, "fr", 5) &&
       matches(await shown(p), "gcf", 6) &&
-      !seen.includes("Page 07:gcf"),
+      !seen.some((t) => t.includes(" 07:")),
     JSON.stringify({ during: during.title, seen }),
   );
   await p.keyboard.press("ArrowRight");
   await settled(p, 7);
-  check(run, "navigation-responsive-after", (await shown(p)).num === "Page 07");
+  check(run, "navigation-responsive-after", (await shown(p)).num === "Paj 07");
   check(run, "no-errors", errors.length === 0, errors.join(" | "));
   await ctx.close();
 }
@@ -415,10 +424,12 @@ async function layout(browser, vp) {
   const touch = vp !== "desktop";
   const { ctx, p, errors } = await newPage(browser, vp);
   await openBook(p, 1, touch);
+  // The controls slide in with the page.
+  await p.waitForTimeout(1500);
   const bad = [];
   let maxOverflow = { px: 0 };
   for (let n = 1; n <= 12; n++) {
-    for (const mode of ["gcf", "bi", "fr"]) {
+    for (const mode of LANGS) {
       await setLang(p, mode, touch);
       await p.waitForTimeout(120);
       const l = await layoutOf(p);
@@ -434,7 +445,7 @@ async function layout(browser, vp) {
       if (l.overflow > 1 !== l.scrollable)
         bad.push(`p${n}-${mode} scrollable=${l.scrollable} overflow=${l.overflow}`);
       if (l.overflow > maxOverflow.px) maxOverflow = { px: l.overflow, at: `p${n}-${mode}` };
-      if ([1, 5, 12].includes(n) || (mode === "bi" && n === 6)) {
+      if ([1, 5, 12].includes(n) || (mode === "es" && n === 6)) {
         await p.waitForTimeout(500);
         await p.screenshot({ path: `${OUT}${run}-p${pad(n)}-${mode}.png` });
       }
@@ -461,7 +472,9 @@ async function overflow(browser) {
     const run = `overflow-${vp}`;
     const { ctx, p, errors } = await newPage(browser, vp);
     await openBook(p, 1, true);
-    await setLang(p, "bi", true);
+    // No passage is longer than its box at the normal size: read with large letters.
+    await p.addStyleTag({ content: ".mila-text { font-size: 2.4rem !important; }" });
+    await setLang(p, "es", true);
     let n = 1;
     while (!(await p.locator(".mila-story-scroll.is-scrollable").count()) && n < 12) {
       await p.locator(".mila-next").tap();
@@ -498,7 +511,7 @@ async function overflow(browser) {
     check(
       run,
       "swipe-scrolls-text-to-end-same-page",
-      after.num === `Page ${pad(n)}` && after.top >= after.max - 2 && after.max > 0,
+      after.num === `${PAGE.es} ${pad(n)}` && after.top >= after.max - 2 && after.max > 0,
       JSON.stringify({ page: n, ...after }),
     );
     await p.screenshot({ path: `${OUT}${run}-scrolled.png` });
@@ -512,7 +525,7 @@ async function overflow(browser) {
     check(
       run,
       "wheel-scrolls-text-back-same-page",
-      back.num === `Page ${pad(n)}` && back.top === 0,
+      back.num === `${PAGE.es} ${pad(n)}` && back.top === 0,
       JSON.stringify(back),
     );
     check(run, "no-errors", errors.length === 0, errors.join(" | "));
@@ -529,21 +542,20 @@ async function kannot(browser) {
     p.evaluate(() => ({
       lang: document.querySelector(".reading-card").lang,
       title: document.querySelector(".reading-title").textContent,
-      gloss: !document.querySelector(".reading-gloss").hidden,
       count: document.querySelector(".reading-count").textContent,
     }));
   const gcf = await card();
   await setLang(p, "fr", false);
   await p.waitForTimeout(300);
   const fr = await card();
-  await setLang(p, "bi", false);
+  await setLang(p, "es", false);
   await p.waitForTimeout(300);
-  const bi = await card();
+  const es = await card();
   check(
     run,
-    "switch-gcf-fr-bi",
-    gcf.lang === "gcf" && fr.lang === "fr" && fr.title !== gcf.title && bi.gloss && !fr.gloss,
-    JSON.stringify({ gcf, fr, bi }),
+    "switch-gcf-fr-es",
+    gcf.lang === "gcf" && fr.lang === "fr" && fr.title !== gcf.title && es.lang === "es",
+    JSON.stringify({ gcf, fr, es }),
   );
   await p.locator(".reading-next").click();
   await p.waitForTimeout(1200);

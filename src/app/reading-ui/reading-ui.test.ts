@@ -59,7 +59,7 @@ describe("reading UI", () => {
     ui.render({ page: 1, lang: "gcf", showHint: false, textHidden: false });
     expect($(".reading-next").hidden).toBe(true);
     expect($(".reading-reread").hidden).toBe(false);
-    expect($(".reading-reread").textContent).toBe("Relire le conte");
+    expect($(".reading-reread").textContent).toBe("Li kont-la ankò");
     expect(document.activeElement).toBe($(".reading-reread"));
     $(".reading-reread").click();
     expect(events.onPage).toHaveBeenCalledWith(0);
@@ -89,28 +89,31 @@ describe("reading UI", () => {
     expect($(".reading-body").innerHTML).toContain("Tèks &lt;b&gt;en&lt;/b&gt;.");
     expect(root.querySelectorAll(".reading-body .reading-dialogue")).toHaveLength(1);
     expect($(".reading-hint").hidden).toBe(false);
-    expect($(".reading-hint").textContent).toBe("Défilez pour continuer");
+    expect($(".reading-hint").textContent).toBe("Désann pou kontinyé");
   });
 
-  it("shows the French text under the Kréyòl text in Bileng", () => {
+  it("shows one language at a time, its controls in that language", () => {
+    stories.es = { ...parseStory(FR.replace("lang: fr", "lang: es"), "es.md") };
     const ui = createReadingUI(root, events);
     ui.open(stories);
-    ui.render({ page: 0, lang: "bi", showHint: false, textHidden: false });
-    expect($(".reading-title").textContent).toBe("Paj en");
-    expect($(".reading-gloss").hidden).toBe(false);
-    expect($(".reading-gloss").textContent).toContain("Texte un.");
-    expect($(".reading-card").lang).toBe("gcf");
-    expect($(".reading-gloss").lang).toBe("fr");
-    expect($(".reading-label").hasAttribute("lang")).toBe(false);
-    expect($(".reading-hint").hidden).toBe(true);
+    ui.render({ page: 1, lang: "es", showHint: false, textHidden: false });
+    expect($(".reading").lang).toBe("es");
+    expect($(".reading-card").lang).toBe("es");
+    expect($(".reading-reread").textContent).toBe("Volver a leer el cuento");
+    expect($(".reading-next").getAttribute("aria-label")).toBe("Página siguiente");
+    expect($(".reading-toggle").getAttribute("aria-label")).toBe("Ocultar el texto");
+    ui.render({ page: 1, lang: "gcf", showHint: false, textHidden: false });
+    expect($(".reading").lang).toBe("gcf");
+    expect($(".reading-toggle").getAttribute("aria-label")).toBe("Kaché tèks-la");
+    expect(root.textContent).not.toContain("Page deux");
   });
 
   it("offers Kréyòl only when the book has no translation", () => {
     const ui = createReadingUI(root, events);
     ui.open({ gcf: stories.gcf });
-    expect([...root.querySelectorAll(".reading-langs button")].map((b) => b.textContent)).toEqual([
-      "Kréyòl",
-    ]);
+    expect(
+      [...root.querySelectorAll(".reading-langs button")].map((b) => b.getAttribute("aria-label")),
+    ).toEqual(["Kréyòl"]);
   });
 
   it("marks the language and the page, and reports clicks", () => {
@@ -122,26 +125,26 @@ describe("reading UI", () => {
     expect($(".reading-label").lang).toBe("gcf");
     expect(
       [...root.querySelectorAll<HTMLElement>(".reading-langs button")].map((b) => b.lang),
-    ).toEqual(["gcf", "gcf", "fr"]);
+    ).toEqual(["gcf", "fr"]);
     expect($(".reading-count").textContent).toBe("2 / 2");
     expect($(".reading-count").getAttribute("aria-hidden")).toBe("true");
     expect($(".reading-count").querySelector("button")).toBeNull();
-    ($('.reading-langs [data-lang="bi"]') as HTMLButtonElement).click();
+    ($('.reading-langs [data-lang="gcf"]') as HTMLButtonElement).click();
     ($(".reading-next") as HTMLButtonElement).click();
     ($(".reading-prev") as HTMLButtonElement).click();
     ($(".reading-back") as HTMLButtonElement).click();
-    expect(events.onLang).toHaveBeenCalledWith("bi");
+    expect(events.onLang).toHaveBeenCalledWith("gcf");
     expect(events.onPage).toHaveBeenNthCalledWith(1, 2);
     expect(events.onPage).toHaveBeenNthCalledWith(2, 0);
     expect(events.onBack).toHaveBeenCalledOnce();
     expect($(".reading-prev").getAttribute("aria-label")).toBe("Page précédente");
     expect($(".reading-next").getAttribute("aria-label")).toBe("Page suivante");
     ui.render({ page: 1, lang: "gcf", showHint: false, textHidden: false });
-    expect($(".reading-back").lang).toBe("gcf");
+    expect($(".reading").lang).toBe("gcf");
     // Phones hide the visible text, so the name must not depend on it.
     expect($(".reading-back").getAttribute("aria-label")).toBe("Bibliyotèk");
     ui.render({ page: 0, lang: "fr", showHint: false, textHidden: false });
-    expect($(".reading-back").lang).toBe("fr");
+    expect($(".reading").lang).toBe("fr");
     expect($(".reading-back").getAttribute("aria-label")).toBe("Bibliothèque");
     expect($(".reading-label").textContent).toBe("Un");
     expect($(".reading-label").hasAttribute("lang")).toBe(false);
@@ -154,7 +157,7 @@ describe("reading UI", () => {
     expect($(".reading-card").hidden).toBe(true);
     expect($(".reading-arrows").hidden).toBe(false);
     expect($(".reading-toggle").getAttribute("aria-label")).toBe("Afficher le texte");
-    expect($(".reading-toggle").lang).toBe("fr");
+    expect($(".reading").lang).toBe("fr");
     // The counter takes over the progress the hidden card was announcing.
     expect($(".reading-count").getAttribute("aria-hidden")).toBe("false");
     expect($(".reading-count").getAttribute("aria-live")).toBe("polite");

@@ -1,4 +1,4 @@
-import type { Stories } from "@app/contract";
+import { LANGS, type Stories } from "@app/contract";
 import { registry } from "@app/registry";
 import { BRAND_NAME } from "@shared/brand";
 import { esc, type Chrome } from "./layout";
@@ -30,7 +30,7 @@ import {
   type Section,
   type SiteLang,
 } from "./sections";
-import { LANG_LABELS, STRINGS } from "./strings";
+import { STRINGS } from "./strings";
 import { TALES, type Tale } from "./tales";
 
 /*
@@ -88,11 +88,18 @@ function storiesOf(tale: Tale): Stories {
 
 const absolute = (route: string): string => `${ORIGIN}${route}`;
 
-/** "kréyòl et en français": the languages a tale is written in, as a French phrase. */
+/** The languages as a French sentence names them. */
+const LANG_IN_FRENCH: Record<SiteLang, string> = {
+  gcf: "kréyòl",
+  fr: "français",
+  en: "anglais",
+  es: "espagnol",
+};
+
+/** "kréyòl, en français et en anglais": the languages a tale is written in, as a French phrase. */
 function langPhrase(tale: Tale): string {
-  return taleLangs(storiesOf(tale))
-    .map((lang) => LANG_LABELS[lang].toLowerCase())
-    .join(" et en ");
+  const names = taleLangs(storiesOf(tale)).map((lang) => LANG_IN_FRENCH[lang]);
+  return names.join(", en ").replace(/, en (?!.*, en )/, " et en ");
 }
 
 /** The published tales' pages, in editorial order. */
@@ -101,7 +108,7 @@ export function talePages(): TalePage[] {
     id: tale.id,
     route: taleRoute(tale.id),
     title: tale.titles[LANG].text,
-    description: `« ${tale.titles[LANG].text} », un conte de Guadeloupe (${tale.theme}) à lire en ${langPhrase(tale)}, page après page. ${SITE_NAME}.`,
+    description: `« ${tale.titles[LANG].text} », un conte de Guadeloupe (${tale.themes[LANG]}) à lire en ${langPhrase(tale)}, page après page. ${SITE_NAME}.`,
   }));
 }
 
@@ -182,17 +189,19 @@ const breadcrumb = (steps: readonly (readonly [string, string])[]): object => ({
  */
 function book(tale: Tale): object {
   const url = absolute(taleRoute(tale.id));
-  const { fr, gcf } = tale.titles;
-  const alternate = gcf.text === fr.text ? {} : { alternateName: gcf.text };
+  const name = tale.titles[LANG].text;
+  const others = new Set(Object.values(tale.titles).map((title) => title.text));
+  others.delete(name);
+  const alternate = others.size ? { alternateName: [...others] } : {};
   return {
     "@type": "Book",
     "@id": `${url}#book`,
-    name: tale.titles[LANG].text,
+    name,
     ...alternate,
     url,
     inLanguage: taleLangs(storiesOf(tale)),
     genre: "Conte",
-    about: tale.theme,
+    about: tale.themes[LANG],
     publisher: { "@id": ORG_ID },
     license: LICENCE_URL,
     isAccessibleForFree: true,
@@ -223,7 +232,7 @@ export function structuredData(
         alternateName: ["Pyébwa a Konesans — Kont Gwadloup", "Contes Créoles"],
         url: absolute(HOME),
         description: page.description,
-        inLanguage: ["fr", "gcf"],
+        inLanguage: LANGS,
         license: LICENCE_URL,
         publisher: { "@id": ORG_ID },
       },
@@ -357,7 +366,7 @@ export function llmsTxt(
     pages.find((page) => page.route === route);
   const tales = TALES.filter((tale) => found(taleRoute(tale.id))).map(
     (tale) =>
-      `- [${tale.titles[LANG].text}](${absolute(taleRoute(tale.id))}): conte n° ${tale.number}, thème « ${tale.theme} », en ${langPhrase(tale)}.`,
+      `- [${tale.titles[LANG].text}](${absolute(taleRoute(tale.id))}): conte n° ${tale.number}, thème « ${tale.themes[LANG]} », en ${langPhrase(tale)}.`,
   );
   const rubrics = sections
     .filter((section) => found(section.route) && !isUnlisted(section.route))
@@ -369,7 +378,7 @@ export function llmsTxt(
 
 > ${found(HOME)?.description ?? STRINGS[LANG].lede}
 
-${SITE_NAME} (sous-titre « Kont Gwadloup ») est un site de ${PUBLISHER} : des contes de Guadeloupe à lire en créole guadeloupéen (kréyòl, code de langue gcf) et en français. Chaque conte est un livre de la bibliothèque ; il se lit page après page, dans son propre univers illustré. Le site s'adresse aux enfants, à leurs familles et aux classes du primaire de Guadeloupe. Adresse : ${absolute(HOME)}
+${SITE_NAME} (sous-titre « Kont Gwadloup ») est un site de ${PUBLISHER} : des contes de Guadeloupe à lire en créole guadeloupéen (kréyòl, code de langue gcf), en français, en anglais et en espagnol. Les pages sont écrites en français et changent de langue sur place. Chaque conte est un livre de la bibliothèque ; il se lit page après page, dans son propre univers illustré. Le site s'adresse aux enfants, à leurs familles et aux classes du primaire de Guadeloupe. Adresse : ${absolute(HOME)}
 
 ## Contes
 

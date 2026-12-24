@@ -1,10 +1,11 @@
+import { LANGS } from "@app/contract";
 import { BRAND_NAME } from "@shared/brand";
 import { bindFlamboyant, flowers } from "./flamboyant";
-import { getLang, onLang, setLang, syncLang } from "./lang";
+import { DEFAULT_LANG, getLang, onLang, setLang, syncLang } from "./lang";
 import { CREDIT_URL, LICENCE_URL } from "./links";
 import { enterTitle } from "./page-turn";
 import { CLASSES_ROUTE, HOME, SECTIONS, type Section, type SiteLang, sectionAt } from "./sections";
-import { LANG_LABELS, STRINGS } from "./strings";
+import { LANG_CODES, LANG_LABELS, STRINGS } from "./strings";
 
 /** Escapes a text for HTML content and attribute values. */
 export function esc(text: string): string {
@@ -21,13 +22,14 @@ export function whole(title: string): string {
 
 /** The arrow of a link that leads somewhere, in the accent colour. */
 export const ICON_ARROW = `<svg class="icon-arrow" width="24" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 7h20M16 1.5 21.5 7 16 12.5"/></svg>`;
-const ICON_MENU = `<svg width="28" height="22" viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1 2h26M1 11h26M1 20h26"/></svg>`;
-const ICON_CLOSE = `<svg width="28" height="22" viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 2l18 18M23 2 5 20"/></svg>`;
+/** Three bars; the style sheet turns them into a cross while the menu is open. */
+const ICON_MENU = `<svg width="28" height="22" viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1 2h26"/><path d="M1 11h26"/><path d="M1 20h26"/></svg>`;
 /** The magnifier of a search field. */
 const ICON_SEARCH = `<svg class="icon-search" width="20" height="20" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="M17 17l6 6"/></svg>`;
 
 /** Said after a link that opens a new tab. */
-export const NEW_TAB = `<span class="sr-only" lang="fr"> (s'ouvre dans un nouvel onglet)</span>`;
+export const newTab = (lang: SiteLang): string =>
+  `<span class="sr-only"> ${esc(STRINGS[lang].newTab)}</span>`;
 
 /**
  * The signature: the emblem (an open book whose fold grows into a tree), in flower, the
@@ -45,11 +47,11 @@ export function searchField(id: string, label: string, value: string): string {
     </div>`;
 }
 
-/** The Kréyòl / Français switch; `pressed` is the language in use, underlined and announced. */
+/** The switch between languages, under their short names; `pressed` is the language in use, underlined and announced. */
 export function langSwitch(pressed: SiteLang, label: string): string {
   const button = (lang: SiteLang): string =>
-    `<button type="button" data-lang="${lang}" lang="${lang}" aria-pressed="${lang === pressed}">${LANG_LABELS[lang]}</button>`;
-  return `<div class="site-lang choices" role="group" aria-label="${esc(label)}">${button("gcf")}${button("fr")}</div>`;
+    `<button type="button" data-lang="${lang}" lang="${lang}" aria-pressed="${lang === pressed}" aria-label="${LANG_LABELS[lang]}" title="${LANG_LABELS[lang]}">${LANG_CODES[lang]}</button>`;
+  return `<div class="site-lang choices" role="group" aria-label="${esc(label)}">${LANGS.map(button).join("")}</div>`;
 }
 
 export interface Chrome {
@@ -77,15 +79,16 @@ export function siteHead({ lang, current, menuOpen = false, sections = SECTIONS 
     <header class="site-head"${current === undefined ? " data-arrivee" : ""}><div class="contenu">
       ${SIGNATURE}
       <nav class="site-nav" aria-label="${esc(t.mainNav)}">
-        <button type="button" class="site-menu-toggle" aria-expanded="${menuOpen}" aria-controls="site-menu" aria-label="${esc(menuOpen ? t.closeMenu : t.openMenu)}">${menuOpen ? ICON_CLOSE : ICON_MENU}</button>
-        <ul class="site-menu" id="site-menu"${menuOpen ? " data-open" : ""}>${links}</ul>
+        <button type="button" class="site-menu-toggle" aria-expanded="${menuOpen}" aria-controls="site-menu" aria-label="${esc(menuOpen ? t.closeMenu : t.openMenu)}">${ICON_MENU}</button>
+        <div class="site-menu-fold" id="site-menu"${menuOpen ? " data-open" : ""}><ul class="site-menu">${links}</ul></div>
       </nav>
       ${langSwitch(lang, t.language)}
     </div></header>`;
 }
 
 /** The TiPunchLabs mark and name, one link to its site (public/brand/, from the owner's logo). */
-const CREDIT = `<a href="${CREDIT_URL}" target="_blank" rel="noopener"><img src="/brand/tipunchlabs-40.webp" srcset="/brand/tipunchlabs-40.webp 1x, /brand/tipunchlabs-80.webp 2x" alt="" width="40" height="32" loading="lazy" decoding="async"><strong>tipunchlabs</strong>${NEW_TAB}</a>`;
+const credit = (lang: SiteLang): string =>
+  `<a href="${CREDIT_URL}" target="_blank" rel="noopener"><img src="/brand/tipunchlabs-40.webp" srcset="/brand/tipunchlabs-40.webp 1x, /brand/tipunchlabs-80.webp 2x" alt="" width="40" height="32" loading="lazy" decoding="async"><strong>tipunchlabs</strong>${newTab(lang)}</a>`;
 
 /**
  * The footer shared by every page, on ink like the header: the house's name, the credit, the
@@ -97,12 +100,12 @@ export function siteFooter({ lang, sections = SECTIONS }: Chrome): string {
     .filter((section) => !section.menu && !section.within)
     .map((section) => `<li><a href="${section.route}">${esc(section.text[lang].nav)}</a></li>`)
     .join("");
-  const licence = `<li><a href="${LICENCE_URL}deed.fr" target="_blank" rel="noopener license">${esc(t.licence)} CC BY-NC 4.0${NEW_TAB}</a></li>`;
+  const licence = `<li><a href="${LICENCE_URL}${t.deed}" target="_blank" rel="noopener license">${esc(t.licence)} CC BY-NC 4.0${newTab(lang)}</a></li>`;
   return `
     <footer class="site-footer"><div class="footer-tree">${flowers(false)}</div><div class="contenu">
       <div class="footer-house">
         <p class="footer-name" lang="gcf">${esc(BRAND_NAME)}</p>
-        <p class="footer-credit">${CREDIT}</p>
+        <p class="footer-credit">${credit(lang)}</p>
       </div>
       <nav aria-label="${esc(t.footerNav)}"><ul class="footer-links">${links}${licence}</ul></nav>
     </div></footer>`;
@@ -163,19 +166,28 @@ export function mountPage(
   bind?: (root: HTMLElement) => void,
 ): { render(): void } {
   let menuOpen = false;
+  // The built page and its title are in the default language.
+  const builtTitle = document.title;
   const flower = bindFlamboyant();
-  const focusToggle = (): void =>
-    root.querySelector<HTMLButtonElement>(".site-menu-toggle")?.focus();
+  /** Opens or closes the menu where it stands: a page drawn again could not animate it. */
+  const setMenu = (open: boolean): void => {
+    menuOpen = open;
+    const { openMenu, closeMenu } = STRINGS[getLang()];
+    const toggle = root.querySelector<HTMLButtonElement>(".site-menu-toggle");
+    toggle?.setAttribute("aria-expanded", String(open));
+    toggle?.setAttribute("aria-label", open ? closeMenu : openMenu);
+    root.querySelector("#site-menu")?.toggleAttribute("data-open", open);
+    toggle?.focus();
+  };
   const render = (): void => {
-    root.innerHTML = view({ lang: getLang(), menuOpen });
-    root.querySelector(".site-menu-toggle")?.addEventListener("click", () => {
-      menuOpen = !menuOpen;
-      render();
-      focusToggle();
-    });
+    const lang = getLang();
+    root.innerHTML = view({ lang, menuOpen });
+    const heading = root.querySelector("h1")?.textContent;
+    document.title = lang === DEFAULT_LANG ? builtTitle : `${heading} — ${BRAND_NAME}`;
+    root.querySelector(".site-menu-toggle")?.addEventListener("click", () => setMenu(!menuOpen));
     for (const button of root.querySelectorAll<HTMLButtonElement>("[data-lang]")) {
       button.addEventListener("click", () => {
-        const next = button.dataset.lang === "gcf" ? "gcf" : "fr";
+        const next = button.dataset.lang as SiteLang;
         setLang(next);
         root.querySelector<HTMLButtonElement>(`[data-lang="${next}"]`)?.focus();
       });
@@ -184,10 +196,7 @@ export function mountPage(
     bind?.(root);
   };
   root.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || !menuOpen) return;
-    menuOpen = false;
-    render();
-    focusToggle();
+    if (event.key === "Escape" && menuOpen) setMenu(false);
   });
   onLang(render);
   // A page restored from the back/forward cache kept its old texts: follow the stored language.

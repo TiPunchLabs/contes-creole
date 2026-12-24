@@ -1,8 +1,8 @@
+import { LANGS } from "@app/contract";
 import type { ReadingLang } from "@app/languages";
 
 /** sessionStorage key of the language the last tale was read in. */
 export const READING_KEY = "pyebwa:lecture";
-const KEPT: readonly ReadingLang[] = ["gcf", "bi", "fr", "en"];
 
 /** Keeps the language a tale is read in: the next one opens in it, for this visit. */
 export function keepReading(lang: ReadingLang): void {
@@ -17,7 +17,7 @@ export function keepReading(lang: ReadingLang): void {
 export function keptReading(): ReadingLang | null {
   try {
     const value = sessionStorage.getItem(READING_KEY);
-    return KEPT.find((lang) => lang === value) ?? null;
+    return LANGS.find((lang) => lang === value) ?? null;
   } catch {
     return null;
   }

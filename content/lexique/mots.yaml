@@ -1,12 +1,19 @@
 ---
 # Les mots du lexique, dans l'ordre d'affichage.
 # Le premier est mis en avant sur la page.
-# Un mot = deux lignes : « kreyol » puis « francais ». Voir README.md.
+# Un mot = quatre lignes : « kreyol », « francais », « anglais »
+# et « espagnol ». Voir README.md.
 - kreyol: fèy
   francais: feuille
+  anglais: leaf
+  espagnol: hoja
 
 - kreyol: kont
   francais: conte
+  anglais: tale
+  espagnol: cuento
 
 - kreyol: pyébwa
   francais: arbre
+  anglais: tree
+  espagnol: árbol

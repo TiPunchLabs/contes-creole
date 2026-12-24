@@ -1,7 +1,7 @@
 // The site's pages and the way into a tale, on the built site. One line per check, exit 1 on a miss.
 // Usage: [SITE=url] [OUT=dir] [ENGINE=chromium|firefox] [ONLY=pages,opening,fallbacks,links]
 //        [QA_CHANNEL=chrome] node qa/site.mjs
-//   pages      every page at 1440, 1024, 768, 390 and 320 px, then 200 % zoom, in both languages:
+//   pages      every page at 1440, 1024, 768, 390 and 320 px, then 200 % zoom, in the four languages:
 //              no sideways scroll, one h1, headings in order, targets of 44 px, text contrast
 //   opening    click, keyboard, double press, new tab, Escape, back, forward, reload
 //   fallbacks  reduced motion, missing pictures, slow network, no WebGL, no script
@@ -124,7 +124,8 @@ const audit = () => {
     )
     .map((el) => el.textContent.trim().slice(0, 30));
   return {
-    sideways: document.documentElement.scrollWidth - innerWidth,
+    // Not innerWidth: a phone widens it to whatever overflows.
+    sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     h1: levels.filter((l) => l === 1).length,
     jumps: levels.filter((l, i) => i && l - levels[i - 1] > 1).length,
     lang: document.documentElement.lang,
@@ -137,7 +138,7 @@ const audit = () => {
 async function pages(browser) {
   await Promise.all(
     Object.entries(SCREENS).map(async ([name, context]) => {
-      for (const lang of ["fr", "gcf"]) {
+      for (const lang of ["fr", "gcf", "en", "es"]) {
         const { ctx, p, errors } = await open(browser, context, lang);
         for (const route of ROUTES) {
           await p.goto(at(route), { waitUntil: "load" });
@@ -261,7 +262,7 @@ async function opening(browser) {
     .evaluateAll((l) => l.map((e) => e.dataset.tale));
   check(run, "search-in-kreyol", shown.join() === "mila-calebassier", shown.join());
 
-  // A tale's page: its openings behind two tabs, by click and by arrow; another tale opens from it.
+  // A tale's page: its openings behind their tabs, by click and by arrow; another tale opens from it.
   await p.goto(at("/contes/mila-nwel/"));
   const front = () =>
     p.evaluate(() => ({
@@ -345,7 +346,19 @@ async function fallbacks(browser) {
       await p.waitForSelector(".app-veil.is-waiting", { timeout: 20000 });
       await p.waitForTimeout(1500);
       await p.screenshot({ path: `${OUT}slow-network.png` });
-      check(run, "slow-network-waits-then-opens", await inTale(p, "mila-calebassier"));
+      const bar = p.locator(".app-loader-bar");
+      const shown = await p.locator(".app-loader").evaluate((el) => getComputedStyle(el).opacity);
+      const share = Number(await bar.getAttribute("aria-valuenow"));
+      check(
+        run,
+        "slow-network-shows-a-percentage",
+        shown === "1" && share < 100,
+        `${share} %, opacity ${shown}`,
+      );
+      const opened = await inTale(p, "mila-calebassier");
+      await p.locator(".app-loader").waitFor({ state: "hidden", timeout: 20000 });
+      const end = await bar.getAttribute("aria-valuenow");
+      check(run, "slow-network-waits-then-opens", opened && end === "100", `${end} %`);
       await ctx.close();
     })(),
     ...["ti-kannot", "mila", "mila-calebassier", "mila-nwel"].map(async (id) => {
@@ -381,7 +394,7 @@ async function fallbacks(browser) {
       check(
         run,
         "no-script-pages-stand",
-        links === 3 && (await p.locator("h1").count()) === 1 && openings === 2 && reads === 2,
+        links === 3 && (await p.locator("h1").count()) === 1 && openings === 4 && reads === 4,
         `${openings} openings, ${reads} buttons`,
       );
       await ctx.close();

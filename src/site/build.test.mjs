@@ -145,11 +145,11 @@ describe("production build", () => {
       expect(html(name)).toContain('<meta name="robots" content="noindex">');
       expect(html(name)).not.toContain('rel="canonical"');
     }
-    // A tale's page carries its title and how it opens, in both languages.
+    // A tale's page carries its title and how it opens, in every language.
     const tale = html("contes/ti-kannot/index.html");
     expect(tale).toMatch(/<h1 lang="gcf">/);
-    expect(tale).toContain('<section class="tale-opening" lang="gcf"');
-    expect(tale).toContain('<section class="tale-opening" lang="fr"');
+    for (const lang of ["gcf", "fr", "en", "es"])
+      expect(tale).toContain(`<section class="tale-opening" lang="${lang}"`);
     expect(tale).toContain('"@type":"Book"');
   }, 60000);
 

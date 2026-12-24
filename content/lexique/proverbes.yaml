@@ -1,15 +1,28 @@
 ---
 # Les proverbes du lexique, dans l'ordre d'affichage.
-# Un proverbe = trois lignes : « kreyol », « litteral » (traduction mot à mot)
-# et « morale ». Voir README.md.
+# Un proverbe = sept lignes : « kreyol », puis « litteral » (traduction
+# mot à mot) et « morale » en français, puis les deux mêmes en anglais
+# et en espagnol. Voir README.md.
 - kreyol: Se an lanmen ka lave lot
   litteral: c'est une main qui lave l'autre
   morale: Il faut savoir s'aider les uns les autres !
+  litteral_anglais: one hand washes the other
+  morale_anglais: We must know how to help one another!
+  litteral_espagnol: una mano lava la otra
+  morale_espagnol: ¡Hay que saber ayudarse los unos a los otros!
 
 - kreyol: Kabrit aw ka fè bèf
   litteral: ton cabri fait des bœufs
   morale: les choses avancent !
+  litteral_anglais: your goat is having calves
+  morale_anglais: things are moving forward!
+  litteral_espagnol: tu cabra pare bueyes
+  morale_espagnol: ¡las cosas avanzan!
 
 - kreyol: Lanmou a pa zaboka
   litteral: l'amour n'est pas un avocat
   morale: le vrai amour ne meurt pas
+  litteral_anglais: love is not an avocado
+  morale_anglais: true love does not die
+  litteral_espagnol: el amor no es un aguacate
+  morale_espagnol: el amor verdadero no muere

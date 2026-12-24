@@ -27,12 +27,13 @@ describe("speech", () => {
 
   it("gives Gwo Rako the first line and Ti Kannot the second (v13)", () => {
     const lines = dialogueLines(story, 0);
-    expect(lineFor("crab", lines)).toBe("Poukwa ?");
-    expect(lineFor("bird", lines)).toBe("Pou jou ké rivé !");
+    expect(lineFor("crab", lines, "gcf")).toBe("Poukwa ?");
+    expect(lineFor("bird", lines, "gcf")).toBe("Pou jou ké rivé !");
   });
 
   it("falls back to their calls on a page without dialogue", () => {
-    expect(lineFor("crab", dialogueLines(story, 1))).toBe("Grrr…");
-    expect(lineFor("bird", dialogueLines(story, 1))).toBe("Tchip tchip !");
+    expect(lineFor("crab", dialogueLines(story, 1), "gcf")).toBe("Grrr…");
+    expect(lineFor("bird", dialogueLines(story, 1), "gcf")).toBe("Tchip tchip !");
+    expect(lineFor("bird", dialogueLines(story, 1), "en")).toBe("Tweet tweet!");
   });
 });

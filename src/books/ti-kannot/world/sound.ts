@@ -1,3 +1,4 @@
+import type { Lang } from "@app/contract";
 import { clamp } from "@shared/math";
 import type { MixedEnv } from "./env";
 
@@ -215,20 +216,29 @@ function storeMuted(muted: boolean): void {
   }
 }
 
+const LABELS: Record<Lang, { on: string; off: string }> = {
+  gcf: { on: "Woumété son-la", off: "Koupé son-la" },
+  fr: { on: "Remettre le son", off: "Couper le son" },
+  en: { on: "Turn the sound on", off: "Turn the sound off" },
+  es: { on: "Activar el sonido", off: "Quitar el sonido" },
+};
+
 /** Sound toggle in the world's corner; reports the initial state, then every change. */
 export function createMuteButton(
   container: HTMLElement,
+  lang: Lang,
   onChange: (muted: boolean) => void,
-): { dispose(): void } {
+): { setLang(lang: Lang): void; dispose(): void } {
   let muted = readMuted();
+  let current = lang;
   const button = document.createElement("button");
   button.type = "button";
   button.className = "tk-sound";
-  button.lang = "fr";
   /** Syncs the icon and accessible state with `muted`. */
   const render = (): void => {
     button.setAttribute("aria-pressed", String(muted));
-    button.setAttribute("aria-label", muted ? "Remettre le son" : "Couper le son");
+    button.lang = current;
+    button.setAttribute("aria-label", LABELS[current][muted ? "on" : "off"]);
     button.innerHTML = muted ? ICON_OFF : ICON_ON;
   };
   const stop = (e: Event): void => e.stopPropagation();
@@ -243,5 +253,11 @@ export function createMuteButton(
   render();
   container.append(button);
   onChange(muted);
-  return { dispose: () => button.remove() };
+  return {
+    setLang(next) {
+      current = next;
+      render();
+    },
+    dispose: () => button.remove(),
+  };
 }

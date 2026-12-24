@@ -62,6 +62,7 @@ export function createRegistry(
         gcf,
         fr: byLang.fr && withLabels(byLang.fr, gcf),
         en: byLang.en && withLabels(byLang.en, gcf),
+        es: byLang.es && withLabels(byLang.es, gcf),
       };
     },
     async loadNotes(bookId) {

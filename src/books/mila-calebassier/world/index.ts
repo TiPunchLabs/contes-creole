@@ -4,7 +4,7 @@ import "@fontsource/spectral/400-italic.css";
 import "@fontsource/karla/600.css";
 import "../theme.css";
 import * as THREE from "three";
-import { defineWorld, type Story } from "@app/contract";
+import { defineWorld, type Lang, type Story } from "@app/contract";
 import { clamp, lerp } from "@shared/math";
 import { createRng } from "@shared/random";
 import { softSprite } from "@shared/three/soft-sprite";
@@ -102,6 +102,14 @@ export type Subjects = Record<string, Framed>;
 const STEP_REACH = 0.4;
 /** Radius of a head, a hand and the lantern for the framing checks (metres). */
 const SUBJECT_R = { milaFace: 0.126, ninonFace: 0.115, hand: 0.035, lamp: 0.07 } as const;
+
+/** Said while the scene is prepared. */
+const LOADING: Record<Lang, string> = {
+  gcf: "Jaden-la ka rivé…",
+  fr: "Le jardin se dessine…",
+  en: "The garden is taking shape…",
+  es: "El jardín se está dibujando…",
+};
 
 /** What a QA script may ask of the mounted world (never used by the app). */
 export interface Probe {
@@ -202,8 +210,8 @@ export default defineWorld({
     const status = document.createElement("p");
     status.className = "calebassier-status";
     status.setAttribute("role", "status");
-    status.lang = "fr";
-    status.textContent = "Le jardin se dessine…";
+    status.lang = ctx.story.lang;
+    status.textContent = LOADING[ctx.story.lang];
     container.append(veil, status);
     let assets: Assets | null = null;
     let garden: Garden | null = null;
@@ -220,7 +228,7 @@ export default defineWorld({
       status.remove();
     };
     try {
-      assets = await loadAssets(renderer.capabilities.getMaxAnisotropy());
+      assets = await loadAssets(renderer.capabilities.getMaxAnisotropy(), ctx.loading);
       const wash = createWash(assets.tex.grain);
       wash.uWind.value = calm ? 0 : 1;
       const ramp = softRamp();

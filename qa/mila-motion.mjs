@@ -122,7 +122,7 @@ async function run(browser, vp) {
   const shelf = p.locator(BOOKS).nth(1);
   await press(shelf, touch);
   await p.waitForFunction(
-    () => document.querySelector(".mila-num")?.textContent === "Page 01",
+    () => document.querySelector(".mila-num")?.textContent === "Paj 01",
     null,
     {
       timeout: 25000,
@@ -145,7 +145,7 @@ async function run(browser, vp) {
       const files = await frames(p, `${vp}-t${from}${i}`, 20, from === 3 ? 500 : 400);
       await p.waitForFunction(
         (n) => document.querySelector(".mila-num")?.textContent === n,
-        `Page ${pad(i)}`,
+        `Paj ${pad(i)}`,
         { timeout: 25000 },
       );
       sheet(files, `${OUT}${vp}-sheet-t${from}${i}.png`, "5x");

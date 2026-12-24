@@ -34,9 +34,9 @@ if (root && request && tale) {
     onLeave: toLibrary,
     onLang: (lang) => {
       keepReading(lang);
-      const title = tale.titles[lang === "fr" ? "fr" : "gcf"];
+      const title = tale.titles[lang];
       document.title = `${title.text} — ${BRAND_NAME}`;
-      document.documentElement.lang = lang === "bi" ? "gcf" : lang;
+      document.documentElement.lang = lang;
       history.replaceState(
         history.state,
         "",

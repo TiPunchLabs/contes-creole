@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { BookManifest } from "@app/contract";
+import { LANGS, type BookManifest } from "@app/contract";
 import { publishedBooks, registry } from "@app/registry";
 import { BRAND_NAME } from "@shared/brand";
 import { hue } from "./album";
@@ -13,6 +13,7 @@ import { READING_KEY, keepReading, keptReading } from "./reading-lang";
 import { homeView } from "./pages/home";
 import { applySearch, libraryView, matches } from "./pages/library";
 import { aboutView } from "./pages/about";
+import { contactView, sentView } from "./pages/contact";
 import { classesView } from "./pages/classes";
 import { notFoundView } from "./pages/notfound";
 import { taleLangs, taleView } from "./pages/tale";
@@ -40,7 +41,6 @@ beforeEach(() => {
   document.body.replaceChildren();
 });
 
-const LANGS = ["fr", "gcf"] as const;
 const texts = (el: ParentNode, selector: string): (string | undefined)[] =>
   [...el.querySelectorAll(selector)].map((node) => node.textContent?.replace(/\s+/g, " ").trim());
 
@@ -63,6 +63,8 @@ describe("sections: one config entry", () => {
     text: {
       fr: { nav: "Démo", title: "Rubrique démo", description: "Une phrase." },
       gcf: { nav: "Démo", title: "Ribrik démo", description: "On fraz." },
+      en: { nav: "Demo", title: "Demo section", description: "A sentence." },
+      es: { nav: "Demo", title: "Sección demo", description: "Una frase." },
     },
   };
   const sections = [...SECTIONS, demo];
@@ -85,7 +87,10 @@ describe("sections: one config entry", () => {
   it("keeps the mockup's menu; the footer holds the rest, without the tales", () => {
     const nav = dom(siteHead({ lang: "fr" }));
     expect(texts(nav, ".site-menu a")).toEqual(["Bibliothèque", "Lexique", "En classe", "Contact"]);
-    expect(texts(nav, ".site-lang button")).toEqual(["Kréyòl", "Français"]);
+    expect(texts(nav, ".site-lang button")).toEqual(["KR", "FR", "EN", "ES"]);
+    expect(
+      [...nav.querySelectorAll(".site-lang button")].map((b) => b.getAttribute("aria-label")),
+    ).toEqual(["Kréyòl", "Français", "English", "Español"]);
     expect(nav.querySelector('[data-lang="fr"]')?.getAttribute("aria-pressed")).toBe("true");
     const footer = hrefs(dom(siteFooter({ lang: "fr" })), "nav a");
     expect(footer).toEqual([
@@ -127,7 +132,7 @@ describe("sections: one config entry", () => {
       }
   });
 
-  it("lists the sections, each with both languages", () => {
+  it("lists the sections, each in every language", () => {
     expect(SECTIONS.map((s) => s.route)).toEqual([
       "/contes/",
       "/lexique/",
@@ -137,7 +142,7 @@ describe("sections: one config entry", () => {
       "/contact/merci/",
     ]);
     for (const section of SECTIONS)
-      for (const lang of ["fr", "gcf"] as const)
+      for (const lang of LANGS)
         for (const text of Object.values(section.text[lang])) expect(text).not.toBe("");
   });
 
@@ -174,9 +179,12 @@ describe("tales: one source", () => {
       for (const lang of LANGS) expect(tale.titles[lang].text).toBe(stories[lang]?.title);
     }
     const [kannot, lambi, calebassier, nwel] = TALES;
-    // Ti Kannot keeps its Kréyòl title in French; the lambi has no Kréyòl title yet.
+    // Ti Kannot keeps its Kréyòl title in French.
     expect(kannot.titles.fr.lang).toBe("gcf");
-    expect(lambi.titles.gcf.lang).toBe("fr");
+    expect(lambi.titles.gcf).toEqual({
+      text: "Mila é lambi-la ki té pèd chanté a-y",
+      lang: "gcf",
+    });
     expect(calebassier.titles.gcf).toEqual({ text: "Mila é pyé kalbas majik-la", lang: "gcf" });
     expect(nwel.titles.gcf).toEqual({ text: "Mila é kantik obliyé-la", lang: "gcf" });
   });
@@ -217,14 +225,19 @@ describe("home", () => {
     expect(page.querySelector(".home-latest")?.textContent).toBe(heading);
     expect(page.querySelectorAll(".home-steps li")).toHaveLength(count ? 3 : 0);
     const shown = [...page.querySelectorAll<HTMLElement>("[data-tale]")].map((e) => e.dataset.tale);
-    expect(shown).toEqual(tales.slice(-3).map((t) => t.id));
+    expect(shown).toEqual(
+      tales
+        .slice(-3)
+        .reverse()
+        .map((t) => t.id),
+    );
     expect(page.querySelectorAll(".shelf")).toHaveLength(count ? 1 : 0);
     expect(hrefs(page, ".home-all a, .home-ways a")).toEqual([
       "/contes/",
       "/lexique/",
       "/en-classe/",
     ]);
-    // The same tales in the same order in the library, which has them all.
+    // The library has them all.
     const library = dom(libraryView({ lang: "fr" }, { reading: "fr", query: "", tales }));
     expect(library.querySelectorAll("[data-tale]")).toHaveLength(count);
   });
@@ -232,12 +245,12 @@ describe("home", () => {
   it("opens each book in the site's language, by one link holding its whole title", () => {
     for (const lang of LANGS) {
       const page = dom(homeView({ lang }));
-      const shown = TALES.slice(-3);
+      const shown = TALES.slice(-3).reverse();
       expect(hrefs(page, "[data-tale] a")).toEqual(shown.map((t) => readHref(t.id, lang)));
       expect(texts(page, ".album h2")).toEqual(shown.map((t) => t.titles[lang].text));
       expect(page.querySelectorAll('.volume[aria-hidden="true"]')).toHaveLength(3);
     }
-    expect(latestTales(TALES)).toEqual(TALES.slice(-3));
+    expect(latestTales(TALES)[0]).toBe(TALES.at(-1));
   });
 
   it("says what the project is before the tales and how to read one after them", () => {
@@ -254,7 +267,7 @@ describe("home", () => {
 
   it("follows the owner's mockup, in both languages", () => {
     const fr = dom(homeView({ lang: "fr" }));
-    expect(texts(fr, ".theme")).toEqual(["La mer", "Le jardin", "La nuit de Noël"]);
+    expect(texts(fr, ".theme")).toEqual(["La nuit de Noël", "Le jardin", "La mer"]);
     expect(texts(fr, ".home-all a, .home-ways a")).toEqual([
       "Voir toute la bibliothèque",
       "Lexique et proverbes",
@@ -270,7 +283,9 @@ describe("reading links", () => {
   it("builds a reading link and reads it back", () => {
     expect(readHref("mila", "fr")).toBe("/lire/?conte=mila&lire=fr");
     expect(readRequest("?conte=mila&lire=fr")).toEqual({ taleId: "mila", lang: "fr" });
-    expect(readRequest("?conte=mila&lire=bi")).toEqual({ taleId: "mila", lang: "bi" });
+    expect(readRequest("?conte=mila&lire=es")).toEqual({ taleId: "mila", lang: "es" });
+    // The former bilingual mode: its links still open the tale, in Kréyòl.
+    expect(readRequest("?conte=mila&lire=bi")).toEqual({ taleId: "mila", lang: "gcf" });
     expect(readRequest("?lire=fr")).toBeNull();
     expect(readRequest("?conte=")).toBeNull();
     expect(taleOf("/lire/?conte=mila&lire=fr")).toBe("mila");
@@ -283,8 +298,8 @@ describe("reading links", () => {
   });
 
   it("keeps the rest of an address when the language changes", () => {
-    expect(withLang("?conte=mila&lire=fr&utm_source=a", "bi")).toBe(
-      "?conte=mila&lire=bi&utm_source=a",
+    expect(withLang("?conte=mila&lire=fr&utm_source=a", "es")).toBe(
+      "?conte=mila&lire=es&utm_source=a",
     );
   });
 
@@ -493,7 +508,7 @@ describe("language: global, stored, on <html lang>", () => {
   });
 
   it("ignores a stored value that is not a site language", () => {
-    localStorage.setItem(LANG_KEY, "en");
+    localStorage.setItem(LANG_KEY, "de");
     expect(getLang()).toBe("fr");
   });
 
@@ -511,12 +526,12 @@ describe("language: global, stored, on <html lang>", () => {
 describe("the language of the tales", () => {
   it("is the last reading's for this visit, until the site's language is chosen", () => {
     expect(keptReading()).toBeNull();
-    keepReading("bi");
-    expect(keptReading()).toBe("bi");
-    const page = dom(homeView({ lang: "fr" }, TALES, "bi"));
-    expect(page.querySelector(".album")?.getAttribute("href")).toContain("lire=bi");
-    const library = dom(libraryView({ lang: "fr" }, { reading: "bi", query: "" }));
-    expect(library.querySelector('[data-reading][aria-pressed="true"]')).toBeNull();
+    keepReading("es");
+    expect(keptReading()).toBe("es");
+    const page = dom(homeView({ lang: "fr" }, TALES, "es"));
+    expect(page.querySelector(".album")?.getAttribute("href")).toContain("lire=es");
+    const library = dom(libraryView({ lang: "fr" }, { reading: "es", query: "" }));
+    expect(texts(library, '[data-reading][aria-pressed="true"]')).toEqual(["Español"]);
     setLang("fr");
     expect(keptReading()).toBeNull();
     sessionStorage.setItem(READING_KEY, "xx");
@@ -575,12 +590,27 @@ describe("mobile menu", () => {
     expect(root.querySelector("#site-menu")?.hasAttribute("data-open")).toBe(true);
     root.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     expect(toggle().getAttribute("aria-expanded")).toBe("false");
+    expect(toggle().getAttribute("aria-label")).toBe("Ouvrir le menu");
+    expect(root.querySelector("#site-menu")?.hasAttribute("data-open")).toBe(false);
+  });
+
+  it("keeps the header in place as it opens, for the animation, and stays open in a new language", () => {
+    const root = document.body.appendChild(document.createElement("div"));
+    mountPage(root, (chrome) => homeView(chrome));
+    const panel = root.querySelector("#site-menu");
+    root.querySelector<HTMLButtonElement>(".site-menu-toggle")?.click();
+    expect(root.querySelector("#site-menu")).toBe(panel);
+    setLang("es");
+    expect(root.querySelector("#site-menu")?.hasAttribute("data-open")).toBe(true);
+    expect(root.querySelector(".site-menu-toggle")?.getAttribute("aria-label")).toBe(
+      "Cerrar el menú",
+    );
   });
 });
 
 describe("library", () => {
-  const view = (reading: "fr" | "gcf" = "fr", more = {}): HTMLElement =>
-    dom(libraryView({ lang: "fr" }, { reading, query: "", ...more }));
+  const view = (reading: SiteLang = "fr", more = {}, lang: SiteLang = "fr"): HTMLElement =>
+    dom(libraryView({ lang }, { reading, query: "", ...more }));
 
   it("is called « Bibliothèque » and opens the tales in the reading language", () => {
     expect(view().querySelector("h1")?.textContent).toBe("Bibliothèque");
@@ -626,9 +656,11 @@ describe("library", () => {
     expect(view().querySelector(".tale-hook")).toBeNull();
     const title = `Le <b>très</b> long titre ${"du conte ".repeat(20)}`.trim();
     const tales = taleList([
-      book("a", 1, { card: { title, sub: "", theme: "", hook: "Une accroche." } }),
+      book("a", 1, { card: { title, sub: "", theme: "", hooks: { fr: "Une accroche." } } }),
     ]);
     const library = view("fr", { tales });
+    // A sentence in another language is not shown.
+    expect(view("fr", { tales }, "en").querySelector(".tale-hook")).toBeNull();
     expect(library.querySelector(".tale-hook")?.textContent).toBe("Une accroche.");
     expect(library.querySelector(".album-title")?.textContent).toBe(title);
   });
@@ -712,7 +744,9 @@ describe("lexicon", () => {
   });
 
   it("lists the owner's three proverbs, letter for letter, each with its literal line and its moral", () => {
-    expect(PROVERBS).toEqual([
+    expect(
+      PROVERBS.map(({ gcf, literal, moral }) => ({ gcf, literal: literal.fr, moral: moral.fr })),
+    ).toEqual([
       {
         gcf: "Se an lanmen ka lave lot",
         literal: "c'est une main qui lave l'autre",
@@ -748,11 +782,10 @@ describe("lexicon", () => {
     it("holds the words and the proverbs: every field filled, no entry twice", () => {
       expect(WORDS.length).toBeGreaterThan(0);
       expect(PROVERBS.length).toBeGreaterThan(0);
-      for (const word of WORDS) expect([word.gcf, word.fr].every((text) => text.trim())).toBe(true);
+      for (const word of WORDS) expect(Object.values(word).every((text) => text.trim())).toBe(true);
       for (const proverb of PROVERBS)
-        expect([proverb.gcf, proverb.literal, proverb.moral].every((text) => text.trim())).toBe(
-          true,
-        );
+        for (const texts of [proverb.literal, proverb.moral])
+          expect(Object.values(texts).filter((text) => text.trim())).toHaveLength(3);
       const twice = (texts: string[]): boolean =>
         new Set(texts.map((text) => text.toLocaleLowerCase("fr"))).size !== texts.length;
       expect(twice(WORDS.map((word) => word.gcf))).toBe(false);
@@ -761,12 +794,21 @@ describe("lexicon", () => {
 
     it("reads an added entry as the page will show it", () => {
       const words = readWords([
-        { kreyol: "fèy", francais: "feuille" },
-        { kreyol: " dlo ", francais: "eau" },
+        { kreyol: "fèy", francais: "feuille", anglais: "leaf", espagnol: "hoja" },
+        { kreyol: " dlo ", francais: "eau", anglais: "water", espagnol: "agua" },
       ]);
-      expect(words[1]).toEqual({ gcf: "dlo", fr: "eau" });
-      expect(readProverbs([{ kreyol: "A", litteral: "b", morale: "c" }])).toEqual([
-        { gcf: "A", literal: "b", moral: "c" },
+      expect(words[1]).toEqual({ gcf: "dlo", fr: "eau", en: "water", es: "agua" });
+      const proverb = {
+        kreyol: "A",
+        litteral: "b",
+        morale: "c",
+        litteral_anglais: "d",
+        morale_anglais: "e",
+        litteral_espagnol: "f",
+        morale_espagnol: "g",
+      };
+      expect(readProverbs([proverb])).toEqual([
+        { gcf: "A", literal: { fr: "b", en: "d", es: "f" }, moral: { fr: "c", en: "e", es: "g" } },
       ]);
     });
 
@@ -776,13 +818,16 @@ describe("lexicon", () => {
         "mots.yaml, entry 1: « francais » is missing or empty",
       );
       expect(() => readWords([{ kreyol: "fèy", francais: "  " }], "mots.yaml")).toThrow("entry 1");
+      expect(() => readWords([{ kreyol: "fèy", francais: "feuille" }], "mots.yaml")).toThrow(
+        "« anglais » is missing or empty",
+      );
       expect(() => readWords([{ kreyol: "fèy", francais: "feuille", note: "x" }])).toThrow(
         "unknown field note",
       );
       expect(() =>
         readWords([
-          { kreyol: "fèy", francais: "feuille" },
-          { kreyol: "Fèy", francais: "feuillage" },
+          { kreyol: "fèy", francais: "feuille", anglais: "leaf", espagnol: "hoja" },
+          { kreyol: "Fèy", francais: "feuillage", anglais: "leaves", espagnol: "follaje" },
         ]),
       ).toThrow("entry 2: « Fèy » is there twice");
       expect(() => readProverbs([{ kreyol: "A", litteral: "b" }])).toThrow("« morale »");
@@ -802,9 +847,8 @@ describe("about", () => {
   it("says what the site is and offers the two ways to contribute", () => {
     const about = dom(aboutView({ lang: "fr" }));
     expect(about.querySelector(".about-line")?.textContent).toBe(
-      "Pyébwa a Konesans réunit des contes à lire en créole guadeloupéen et en français.",
+      "Pyébwa a Konesans réunit des contes de Guadeloupe à lire en créole guadeloupéen, en français, en anglais et en espagnol.",
     );
-    expect(about.querySelector(".about-more")?.textContent).toBe(STRINGS.fr.lede);
     expect(about.querySelector(".contribute h2")?.textContent).toBe("Contribuer");
     const cards = [...about.querySelectorAll<HTMLAnchorElement>(".ways a")];
     expect(cards.map((card) => card.getAttribute("href"))).toEqual([
@@ -817,20 +861,19 @@ describe("about", () => {
 });
 
 describe("about: the site in five answers", () => {
-  it("says who, what, for whom, how and under which licence, in French", () => {
-    for (const lang of ["fr", "gcf"] as const) {
-      const facts = dom(aboutView({ lang })).querySelector(".about-facts");
-      expect(facts?.getAttribute("lang")).toBe("fr");
-      expect([...(facts?.querySelectorAll("dt") ?? [])].map((dt) => dt.textContent)).toEqual([
-        "Qui\u00a0?",
-        "Quoi\u00a0?",
-        "Pour qui\u00a0?",
-        "Comment\u00a0?",
-        "Licence",
-      ]);
-      expect(hrefs(facts as Element, "a")).toEqual([
+  it("says who, what, for whom, how and under which licence, in the site's language", () => {
+    const questions = {
+      fr: ["Qui\u00a0?", "Quoi\u00a0?", "Pour qui\u00a0?", "Comment\u00a0?", "Licence"],
+      gcf: ["Kimoun\u00a0?", "Ki biten\u00a0?", "Pou kimoun\u00a0?", "Ki jan\u00a0?", "Lisans"],
+      en: ["Who?", "What?", "Who for?", "How?", "Licence"],
+      es: ["¿Quién?", "¿Qué?", "¿Para quién?", "¿Cómo?", "Licencia"],
+    };
+    for (const lang of LANGS) {
+      const facts = dom(aboutView({ lang })).querySelector(".about-facts") as Element;
+      expect(texts(facts, "dt")).toEqual(questions[lang].map((q) => q.replace("\u00a0", " ")));
+      expect(hrefs(facts, "a")).toEqual([
         "https://xgueret.tipunchlabs.fr/",
-        "https://creativecommons.org/licenses/by-nc/4.0/deed.fr",
+        `https://creativecommons.org/licenses/by-nc/4.0/${STRINGS[lang].deed}`,
       ]);
     }
   });
@@ -922,14 +965,10 @@ describe("a tale's own page", () => {
 });
 
 describe("the page of an unknown address", () => {
-  it("says so in French with a Kréyòl line, and leads back by absolute addresses", () => {
-    for (const lang of ["fr", "gcf"] as const) {
+  it("says so in the site's language, and leads back by absolute addresses", () => {
+    for (const lang of LANGS) {
       const page = dom(notFoundView({ lang }));
-      expect(page.querySelector("h1")?.textContent).toBe("Page introuvable");
-      expect(page.querySelector("h1")?.getAttribute("lang")).toBe("fr");
-      const line = page.querySelector(".page-motto");
-      expect(line?.getAttribute("lang")).toBe("gcf");
-      expect(line?.textContent).toBe(STRINGS.gcf.noResult);
+      expect(page.querySelector("h1")?.textContent).toBe(STRINGS[lang].notFound);
       expect(hrefs(page, ".not-found .actions a")).toEqual(["/contes/", "/"]);
       for (const href of hrefs(page, "a")) expect(href).toMatch(/^(\/|https:\/\/|#)/);
     }
@@ -944,6 +983,8 @@ describe("a section still to come", () => {
       text: {
         fr: { nav: "Démo", title: "Rubrique démo", description: "Une phrase." },
         gcf: { nav: "Démo", title: "Ribrik démo", description: "On fraz." },
+        en: { nav: "Demo", title: "Demo section", description: "A sentence." },
+        es: { nav: "Demo", title: "Sección demo", description: "Una frase." },
       },
     };
     const page = dom(soonView(demo, { lang: "fr", sections: [...SECTIONS, demo] }));
@@ -1001,5 +1042,45 @@ describe("from one page to another", () => {
       top.mockRestore();
       height.mockRestore();
     }
+  });
+});
+
+describe("one language at a time", () => {
+  it("shows no other language than the chosen one, but names and what the lexicon explains", async () => {
+    const [tale] = TALES;
+    const stories = await registry.loadStories(tale.id);
+    for (const lang of LANGS) {
+      const pages = [
+        homeView({ lang }),
+        libraryView({ lang }, { reading: lang, query: "" }),
+        classesView({ lang }),
+        aboutView({ lang }),
+        contactView({ lang }),
+        sentView({ lang }),
+        notFoundView({ lang }),
+        soonView(SECTIONS[0], { lang }),
+      ].map(dom);
+      // The names (the house's, the publisher's, a language's own, Ti Kannot's title) are not a text.
+      const names = ".signature-name, .footer-name, .site-lang *, [data-reading], .volume-title";
+      for (const page of pages)
+        for (const el of page.querySelectorAll(`[lang]:not([lang="${lang}"])`))
+          if (!el.matches(names))
+            expect([BRAND_NAME, "Contes Créoles", tale.titles.gcf.text]).toContain(
+              el.textContent?.replace("— ", "").trim(),
+            );
+      const reading = dom(taleView({ lang }, tale, stories));
+      expect(reading.querySelectorAll('[role="tab"]')).toHaveLength(LANGS.length);
+      expect(texts(reading, ".tale-opening[data-open] h2")).toEqual([
+        stories[lang]?.pages[0].title,
+      ]);
+    }
+  });
+
+  it("explains the Kréyòl words in the site's language alone", () => {
+    const meanings = (lang: SiteLang): (string | undefined)[] =>
+      texts(dom(lexiconView({ lang }, { tab: "mots", query: "" })), ".word:not(.proverb) dd");
+    expect(meanings("en")).toEqual(WORDS.map((word) => word.en));
+    expect(meanings("es")).toEqual(WORDS.map((word) => word.es));
+    expect(meanings("gcf")).toEqual(WORDS.map((word) => word.fr));
   });
 });

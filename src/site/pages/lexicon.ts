@@ -1,5 +1,5 @@
 import { classesBand, esc, page, searchField, type Chrome } from "../layout";
-import { PROVERBS, WORDS, type Proverb, type Word } from "../lexicon";
+import { PROVERBS, WORDS, meaningLang, type Proverb, type Word } from "../lexicon";
 import type { SiteLang } from "../sections";
 import { LEXICON_ROUTE, sectionAt } from "../sections";
 import { STRINGS } from "../strings";
@@ -14,31 +14,32 @@ export interface LexiconState {
 
 const TABS: readonly LexiconTab[] = ["mots", "proverbes"];
 
-/** Whether a word answers a search: its Kréyòl or its French holds the text, accents aside. */
+/** Whether a word answers a search: its Kréyòl or a translation of it holds the text, accents aside. */
 export function wordMatches(word: Word, query: string): boolean {
   const q = fold(query.trim());
-  return fold(word.gcf).includes(q) || fold(word.fr).includes(q);
+  return Object.values(word).some((text) => fold(text).includes(q));
 }
 
-/** One entry: the Kréyòl word, its French. */
-const entry = (word: Word): string => `
+/** One entry: the Kréyòl word, what it means in the site's language. */
+const entry = (word: Word, lang: SiteLang): string => `
   <div class="word" data-word="${esc(word.gcf)}">
     <dt lang="gcf">${esc(word.gcf)}</dt>
-    <dd lang="fr">${esc(word.fr)}</dd>
+    <dd lang="${meaningLang(lang)}">${esc(word[meaningLang(lang)])}</dd>
   </div>`;
 
 /**
  * One proverb, as a row of the same list: the Kréyòl, then what it says word for word
- * and what it means, each under its label (in the site's language; the French stays French).
+ * and what it means, each under its label, in the site's language.
  */
 const proverbEntry = (proverb: Proverb, lang: SiteLang): string => {
   const t = STRINGS[lang];
+  const own = meaningLang(lang);
   return `
   <div class="word proverb" data-proverb="${esc(proverb.gcf)}">
     <dt lang="gcf">${esc(proverb.gcf)}</dt>
     <dd>
-      <p><span class="proverb-label">${esc(t.proverbLiteral)}</span> <span lang="fr">${esc(proverb.literal)}</span></p>
-      <p><span class="proverb-label">${esc(t.proverbMoral)}</span> <span lang="fr">${esc(proverb.moral)}</span></p>
+      <p><span class="proverb-label">${esc(t.proverbLiteral)}</span> <span lang="${own}">${esc(proverb.literal[own])}</span></p>
+      <p><span class="proverb-label">${esc(t.proverbMoral)}</span> <span lang="${own}">${esc(proverb.moral[own])}</span></p>
     </dd>
   </div>`;
 };
@@ -68,7 +69,7 @@ export function lexiconView(chrome: Chrome, state: LexiconState): string {
       <div class="tabs" role="tablist" aria-label="${esc(section.text[lang].title)}">${TABS.map(tab).join("")}</div>
       <div role="tabpanel" id="panneau-mots" aria-labelledby="onglet-mots" tabindex="0"${state.tab === "mots" ? "" : " hidden"}>
         <p class="lexicon-empty" role="status" hidden>${esc(t.noWord)}</p>
-        <dl class="lexicon">${WORDS.map(entry).join("")}</dl>
+        <dl class="lexicon">${WORDS.map((word) => entry(word, lang)).join("")}</dl>
         <p class="lexicon-all"><a href="#panneau-mots" data-all>${esc(t.allWords)}</a></p>
       </div>
       <div role="tabpanel" id="panneau-proverbes" aria-labelledby="onglet-proverbes" tabindex="0"${state.tab === "proverbes" ? "" : " hidden"}>

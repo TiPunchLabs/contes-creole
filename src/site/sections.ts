@@ -1,5 +1,7 @@
-/** Interface languages of the site: Guadeloupean Creole (ISO 639-3) and French. */
-export type SiteLang = "gcf" | "fr";
+import type { Lang } from "../app/contract.ts";
+
+/** Interface languages of the site: the tales' own. */
+export type SiteLang = Lang;
 
 /** A section's texts in one language. */
 export interface SectionText {
@@ -67,12 +69,25 @@ export const SECTIONS: readonly Section[] = [
       fr: {
         nav: "Bibliothèque",
         title: "Bibliothèque",
-        description: "Tous les contes en liste, à lire en kréyòl ou en français.",
+        description:
+          "Tous les contes en liste, à lire en kréyòl, en français, en anglais ou en espagnol.",
       },
       gcf: {
         nav: "Bibliyotèk",
         title: "Bibliyotèk",
-        description: "Tout sé kont-la an lis, pou li an kréyòl oben an fransé.",
+        description:
+          "Tout sé kont-la an lis, pou li an kréyòl, an fransé, an anglé oben an èspanyòl.",
+      },
+      en: {
+        nav: "Library",
+        title: "Library",
+        description: "All the tales in one list, to read in Kréyòl, French, English or Spanish.",
+      },
+      es: {
+        nav: "Biblioteca",
+        title: "Biblioteca",
+        description:
+          "Todos los cuentos en una lista, para leer en kréyòl, en francés, en inglés o en español.",
       },
     },
   },
@@ -90,6 +105,16 @@ export const SECTIONS: readonly Section[] = [
         nav: "Mo",
         title: "Mo é pwovèb",
         description: "Sé mo é sé pawòl kréyòl-la nou ka kontré adan sé kont-la.",
+      },
+      en: {
+        nav: "Lexicon",
+        title: "Words and proverbs",
+        description: "The Kréyòl words and expressions met in the tales.",
+      },
+      es: {
+        nav: "Léxico",
+        title: "Léxico y proverbios",
+        description: "Las palabras y las expresiones en kréyòl que aparecen en los cuentos.",
       },
     },
   },
@@ -109,6 +134,18 @@ export const SECTIONS: readonly Section[] = [
         title: "Kont a sé klas-la",
         description: "Kont a sé klas-la : kijan pou patisipé",
       },
+      en: {
+        nav: "In class",
+        title: "Tales from the classroom",
+        description:
+          "What if the next tale of the Pyébwa a Konesans came from your class? An invitation to primary school teachers.",
+      },
+      es: {
+        nav: "En clase",
+        title: "Los cuentos de las clases",
+        description:
+          "¿Y si el próximo cuento del Pyébwa a Konesans viniera de su clase? Una invitación a los maestros de primaria.",
+      },
     },
   },
   {
@@ -125,6 +162,16 @@ export const SECTIONS: readonly Section[] = [
         nav: "Pwojé-la",
         title: "Pwojé-la, é jan pou patisipé",
         description: "Pwojé-la, tipunchlabs, é kijan klas a-zòt pé maké pwochen kont-la.",
+      },
+      en: {
+        nav: "About",
+        title: "About the project",
+        description: "The project, tipunchlabs, and how your class can write the next tale.",
+      },
+      es: {
+        nav: "Acerca de",
+        title: "Acerca del proyecto",
+        description: "El proyecto, tipunchlabs, y cómo su clase puede escribir el próximo cuento.",
       },
     },
   },
@@ -144,6 +191,18 @@ export const SECTIONS: readonly Section[] = [
         title: "Ékri nou",
         description: "Ékri nou pou on pwojé a klas, on koreksyon oben on kèsyon.",
       },
+      en: {
+        nav: "Contact",
+        title: "Write to us",
+        description:
+          "Propose a class project, report a correction or ask a question: the contact form of the site.",
+      },
+      es: {
+        nav: "Contacto",
+        title: "Escríbanos",
+        description:
+          "Proponer un proyecto de clase, señalar una corrección o hacer una pregunta: el formulario de contacto del sitio.",
+      },
     },
   },
   {
@@ -158,6 +217,16 @@ export const SECTIONS: readonly Section[] = [
         description: "Votre message est envoyé.",
       },
       gcf: { nav: "Mèsi", title: "Mèsi", description: "Nou risivwè mésaj a-w." },
+      en: {
+        nav: "Thank you",
+        title: "Thank you for your message",
+        description: "Your message has been sent.",
+      },
+      es: {
+        nav: "Gracias",
+        title: "Gracias por su mensaje",
+        description: "Su mensaje se ha enviado.",
+      },
     },
   },
 ];

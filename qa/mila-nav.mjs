@@ -59,14 +59,14 @@ const press = async (loc, touch) => (touch ? loc.tap() : loc.click());
 async function openBook(p, index, touch) {
   const shelf = p.locator(BOOKS).nth(index);
   await press(shelf, touch);
-  if (index === 1) await waitMila(p, "Page 01");
+  if (index === 1) await waitMila(p, "Paj 01");
   else {
     await p.waitForSelector(".reading:not([hidden])", { timeout: 20000 });
     await p.waitForTimeout(3000);
   }
 }
 
-/** Waits until Mila shows the page `num` ("Page 05") with its text, settled. */
+/** Waits until Mila shows the page `num` ("Paj 05") with its text, settled. */
 async function waitMila(p, num, timeout = 25000) {
   await p.waitForFunction(
     (num) =>
@@ -88,8 +88,8 @@ async function settled(p, timeout = 25000) {
       const next = document.querySelector(".mila-next");
       return (
         document.querySelector(".mila-story")?.classList.contains("is-on") &&
-        prev.disabled === (n === "Page 01") &&
-        next.disabled === (n === "Page 12")
+        prev.disabled === (n === "Paj 01") &&
+        next.disabled === (n === "Paj 12")
       );
     },
     null,
@@ -161,7 +161,7 @@ async function survey(browser, vp) {
       for (let i = 2; i <= 12; i++) {
         await p.keyboard.press("ArrowRight");
         // page 5 -> 6 first waits for the crab's debris to clear by themselves
-        await waitMila(p, `Page ${String(i).padStart(2, "0")}`, 40000);
+        await waitMila(p, `Paj ${String(i).padStart(2, "0")}`, 40000);
         await settled(p, 40000);
       }
       const end = await inventory(p, book);
@@ -180,7 +180,7 @@ async function journey(browser, vp) {
   const touch = vp !== "desktop";
   const { ctx, p, errors } = await newPage(browser, vp);
   await openBook(p, 1, touch);
-  check(run, "opens-on-page-1", (await milaNum(p)) === "Page 01");
+  check(run, "opens-on-page-1", (await milaNum(p)) === "Paj 01");
   await settled(p);
   const first = await p.evaluate(() => ({
     prev: document.querySelector(".mila-prev").disabled,
@@ -191,12 +191,12 @@ async function journey(browser, vp) {
   check(
     run,
     "first-page-state",
-    first.prev && !first.next && first.count === "1 / 12" && first.focus === "Page suivante",
+    first.prev && !first.next && first.count === "1 / 12" && first.focus === "Paj apré",
     JSON.stringify(first),
   );
   for (let i = 2; i <= 12; i++) {
     await press(p.locator(".mila-next"), touch);
-    await waitMila(p, `Page ${String(i).padStart(2, "0")}`, 40000);
+    await waitMila(p, `Paj ${String(i).padStart(2, "0")}`, 40000);
     await settled(p, 40000);
     const count = await p.locator(".mila-count").textContent();
     if (count !== `${i} / 12`) check(run, `count-${i}`, false, count);
@@ -215,22 +215,22 @@ async function journey(browser, vp) {
     JSON.stringify(last),
   );
   await press(p.locator(".mila-prev"), touch);
-  await waitMila(p, "Page 11", 40000);
+  await waitMila(p, "Paj 11", 40000);
   await settled(p, 40000);
-  check(run, "previous-turns-back", (await milaNum(p)) === "Page 11");
+  check(run, "previous-turns-back", (await milaNum(p)) === "Paj 11");
   await press(p.locator(".mila-next"), touch);
-  await waitMila(p, "Page 12", 40000);
+  await waitMila(p, "Paj 12", 40000);
   await settled(p, 40000);
   await press(p.locator(".mila-reread"), touch);
-  await waitMila(p, "Page 01", 60000);
+  await waitMila(p, "Paj 01", 60000);
   await settled(p, 60000);
-  check(run, "reread-returns-to-page-1", (await milaNum(p)) === "Page 01");
+  check(run, "reread-returns-to-page-1", (await milaNum(p)) === "Paj 01");
   await press(p.locator(".mila-back"), touch);
   await inLibrary(p, 10000);
   check(run, "back-returns-to-library", (await p.locator(".mila").count()) === 0);
   await p.waitForTimeout(2600);
   await openBook(p, 1, touch);
-  check(run, "reopens-on-page-1", (await milaNum(p)) === "Page 01");
+  check(run, "reopens-on-page-1", (await milaNum(p)) === "Paj 01");
   if (!touch) {
     await settled(p);
     await p.keyboard.press("Escape");
@@ -258,7 +258,7 @@ const trackPages = (p) =>
   });
 const seen = (p) => p.evaluate(() => window.__pages);
 
-const pageNo = async (p) => Number((await milaNum(p)).slice(5));
+const pageNo = async (p) => Number((await milaNum(p)).slice(4));
 
 /**
  * Runs a burst of `inputs` inputs and checks the pages it shows: consecutive, never a skipped one,
@@ -270,7 +270,7 @@ async function burst(p, run, name, inputs, fire, reduced) {
   await fire();
   await p.waitForTimeout(300);
   await settled(p, 40000);
-  const pages = (await seen(p)).map((t) => Number(t.slice(5)));
+  const pages = (await seen(p)).map((t) => Number(t.slice(4)));
   const turns = pages.length;
   const consecutive = pages.every((n, i) => n === from + i + 1);
   check(
@@ -340,7 +340,7 @@ async function crab(browser, reduced) {
   // ArrowRight also works on builds from before the alignment (negative control)
   for (let i = 2; i <= 5; i++) {
     await p.keyboard.press("ArrowRight");
-    await waitMila(p, `Page 0${i}`, 40000);
+    await waitMila(p, `Paj 0${i}`, 40000);
     await settled(p, 40000);
   }
   await trackPages(p);
@@ -361,24 +361,24 @@ async function crab(browser, reduced) {
   await p.mouse.move(900, 300);
   await p.mouse.wheel(0, -200);
   await p.mouse.wheel(0, 200);
-  await waitMila(p, "Page 06", 40000);
+  await waitMila(p, "Paj 06", 40000);
   await settled(p, 40000);
   await p.waitForTimeout(2500);
   const pages = await seen(p);
   check(
     run,
     "no-skip-while-debris-clear",
-    (await milaNum(p)) === "Page 06" && pages.join() === "Page 06",
+    (await milaNum(p)) === "Paj 06" && pages.join() === "Paj 06",
     JSON.stringify(pages),
   );
   // not stuck afterwards: one more page each way
   await p.keyboard.press("ArrowDown");
-  await waitMila(p, "Page 07", 40000);
+  await waitMila(p, "Paj 07", 40000);
   await settled(p, 40000);
   await p.keyboard.press("ArrowUp");
-  await waitMila(p, "Page 06", 40000);
+  await waitMila(p, "Paj 06", 40000);
   await settled(p, 40000);
-  check(run, "navigation-not-stuck", (await milaNum(p)) === "Page 06");
+  check(run, "navigation-not-stuck", (await milaNum(p)) === "Paj 06");
   // Space on a focused tool button presses it and does not turn the page
   await p.locator(".mila-pause").focus();
   await p.keyboard.press(" ");
@@ -390,7 +390,7 @@ async function crab(browser, reduced) {
   check(
     run,
     "space-on-button-presses-it",
-    space.num === "Page 06" && space.paused === "true",
+    space.num === "Paj 06" && space.paused === "true",
     JSON.stringify(space),
   );
   await p.keyboard.press(" ");
@@ -422,14 +422,14 @@ async function swipes(browser, vp) {
   const x = vp === "landscape" ? width * 0.8 : width * 0.5;
   const target = await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.className, [x, y0]);
   await swipe(cdp, x, y0, y0 - height * 0.25);
-  await waitMila(p, "Page 02", 40000);
+  await waitMila(p, "Paj 02", 40000);
   await settled(p, 40000);
-  check(run, "swipe-up-turns-forward", (await milaNum(p)) === "Page 02", target);
+  check(run, "swipe-up-turns-forward", (await milaNum(p)) === "Paj 02", target);
   await p.waitForTimeout(800);
   await swipe(cdp, x, y0 - height * 0.25, y0);
-  await waitMila(p, "Page 01", 40000);
+  await waitMila(p, "Paj 01", 40000);
   await settled(p, 40000);
-  check(run, "swipe-down-turns-back", (await milaNum(p)) === "Page 01");
+  check(run, "swipe-down-turns-back", (await milaNum(p)) === "Paj 01");
   await p.waitForTimeout(800);
   await trackPages(p);
   for (let i = 0; i < 3; i++) await swipe(cdp, x, y0, y0 - height * 0.25);
@@ -438,7 +438,7 @@ async function swipes(browser, vp) {
   check(
     run,
     "swipe-burst-one-page",
-    (await milaNum(p)) === "Page 02",
+    (await milaNum(p)) === "Paj 02",
     JSON.stringify(await seen(p)),
   );
   check(run, "no-errors", errors.length === 0, errors.join(" | "));

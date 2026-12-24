@@ -1,7 +1,8 @@
+import { LANGS } from "@app/contract";
 import { forgetReading } from "./reading-lang";
 import type { SiteLang } from "./sections";
 
-/** localStorage key of the site-wide Kréyòl / Français choice. */
+/** localStorage key of the site-wide choice of language. */
 export const LANG_KEY = "pyebwa:lang";
 export const DEFAULT_LANG: SiteLang = "fr";
 
@@ -12,7 +13,7 @@ let current: SiteLang | null = null;
 function stored(): SiteLang {
   try {
     const value = localStorage.getItem(LANG_KEY);
-    return value === "gcf" || value === "fr" ? value : DEFAULT_LANG;
+    return LANGS.find((lang) => lang === value) ?? DEFAULT_LANG;
   } catch {
     return DEFAULT_LANG;
   }

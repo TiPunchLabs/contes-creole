@@ -1,72 +1,58 @@
-import { ICON_ARROW, page, type Chrome } from "../layout";
+import { BRAND_NAME } from "@shared/brand";
+import { ICON_ARROW, esc, page, type Chrome } from "../layout";
 import { CLASSES_ID } from "../sections";
+import { CLASSES } from "../texts/classes";
 import { contactHref } from "./contact";
-
-const STEPS = ["Imaginer le conte", "Préparer le projet", "Partager votre proposition"];
 
 /**
  * "En classe": the invitation to primary school teachers: the question as heading, the invitation
  * and its three steps, the way to the form (contact.ts); then the details the teachers need
- * (each one's part, how to present a project), the owner's French text as written. The content is
- * French whatever the site's language.
+ * (each one's part, how to present a project). Its texts are in texts/classes.ts.
  */
 export function classesView(chrome: Chrome): string {
-  const head = `<h1 id="classes-title" lang="fr">Et si le prochain conte venait de votre classe&nbsp;?</h1>`;
+  const t = CLASSES[chrome.lang];
+  const items = (texts: readonly string[]): string =>
+    texts.map((text) => `<li>${esc(text)}</li>`).join("");
+  const head = `<h1 id="classes-title">${esc(t.title)}</h1>`;
   const main = `
-    <div class="classes" lang="fr">
+    <div class="classes">
       <section class="classes-invite" aria-labelledby="classes-title">
-        <p class="classes-intro-line">Votre classe imagine une histoire. Construisons ensemble son adaptation.</p>
-        <ol class="classes-steps">
-          ${STEPS.map((step) => `<li>${step}</li>`).join("")}
-        </ol>
+        <p class="classes-intro-line">${esc(t.line)}</p>
+        <ol class="classes-steps">${items(t.steps)}</ol>
         <p class="actions">
-          <a class="btn classes-propose" href="${contactHref("classe")}">Proposer un conte de classe${ICON_ARROW}</a>
-          <a class="more" href="#proposer">Voir comment proposer un projet</a>
+          <a class="btn classes-propose" href="${contactHref("classe")}">${esc(t.propose)}${ICON_ARROW}</a>
+          <a class="more" href="#proposer">${esc(t.how)}</a>
         </p>
       </section>
       <div class="classes-head">
-        <p class="kicker">Les contes des classes</p>
-        <p class="lede classes-lead">Vos élèves imaginent une histoire, en français, en créole guadeloupéen ou dans les deux langues. Contes Créoles peut lui donner vie dans le <span lang="gcf">Pyébwa a Konesans</span>, avec sa propre couverture, ses personnages et son univers.</p>
-        <p class="classes-audience">Une invitation aux enseignants du primaire.</p>
+        <p class="kicker">${esc(t.kicker)}</p>
+        <p class="lede classes-lead">${esc(t.lead[0])} <span lang="gcf">${BRAND_NAME}</span>${esc(t.lead[1])}</p>
+        <p class="classes-audience">${esc(t.audience)}</p>
       </div>
       <section class="classes-part" aria-labelledby="classes-roles-title">
-        <h2 id="classes-roles-title">À chacun sa part</h2>
+        <h2 id="classes-roles-title">${esc(t.parts)}</h2>
         <div class="classes-cards">
           <div class="classes-card">
-            <h3>En classe</h3>
-            <ul>
-              <li>Les élèves imaginent et écrivent leur conte.</li>
-              <li>Vous organisez les ateliers d'écriture et de narration, et choisissez les langues de travail.</li>
-              <li>Si nécessaire, vous vous entourez d'intervenants pour accompagner le travail en créole guadeloupéen.</li>
-              <li>La classe participe à la validation de sa création.</li>
-            </ul>
+            <h3>${esc(t.inClass)}</h3>
+            <ul>${items(t.classPart)}</ul>
           </div>
           <div class="classes-card">
-            <h3>Contes Créoles</h3>
-            <ul>
-              <li>Étudie votre proposition avec vous.</li>
-              <li>Prend ensuite le relais pour donner vie au conte retenu dans son univers numérique&nbsp;: couverture, illustrations, univers visuel, en 2D, en mouvement ou en 3D selon le récit.</li>
-              <li>L'intègre au site pour qu'il puisse être lu et partagé.</li>
-            </ul>
+            <h3 lang="fr">Contes Créoles</h3>
+            <ul>${items(t.housePart)}</ul>
           </div>
         </div>
       </section>
       <section class="classes-part" id="proposer" aria-labelledby="classes-propose-title">
-        <h2 id="classes-propose-title">Présenter votre projet</h2>
-        <p class="classes-intro">Le formulaire se remplit en quelques minutes. Il vous demande&nbsp;:</p>
+        <h2 id="classes-propose-title">${esc(t.present)}</h2>
+        <p class="classes-intro">${esc(t.intro)}</p>
         <div class="classes-cards">
           <div class="classes-card">
-            <ul>
-              <li>le nom de l'école et la commune&nbsp;;</li>
-              <li>le niveau de la classe&nbsp;;</li>
-              <li>la langue envisagée&nbsp;: français, créole guadeloupéen ou les deux&nbsp;;</li>
-              <li>quelques lignes sur le projet, même s'il n'est encore qu'une idée.</li>
-            </ul>
+            <ul>${items(t.asked)}</ul>
           </div>
           <div class="classes-card classes-send">
-            <p class="classes-privacy">Aucune information sur les élèves n'est nécessaire.</p>
-            <p><a class="btn classes-cta" href="${contactHref("classe")}"><span>Proposer un projet de classe</span>${ICON_ARROW}</a></p>
-            <p class="classes-note">Chaque proposition fait l'objet d'un échange. La publication d'un conte se décide ensemble, après validation de son adaptation et accord sur les autorisations nécessaires.</p>
+            <p class="classes-privacy">${esc(t.privacy)}</p>
+            <p><a class="btn classes-cta" href="${contactHref("classe")}"><span>${esc(t.send)}</span>${ICON_ARROW}</a></p>
+            <p class="classes-note">${esc(t.note)}</p>
           </div>
         </div>
       </section>

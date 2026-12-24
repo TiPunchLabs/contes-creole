@@ -4,6 +4,7 @@ import { mountPage } from "../layout";
 import { MISSING_PARAM } from "../links";
 import { bindAlbums } from "../open-album";
 import { keepReading, keptReading } from "../reading-lang";
+import type { SiteLang } from "../sections";
 import { applySearch, libraryView, type LibraryState } from "./library";
 
 const root = document.querySelector<HTMLElement>("#page");
@@ -35,7 +36,7 @@ if (root) {
       if (!state.missing) applySearch(el, state.query);
       for (const button of el.querySelectorAll<HTMLButtonElement>("[data-reading]")) {
         button.addEventListener("click", () => {
-          state.reading = button.dataset.reading === "gcf" ? "gcf" : "fr";
+          state.reading = button.dataset.reading as SiteLang;
           keepReading(state.reading);
           page.render();
           el.querySelector<HTMLButtonElement>(`[data-reading="${state.reading}"]`)?.focus();

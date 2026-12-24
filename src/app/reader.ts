@@ -20,6 +20,11 @@ import { createVeil } from "./veil";
 
 /** The scene appears from its picture once it runs smoothly (`settle` at the latest), then the words after `words`; the way out is shorter. */
 export const TIMING = { settle: 1500, reveal: 1000, words: 450, leave: 420 } as const;
+/**
+ * Where the percentage of a tale being opened stands (of 100) once each step is done: its text, its
+ * world's code, its world's files, its world built. Its first frames make the rest.
+ */
+const READY = { text: 10, code: 35, files: 70, built: 92 } as const;
 const NEXT_KEYS = ["ArrowRight", "ArrowDown", " ", "PageDown"];
 const PREV_KEYS = ["ArrowLeft", "ArrowUp", "PageUp"];
 /** Rest after the wheel scrolled a long passage before the wheel may turn the page. */
@@ -162,11 +167,8 @@ export function startReader(
     reading.render({ page, lang, showHint, textHidden });
   }
 
-  /** What an immersive world shows in the current language: Bileng adds the French underneath. */
-  function textFor(stories: Stories): ImmersiveText {
-    const gloss = lang === "bi" ? stories.fr : undefined;
-    return { story: storyFor(stories, lang), ...(gloss ? { gloss } : {}) };
-  }
+  /** What an immersive world shows in the current language. */
+  const textFor = (stories: Stories): ImmersiveText => ({ story: storyFor(stories, lang) });
 
   /** Removes the open book, if any, and everything it set on the shell. */
   function closeBook(): void {
@@ -188,6 +190,14 @@ export function startReader(
     for (const key of ["book", "immersive", "sceneOnly", "still", "bare"]) delete root.dataset[key];
   }
 
+  /** A world's files are arriving; the last one leaves the way to the build. */
+  async function filesLoaded(share: number, signal: AbortSignal): Promise<void> {
+    if (signal.aborted) return;
+    const done = READY.code + (READY.files - READY.code) * share;
+    veil.reach(done, share < 1 ? READY.files : READY.built);
+    await drawn();
+  }
+
   /** Mounts a book's world with the shell's reading UI around it; `mounting` hears of the mount. */
   async function openBook(
     manifest: BookManifest,
@@ -204,13 +214,20 @@ export function startReader(
       ]),
       signal,
     );
+    veil.reach(READY.code, READY.built);
+    await unlessCancelled(drawn(), signal);
     const story = storyFor(stories, lang);
     bubble.setLang(story.lang);
     let handle = NO_WORLD;
     try {
       if (!loaded) throw new Error(`Book "${manifest.id}" has no world`);
       const mount = Promise.resolve(
-        loaded.default.mount(bookLayer, { story, page, bubble: bookBubble }),
+        loaded.default.mount(bookLayer, {
+          story,
+          page,
+          bubble: bookBubble,
+          loading: (share) => filesLoaded(share, signal),
+        }),
       );
       mounting(mount);
       handle = await unlessCancelled(mount, signal);
@@ -235,6 +252,8 @@ export function startReader(
   ): Promise<void> {
     const loaded = await unlessCancelled(Promise.resolve(manifest.immersive?.()), signal);
     if (!loaded) throw new Error(`Book "${manifest.id}" has no world`);
+    veil.reach(READY.code, READY.built);
+    await unlessCancelled(drawn(), signal);
     root.dataset.immersive = "";
     const mount = Promise.resolve(
       loaded.default.mount(bookLayer, { exit: () => void leave(), text: textFor(stories) }),
@@ -256,13 +275,15 @@ export function startReader(
     page = 0;
     scrolled = false;
     pager.reset();
-    veil.show(manifest);
+    veil.show(manifest, lang);
+    veil.reach(0, READY.text);
     const cancel = new AbortController();
     opening = cancel;
     let mount: Promise<{ dispose(): void }> | null = null;
     try {
       const loading = Promise.resolve().then(() => deps.loadStories(bookId));
       const stories = await unlessCancelled(loading, cancel.signal);
+      veil.reach(READY.text, READY.code);
       // Building a world holds the page: its picture is there, and moving, before that.
       await unlessCancelled(drawn(), cancel.signal);
       if (!readingLangs(stories).includes(lang)) lang = "gcf";
@@ -272,12 +293,14 @@ export function startReader(
       const openIn = manifest.immersive ? openImmersive : openBook;
       await openIn(manifest, stories, cancel.signal, (mounting) => (mount = mounting));
       opening = null;
+      veil.reach(READY.built, 100);
       render();
       mode = "book";
       deps.onLang?.(lang);
       await smooth(TIMING.settle);
       // Left, or disposed, meanwhile: the veil is not this opening's any more.
       if (disposed || mode !== "book" || (book ?? immersive)?.id !== bookId) return true;
+      veil.reach(100);
       setTimeout(() => {
         if (mode === "book") delete root.dataset.bare;
       }, TIMING.words);
@@ -298,7 +321,7 @@ export function startReader(
       }
       console.error(`Book "${bookId}" failed to open`, err);
       mode = "idle";
-      failure = showLoadFailure(root, {
+      failure = showLoadFailure(root, lang, {
         onRetry: () => void open(bookId, lang),
         onLeave: () => deps.onLeave(bookId),
       });

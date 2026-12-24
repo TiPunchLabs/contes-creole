@@ -55,13 +55,15 @@ export interface GardenAssets<M extends string, T extends TextureName> {
 
 /**
  * Loads a tale's GLB files and the painted textures it names. Rejects with the name of the first
- * file that fails, and frees what had loaded. Colour textures are sRGB, wash maps and grain are data.
+ * file that fails, and frees what had loaded. `onShare`
+ * hears the share of the files that have arrived, from 0 to 1. Colour textures are sRGB, wash maps and grain are data.
  */
 export async function loadGarden<M extends string, T extends TextureName>(
   tale: string,
   models: Record<M, string>,
   names: readonly T[],
   maxAnisotropy: number,
+  onShare: (share: number) => Promise<void> = async () => undefined,
 ): Promise<GardenAssets<M, T>> {
   const gltf = new GLTFLoader();
   const loader = new THREE.TextureLoader();
@@ -90,10 +92,20 @@ export async function loadGarden<M extends string, T extends TextureName>(
     Object.fromEntries(keys.map((key, i) => [key, values[i]])) as Record<K, V>;
   try {
     const modelNames = Object.keys(models) as M[];
+    const total = modelNames.length + names.length;
+    let arrived = 0;
+    const counted = async <V>(file: Promise<V>): Promise<V> => {
+      const value = await file;
+      arrived += 1;
+      if (arrived < total) void onShare(arrived / total);
+      return value;
+    };
+    void onShare(0);
     const [built, painted] = await Promise.all([
-      Promise.all(modelNames.map(model)),
-      Promise.all(names.map(texture)),
+      Promise.all(modelNames.map((name) => counted(model(name)))),
+      Promise.all(names.map((name) => counted(texture(name)))),
     ]);
+    await onShare(1);
     return {
       models: byName(modelNames, built),
       tex: byName(names, painted),

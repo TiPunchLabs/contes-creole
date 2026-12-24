@@ -2,7 +2,7 @@
 // controls. On the GPU.
 // Usage: pnpm build && pnpm exec vite preview --port 4199 --strictPort   (in another shell), then
 //        [SITE=url] [OUT=dir] [ONLY=mode,...] [QA_CHANNEL=chrome] node qa/nwel.mjs
-//   layout     the 12 pages, 360×800, 768×1024 and 1440×900, Français, Kréyòl and Bileng, with reduced
+//   layout     the 12 pages, 360×800, 768×1024 and 1440×900, in the four languages, with reduced
 //              motion: the page's lights and grains, the text whole inside its card, no side scroll
 //   motion     pages 1 to 12 then 12 to 1 with their actions, and what each leaves lit
 //   rapid      4 → 5 → 4 and 10 → 11 → 10 without waiting: no light stays on behind
@@ -111,7 +111,7 @@ async function lights(p, mode, id, n) {
 }
 
 async function layout(browser) {
-  const cases = Object.keys(SCREENS).flatMap((s) => ["fr", "gcf", "bi"].map((l) => [s, l]));
+  const cases = Object.keys(SCREENS).flatMap((s) => ["fr", "gcf", "en", "es"].map((l) => [s, l]));
   const one = async ([screen, lang]) => {
     const { ctx, p, errors } = await open(browser, screen, { reducedMotion: "reduce" });
     await read(p, lang);
@@ -132,7 +132,7 @@ async function layout(browser) {
         const last = [...card.querySelectorAll("p")].at(-1).getBoundingClientRect();
         const next = document.querySelector(".reading-next").getBoundingClientRect();
         return {
-          side: document.documentElement.scrollWidth - innerWidth,
+          side: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           left: b.left,
           right: innerWidth - b.right,
           top: b.top,

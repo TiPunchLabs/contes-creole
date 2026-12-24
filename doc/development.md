@@ -55,7 +55,7 @@ Visual and accessibility checks run by hand on a local GPU, never in CI: see
 
 ## Adding a section
 
-Add one entry to `SECTIONS` in `src/site/sections.ts` (route, icon, texts in French and Kréyòl):
+Add one entry to `SECTIONS` in `src/site/sections.ts` (route, icon, texts in every language):
 that is all. The menu or the footer lists it, and the section gets a working page
 at its route in `pnpm dev`, `pnpm preview` and the production build: the `section-pages` plugin in
 `vite.config.ts` serves and emits the shared page `src/site/section.html` (the « bientôt » page on
@@ -68,8 +68,8 @@ instead. Kréyòl texts follow `docs/kreyol/AGENT_RULES.md`.
 
 ## Adding a tale
 
-Add `src/books/<id>/` with `book.ts` (`ready: true`, the next `order`), `story/gcf.md` and
-`story/fr.md`, a `world/`, and `cover.ts` (`CoverDesign`): the home, the library, the tale's page, the
+Add `src/books/<id>/` with `book.ts` (`ready: true`, the next `order`), `story/gcf.md`,
+`story/fr.md`, `story/en.md` and `story/es.md`, the card's `titles` and `themes`, a `world/`, and `cover.ts` (`CoverDesign`): the home, the library, the tale's page, the
 sitemap and the former links follow. Without a cover it gets a plain one with its title. Draw the
 cover without lettering (4:5, 360 and 720 px wide) and take its opening pictures with
 `ONLY=<id> node qa/openings.mjs`.

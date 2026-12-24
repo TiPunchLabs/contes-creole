@@ -70,13 +70,16 @@ describe("mute button", () => {
   it("toggles, remembers the choice and leaves on dispose", () => {
     const container = document.createElement("div");
     const onChange = vi.fn();
-    const button = createMuteButton(container, onChange);
+    const button = createMuteButton(container, "fr", onChange);
     const el = container.querySelector<HTMLButtonElement>(".tk-sound");
     expect(onChange).toHaveBeenLastCalledWith(false);
     el?.click();
     expect(onChange).toHaveBeenLastCalledWith(true);
     expect(el?.getAttribute("aria-pressed")).toBe("true");
     expect(readMuted()).toBe(true);
+    expect([el?.lang, el?.getAttribute("aria-label")]).toEqual(["fr", "Remettre le son"]);
+    button.setLang("es");
+    expect([el?.lang, el?.getAttribute("aria-label")]).toEqual(["es", "Activar el sonido"]);
     button.dispose();
     expect(container.querySelector(".tk-sound")).toBeNull();
   });
@@ -90,7 +93,7 @@ describe("mute button", () => {
     });
     const container = document.createElement("div");
     const onChange = vi.fn();
-    createMuteButton(container, onChange);
+    createMuteButton(container, "fr", onChange);
     container.querySelector<HTMLButtonElement>(".tk-sound")?.click();
     expect(onChange).toHaveBeenLastCalledWith(true);
   });

@@ -260,7 +260,7 @@ async function runKannot(browser) {
   let k = await kannot(p);
   check(run, "opens-on-page-1", k.count === "1 / 12" && k.book === "ti-kannot", k.count);
   const hint = await p.locator(".reading-hint").textContent();
-  check(run, "hint-invites-swipe", hint === "Glissez pour continuer", hint);
+  check(run, "hint-invites-swipe", hint === "Glisé pou kontinyé", hint);
   await p.screenshot({ path: OUT + "kannot-1.png" });
 
   await swipe(p, cdp, "next", { at: 0.3 });
@@ -408,7 +408,7 @@ async function runMila(browser) {
   check(
     run,
     "cover-opens-mila-on-page-1",
-    m.book === "mila" && m.num === "Page 01",
+    m.book === "mila" && m.num === "Paj 01",
     `${m.book} ${m.num}`,
   );
   await p.screenshot({ path: OUT + "mila-1.png" });
@@ -418,16 +418,16 @@ async function runMila(browser) {
   await p.waitForTimeout(700);
   await swipe(p, cdp, "next", { at: 0.4 });
   m = await milaArrived(p);
-  check(run, "swipe-during-a-transition-is-ignored", m.num === "Page 02", m.num);
+  check(run, "swipe-during-a-transition-is-ignored", m.num === "Paj 02", m.num);
   await swipe(p, cdp, "next", { at: 0.4 });
   m = await milaArrived(p);
-  check(run, "swipe-left-goes-on", m.num === "Page 03", m.num);
+  check(run, "swipe-left-goes-on", m.num === "Paj 03", m.num);
   await swipe(p, cdp, "previous", { at: 0.4 });
   const bySwipe = await milaArrived(p);
   check(
     run,
     "forward-twice-back-once-shows-page-2",
-    bySwipe.num === "Page 02" && bySwipe.count === "2 / 12",
+    bySwipe.num === "Paj 02" && bySwipe.count === "2 / 12",
     `${bySwipe.num} ${bySwipe.count}`,
   );
   await p.waitForTimeout(2500);
@@ -467,19 +467,19 @@ async function runMila(browser) {
   await drag(cdp, [320, 400], [90, 400], { end: "cancel" });
   await p.waitForTimeout(1500);
   m = await mila(p);
-  check(run, "vertical-diagonal-two-finger-cancelled-keep-the-page", m.num === "Page 03", m.num);
+  check(run, "vertical-diagonal-two-finger-cancelled-keep-the-page", m.num === "Paj 03", m.num);
   await swipe(p, cdp, "previous", { at: 0.4 });
   await milaArrived(p);
   await swipe(p, cdp, "previous", { at: 0.4 });
   m = await milaArrived(p);
-  check(run, "back-to-page-1", m.num === "Page 01", m.num);
+  check(run, "back-to-page-1", m.num === "Paj 01", m.num);
   await swipe(p, cdp, "previous", { at: 0.4 });
   await p.waitForTimeout(2500);
   m = await mila(p);
   check(
     run,
     "first-page-is-respected",
-    m.num === "Page 01" && m.count === "1 / 12" && m.book === "mila",
+    m.num === "Paj 01" && m.count === "1 / 12" && m.book === "mila",
     `${m.num} ${m.count}`,
   );
 
@@ -508,7 +508,7 @@ async function runEnds(browser) {
   check(
     run,
     "landscape-cover-opens-mila",
-    m.book === "mila" && m.num === "Page 01",
+    m.book === "mila" && m.num === "Paj 01",
     `${m.book} ${m.num}`,
   );
   await swipe(p, cdp, "next");
@@ -517,7 +517,7 @@ async function runEnds(browser) {
   await milaArrived(p);
   await swipe(p, cdp, "previous");
   m = await milaArrived(p);
-  check(run, "landscape-mila-forward-twice-back-once", m.num === "Page 02", m.num);
+  check(run, "landscape-mila-forward-twice-back-once", m.num === "Paj 02", m.num);
   await p.screenshot({ path: OUT + "mila-2-landscape.png" });
   for (let i = 0; i < 10; i++) {
     await tap(cdp, p.locator(".mila-next"));
@@ -533,19 +533,19 @@ async function runEnds(browser) {
   check(
     run,
     "last-page-neither-closes-nor-restarts",
-    m.count === "12 / 12" && m.num === "Page 12" && m.book === "mila",
+    m.count === "12 / 12" && m.num === "Paj 12" && m.book === "mila",
     `${m.count} ${m.num} book=${m.book}`,
   );
   await p.setViewportSize({ width: 390, height: 844 });
   await p.waitForTimeout(1500);
   m = await mila(p);
-  check(run, "rotation-keeps-the-page", m.num === "Page 12", m.num);
+  check(run, "rotation-keeps-the-page", m.num === "Paj 12", m.num);
   await swipe(p, cdp, "previous", { at: 0.4 });
   m = await milaArrived(p);
-  check(run, "portrait-swipe-right-goes-back", m.num === "Page 11", m.num);
+  check(run, "portrait-swipe-right-goes-back", m.num === "Paj 11", m.num);
   await swipe(p, cdp, "next", { at: 0.4 });
   m = await milaArrived(p);
-  check(run, "portrait-swipe-left-goes-on", m.num === "Page 12", m.num);
+  check(run, "portrait-swipe-left-goes-on", m.num === "Paj 12", m.num);
   check(run, "no-console-error", errors.length === 0, errors.join(" | "));
   await ctx.close();
 }

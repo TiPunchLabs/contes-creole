@@ -2,12 +2,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ImmersiveHandle, ImmersiveText, Lang, Story } from "@app/contract";
 import world from "./index";
-import { CRAB_HINT, PAGE_COUNT } from "./text";
+import { MILA_STRINGS } from "./strings";
+import { PAGE_COUNT } from "./text";
 
 /** A twelve-page story whose titles and texts name their language and page. */
 const storyOf = (lang: Lang, word: string, pages = PAGE_COUNT): Story => ({
   lang,
-  title: "Mila",
+  title: `Mila ${lang}`,
   pages: Array.from({ length: pages }, (_, i) => ({
     id: `p${i + 1}`,
     label: "",
@@ -55,9 +56,9 @@ afterEach(() => {
 });
 
 describe("Mila's world", () => {
-  it("keeps the scene's twelve pages and the crab's French hint", () => {
+  it("keeps the scene's twelve pages and the crab's hint", () => {
     expect(PAGE_COUNT).toBe(12);
-    expect(CRAB_HINT).toBe("Touchez les déchets pour libérer le passage du crabe");
+    expect(MILA_STRINGS.fr.crab).toBe("Touchez les déchets pour libérer le passage du crabe");
   });
 
   it("refuses a story without the scene's twelve pages, before building anything", async () => {
@@ -67,23 +68,28 @@ describe("Mila's world", () => {
     expect(container.children).toHaveLength(0);
   });
 
-  it("switches language on the same page, keeping the interface strings French", async () => {
+  it("switches language on the same page, and the interface with it", async () => {
     await mount({ story: GCF });
     for (let i = 2; i <= 5; i++) click(".mila-next");
     expect(heading()).toBe("Paj 5");
     expect($(".mila-story").lang).toBe("gcf");
     expect($(".mila-text").innerHTML).toBe("<p>Paj &amp; 5.</p>");
-    expect($(".mila-num").lang).toBe("fr");
-    expect($(".mila-reread").lang).toBe("fr");
-    handle?.setText({ story: GCF, gloss: FR });
-    expect(heading()).toBe("Paj 5");
-    expect($(".mila-gloss").hidden).toBe(false);
-    expect($(".mila-gloss").lang).toBe("fr");
-    expect($(".mila-gloss").textContent).toBe("Page & 5.");
+    expect($(".mila").lang).toBe("gcf");
+    expect($(".mila-num").textContent).toBe("Paj 05");
+    expect($(".mila-title").textContent).toBe("Mila gcf");
+    click(".mila-pause");
+    expect($(".mila-pause").getAttribute("aria-label")).toBe("Woumété mouvman-la");
+    click(".mila-sound");
+    expect($(".mila-sound").getAttribute("aria-label")).toBe(
+      $(".mila-sound").getAttribute("aria-pressed") === "false" ? "Woumété son-la" : "Koupé son-la",
+    );
     handle?.setText({ story: FR });
     expect(heading()).toBe("Page 5");
     expect($(".mila-story").lang).toBe("fr");
-    expect($(".mila-gloss").hidden).toBe(true);
+    expect($(".mila-num").textContent).toBe("Page 05");
+    expect($(".mila-title").textContent).toBe("Mila fr");
+    expect($(".mila-pause").getAttribute("aria-label")).toBe("Reprendre les mouvements");
+    expect($(".mila-next").getAttribute("aria-label")).toBe("Page suivante");
     expect($(".mila-count").textContent).toBe("5 / 12");
     click(".mila-next");
     expect(heading()).toBe("Page 6");
@@ -95,7 +101,7 @@ describe("Mila's world", () => {
     opener.focus();
     await mount();
     expect($(".mila").lang).toBe("fr");
-    expect($(".mila-title").textContent).toBe("Mila et le lambi qui avait perdu son chant");
+    expect($(".mila-title").textContent).toBe("Mila fr");
     expect(container.querySelector(".mila-cover, .mila-enter, .mila-tocover")).toBeNull();
     expect($(".mila-loader").classList.contains("is-gone")).toBe(true);
     expect($(".mila-ui").classList.contains("is-on")).toBe(true);

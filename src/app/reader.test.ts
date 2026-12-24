@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LOAD_ERROR } from "./fallback";
 import { TIMING, startReader, type ReaderDeps } from "./reader";
 import type {
   BookHandle,
@@ -14,6 +13,7 @@ import type {
 } from "./contract";
 import { parseNotes } from "./language/parse";
 import { parseStory } from "./story/parse";
+import { READER_STRINGS } from "./strings";
 
 const story = (lang: "gcf" | "fr", titles: string[]): string =>
   `---\nlang: ${lang}\ntitle: Liv\n---\n\n` +
@@ -27,7 +27,7 @@ const NOTES = parseNotes(
   "---\nlang: fr\ntitle: Lang kréyòl\n---\n\n## Not {#not}\n\nRézimé.\n\n> Paj dé tèks. {p1}\n> Page deux.\n",
   "langue/fr.md",
 );
-const OPEN_MS = TIMING.reveal + 100;
+const OPEN_MS = TIMING.reveal + 200;
 const CLOSE_MS = TIMING.leave + 100;
 
 let root: HTMLElement;
@@ -72,6 +72,10 @@ beforeEach(() => {
   onLang = vi.fn();
   handle = { setPage: vi.fn(), setStory: vi.fn(), dispose: vi.fn() };
   world = { mount: vi.fn(() => handle as unknown as BookHandle) };
+  // happy-dom reports a cancelled animation as an unhandled rejection; browsers do not.
+  vi.spyOn(Element.prototype, "animate").mockImplementation(
+    () => ({ cancel: () => undefined }) as unknown as Animation,
+  );
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
 });
@@ -166,7 +170,7 @@ describe("reader on a smartphone", () => {
 
   it("shows the swipe hint instead of the scroll hint", async () => {
     await openOnPhone();
-    expect($(".reading-hint")?.textContent).toBe("Glissez pour continuer");
+    expect($(".reading-hint")?.textContent).toBe("Glisé pou kontinyé");
   });
 });
 
@@ -205,8 +209,8 @@ describe("reader", () => {
     start();
     void apps[0].open("liv", "fr");
     await vi.advanceTimersByTimeAsync(OPEN_MS);
-    $('.reading-langs [data-lang="bi"]')?.click();
-    expect(onLang.mock.calls.map(([lang]) => lang)).toEqual(["fr", "bi"]);
+    $('.reading-langs [data-lang="gcf"]')?.click();
+    expect(onLang.mock.calls.map(([lang]) => lang)).toEqual(["fr", "gcf"]);
   });
 
   it("names the way back in the reading language", async () => {
@@ -216,7 +220,7 @@ describe("reader", () => {
     expect($(".reading-back")?.textContent).toBe("Bibliothèque");
     $('.reading-langs [data-lang="gcf"]')?.click();
     expect($(".reading-back")?.textContent).toBe("Bibliyotèk");
-    expect($(".reading-back")?.lang).toBe("gcf");
+    expect($(".reading")?.lang).toBe("gcf");
   });
 
   it.each(["Escape", "back"])("leaves for the library on %s, the world released", async (way) => {
@@ -239,8 +243,8 @@ describe("reader", () => {
     await vi.advanceTimersByTimeAsync(OPEN_MS);
     expect(world.mount).not.toHaveBeenCalled();
     expect(root.dataset.book).toBeUndefined();
-    expect($(".app-fallback-title")?.textContent).toBe(LOAD_ERROR);
-    expect($(".app-fallback-title")?.lang).toBe("gcf");
+    expect($(".app-fallback-title")?.textContent).toBe(READER_STRINGS.fr.failure);
+    expect($(".app-fallback")?.lang).toBe("fr");
     $(".app-fallback-leave")?.click();
     expect(onLeave).toHaveBeenCalledExactlyOnceWith("liv");
     $(".app-fallback-retry")?.click();
@@ -257,7 +261,7 @@ describe("reader", () => {
     });
     void apps[0].open("liv");
     await vi.advanceTimersByTimeAsync(OPEN_MS);
-    expect($(".app-fallback-title")?.textContent).toBe(LOAD_ERROR);
+    expect($(".app-fallback-title")?.textContent).toBe(READER_STRINGS.gcf.failure);
   });
 
   it("still tells the tale, over its picture, when its world cannot be drawn", async () => {
@@ -483,7 +487,7 @@ describe("reader", () => {
     expect(handle.setPage).toHaveBeenCalledTimes(2);
   });
 
-  it("switches language: Bileng keeps Kréyòl in the world and adds French underneath", async () => {
+  it("switches language in the world, the card and the lines to come", async () => {
     start();
     void apps[apps.length - 1].open("liv");
     await vi.advanceTimersByTimeAsync(OPEN_MS);
@@ -491,9 +495,6 @@ describe("reader", () => {
     const anchor = () => ({ x: 0, y: 0, visible: true });
     bubble.show("Paj en tèks.", anchor);
     expect($(".app-bubble")?.lang).toBe("gcf");
-    $('.reading-langs [data-lang="bi"]')?.click();
-    expect(handle.setStory).toHaveBeenLastCalledWith(STORIES.gcf);
-    expect($(".reading-gloss")?.textContent).toContain("Page un tèks.");
     $('.reading-langs [data-lang="fr"]')?.click();
     expect(handle.setStory).toHaveBeenLastCalledWith(STORIES.fr);
     expect($(".reading-title")?.textContent).toBe("Page un");
@@ -742,8 +743,6 @@ describe("reader language panel", () => {
       await vi.advanceTimersByTimeAsync(OPEN_MS);
       const langButton = (lang: string): HTMLElement =>
         root.querySelector<HTMLElement>(`.reading-langs [data-lang="${lang}"]`) as HTMLElement;
-      langButton("bi").click();
-      expect(own.setText).toHaveBeenLastCalledWith({ story: STORIES.gcf, gloss: STORIES.fr });
       langButton("fr").click();
       expect(own.setText).toHaveBeenLastCalledWith({ story: STORIES.fr });
       expect(langButton("fr").getAttribute("aria-pressed")).toBe("true");
@@ -830,7 +829,7 @@ describe("reader language panel", () => {
       startBoth();
       void apps[0].open("mila");
       await vi.advanceTimersByTimeAsync(OPEN_MS);
-      expect($(".app-fallback-title")?.textContent).toBe(LOAD_ERROR);
+      expect($(".app-fallback-title")?.textContent).toBe(READER_STRINGS.gcf.failure);
       $(".app-fallback-retry")?.click();
       await vi.advanceTimersByTimeAsync(OPEN_MS);
       expect(root.dataset.book).toBe("mila");

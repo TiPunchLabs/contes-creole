@@ -47,7 +47,8 @@ export function volume(tale: Tale, lang: SiteLang, eager = false): string {
 }
 
 /** The flag of an original creation, a tale not generated with AI; the about page explains it. */
-export const ORIGINAL_FLAG = `<span class="fanion" lang="fr">Création originale</span>`;
+export const originalFlag = (lang: SiteLang): string =>
+  `<span class="fanion">${esc(STRINGS[lang].original)}</span>`;
 
 /**
  * A tale on a shelf: one link, its volume and its caption, opening the tale to read in `reading`.
@@ -63,7 +64,7 @@ export function album(
   const { reading = lang, eager, beside = "" } = options;
   const title = tale.titles[lang];
   const { opening } = tale;
-  const theme = `<p class="theme tag" lang="fr">${esc(tale.theme)}</p>`;
+  const theme = `<p class="theme tag">${esc(tale.themes[lang])}</p>`;
   const pictures = opening
     ? ` data-wide="${esc(opening.wide)}" data-tall="${esc(opening.tall)}"`
     : "";
@@ -72,7 +73,7 @@ export function album(
       <a class="album" href="${esc(readHref(tale.id, reading))}"${pictures}>
         ${volume(tale, lang, eager)}
         <div class="legende">
-          ${tale.original ? `<div class="labels">${theme}${ORIGINAL_FLAG}</div>` : theme}
+          ${tale.original ? `<div class="labels">${theme}${originalFlag(lang)}</div>` : theme}
           <h2 class="album-title" lang="${title.lang}">${whole(title.text)}</h2>
           <span class="btn album-go">${esc(STRINGS[lang].readTale)}${ICON_ARROW}</span>
         </div>

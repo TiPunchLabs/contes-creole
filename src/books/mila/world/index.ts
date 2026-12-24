@@ -13,7 +13,8 @@ import { bindSwipe, isPhone } from "@shared/gesture";
 import { createPager } from "@shared/paging";
 import { createAmbience } from "./audio";
 import { createMilaScene, type MilaScene } from "./scene";
-import { CRAB_HINT, CRAB_PAGE, PAGE_COUNT } from "./text";
+import { MILA_STRINGS } from "./strings";
+import { CRAB_PAGE, PAGE_COUNT } from "./text";
 
 /** The shell's page arrow (reading UI): right for the next page, turned left for the previous one. */
 const ICON_ARROW = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg>`;
@@ -26,34 +27,33 @@ const ICON_BACK = `<svg width="20" height="12" viewBox="0 0 20 12" fill="none" s
 /** The shell's "read again" arrow: the last page's main action, as in Ti Kannot's reading row. */
 const ICON_REREAD = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.8-4.1M2.5 2v3h3"/></svg>`;
 
-/** The prototype's page, with classes instead of global ids and the shell's way back added. */
+/** The prototype's page, with classes instead of global ids and the shell's way back added; `localize` fills its texts. */
 const TEMPLATE = `
   <canvas class="mila-gl" aria-hidden="true" tabindex="-1"></canvas>
   <button type="button" class="mila-back">${ICON_BACK}<span></span></button>
-  <h1 class="mila-title">Mila <span>et le lambi qui avait perdu son chant</span></h1>
+  <h1 class="mila-title"></h1>
   <article class="mila-story" aria-live="polite">
     <div class="mila-voile"></div>
     <div class="mila-story-scroll">
-      <p class="mila-num" lang="fr"></p>
+      <p class="mila-num"></p>
       <h2 class="mila-heading"></h2>
       <div class="mila-text"></div>
-      <div class="mila-gloss" lang="fr" hidden></div>
-      <p class="mila-hint" lang="fr" hidden></p>
+      <p class="mila-hint" hidden></p>
     </div>
   </article>
-  <nav class="mila-ui" aria-label="Lecture du conte">
+  <nav class="mila-ui">
     <div class="mila-tools">
-      <button class="mila-btn is-icon mila-sound" type="button" aria-pressed="true" aria-label="Couper l'ambiance sonore" title="Ambiance sonore">${ICON_SOUND}</button>
-      <button class="mila-btn is-icon mila-pause" type="button" aria-pressed="false" aria-label="Mettre les mouvements en pause" title="Mouvements">${ICON_PAUSE}</button>
+      <button class="mila-btn is-icon mila-sound" type="button" aria-pressed="true">${ICON_SOUND}</button>
+      <button class="mila-btn is-icon mila-pause" type="button" aria-pressed="false">${ICON_PAUSE}</button>
     </div>
     <div class="mila-nav">
-      <button class="mila-btn is-icon mila-prev" type="button" aria-label="Page précédente">${ICON_ARROW}</button>
+      <button class="mila-btn is-icon mila-prev" type="button">${ICON_ARROW}</button>
       <span class="mila-count"></span>
-      <button class="mila-btn is-icon is-main mila-next" type="button" aria-label="Page suivante">${ICON_ARROW}</button>
-      <button class="mila-btn is-main mila-reread" type="button" lang="fr" aria-label="Relire le conte" title="Relire le conte" hidden>${ICON_REREAD}<span>Relire le conte</span></button>
+      <button class="mila-btn is-icon is-main mila-next" type="button">${ICON_ARROW}</button>
+      <button class="mila-btn is-main mila-reread" type="button" hidden>${ICON_REREAD}<span></span></button>
     </div>
   </nav>
-  <div class="mila-loader" role="status">Le monde se dessine…</div>`;
+  <div class="mila-loader" role="status"></div>`;
 
 /** Fonts page 1 needs before it is revealed; never waits longer than `FONT_WAIT_MS`. */
 const FONTS = [
@@ -74,14 +74,12 @@ const pad = (n: number): string => String(n).padStart(2, "0");
 /** One paragraph per block; block HTML is already escaped by the shell's story parser. */
 const paragraphs = (page: StoryPage): string => page.blocks.map((b) => `<p>${b.html}</p>`).join("");
 
-/** Checks that each language has the scene's twelve pages. */
-function checkPages(text: ImmersiveText): void {
-  for (const story of [text.story, text.gloss]) {
-    if (story && story.pages.length !== PAGE_COUNT) {
-      throw new Error(
-        `Mila: story/${story.lang}.md has ${story.pages.length} pages, not ${PAGE_COUNT}`,
-      );
-    }
+/** Checks that the story has the scene's twelve pages. */
+function checkPages({ story }: ImmersiveText): void {
+  if (story.pages.length !== PAGE_COUNT) {
+    throw new Error(
+      `Mila: story/${story.lang}.md has ${story.pages.length} pages, not ${PAGE_COUNT}`,
+    );
   }
 }
 
@@ -97,7 +95,6 @@ export default defineImmersive({
     checkPages(ctx.text);
     const root = document.createElement("div");
     root.className = "mila";
-    root.lang = "fr";
     root.innerHTML = TEMPLATE;
     /** On a smartphone the pages turn with horizontal swipes; a vertical move only scrolls the text. */
     const phone = isPhone();
@@ -114,7 +111,6 @@ export default defineImmersive({
     const num = part(".mila-num");
     const heading = part(".mila-heading");
     const body = part(".mila-text");
-    const gloss = part(".mila-gloss");
     const hint = part(".mila-hint");
     const reread = part<HTMLButtonElement>(".mila-reread");
     const ui = part(".mila-ui");
@@ -148,23 +144,40 @@ export default defineImmersive({
     const moving = (): boolean => scene?.moving ?? false;
 
     let text = ctx.text;
-    hint.textContent = CRAB_HINT;
+    let paused = false;
+
+    /** Puts the title and every control in the language of the text. */
+    function localize(): void {
+      const { lang, title } = text.story;
+      const t = MILA_STRINGS[lang];
+      root.lang = lang;
+      part(".mila-title").textContent = title;
+      const library = libraryLabel(lang);
+      part(".mila-back").setAttribute("aria-label", library);
+      part(".mila-back span").textContent = library;
+      ui.setAttribute("aria-label", t.nav);
+      prev.setAttribute("aria-label", t.previous);
+      next.setAttribute("aria-label", t.next);
+      reread.setAttribute("aria-label", t.reread);
+      reread.title = t.reread;
+      part(".mila-reread span").textContent = t.reread;
+      const silent = sound.getAttribute("aria-pressed") === "false";
+      sound.setAttribute("aria-label", silent ? t.soundOn : t.soundOff);
+      sound.title = t.sound;
+      pause.setAttribute("aria-label", paused ? t.motionOn : t.motionOff);
+      pause.title = t.motion;
+      hint.textContent = t.crab;
+      loader.textContent = t.loading;
+    }
+    localize();
 
     /** Fills the text block with page `i` in the current language. */
     function renderText(i: number): void {
       const p = text.story.pages[i - 1];
-      const french = text.gloss?.pages[i - 1];
       story.lang = text.story.lang;
-      const library = libraryLabel(text.story.lang);
-      const back = part(".mila-back");
-      back.lang = text.story.lang;
-      back.setAttribute("aria-label", library);
-      part(".mila-back span").textContent = library;
-      num.textContent = `Page ${pad(i)}`;
+      num.textContent = `${MILA_STRINGS[text.story.lang].page} ${pad(i)}`;
       heading.textContent = p.title;
       body.innerHTML = paragraphs(p);
-      gloss.hidden = !french;
-      gloss.innerHTML = french ? paragraphs(french) : "";
       hint.hidden = !(i === CRAB_PAGE && !freed && scene);
       scroll.scrollTop = 0;
       syncScrollable();
@@ -275,21 +288,14 @@ export default defineImmersive({
     const onSound = (): void => {
       const on = audio.toggle();
       sound.setAttribute("aria-pressed", String(on));
-      sound.setAttribute(
-        "aria-label",
-        on ? "Couper l'ambiance sonore" : "Activer l'ambiance sonore",
-      );
+      localize();
       sound.classList.toggle("is-off", !on);
     };
-    let paused = false;
     const onPause = (): void => {
       paused = !paused;
       scene?.setMotion(!paused);
       pause.setAttribute("aria-pressed", String(paused));
-      pause.setAttribute(
-        "aria-label",
-        paused ? "Reprendre les mouvements" : "Mettre les mouvements en pause",
-      );
+      localize();
       pause.innerHTML = paused ? ICON_PLAY : ICON_PAUSE;
       root.classList.toggle("is-paused", paused);
     };
@@ -390,6 +396,7 @@ export default defineImmersive({
       setText(next) {
         checkPages(next);
         text = next;
+        localize();
         // Mid-flight the text is hidden: the next page arrives in the new language.
         if (story.classList.contains("is-on")) renderText(Math.max(page(), 1));
       },

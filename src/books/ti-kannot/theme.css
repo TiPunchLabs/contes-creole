@@ -64,13 +64,11 @@
   transform: translateY(10px);
 }
 
-[data-book="ti-kannot"] .reading-body,
-[data-book="ti-kannot"] .reading-gloss {
+[data-book="ti-kannot"] .reading-body {
   transition: opacity 0.5s ease 0.18s;
 }
 
-[data-book="ti-kannot"] .reading-card.is-changing .reading-body,
-[data-book="ti-kannot"] .reading-card.is-changing .reading-gloss {
+[data-book="ti-kannot"] .reading-card.is-changing .reading-body {
   opacity: 0;
   transition-delay: 0s;
 }
@@ -112,19 +110,6 @@
 [data-book="ti-kannot"] .reading-dialogue {
   padding-left: 1.1em;
   text-indent: -1.1em;
-}
-
-/* Bileng: the French under the Kréyòl, as in Mila's gloss, with a denser halo. */
-[data-book="ti-kannot"] .reading-gloss {
-  margin-top: 0.9rem;
-  padding-top: 0.8rem;
-  border-top: 1px dashed rgba(255, 248, 234, 0.4);
-  font: italic 500 clamp(16px, 1.15vw, 18px)/1.45 var(--reading-font-body);
-  color: var(--tk-text);
-  text-shadow:
-    0 0 3px rgba(28, 16, 6, 0.95),
-    0 0 8px rgba(28, 16, 6, 0.9),
-    0 1px 16px rgba(28, 16, 6, 0.9);
 }
 
 [data-book="ti-kannot"] .reading-card:focus-visible {
@@ -174,10 +159,6 @@
   [data-book="ti-kannot"] .reading-body {
     font-size: 16px;
     line-height: 1.5;
-  }
-
-  [data-book="ti-kannot"] .reading-gloss {
-    font-size: 15px;
   }
 }
 

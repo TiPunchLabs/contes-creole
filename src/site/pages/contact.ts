@@ -1,19 +1,23 @@
 import { ICON_ARROW, esc, page, type Chrome } from "../layout";
 import { CONTACT_ROUTE, HOME, LIBRARY_ROUTE, SENT_ROUTE, sectionAt } from "../sections";
+import { STRINGS } from "../strings";
+import { CONTACT } from "../texts/contact";
 
 /** The form's name in Netlify, which registers it from the built page and receives what it sends. */
 export const FORM_NAME = "contact";
 /** The field no person sees; Netlify drops what comes with it filled. */
 const TRAP = "bot-field";
-const LANGUAGES = ["Français", "Créole guadeloupéen", "Les deux langues"];
 
 /** Query parameter choosing the request beforehand: "/contact/?objet=classe". */
 const REQUEST_PARAM = "objet";
-/** What one may write for: the value sent, and the subject of the e-mail it makes. */
+/**
+ * What one may write for: the value sent, and the subject of the e-mail it makes. The values are the
+ * French labels whatever the page's language: the owner reads them, and a language switch keeps them.
+ */
 const REQUESTS = {
-  classe: { label: "Proposer un projet de classe", subject: "Projet Contes Créoles — Classe" },
-  correction: { label: "Signaler une correction", subject: "Contes Créoles — Correction" },
-  message: { label: "Poser une question ou autre", subject: "Contes Créoles — Message" },
+  classe: { label: CONTACT.fr.requests.classe, subject: "Projet Contes Créoles — Classe" },
+  correction: { label: CONTACT.fr.requests.correction, subject: "Contes Créoles — Correction" },
+  message: { label: CONTACT.fr.requests.message, subject: "Contes Créoles — Message" },
 } as const;
 type Request = keyof typeof REQUESTS;
 
@@ -31,61 +35,70 @@ export function firstDraft(search: string): Map<string, string> {
 /** One labelled line of the form. `attributes` completes the input. */
 const field = (name: string, label: string, attributes: string, hint = ""): string => `
           <p class="field">
-            <label for="${name}">${label}</label>
+            <label for="${name}">${esc(label)}</label>
             <input id="${name}" name="${name}" ${attributes}${hint ? ` aria-describedby="${name}-aide"` : ""}>
-            ${hint ? `<span class="field-hint" id="${name}-aide">${hint}</span>` : ""}
+            ${hint ? `<span class="field-hint" id="${name}-aide">${esc(hint)}</span>` : ""}
           </p>`;
 
-/** The radio buttons of one question. */
-const choices = (name: string, values: readonly string[], attributes = ""): string =>
+/** The radio buttons of one question: `values` are sent, `labels` are read. */
+const choices = (
+  name: string,
+  values: readonly string[],
+  labels: readonly string[],
+  attributes = "",
+): string =>
   values
     .map(
-      (v) => `<label><input type="radio" name="${name}" value="${v}" ${attributes}> ${v}</label>`,
+      (value, index) =>
+        `<label><input type="radio" name="${name}" value="${esc(value)}" ${attributes}> ${esc(labels[index])}</label>`,
     )
     .join("\n          ");
 
 /**
- * "Nous écrire": one form for a class's project, a correction or any message, its text in French.
- * A plain HTML form posted to Netlify Forms, so it works without scripts; the host then shows the
- * page at `action`. `form-name` is written here because the page's script draws the form again.
- * The class's questions follow the request in CSS; only `bindContact` makes them required, since a
- * required field out of sight would block the form.
+ * "Nous écrire": one form for a class's project, a correction or any message; its texts are in
+ * texts/contact.ts. A plain HTML form posted to Netlify Forms, so it works without scripts; the
+ * host then shows the page at `action`. `form-name` is written here because the page's script
+ * draws the form again. The class's questions follow the request in CSS; only `bindContact` makes
+ * them required, since a required field out of sight would block the form.
  */
 export function contactView(chrome: Chrome): string {
+  const t = CONTACT[chrome.lang];
   const title = sectionAt(CONTACT_ROUTE, chrome.sections)?.text[chrome.lang].title ?? "";
+  const requests = Object.keys(REQUESTS) as Request[];
   const main = `
-    <div class="contact" lang="fr">
-      <p class="lede">Un projet de classe, une correction, une question&nbsp;? Écrivez-nous, nous vous répondrons par e-mail.</p>
+    <div class="contact">
+      <p class="lede">${esc(t.lede)}</p>
       <form class="contact-form" name="${FORM_NAME}" method="POST" action="${SENT_ROUTE}" data-netlify="true" netlify-honeypot="${TRAP}">
         <input type="hidden" name="form-name" value="${FORM_NAME}">
         <input type="hidden" name="subject" value="${REQUESTS.message.subject}">
-        <p style="display: none"><label>Ne pas remplir&nbsp;: <input name="${TRAP}" tabindex="-1" autocomplete="off"></label></p>
-        <p>Tous les champs sont obligatoires.</p>
+        <p style="display: none"><label>${esc(t.trap)} <input name="${TRAP}" tabindex="-1" autocomplete="off"></label></p>
+        <p>${esc(t.required)}</p>
         <fieldset class="contact-choices">
-          <legend>Votre demande</legend>
+          <legend>${esc(t.request)}</legend>
           ${choices(
             "demande",
-            Object.values(REQUESTS).map((request) => request.label),
+            requests.map((request) => REQUESTS[request].label),
+            requests.map((request) => t.requests[request]),
             "required",
           )}
         </fieldset>
         <fieldset>
-          <legend>Vous</legend>${field("nom", "Votre nom", 'autocomplete="name" required')}${field("email", "Votre e-mail", 'type="email" autocomplete="email" required')}
+          <legend>${esc(t.you)}</legend>${field("nom", t.name, 'autocomplete="name" required')}${field("email", t.email, 'type="email" autocomplete="email" required')}
         </fieldset>
         <fieldset class="contact-class">
-          <legend>Votre classe</legend>${field("ecole", "Nom de l'école", 'autocomplete="organization"')}${field("commune", "Commune", 'autocomplete="address-level2"')}${field("niveau", "Niveau de la classe", "", "Par exemple&nbsp;: CE2, ou CM1-CM2.")}
+          <legend>${esc(t.yourClass)}</legend>${field("ecole", t.school, 'autocomplete="organization"')}${field("commune", t.town, 'autocomplete="address-level2"')}${field("niveau", t.level, "", t.levelHint)}
           <div class="contact-choices" role="radiogroup" aria-labelledby="langue-envisagee">
-          <span id="langue-envisagee">Langue envisagée</span>
-          ${choices("langue", LANGUAGES)}
+          <span id="langue-envisagee">${esc(t.language)}</span>
+          ${choices("langue", CONTACT.fr.languages, t.languages)}
           </div>
-          <p class="field-hint">Dans votre message, présentez le projet en quelques lignes, même s'il n'est encore qu'une idée. Aucune information sur les élèves n'est nécessaire.</p>
+          <p class="field-hint">${esc(t.classHint)}</p>
         </fieldset>
         <p class="field">
-          <label for="message">Votre message</label>
+          <label for="message">${esc(t.message)}</label>
           <textarea id="message" name="message" rows="7" required></textarea>
         </p>
-        <p class="contact-privacy"><strong>Protection de vos données.</strong> TiPunchLabs, responsable du traitement, utilise ces informations uniquement pour traiter votre demande et vous répondre (base légale&nbsp;: mesures prises à votre demande et intérêt légitime à vous répondre). Elles sont reçues par TiPunchLabs et par Netlify, l'hébergeur du site, puis conservées 3&nbsp;ans au plus après notre dernier échange. Vous pouvez demander à les consulter, les corriger, les effacer ou en limiter l'usage, ou vous opposer à leur traitement, en nous écrivant par ce formulaire. Vous pouvez aussi saisir la CNIL.</p>
-        <p class="actions"><button type="submit" class="btn">Envoyer${ICON_ARROW}</button></p>
+        <p class="contact-privacy"><strong>${esc(t.privacyTitle)}</strong> ${esc(t.privacy)}</p>
+        <p class="actions"><button type="submit" class="btn">${esc(t.send)}${ICON_ARROW}</button></p>
       </form>
     </div>`;
   return page(chrome, "contact", `<h1>${esc(title)}</h1>`, main);
@@ -93,16 +106,16 @@ export function contactView(chrome: Chrome): string {
 
 /** The page the host shows once the form is sent. */
 export function sentView(chrome: Chrome): string {
-  const head = `<h1 lang="fr">Merci pour votre message&nbsp;!</h1>`;
+  const t = CONTACT[chrome.lang];
   const main = `
-    <div class="soon not-found" lang="fr">
-      <p>Votre message est envoyé. Nous vous répondrons à l'adresse e-mail indiquée.</p>
+    <div class="soon not-found">
+      <p>${esc(t.sent)}</p>
       <p class="actions">
-        <a class="btn" href="${LIBRARY_ROUTE}">Voir la bibliothèque${ICON_ARROW}</a>
-        <a class="more" href="${HOME}">Accueil</a>
+        <a class="btn" href="${LIBRARY_ROUTE}">${esc(t.library)}${ICON_ARROW}</a>
+        <a class="more" href="${HOME}">${esc(STRINGS[chrome.lang].home)}</a>
       </p>
     </div>`;
-  return page(chrome, "contact", head, main);
+  return page(chrome, "contact", `<h1>${esc(t.thanks)}</h1>`, main);
 }
 
 /**

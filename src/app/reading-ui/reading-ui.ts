@@ -1,7 +1,8 @@
 import "./reading-ui.css";
 import { libraryLabel } from "@shared/brand";
 import type { Stories, StoryPage } from "../contract";
-import { LANG_NAMES, readingLangs, storyFor, type ReadingLang } from "../languages";
+import { LANG_CODES, LANG_NAMES, readingLangs, storyFor, type ReadingLang } from "../languages";
+import { READER_STRINGS } from "../strings";
 
 export interface ReadingState {
   page: number;
@@ -29,18 +30,14 @@ export interface ReadingUI {
 const ARROW = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg>`;
 /** The hint's arrow points down: it invites scrolling, not a page direction. */
 const SCROLL_ARROW = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M3 9l5 5 5-5"/></svg>`;
-const SCROLL_HINT = `<div class="reading-hint" aria-hidden="true"><span lang="fr">Défilez pour continuer</span>${SCROLL_ARROW}</div>`;
+const SCROLL_HINT = `<div class="reading-hint" aria-hidden="true"><span></span>${SCROLL_ARROW}</div>`;
 /** Smartphones turn the page with a swipe to the left: the hint's arrow points that way. */
-const SWIPE_HINT = `<div class="reading-hint is-swipe" aria-hidden="true">${ARROW}<span lang="fr">Glissez pour continuer</span></div>`;
+const SWIPE_HINT = `<div class="reading-hint is-swipe" aria-hidden="true">${ARROW}<span></span></div>`;
 const BACK = `<svg width="20" height="12" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 1 2 6l5 5M2 6h17"/></svg>`;
 const TEXT_ON = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h10v15H5zM8 7h4M8 10h4M8 13h2"/></svg>`;
 const TEXT_OFF = TEXT_ON.replace("M8 13h2", "M8 13h2M2.5 2.5l15 15");
-/** Proposed wording, pending the owner's approval (M1); no Kréyòl equivalent yet. */
-const TOGGLE_LABELS = { hide: "Masquer le texte", show: "Afficher le texte" } as const;
 /** Circular arrow: back to the first page. */
 const REREAD = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.8-4.1M2.5 2v3h3"/></svg>`;
-/** Same wording as Mila's last page; French, like the other reading controls. */
-const REREAD_LABEL = "Relire le conte";
 const FADE_MS = 320;
 
 /** Page blocks as paragraphs; block HTML is already escaped by the story parser. */
@@ -67,14 +64,13 @@ export function createReadingUI(
       <div class="reading-head"><div class="reading-label"></div><div class="reading-num"></div></div>
       <h2 class="reading-title"></h2>
       <div class="reading-body"></div>
-      <div class="reading-gloss" lang="fr" hidden></div>
     </article>
     <div class="reading-arrows">
-      <button type="button" class="reading-toggle" lang="fr"></button>
-      <button type="button" class="reading-prev" aria-label="Page précédente">${ARROW}</button>
+      <button type="button" class="reading-toggle"></button>
+      <button type="button" class="reading-prev">${ARROW}</button>
       <p class="reading-count" aria-live="polite"></p>
-      <button type="button" class="reading-next" aria-label="Page suivante">${ARROW}</button>
-      <button type="button" class="reading-reread" lang="fr" aria-label="${REREAD_LABEL}" title="${REREAD_LABEL}" hidden>${REREAD}<span>${REREAD_LABEL}</span></button>
+      <button type="button" class="reading-next">${ARROW}</button>
+      <button type="button" class="reading-reread" hidden>${REREAD}<span></span></button>
     </div>
     ${options.swipe ? SWIPE_HINT : SCROLL_HINT}`;
   root.append(el);
@@ -90,7 +86,6 @@ export function createReadingUI(
   const num = part(".reading-num");
   const title = part(".reading-title");
   const body = part(".reading-body");
-  const gloss = part(".reading-gloss");
   const count = part(".reading-count");
   const hint = part(".reading-hint");
   const toggle = part(".reading-toggle");
@@ -104,19 +99,39 @@ export function createReadingUI(
 
   const back = part(".reading-back");
   back.addEventListener("click", () => events.onBack());
-  part(".reading-prev").addEventListener("click", () => events.onPage(current.page - 1));
+  const prev = part(".reading-prev");
+  prev.addEventListener("click", () => events.onPage(current.page - 1));
   next.addEventListener("click", () => events.onPage(current.page + 1));
   reread.addEventListener("click", () => events.onPage(0));
   toggle.addEventListener("click", () => events.onToggleText());
 
-  const button = (className: string, text: string, onClick: () => void): HTMLButtonElement => {
+  /** One language of the switch: its name, or its code where there is no room (CSS). */
+  const langButton = (lang: ReadingLang): HTMLButtonElement => {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = className;
-    b.textContent = text;
-    b.addEventListener("click", onClick);
+    b.dataset.lang = lang;
+    b.lang = lang;
+    b.setAttribute("aria-label", LANG_NAMES[lang]);
+    b.innerHTML = `<span class="reading-lang-name">${LANG_NAMES[lang]}</span><span class="reading-lang-code">${LANG_CODES[lang]}</span>`;
+    b.addEventListener("click", () => events.onLang(lang));
     return b;
   };
+
+  /** Puts every control in `lang`. */
+  function localize(lang: ReadingLang): void {
+    const t = READER_STRINGS[lang];
+    el.lang = lang;
+    const library = libraryLabel(lang);
+    back.setAttribute("aria-label", library);
+    part(".reading-back span").textContent = library;
+    langs.setAttribute("aria-label", t.language);
+    prev.setAttribute("aria-label", t.previous);
+    next.setAttribute("aria-label", t.next);
+    reread.setAttribute("aria-label", t.reread);
+    reread.title = t.reread;
+    part(".reading-reread span").textContent = t.reread;
+    part(".reading-hint span").textContent = options.swipe ? t.swipeHint : t.scrollHint;
+  }
 
   return {
     open(next, options = {}) {
@@ -124,14 +139,7 @@ export function createReadingUI(
       shown = -1;
       el.hidden = false;
       el.classList.toggle("is-langs-only", options.langsOnly === true);
-      langs.replaceChildren(
-        ...readingLangs(next).map((lang) => {
-          const b = button("", LANG_NAMES[lang], () => events.onLang(lang));
-          b.dataset.lang = lang;
-          b.lang = lang === "bi" ? "gcf" : lang;
-          return b;
-        }),
-      );
+      langs.replaceChildren(...readingLangs(next).map(langButton));
     },
     render(state) {
       if (!stories) return;
@@ -139,11 +147,8 @@ export function createReadingUI(
       const story = storyFor(stories, state.lang);
       const page = story.pages[state.page];
       if (!page) return;
-      card.lang = story === stories.fr ? "fr" : story === stories.en ? "en" : "gcf";
-      const library = libraryLabel(state.lang);
-      back.lang = state.lang === "fr" ? "fr" : "gcf";
-      back.setAttribute("aria-label", library);
-      part(".reading-back span").textContent = library;
+      card.lang = story.lang;
+      localize(state.lang);
       label.textContent = page.label;
       // A translation without its own label shows the Kréyòl one (registry withLabels).
       const inherited =
@@ -155,9 +160,6 @@ export function createReadingUI(
       count.textContent = num.textContent;
       title.textContent = page.title;
       body.innerHTML = blocksHtml(page);
-      const french = state.lang === "bi" ? stories.fr?.pages[state.page] : undefined;
-      gloss.hidden = !french;
-      gloss.innerHTML = french ? blocksHtml(french) : "";
       for (const b of langs.children) {
         b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.lang === state.lang));
       }
@@ -172,7 +174,8 @@ export function createReadingUI(
       card.hidden = state.textHidden;
       // The card's live region already says "3 / 12"; the counter speaks only when the card is hidden.
       count.setAttribute("aria-hidden", String(!state.textHidden));
-      const action = state.textHidden ? TOGGLE_LABELS.show : TOGGLE_LABELS.hide;
+      const t = READER_STRINGS[state.lang];
+      const action = state.textHidden ? t.showText : t.hideText;
       if (toggle.getAttribute("aria-label") !== action) {
         toggle.setAttribute("aria-label", action);
         toggle.title = action;

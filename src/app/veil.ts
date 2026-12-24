@@ -1,8 +1,12 @@
 import type { BookManifest } from "./contract";
+import type { ReadingLang } from "./languages";
+import { createLoader } from "./loader";
 
 export interface Veil {
   /** Covers the screen at once with the tale's opening picture, or its paper when it has none. */
-  show(book: BookManifest): void;
+  show(book: BookManifest, lang: ReadingLang): void;
+  /** `done` of 100 are ready, and what is under way brings it to `next` (loader.ts). */
+  reach(done: number, next?: number): void;
   /**
    * Fades out over `scene`, the tale's own, which takes the picture's place at its size and comes
    * to rest with it; `keepPicture` leaves the picture under the text instead.
@@ -24,8 +28,8 @@ const drawnScale = (el: Element): number =>
 
 /**
  * What covers the reader while a tale is prepared: the picture the opening book ends on
- * (`BookManifest.opening`), so the tale's own scene appears from it, and a quiet sign of waiting
- * after a moment on a slow connection. The page may have drawn it already (lire/index.html). The
+ * (`BookManifest.opening`), so the tale's own scene appears from it, and how far the
+ * preparation is, as soon as the wait is felt (loader.ts). The page may have drawn it already (lire/index.html). The
  * picture keeps coming closer, slowly, while the tale is prepared: the way in never stops.
  */
 export function createVeil(root: HTMLElement): Veil {
@@ -36,10 +40,7 @@ export function createVeil(root: HTMLElement): Veil {
     el.innerHTML = `<div class="app-veil-picture"></div>`;
     root.append(el);
   }
-  el.insertAdjacentHTML(
-    "beforeend",
-    `<p class="app-veil-wait" role="status"><span lang="gcf">Kont-la ka chajé…</span></p>`,
-  );
+  const loader = createLoader(el);
   const picture = el.querySelector<HTMLElement>(".app-veil-picture");
   /** Puts a tale's opening picture on the veil; none leaves its paper. */
   const paint = (book?: BookManifest): void => {
@@ -51,7 +52,8 @@ export function createVeil(root: HTMLElement): Veil {
   /** The picture the page drew is still the one to show: it is not drawn again. */
   let kept = drawn !== null;
   return {
-    show(book) {
+    reach: (done, next) => loader.reach(done, next),
+    show(book, lang) {
       if (!kept) paint(book);
       kept = false;
       el.style.transition = "none";
@@ -59,6 +61,7 @@ export function createVeil(root: HTMLElement): Veil {
       el.hidden = false;
       el.classList.add("is-waiting");
       el.classList.remove("is-under", "is-leaving");
+      loader.start(lang);
     },
     async lift(ms, { keepPicture = false, scene } = {}) {
       const scale = picture ? drawnScale(picture) : 1;
@@ -70,16 +73,20 @@ export function createVeil(root: HTMLElement): Veil {
       }
       el.classList.remove("is-waiting");
       if (keepPicture) {
+        loader.hide();
         el.classList.add("is-under");
         return;
       }
       el.style.transition = `opacity ${ms}ms ease-in-out`;
       el.style.opacity = "0";
       await wait(ms);
-      if (el.style.opacity === "0") el.hidden = true;
+      if (el.style.opacity !== "0") return;
+      el.hidden = true;
+      loader.hide();
     },
     async cover(ms, book) {
       paint(book);
+      loader.hide();
       el.classList.remove("is-under");
       el.classList.add("is-leaving");
       el.hidden = false;

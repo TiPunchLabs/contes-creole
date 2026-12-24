@@ -9,14 +9,14 @@ describe("reading languages", () => {
     expect(readingLangs({ gcf: story("gcf") })).toEqual(["gcf"]);
   });
 
-  it("offers Bileng and Français with fr.md, English with en.md", () => {
+  it("offers one language per story file, in the order of the switch", () => {
     const stories: Stories = { gcf: story("gcf"), fr: story("fr"), en: story("en") };
-    expect(readingLangs(stories)).toEqual(["gcf", "bi", "fr", "en"]);
+    expect(readingLangs({ ...stories, es: story("es") })).toEqual(["gcf", "fr", "en", "es"]);
+    expect(readingLangs(stories)).toEqual(["gcf", "fr", "en"]);
   });
 
-  it("uses Kréyòl for Bileng and for any missing language", () => {
+  it("uses Kréyòl for any missing language", () => {
     const stories: Stories = { gcf: story("gcf"), fr: story("fr") };
-    expect(storyFor(stories, "bi").lang).toBe("gcf");
     expect(storyFor(stories, "fr").lang).toBe("fr");
     expect(storyFor(stories, "en").lang).toBe("gcf");
   });

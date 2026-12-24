@@ -1,3 +1,4 @@
+import { LANGS } from "@app/contract";
 import type { ReadingLang } from "@app/languages";
 import { album } from "../album";
 import { band, esc, page, searchField, type Chrome } from "../layout";
@@ -12,15 +13,16 @@ export function fold(text: string): string {
 
 /** Whether a tale answers a search: every word is in its titles, theme, subtitle or hook. */
 export function matches(tale: Tale, query: string): boolean {
-  const { titles, theme, sub, hook = "" } = tale;
-  const hay = fold([titles.fr.text, titles.gcf.text, theme, sub, hook].join(" "));
+  const { titles, themes, sub, hooks = {} } = tale;
+  const names = Object.values(titles).map((title) => title.text);
+  const hay = fold([...names, ...Object.values(themes), sub, ...Object.values(hooks)].join(" "));
   return fold(query)
     .split(/\s+/)
     .every((word) => hay.includes(word));
 }
 
 export interface LibraryState {
-  /** Language the tales open in (none of the two shown when the last was read in both). */
+  /** Language the tales open in. */
   reading: ReadingLang;
   query: string;
   tales?: readonly Tale[];
@@ -32,7 +34,7 @@ export interface LibraryState {
 function beside(tale: Tale, lang: SiteLang): string {
   return `
       <div class="album-more">
-        ${tale.hook ? `<p class="tale-hook" lang="fr">${esc(tale.hook)}</p>` : ""}
+        ${tale.hooks?.[lang] ? `<p class="tale-hook">${esc(tale.hooks[lang])}</p>` : ""}
         <a class="tale-page-link" href="${taleRoute(tale.id)}">${esc(STRINGS[lang].taleDetails)}<span class="sr-only" lang="${tale.titles[lang].lang}"> — ${esc(tale.titles[lang].text)}</span></a>
       </div>`;
 }
@@ -54,7 +56,7 @@ export function libraryView(chrome: Chrome, state: LibraryState): string {
         ${searchField("recherche-conte", t.search, state.query)}
         <div class="library-reading">
           <span id="langue-lecture">${esc(t.readingLanguage)}</span>
-          <div class="choices" role="group" aria-labelledby="langue-lecture">${choice("gcf")}${choice("fr")}</div>
+          <div class="choices" role="group" aria-labelledby="langue-lecture">${LANGS.map(choice).join("")}</div>
         </div>
       </div>
       <p class="library-empty" role="status"${state.missing ? "" : " hidden"}>${esc(t.noResult)}</p>

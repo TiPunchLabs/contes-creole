@@ -1,26 +1,23 @@
-import type { Stories, Story } from "./contract";
+import { LANGS, type Lang, type Stories, type Story } from "./contract";
 
-/** Reading modes of the language switch; `bi` shows Kréyòl with French underneath. */
-export type ReadingLang = "gcf" | "bi" | "fr" | "en";
+/** Language a tale is read in: one at a time. */
+export type ReadingLang = Lang;
 
-export const LANG_NAMES: Record<ReadingLang, string> = {
+/** Each language names itself. */
+export const LANG_NAMES: Record<Lang, string> = {
   gcf: "Kréyòl",
-  bi: "Bileng",
   fr: "Français",
   en: "English",
+  es: "Español",
 };
 
-/** Modes available for a book, in switch order. */
-export function readingLangs(stories: Stories): ReadingLang[] {
-  const langs: ReadingLang[] = ["gcf"];
-  if (stories.fr) langs.push("bi", "fr");
-  if (stories.en) langs.push("en");
-  return langs;
-}
+/** What stands for a name in the switch of a narrow screen. */
+export const LANG_CODES: Record<Lang, string> = { gcf: "KR", fr: "FR", en: "EN", es: "ES" };
 
-/** Story shown (and given to the world) for a mode; Kréyòl for Bileng or a missing language. */
-export function storyFor(stories: Stories, lang: ReadingLang): Story {
-  if (lang === "fr" && stories.fr) return stories.fr;
-  if (lang === "en" && stories.en) return stories.en;
-  return stories.gcf;
-}
+/** Languages a tale is written in, in the order of the switch. */
+export const readingLangs = (stories: Stories): ReadingLang[] =>
+  LANGS.filter((lang) => stories[lang]);
+
+/** The tale in `lang`; in Kréyòl, which every tale has, when that translation is missing. */
+export const storyFor = (stories: Stories, lang: ReadingLang): Story =>
+  stories[lang] ?? stories.gcf;
