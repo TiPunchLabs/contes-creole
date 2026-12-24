@@ -211,7 +211,7 @@ export function structuredData(
         "@type": "WebSite",
         "@id": SITE_ID,
         name: SITE_NAME,
-        alternateName: ["Pyébwa a Konesans", "Pyébwa a Konesans — Kont Gwadloup", "Contes Créoles"],
+        alternateName: ["Pyébwa a Konesans — Kont Gwadloup", "Contes Créoles"],
         url: absolute(HOME),
         description: page.description,
         inLanguage: ["fr", "gcf"],

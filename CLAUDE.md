@@ -1,8 +1,8 @@
-# contes-creole — Pyébbwa a Konesans
+# contes-creole — Pyébwa a Konesans
 
 Illustrated Guadeloupean Creole tales (Kréyòl / French / bilingual): a library of books, each opening
-on its own Three.js world. The name is written « Pyébbwa a Konesans » (two b), in
-`src/shared/brand.ts` only; the old spelling « Pyébwa » stays in the licence credit and identifiers.
+on its own Three.js world. The name is written « Pyébwa a Konesans » (one b, owner's
+ruling of 2026-12-24); the pages' signature and titles take it from `src/shared/brand.ts`.
 
 **Project type**: node-frontend — Vite 8 + TypeScript 6 + Three.js r186, vanilla (no UI framework).
 

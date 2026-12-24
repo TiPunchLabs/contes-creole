@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "license": "CC-BY-NC-4.0",
-  "description": "Pyébbwa a Konesans — illustrated Guadeloupean Creole tales to read online (Kréyòl / French)",
+  "description": "Pyébwa a Konesans — illustrated Guadeloupean Creole tales to read online (Kréyòl / French)",
   "packageManager": "pnpm@10.23.0",
   "scripts": {
     "dev": "vite",
