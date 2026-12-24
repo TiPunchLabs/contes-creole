@@ -61,6 +61,8 @@ export interface Grip {
 
 /** A walked line: place and heading at a distance along it. */
 export interface Trail {
+  /** A step taken sideways or backwards: the foot is set down flat, without rolling heel to toe. */
+  flat?: boolean;
   at(d: number): { x: number; z: number; yaw: number };
 }
 
@@ -97,6 +99,8 @@ export interface Pose {
   left: Grip | null;
   right: Grip | null;
   visible: boolean;
+  /** Seated: height of the seat, and where each foot rests (sideways and in front, body space). */
+  sit?: { seat: number; apart: number; ahead: number } | null;
 }
 
 /** A neutral pose at the origin. */
@@ -241,7 +245,7 @@ const hinge = new THREE.Vector3();
 function plantedWalk(
   figure: Figure,
   dims: Dims,
-  STEP: Step,
+  own: Step,
   p: Pose,
   time: number,
   terrain: Terrain | undefined,
@@ -250,6 +254,7 @@ function plantedWalk(
   const sinYaw = Math.sin(p.yaw);
   const cosYaw = Math.cos(p.yaw);
   const { trail } = p;
+  const STEP = trail?.flat ? { ...own, strike: own.strike * 0.1, off: own.off * 0.3 } : own;
   const path = trail ? p.path : 0;
   // A quicker walk takes longer steps, not only more of them. The move is cut into a whole number
   // of steps; it starts and ends with one foot joining the other.
@@ -459,6 +464,40 @@ function plantedWalk(
   return { walk, phase };
 }
 
+/** Room between a seat and the pivot of the hips resting on it (metres). */
+const SEATED = 0.075;
+
+/** Seats a figure: hips on the seat, both feet flat on the ground in front, knees over them. */
+function seated(figure: Figure, dims: Dims, p: Pose, time: number): Gait {
+  const { inner, body, legs } = figure;
+  const { seat, apart, ahead } = p.sit ?? { seat: 0.45, apart: 0.12, ahead: 0.35 };
+  const waist = legs[0].hip.parent?.position.y ?? dims.hip;
+  const hips = seat + SEATED;
+  inner.position.set(0, hips - waist - dims.pivot, 0);
+  body.rotation.set(p.lean, 0, 0.012 * Math.sin(time * 0.37));
+  body.position.set(0, waist, 0).sub(hinge.set(0, waist, 0).applyEuler(body.rotation));
+  const a = dims.thigh;
+  const b = dims.shin;
+  const ankle = waist - a - b - 0.006;
+  for (const leg of legs) {
+    const x = leg.sx * apart - (leg.hip.parent?.position.x ?? 0);
+    const drop = hips - ankle;
+    const down = Math.hypot(drop, x);
+    const tip = Math.atan2(x, drop);
+    const d = Math.min(Math.hypot(ahead, down), a + b - 0.001);
+    const hip =
+      Math.atan2(-ahead, down) - Math.acos(clampUnit((a * a + d * d - b * b) / (2 * a * d)));
+    const bent = Math.PI - Math.acos(clampUnit((a * a + b * b - d * d) / (2 * a * b)));
+    leg.hip.rotation.set(hip, 0, tip, "ZXY");
+    leg.knee.rotation.x = bent;
+    leg.ankle.quaternion
+      .setFromAxisAngle(X_AXIS, -(hip + bent))
+      .multiply(turnBy.setFromAxisAngle(Z_AXIS, -tip))
+      .multiply(turnBy.setFromAxisAngle(Y_AXIS, leg.sx * 0.3));
+  }
+  return { walk: 0, phase: 0 };
+}
+
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 /** Interpolates two headings the short way round. */
 function turnTo(a: number, b: number, k: number): number {
@@ -492,7 +531,9 @@ export function applyPose(
   if (!p.visible) return;
   g.position.set(p.x, p.y, p.z);
   g.rotation.y = p.yaw;
-  const { walk, phase } = plantedWalk(figure, dims, dims.step, p, time, terrain);
+  const { walk, phase } = p.sit
+    ? seated(figure, dims, p, time)
+    : plantedWalk(figure, dims, dims.step, p, time, terrain);
   // Turning on the spot, the head leads.
   const swept = turnTo(p.turnFrom, p.turnTo, 1) - p.turnFrom;
   const glance = 0.7 * clampUnit(swept) * Math.sin(Math.PI * p.turnK) * (1 - p.turnK);

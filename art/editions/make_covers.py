@@ -2,7 +2,7 @@
 
 Run from the repository root:
 
-    uv run --with pillow --with numpy --with scipy art/editions/make_covers.py [ti-kannot|mila|mila-calebassier ...]
+    uv run --with pillow --with numpy --with scipy art/editions/make_covers.py [ti-kannot|mila|mila-calebassier|mila-nwel ...]
 
 Writes src/books/<id>/cover/{360,720}.webp. The title is not in the picture: the site sets it over
 the cover as text, in the reader's language (`cover` in each book.ts). Provisional art, waiting for
@@ -383,6 +383,46 @@ def mila() -> np.ndarray:
     return swell(page, front, curve([(-80, 2000), (500, 1900), (1520, 1900)]), 26, 3.9)
 
 
+Passes = tuple[tuple[int, float, float, float, tuple[int, ...]], ...]
+
+
+def brushed(base: np.ndarray, flow: np.ndarray, zone: np.ndarray, passes: Passes, rng: np.random.Generator) -> np.ndarray:
+    """`base` painted over in strokes that follow `flow` and stay inside their own `zone`."""
+    canvas = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8))
+    source = np.array(canvas.filter(ImageFilter.GaussianBlur(3)), np.float32)
+    draw = ImageDraw.Draw(canvas)
+    for count, length, width, change, zones in passes:
+        placed = 0
+        while placed < count:
+            x, y = rng.uniform(0, W), rng.uniform(0, H)
+            here = zone[int(y), int(x)]
+            if here not in zones:
+                if rng.random() < 0.004:
+                    placed += 1
+                continue
+            placed += 1
+            color = source[int(y), int(x)] + rng.normal(0, change) + rng.normal(0, change * 0.3, 3)
+            path = [(x, y)]
+            size = length * rng.uniform(0.5, 1.2)
+            for _ in range(7):
+                a = flow[min(H - 1, max(0, int(y))), min(W - 1, max(0, int(x)))]
+                x, y = x + np.cos(a) * size / 7, y + np.sin(a) * size / 7
+                if not (0 <= x < W and 0 <= y < H) or zone[int(y), int(x)] != here:
+                    break
+                path.append((x, y))
+            if len(path) < 3:
+                continue
+            # A flat brush: a few hairs side by side, each its own shade.
+            a = np.arctan2(path[-1][1] - path[0][1], path[-1][0] - path[0][0]) + np.pi / 2
+            hairs = max(2, round(width / 4))
+            for h in range(hairs):
+                off = (h / (hairs - 1) - 0.5) * width * rng.uniform(0.8, 1)
+                tint = tuple(int(v) for v in np.clip(color + rng.normal(0, 3.5), 0, 255))
+                draw.line([(px + np.cos(a) * off, py + np.sin(a) * off) for px, py in path], fill=tint, width=5, joint="curve")
+    page = np.array(canvas.filter(ImageFilter.GaussianBlur(0.7)), np.float32)
+    return page * (1 + 0.012 * noise(rng, (1.1, 10)) + 0.012 * noise(rng, (10, 1.1)))[..., None]
+
+
 def calebassier() -> np.ndarray:
     """Calabashes on the old trunk, against the green of the garden: broad brush strokes."""
     rng = np.random.default_rng(5)
@@ -447,44 +487,115 @@ def calebassier() -> np.ndarray:
     gourd(845, 975, 146)
     gourd(1130, 1395, 206)
 
-    canvas = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8))
-    source = np.array(canvas.filter(ImageFilter.GaussianBlur(3)), np.float32)
-    draw = ImageDraw.Draw(canvas)
     # (strokes, length, width, colour change, zones): from the broad ground to the last touches.
     passes = ((5200, 150, 26, 5, (0,)), (4200, 90, 17, 15, (1,)), (2600, 74, 17, 9, (2,)), (5200, 58, 9, 20, (1,)), (1500, 48, 9, 11, (2,)), (260, 30, 8, 14, (3,)))
-    for count, length, width, change, zones in passes:
-        placed = 0
-        while placed < count:
-            x, y = rng.uniform(0, W), rng.uniform(0, H)
-            here = zone[int(y), int(x)]
-            if here not in zones:
-                if rng.random() < 0.004:
-                    placed += 1
-                continue
-            placed += 1
-            color = source[int(y), int(x)] + rng.normal(0, change) + rng.normal(0, change * 0.3, 3)
-            path = [(x, y)]
-            size = length * rng.uniform(0.5, 1.2)
-            for _ in range(7):
-                a = flow[min(H - 1, max(0, int(y))), min(W - 1, max(0, int(x)))]
-                x, y = x + np.cos(a) * size / 7, y + np.sin(a) * size / 7
-                if not (0 <= x < W and 0 <= y < H) or zone[int(y), int(x)] != here:
-                    break
-                path.append((x, y))
-            if len(path) < 3:
-                continue
-            # A flat brush: a few hairs side by side, each its own shade.
-            a = np.arctan2(path[-1][1] - path[0][1], path[-1][0] - path[0][0]) + np.pi / 2
-            hairs = max(2, round(width / 4))
-            for h in range(hairs):
-                off = (h / (hairs - 1) - 0.5) * width * rng.uniform(0.8, 1)
-                tint = tuple(int(v) for v in np.clip(color + rng.normal(0, 3.5), 0, 255))
-                draw.line([(px + np.cos(a) * off, py + np.sin(a) * off) for px, py in path], fill=tint, width=5, joint="curve")
-    page = np.array(canvas.filter(ImageFilter.GaussianBlur(0.7)), np.float32)
-    return page * (1 + 0.012 * noise(rng, (1.1, 10)) + 0.012 * noise(rng, (10, 1.1)))[..., None]
+    return brushed(base, flow, zone, passes, rng)
 
 
-COVERS = {"ti-kannot": ti_kannot, "mila": mila, "mila-calebassier": calebassier}
+def nwel() -> np.ndarray:
+    """The thirteenth chair under the garland, a chacha waiting on its cushion: brush strokes at night."""
+    rng = np.random.default_rng(11)
+    down = (YY / H)[..., None]
+    night = rgb("#23264f") + (rgb("#5b4274") - rgb("#23264f")) * np.clip(down * 1.5, 0, 1)
+    base = night * (1 + 0.05 * noise(rng, 150))[..., None]
+    flow = 0.12 + 0.3 * noise(rng, 170)
+    zone = np.zeros((H, W), np.int8)
+
+    def shape(points: list[tuple[float, float]], dark: str, light: str, angle: float, group: int, lit: np.ndarray) -> None:
+        """A closed flat shape, from `dark` to `light` where `lit` goes from 0 to 1."""
+        inside = fill(np.array(points, np.float32), 0) > 0.5
+        color = rgb(dark) + (rgb(light) - rgb(dark)) * np.clip(lit, 0, 1)[..., None]
+        base[inside] = color[inside]
+        flow[inside] = angle
+        zone[inside] = group
+
+    # ---- The terrace, warm where the light falls.
+    pool = np.exp(-(((XX - 760) / 560) ** 2 + ((YY - 1560) / 190) ** 2))
+    floor = 1385 + 10 * np.sin(XX / 210)
+    ground = YY > floor
+    slab = rgb("#4a3a5c") + (rgb("#d99a63") - rgb("#4a3a5c")) * pool[..., None]
+    base[ground] = slab[ground]
+    flow[ground] = 0.02
+    zone[ground] = 1
+    for x in (-420, 60, 520, 980, 1440, 1900):
+        seam = np.abs(XX - (760 + (x - 760) * (1 + (YY - 1385) / 620))) < 4
+        base[seam & ground] *= 0.72
+    base[(np.abs(YY - 1545) < 4) & ground] *= 0.75
+    shade = np.exp(-((((XX - 850) / 330) ** 2 + ((YY - 1600) / 62) ** 2) ** 2))
+    base *= (1 - 0.5 * shade * ground)[..., None]
+
+    # ---- The chair, three-quarter view, lit from the garland above.
+    glow = np.clip(1.15 - (YY - 780) / 900 + 0.1 * noise(rng, 30), 0, 1)
+    wood = ("#6a3a22", "#d98f4e")
+    for leg in (
+        [(560, 1250), (604, 1250), (596, 1490), (562, 1490)],
+        [(985, 1250), (1030, 1250), (1040, 1500), (1006, 1500)],
+    ):
+        shape(leg, "#4a2a20", "#a5683c", 1.57, 2, glow * 0.7)
+    shape([(548, 800), (600, 794), (616, 1262), (566, 1268)], *wood, 1.57, 2, glow)
+    shape([(965, 794), (1017, 800), (1030, 1268), (980, 1262)], *wood, 1.57, 2, glow)
+    for y in (812, 912, 1012, 1112):
+        shape([(585, y), (780, y - 12), (985, y), (986, y + 58), (780, y + 47), (586, y + 58)], *wood, -0.02, 2, glow + 0.12)
+    shape([(520, 1262), (1050, 1262), (1112, 1372), (456, 1372)], *wood, 0.02, 2, glow + 0.25)
+    shape([(456, 1372), (1112, 1372), (1108, 1420), (460, 1420)], "#4a2a20", "#a5683c", 0.02, 2, glow)
+    for leg in (
+        [(470, 1415), (524, 1415), (520, 1668), (480, 1668)],
+        [(1046, 1415), (1100, 1415), (1090, 1672), (1050, 1672)],
+    ):
+        shape(leg, *wood, 1.57, 2, glow + 0.2)
+    cushion = spline([(500, 1318), (560, 1248), (780, 1226), (1010, 1248), (1070, 1318), (1000, 1366), (780, 1378), (560, 1366)], True)
+    shape([tuple(p) for p in cushion], "#a5392f", "#f08a68", 0.05, 3, 1.1 - (YY - 1226) / 150 + 0.08 * noise(rng, 20))
+
+    # ---- The chacha: handle, then gourd.
+    shape([(872, 1236), (900, 1206), (1046, 1306), (1026, 1340)], "#5a2f1d", "#a8653a", 0.62, 4, 1.2 - (YY - 1200) / 130)
+    x, y, r = 770, 1132, 136
+    dx, dy = (XX - x) / r, (YY - y) / r
+    inside = np.hypot(dx, dy) < 1
+    nz = np.sqrt(np.clip(1 - dx**2 - dy**2, 0, 1))
+    lit = np.clip(-0.42 * dx - 0.62 * dy + 0.65 * nz, 0, 1)
+    gourd = rgb("#8a5216") + (rgb("#e5ab3c") - rgb("#8a5216")) * np.clip(lit * 1.7, 0, 1)[..., None]
+    gourd = gourd + (rgb("#fbe08c") - gourd) * np.clip(lit * 2.6 - 1.75, 0, 1)[..., None]
+    base[inside] = gourd[inside]
+    flow[inside] = np.arctan2(dy, dx)[inside] + np.pi / 2
+    zone[inside] = 4
+
+    passes = ((5600, 150, 26, 5, (0,)), (3000, 130, 20, 6, (1,)), (2600, 90, 13, 9, (2,)), (900, 70, 13, 8, (3,)), (1500, 56, 11, 8, (4,)), (2200, 46, 7, 13, (2, 3)))
+    page = brushed(base, flow, zone, passes, rng)
+
+    # ---- The crooked star cut in the gourd.
+    star = Ink(rng)
+    tips = [(x - 8 + s * np.cos(a), y - 4 + s * np.sin(a)) for a, s in zip(np.radians([-98, -22, 58, 124, 196]), (84, 70, 82, 72, 76))]
+    for k in range(5):
+        a, b = np.array(tips[k * 2 % 5]), np.array(tips[(k + 1) * 2 % 5])
+        star.stroke(a + (b - a) * np.linspace(0, 1, 24)[:, None], 11, 0.5, taper=0.3)
+    page = lay(page, "#fff1cf", star.coverage(0.2))
+
+    # ---- The garland and the three grains of light.
+    def light(page: np.ndarray, x: float, y: float, r: float, halo: float) -> np.ndarray:
+        """One warm light: its halo on the night, then its bright body."""
+        d = np.hypot(XX - x, YY - y)
+        page = page + (rgb("#ffc25e") - page) * (0.62 * np.exp(-((d / halo) ** 1.3)))[..., None]
+        page = lay(page, "#ffdf8e", np.clip(r - d, 0, 1))
+        return lay(page, "#fffbe6", np.clip(r * 0.62 - d, 0, 1))
+
+    wires = [
+        spline([(-60, 640), (300, 742), (760, 760), (1180, 690), (1500, 560)], steps=60),
+        spline([(-60, 560), (420, 655), (900, 640), (1500, 470)], steps=60),
+    ]
+    wire = Ink(rng)
+    for line in wires:
+        wire.stroke(line, 5, 0.3, taper=0)
+    page = lay(page, "#171732", wire.coverage(0.1))
+    for line, count in zip(wires, (10, 8)):
+        for at in np.linspace(12, len(line) - 13, count):
+            bx, by = line[int(at)]
+            page = light(page, bx, by + 17, 17, 46)
+    for bx, by, r in ((1180, 1010, 15), (1262, 1118, 11), (1150, 1172, 9)):
+        page = light(page, bx, by, r, 60)
+    return page
+
+
+COVERS = {"ti-kannot": ti_kannot, "mila": mila, "mila-calebassier": calebassier, "mila-nwel": nwel}
 
 
 def main() -> None:

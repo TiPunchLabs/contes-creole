@@ -157,11 +157,12 @@ describe("sections: one config entry", () => {
 describe("tales: one source", () => {
   it("lists the published books in their explicit order, numbered from 1", () => {
     expect(TALES.map((t) => t.id)).toEqual(publishedBooks(registry.books).map((b) => b.id));
-    expect(TALES.map((t) => t.number)).toEqual([1, 2, 3]);
+    expect(TALES.map((t) => t.number)).toEqual([1, 2, 3, 4]);
     expect(TALES.map((t) => t.titles.fr.text)).toEqual([
       "Ti Kannot é Gwo Rako",
       "Mila et le lambi qui avait perdu son chant",
       "Mila et le calebassier magique",
+      "Mila et le cantique oublié",
     ]);
   });
 
@@ -170,11 +171,12 @@ describe("tales: one source", () => {
       const stories = await registry.loadStories(tale.id);
       for (const lang of LANGS) expect(tale.titles[lang].text).toBe(stories[lang]?.title);
     }
-    const [kannot, lambi, calebassier] = TALES;
+    const [kannot, lambi, calebassier, nwel] = TALES;
     // Ti Kannot keeps its Kréyòl title in French; the lambi has no Kréyòl title yet.
     expect(kannot.titles.fr.lang).toBe("gcf");
     expect(lambi.titles.gcf.lang).toBe("fr");
     expect(calebassier.titles.gcf).toEqual({ text: "Mila é pyé kalbas majik-la", lang: "gcf" });
+    expect(nwel.titles.gcf).toEqual({ text: "Mila é kantik obliyé-la", lang: "gcf" });
   });
 
   it("leaves pending books out, whatever the order they come in; a tie falls back on the id", () => {
@@ -227,16 +229,17 @@ describe("home", () => {
   it("opens each book in the site's language, by one link holding its whole title", () => {
     for (const lang of LANGS) {
       const page = dom(homeView({ lang }));
-      expect(hrefs(page, "[data-tale] a")).toEqual(TALES.map((t) => readHref(t.id, lang)));
-      expect(texts(page, ".album h2")).toEqual(TALES.map((t) => t.titles[lang].text));
+      const shown = TALES.slice(-3);
+      expect(hrefs(page, "[data-tale] a")).toEqual(shown.map((t) => readHref(t.id, lang)));
+      expect(texts(page, ".album h2")).toEqual(shown.map((t) => t.titles[lang].text));
       expect(page.querySelectorAll('.volume[aria-hidden="true"]')).toHaveLength(3);
     }
-    expect(latestTales(TALES)).toEqual(TALES);
+    expect(latestTales(TALES)).toEqual(TALES.slice(-3));
   });
 
   it("follows the owner's mockup, in both languages", () => {
     const fr = dom(homeView({ lang: "fr" }));
-    expect(texts(fr, ".theme")).toEqual(["Dlo · L’eau", "La mer", "Le jardin"]);
+    expect(texts(fr, ".theme")).toEqual(["La mer", "Le jardin", "La nuit de Noël"]);
     expect(texts(fr, ".home-all a, .home-ways a")).toEqual([
       "Voir toute la bibliothèque",
       "Lexique et proverbes",
@@ -369,8 +372,8 @@ describe("a book opening", () => {
     expect(go).not.toHaveBeenCalled();
     finish();
     await vi.waitFor(() => expect(go).toHaveBeenCalledOnce());
-    expect(String(go.mock.calls[0][0])).toContain("/lire/?conte=ti-kannot&lire=fr");
-    expect(sessionStorage.getItem(OPENED_KEY)).toBe("ti-kannot");
+    expect(String(go.mock.calls[0][0])).toContain(readHref(latestTales(TALES)[0].id, "fr"));
+    expect(sessionStorage.getItem(OPENED_KEY)).toBe(latestTales(TALES)[0].id);
   });
 
   it("follows the link anyway when the animation never ends", () => {
@@ -414,7 +417,9 @@ describe("a book opening", () => {
     const { link } = shelf();
     link.querySelector(".volume img")?.dispatchEvent(new Event("error"));
     expect(link.querySelector(".volume img")).toBeNull();
-    expect(link.querySelector(".volume")?.textContent).toContain("Ti Kannot");
+    expect(link.querySelector(".volume")?.textContent).toContain(
+      latestTales(TALES)[0].titles.fr.text,
+    );
   });
 
   it("closes the book it comes back from under its picture, then gives the page back", async () => {
@@ -589,7 +594,7 @@ describe("library", () => {
         .filter((card) => !card.hidden)
         .map((card) => card.dataset.tale);
     applySearch(library, "mila");
-    expect(shown()).toEqual(["mila", "mila-calebassier"]);
+    expect(shown()).toEqual(["mila", "mila-calebassier", "mila-nwel"]);
     expect(library.querySelector<HTMLElement>(".library-empty")?.hidden).toBe(true);
     applySearch(library, "zzz");
     expect(shown()).toEqual([]);
@@ -599,7 +604,7 @@ describe("library", () => {
   it("says when a link asked for a tale that is not there, over the whole library", () => {
     const library = view("fr", { missing: true });
     expect(library.querySelector<HTMLElement>(".library-empty")?.hidden).toBe(false);
-    expect(library.querySelectorAll("[data-tale]")).toHaveLength(3);
+    expect(library.querySelectorAll("[data-tale]")).toHaveLength(TALES.length);
   });
 
   it("shows a tale's hook once it has one, and escapes a long or odd title", () => {

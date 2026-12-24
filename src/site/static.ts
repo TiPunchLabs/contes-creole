@@ -44,7 +44,7 @@ export const SITE_NAME = BRAND_NAME;
 /** The picture of a shared link, 1200 x 630 (public/og/, made by art/brand/make_icons.py). */
 export const SHARE_IMAGE = { path: "/og/pyebwa-a-konesans.jpg", width: 1200, height: 630 };
 const SHARE_ALT =
-  "Trois livres de contes côte à côte : Ti Kannot é Gwo Rako, Mila et le lambi qui avait perdu son chant, Mila et le calebassier magique.";
+  "Trois livres de contes côte à côte : Mila et le lambi qui avait perdu son chant, Mila et le calebassier magique, Mila et le cantique oublié.";
 /** The paper of the pages (edition.css `--papier`), as the browser's own colour around them. */
 const THEME_COLOR = "#fffefa";
 const PUBLISHER = "TiPunchLabs";

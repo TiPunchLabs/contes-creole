@@ -7,14 +7,39 @@ import { rigBrow, rigEye, rigLip, type FaceRig } from "./face";
 const V3 = (x = 0, y = 0, z = 0): THREE.Vector3 => new THREE.Vector3(x, y, z);
 const { smoothstep, clamp } = THREE.MathUtils;
 
-/** Half sizes of her head (metres): an adult's, longer than it is wide. */
-const SKULL = { wide: 0.0745, tall: 0.111, front: 0.084, back: 0.101 } as const;
+/** What makes one adult's face: its skull, its features and its age. */
+export interface HeadShape {
+  /** Half sizes of the head (metres). */
+  skull: { wide: number; tall: number; front: number; back: number };
+  /** How much the face narrows from the cheekbones to the chin. */
+  jaw: number;
+  relief: readonly (readonly [number, number, number, number, number])[];
+  /** Depth of the smile line, and how dark it is drawn (0 on a young face). */
+  fold: number;
+  foldShade: number;
+  /** Size of the open eyes and of the mouth. */
+  eyes: number;
+  mouth: number;
+  earrings: boolean;
+  /** Hair: where it starts, its thickness in a direction, how soft its edge is; null for none. */
+  hair: HairCut | null;
+  /** Fineness of the surfaces (1 for a close shot). */
+  detail: number;
+}
+
+/** A close cut of hair modelled on the skull. */
+export interface HairCut {
+  /** Where the hair starts, as a height of the head for an angle round it (0 in front, π behind). */
+  line(angle: number): number;
+  /** Its thickness in a direction of the head (metres). */
+  full(v: THREE.Vector3): number;
+}
 
 /**
- * The relief of her face: `[amount, x, y, spread x, spread y]`, in metres outwards at a direction of
+ * The relief of a face: `[amount, x, y, spread x, spread y]`, in metres outwards at a direction of
  * the head (x is mirrored). Every feature is modelled in the one surface, none is stuck on it.
  */
-const RELIEF: readonly (readonly [number, number, number, number, number])[] = [
+export const RELIEF: readonly (readonly [number, number, number, number, number])[] = [
   // Brow bone and sockets.
   [0.0032, 0.34, 0.25, 0.26, 0.09],
   [-0.0068, 0.42, 0.07, 0.19, 0.12],
@@ -48,18 +73,18 @@ function onFold(x: number, y: number): number {
   return Math.exp(-((d / 0.04) ** 2));
 }
 
-/** The surface of her head in a direction (unit vector). */
-function surface(v: THREE.Vector3, out = V3()): THREE.Vector3 {
+/** The surface of a head in a direction (unit vector). */
+export function headSurface(shape: HeadShape, v: THREE.Vector3, out = V3()): THREE.Vector3 {
   const low = smoothstep(-v.y, 0.05, 1);
   // From the cheekbones down the face narrows to the jaw and the chin.
-  const wide = SKULL.wide * (1 - 0.15 * low) * (1 - 0.05 * smoothstep(v.y, 0.3, 0.9));
-  const deep = v.z > 0 ? SKULL.front * (1 - 0.06 * low) : SKULL.back * (1 - 0.3 * low);
-  out.set(v.x * wide, v.y * SKULL.tall, v.z * deep);
+  const wide = shape.skull.wide * (1 - shape.jaw * low) * (1 - 0.05 * smoothstep(v.y, 0.3, 0.9));
+  const deep = v.z > 0 ? shape.skull.front * (1 - 0.06 * low) : shape.skull.back * (1 - 0.3 * low);
+  out.set(v.x * wide, v.y * shape.skull.tall, v.z * deep);
   if (v.z <= 0) return out;
   const facing = smoothstep(v.z, 0, 0.35);
   const x = Math.abs(v.x);
-  let relief = -0.0028 * onFold(x, v.y);
-  for (const [amount, cx, cy, sx, sy] of RELIEF) {
+  let relief = -shape.fold * onFold(x, v.y);
+  for (const [amount, cx, cy, sx, sy] of shape.relief) {
     const near = Math.exp(-(((x - cx) / sx) ** 2 + ((v.y - cy) / sy) ** 2));
     // A feature of the middle counts once, a paired one on each side.
     relief += amount * near;
@@ -72,15 +97,15 @@ function surface(v: THREE.Vector3, out = V3()): THREE.Vector3 {
 }
 
 /** A place on her face: a group standing on the surface, its z axis outwards. */
-function onFace(x: number, y: number, lift: number): THREE.Group {
+export function onFace(shape: HeadShape, x: number, y: number, lift: number): THREE.Group {
   const dir = (a: number, b: number): THREE.Vector3 =>
     V3(a, b, Math.sqrt(Math.max(0.0001, 1 - a * a - b * b)));
-  const p = surface(dir(x, y));
-  const right = surface(dir(x + 0.02, y))
-    .sub(surface(dir(x - 0.02, y)))
+  const p = headSurface(shape, dir(x, y));
+  const right = headSurface(shape, dir(x + 0.02, y))
+    .sub(headSurface(shape, dir(x - 0.02, y)))
     .normalize();
-  const upward = surface(dir(x, y + 0.02))
-    .sub(surface(dir(x, y - 0.02)))
+  const upward = headSurface(shape, dir(x, y + 0.02))
+    .sub(headSurface(shape, dir(x, y - 0.02)))
     .normalize();
   const out = right.clone().cross(upward).normalize();
   // Features turn with the cheek, but less than it does: a face is drawn, not wrapped.
@@ -94,7 +119,7 @@ function onFace(x: number, y: number, lift: number): THREE.Group {
   return g;
 }
 
-/** Where her hair starts, as a height of the head for an angle round it (0 in front, π behind). */
+/** Where Man Ninon's hair starts, as a height of the head for an angle round it (0 in front, π behind). */
 function hairline(angle: number): number {
   const temple = smoothstep(angle, 0.55, 1.15);
   const ear = smoothstep(angle, 1.15, 1.5);
@@ -102,23 +127,44 @@ function hairline(angle: number): number {
   return 0.6 - 0.2 * temple - 0.4 * ear - 0.34 * nape;
 }
 
+/** Man Ninon: an elderly woman, short natural hair fuller on the crown. */
+export const NINON_SHAPE: HeadShape = {
+  skull: { wide: 0.0745, tall: 0.111, front: 0.084, back: 0.101 },
+  jaw: 0.15,
+  relief: RELIEF,
+  fold: 0.0028,
+  foldShade: 0.32,
+  eyes: 1.12,
+  mouth: 1,
+  earrings: true,
+  hair: {
+    line: hairline,
+    full: (v) => 0.012 + 0.014 * smoothstep(v.y, 0.1, 0.8) + 0.007 * smoothstep(-v.z, 0, 0.8),
+  },
+  detail: 1,
+};
+
 /** Short natural hair, close at the temples and fuller above: one textured mass, softly uneven. */
-function hairGeometry(): THREE.SphereGeometry {
-  const g = new THREE.SphereGeometry(1, 120, 90);
+function hairGeometry(shape: HeadShape, cut: HairCut): THREE.SphereGeometry {
+  const g = new THREE.SphereGeometry(
+    1,
+    Math.round(120 * shape.detail),
+    Math.round(90 * shape.detail),
+  );
   const p = g.attributes.position;
   const v = V3();
   const q = V3();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);
     const angle = Math.abs(Math.atan2(v.x, v.z));
-    const edge = v.y - hairline(angle) + (fbm(v.x * 9 + 4, v.y * 9 + v.z * 7, 2) - 0.5) * 0.09;
+    const edge = v.y - cut.line(angle) + (fbm(v.x * 9 + 4, v.y * 9 + v.z * 7, 2) - 0.5) * 0.09;
     // Cut closer towards the nape and in front of the ears.
     const cover = smoothstep(edge, -0.03, 0.42 - 0.14 * smoothstep(v.y, 0.1, 0.5));
-    const full = 0.012 + 0.014 * smoothstep(v.y, 0.1, 0.8) + 0.007 * smoothstep(-v.z, 0, 0.8);
+    const full = cut.full(v);
     const curls =
       (vnoise(v.x * 17 + 3, v.y * 17 + v.z * 13) - 0.5) * 0.0065 +
       (fbm(v.x * 5 + 1, v.z * 5 + v.y * 3, 2) - 0.5) * 0.006;
-    surface(v, q);
+    headSurface(shape, v, q);
     // Off the hair the mass sinks under the skin: the hairline is where the two meet.
     q.addScaledVector(v, -0.006 + cover * (0.006 + full + curls));
     p.setXYZ(i, q.x, q.y, q.z);
@@ -166,17 +212,22 @@ export interface HeadPaints {
   gold: THREE.Material;
 }
 
-/** Builds her head, centred on the skull, with what her face can move. */
-export function createNinonHead(
+/** Builds an adult's head, centred on the skull, with what the face can move. */
+export function createAdultHead(
   paints: HeadPaints,
   skinColor: string,
+  shape: HeadShape = NINON_SHAPE,
 ): { head: THREE.Group; face: FaceRig } {
   const head = new THREE.Group();
   const add = <T extends THREE.Object3D>(o: T): T => {
     head.add(o);
     return o;
   };
-  const g = new THREE.SphereGeometry(1, 144, 108);
+  const g = new THREE.SphereGeometry(
+    1,
+    Math.round(144 * shape.detail),
+    Math.round(108 * shape.detail),
+  );
   const p = g.attributes.position;
   const colors = new Float32Array(p.count * 3);
   const base = new THREE.Color(skinColor);
@@ -187,7 +238,7 @@ export function createNinonHead(
   const q = V3();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);
-    surface(v, q);
+    headSurface(shape, v, q);
     p.setXYZ(i, q.x, q.y, q.z);
     const x = Math.abs(v.x);
     const front = v.z > 0 ? 1 : 0;
@@ -197,13 +248,16 @@ export function createNinonHead(
     tint
       .copy(base)
       .lerp(warm, blush * 0.3)
-      .lerp(deep, Math.min(0.5, socket * 0.26 + onFold(x, v.y) * 0.32 * front + wing * 0.22));
+      .lerp(
+        deep,
+        Math.min(0.5, socket * 0.26 + onFold(x, v.y) * shape.foldShade * front + wing * 0.22),
+      );
     tint.toArray(colors, i * 3);
   }
   g.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   g.computeVertexNormals();
   add(new THREE.Mesh(g, paints.skin));
-  add(new THREE.Mesh(hairGeometry(), paints.hair));
+  if (shape.hair) add(new THREE.Mesh(hairGeometry(shape, shape.hair), paints.hair));
 
   const ball = (
     parent: THREE.Group,
@@ -219,22 +273,23 @@ export function createNinonHead(
     return mesh;
   };
 
-  const mouth = add(onFace(0, -0.6, -0.0042));
+  const mouth = add(onFace(shape, 0, -0.6, -0.0042));
+  if (shape.mouth !== 1) mouth.scale.setScalar(shape.mouth);
   const lips = [
     ball(mouth, paints.lipUpper, 0.0165, [1.28, 0.27, 0.42], [0, 0.0032, 0.001]),
     ball(mouth, paints.lipLower, 0.0155, [1.18, 0.36, 0.46], [0, -0.0046, 0.0008]),
   ];
   // The nostrils' shade under the tip.
   for (const side of [-1, 1]) {
-    const nostril = add(onFace(side * 0.085, -0.45, -0.0012));
+    const nostril = add(onFace(shape, side * 0.085, -0.45, -0.0012));
     ball(nostril, paints.lid, 0.0031, [1.35, 0.6, 0.6]);
   }
 
   const eyes: FaceRig["eyes"] = [];
   const brows: FaceRig["brows"] = [];
   for (const side of [-1, 1]) {
-    const open = add(onFace(side * 0.42, 0.05, -0.0022));
-    open.scale.setScalar(1.12);
+    const open = add(onFace(shape, side * 0.42, 0.05, -0.0022));
+    open.scale.setScalar(shape.eyes);
     ball(open, paints.white, 0.0118, [1.22, 0.66, 0.5]);
     const iris = ball(open, paints.iris, 0.0071, [1, 1, 0.45], [0, 0.0003, 0.0036]);
     const pupil = ball(open, paints.pupil, 0.0036, [1, 1, 0.45], [0, 0.0003, 0.0056]);
@@ -263,8 +318,8 @@ export function createNinonHead(
         paints.lid,
       ),
     );
-    const closed = add(onFace(side * 0.42, 0.05, -0.0004));
-    closed.scale.setScalar(1.12);
+    const closed = add(onFace(shape, side * 0.42, 0.05, -0.0004));
+    closed.scale.setScalar(shape.eyes);
     closed.add(
       arc(
         V3(-0.0155, 0.0006, 0.001),
@@ -275,7 +330,7 @@ export function createNinonHead(
       ),
     );
     eyes.push(rigEye(open, [iris, pupil, shine], closed));
-    const brow = add(onFace(side * 0.41, 0.27, -0.0008));
+    const brow = add(onFace(shape, side * 0.41, 0.27, -0.0008));
     brow.add(
       arc(
         V3(-side * 0.0165, -0.0016, 0.0002),
@@ -288,11 +343,11 @@ export function createNinonHead(
     brows.push(rigBrow(brow, side));
 
     const ear = add(new THREE.Group());
-    ear.position.set(side * SKULL.wide * 0.97, -0.006, -0.008);
+    ear.position.set(side * shape.skull.wide * 0.97, -0.006, -0.008);
     ear.rotation.set(-0.12, side * 0.32, side * -0.08);
     ball(ear, paints.ear, 0.0185, [0.34, 1.28, 0.78]);
     ball(ear, paints.lid, 0.009, [0.3, 1.25, 0.8], [side * 0.0048, 0.002, 0.003]);
-    ball(ear, paints.gold, 0.0036, [1, 1, 1], [side * 0.005, -0.021, 0.005]);
+    if (shape.earrings) ball(ear, paints.gold, 0.0036, [1, 1, 1], [side * 0.005, -0.021, 0.005]);
   }
   return { head, face: { eyes, brows, lips: lips.map(rigLip) } };
 }

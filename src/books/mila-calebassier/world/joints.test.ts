@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import type { Arm } from "@shared/mila/figure";
-import { shoeSole, shoeUpper, skinArm, type Last } from "./joints";
+import { shoeSole, shoeUpper, skinArm, type Last } from "@shared/garden/joints";
 
 const SHOE: Last = {
   back: 0.045,

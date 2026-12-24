@@ -5,7 +5,8 @@ Usage (from the repository root):
         -P art/mila-calebassier/scripts/build_assets.py -- [--blend] [--only tree,set,props]
 
 Reads the master layout `src/books/mila-calebassier/world/layout.json`, writes
-`src/books/mila-calebassier/assets/glb/{tree,set,props}.glb` and, with `--blend`,
+`src/shared/garden/assets/glb/tree.glb`,
+`src/books/mila-calebassier/assets/glb/{set,props}.glb` and, with `--blend`,
 `art/mila-calebassier/blend/mila_calebassier.blend`. Everything is seeded: same input, same files.
 
 The GLB files carry geometry, UVs, vertex colours, material names, armatures, clips and sockets.
@@ -30,6 +31,8 @@ ROOT = Path(__file__).resolve().parents[3]
 BOOK = ROOT / "src/books/mila-calebassier"
 LAYOUT = json.loads((BOOK / "world/layout.json").read_text())
 OUT = BOOK / "assets/glb"
+# The tree is shared by the tales of the garden, with where its fruits hang.
+GARDEN = ROOT / "src/shared/garden/assets"
 MASTER = ROOT / "art/mila-calebassier/textures/master"
 FPS = 24
 
@@ -1232,15 +1235,15 @@ def build_props(mats) -> dict:
     return {"gourdRadius": 0.105, "gourdStem": 0.035}
 
 
-def export(name: str, cols: list[str]) -> None:
+def export(name: str, cols: list[str], out: Path = OUT) -> None:
     """Exports the named collections as one GLB (no cameras, no lights, NLA tracks as clips)."""
     bpy.ops.object.select_all(action="DESELECT")
     for cname in cols:
         for obj in bpy.data.collections[cname].all_objects:
             obj.select_set(True)
-    OUT.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(
-        filepath=str(OUT / f"{name}.glb"),
+        filepath=str(out / f"{name}.glb"),
         export_format="GLB",
         use_selection=True,
         export_apply=False,
@@ -1269,10 +1272,16 @@ def main() -> None:
     bpy.context.scene.unit_settings.system = "METRIC"
     mats = make_materials()
     report = {"tree": build_tree(mats), "set": build_set(mats), "props": build_props(mats)}
-    export("tree", ["tree"])
+    export("tree", ["tree"], GARDEN / "glb")
     export("set", ["set"])
     export("props", ["props"])
     (BOOK / "world/assets.json").write_text(json.dumps(report, indent=2) + "\n")
+    fruits = {
+        "gourds": report["tree"]["gourds"],
+        "gourdRadius": report["props"]["gourdRadius"],
+        "gourdStem": report["props"]["gourdStem"],
+    }
+    (GARDEN / "tree.json").write_text(json.dumps(fruits, indent=2) + "\n")
     if "--blend" in argv:
         blend = ROOT / "art/mila-calebassier/blend/mila_calebassier.blend"
         blend.parent.mkdir(parents=True, exist_ok=True)

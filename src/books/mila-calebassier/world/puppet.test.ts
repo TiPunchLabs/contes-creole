@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { createSkirt } from "./paint";
+import { createSkirt } from "@shared/garden/paint";
 import { route, type Route } from "./pages";
 import {
   applyPose,
@@ -10,7 +10,7 @@ import {
   restPose,
   type Dims,
   type Figure,
-} from "./puppet";
+} from "@shared/garden/puppet";
 
 /** Legs, hips and head without a mesh: all the walk needs. */
 function createStickFigure(dims: Dims, hipsAt: number): Figure {

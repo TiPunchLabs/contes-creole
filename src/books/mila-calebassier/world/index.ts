@@ -8,21 +8,22 @@ import { defineWorld, type Story } from "@app/contract";
 import { clamp, lerp } from "@shared/math";
 import { createRng } from "@shared/random";
 import { softSprite } from "@shared/three/soft-sprite";
-import { createHalo } from "./halo";
+import { createHalo } from "@shared/garden/halo";
 import { createStage } from "@shared/three/stage";
 import { fitLens, STAGING, textShift, type Lens, type PageStaging, type Vec3 } from "../staging";
 import { loadAssets, type Assets } from "./assets";
 import report from "./assets.json";
-import { applyMood } from "./face";
-import { createFinish, finishQuality } from "./finish";
+import { createDensity } from "@shared/garden/density";
+import { applyMood } from "@shared/garden/face";
+import { createFinish, finishQuality } from "@shared/garden/finish";
 import { createGarden, GOURD_DROP, GOURD_R, type Garden } from "./garden";
 import { createMixedKey, mixKeys } from "./keys";
 import LAYOUT from "./layout.json";
-import { createMila, MILA_DIMS } from "./mila";
+import { createMila, MILA_DIMS } from "@shared/garden/mila";
 import { createMotes } from "./motes";
 import { createNinon, NINON_DIMS } from "./ninon";
-import { createWash, MAX_FRUITS, softRamp } from "./paint";
-import { createTerrain, highestUnderSole } from "./terrain";
+import { createWash, MAX_FRUITS, softRamp } from "@shared/garden/paint";
+import { createTerrain, highestUnderSole } from "@shared/garden/terrain";
 import { createFrame, PAGES, resetFrame, type Anchor, type Carry, type Places } from "./pages";
 import {
   applyPose,
@@ -32,7 +33,7 @@ import {
   type Figure,
   type Grip,
   type Pose,
-} from "./puppet";
+} from "@shared/garden/puppet";
 
 /** Seconds the paper takes to lift when the tale opens. */
 const LIFT = 0.5;
@@ -858,49 +859,19 @@ export default defineWorld({
         });
       };
 
-      /**
-       * Keeps the tale fluid on a slow machine: when a second of frames averages under 40 a second,
-       * the picture is drawn a step coarser (the brush hides it), down to three quarters of a pixel.
-       * A step that gains nothing (a screen held at 30 frames to save its battery) is taken back.
-       */
-      const load = { last: 0, time: 0, frames: 0, settle: 2, before: 0, from: 0, done: false };
-      const setDensity = (ratio: number): void => {
-        renderer.setPixelRatio(ratio);
-        for (const points of [built.stars, built.halos]) points.uniforms.uPixel.value = ratio;
-        motes.setPixelRatio(ratio);
-        load.settle = 0.8;
-      };
-      const ease = (): void => {
-        const now = performance.now() / 1000;
-        const dt = now - load.last;
-        load.last = now;
-        // Resizing clears the canvas, which a page wash copies: never while a page turns. The first
-        // seconds (shaders, textures) and a tab coming back say nothing of the machine.
-        if (load.done || frozen || shown !== target || washLeft > 0 || dt > 0.5) return;
-        if ((load.settle -= dt) > 0) return;
-        load.time += dt;
-        load.frames++;
-        if (load.time < 1.2) return;
-        const mean = load.time / load.frames;
-        load.time = load.frames = 0;
-        if (load.before > 0 && mean > load.before * 0.92) {
-          load.done = true;
-          setDensity(load.from);
-          return;
-        }
-        const ratio = renderer.getPixelRatio();
-        if (mean < 1 / 40 || ratio <= 0.75) {
-          load.before = 0;
-          return;
-        }
-        load.before = mean;
-        load.from = ratio;
-        setDensity(Math.max(0.75, ratio * 0.8));
-      };
+      const density = createDensity(
+        () => renderer.getPixelRatio(),
+        (ratio) => {
+          renderer.setPixelRatio(ratio);
+          for (const points of [built.stars, built.halos]) points.uniforms.uPixel.value = ratio;
+          motes.setPixelRatio(ratio);
+        },
+      );
 
       /** Advances the page clock, the page-change wash and the text shift, then composes the frame. */
       const frame = (time: number, dt: number): void => {
-        ease();
+        // Resizing clears the canvas, which a page wash copies: never while a page turns.
+        density.tick(frozen || shown !== target || washLeft > 0);
         if (!frozen) {
           veilLevel = clamp(veilLevel - dt / LIFT, 0, 1);
           if (shown !== target) {

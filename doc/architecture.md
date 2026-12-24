@@ -195,6 +195,20 @@ the validated navigation (keys, wheel, buttons, one page per horizontal swipe on
   the canvas publishes `data-page`, `data-hero`,
   `data-settled` and `data-framing` (where the lens puts the fruit, faces, hands and lantern).
 
+### A Christmas night on the same engine (Mila et le cantique oublié)
+
+`src/books/mila-nwel/` is a `world` book built on `src/shared/garden/`, the painted engine first
+written for the calabash tale and now shared by both (washes and finish, puppets, faces, lens,
+light keys, render density, tree and textures). It adds no model file of its own.
+
+- **The neighbourhood is code** (`world/plan.ts`, `masonry.ts`, `set.ts`): Man Yaya's terrace, the
+  street and three houses, on one height field the figures walk on; the thirteen chairs are data.
+- **Cast** (`world/person.ts`, `cast.ts`): one parametric figure, twelve people; Mila stays
+  `src/shared/mila/`. A pose may sit on a seat (`Pose.sit`).
+- **Page states** (`world/pages.ts`): the same pure functions of a page's clock. `STATE` declares
+  what each page leaves behind (lit houses, grains of light, where the chacha is) and
+  `pages.test.ts` holds the timelines to it.
+
 ### Theme and language layers
 
 - **Tokens**: `src/shared/theme/edition.css` holds the house's palette and type, for the pages and

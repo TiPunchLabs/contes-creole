@@ -9,8 +9,8 @@ animé, page après page, en Kréyòl, en français ou en mode bilingue.
 En ligne : <https://contes-creoles.tipunchlabs.fr/>
 
 Contes publiés à ce jour : **Ti Kannot é Gwo Rako** (un petit oiseau, un crabe gourmand et une
-rivière qui s'assèche), **Mila et le lambi qui avait perdu son chant** et **Mila et le calebassier
-magique**.
+rivière qui s'assèche), **Mila et le lambi qui avait perdu son chant**, **Mila et le calebassier
+magique** et **Mila et le cantique oublié**.
 
 ## Démarrage rapide
 

@@ -3,7 +3,7 @@
 Usage: python3 art/mila-calebassier/scripts/paint_layers.py [--only name,name] [--no-runtime]
 
 Masters (PNG) go to art/mila-calebassier/textures/master/, runtime exports (WebP) to
-src/books/mila-calebassier/assets/tex/. Local colours are painted for daylight: the engine tints
+src/shared/garden/assets/tex/. Local colours are painted for daylight: the engine tints
 them with each page's light key (dusk, night, darkness, dawn), so one set serves the twelve pages.
 """
 
@@ -23,7 +23,7 @@ import wc  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 MASTER = ROOT / "art/mila-calebassier/textures/master"
-RUNTIME = ROOT / "src/books/mila-calebassier/assets/tex"
+RUNTIME = ROOT / "src/shared/garden/assets/tex"
 
 # Palette of the brief (spec 02) plus the pigments the washes are mixed from.
 LAVENDER = "#9A91B2"

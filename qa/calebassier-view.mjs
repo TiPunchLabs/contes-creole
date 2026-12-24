@@ -1,7 +1,7 @@
 // « Mila et le calebassier magique » through its QA viewer (qa/calebassier/, needs `vite` dev):
 // stills of chosen pages at chosen instants, per viewport, painted or graybox. No assertions.
 // Usage: [SITE=http://127.0.0.1:5199/] [OUT=dir] [PAGES=1,3] [T=end|2.5,6] [VPS=desktop,mobile]
-//        [GRAYBOX=1] [SLATE=1] [CARD=0] [SHEET=1] [QA_CHANNEL=chrome] node qa/calebassier-view.mjs
+//        [BOOK=mila-nwel] [GRAYBOX=1] [SLATE=1] [CARD=0] [SHEET=1] [QA_CHANNEL=chrome] node qa/calebassier-view.mjs
 // SHEET=1 also writes a contact sheet per viewport (ImageMagick `montage`).
 import { chromium } from "@playwright/test";
 import { execFileSync } from "node:child_process";
@@ -49,6 +49,7 @@ try {
     page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
     page.on("console", (m) => m.type() === "error" && errors.push(`console: ${m.text()}`));
     const query = [
+      process.env.BOOK ? `book=${process.env.BOOK}` : "",
       process.env.GRAYBOX === "1" ? "graybox=1" : "",
       process.env.SLATE === "1" ? "slate=1" : "",
       process.env.CARD === "0" ? "card=0" : "",

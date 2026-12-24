@@ -4,6 +4,7 @@ import { registry } from "@app/registry";
 import { describe, expect, it } from "vitest";
 import tiKannotNotes from "../../docs/explanations/ti-kannot/langue/fr.md?raw";
 import calebassierBrief from "../../docs/missions/2026-11-23-mila-calebassier/brief/data/story.fr.json";
+import nwelGcf from "./mila-nwel/story/gcf.md?raw";
 import calebassierGcf from "./mila-calebassier/story/gcf.md?raw";
 
 const storyFolders = new Set(
@@ -153,5 +154,45 @@ describe("mila-calebassier", () => {
     expect(calebassierGcf).not.toMatch(/bwouyon|à valider/i);
     expect(stories.gcf.pages).toHaveLength(12);
     for (const page of stories.gcf.pages) expect(page.label).toBe(stories.gcf.title);
+  });
+});
+
+describe("mila-nwel", () => {
+  const spoken = (stories: Stories, lang: "gcf" | "fr"): string[] =>
+    (stories[lang]?.pages ?? []).map((p) => p.blocks.map((b) => b.text).join("\n"));
+
+  it("tells the owner's French text, unchanged, twelve pages in order", async () => {
+    const { fr } = await registry.loadStories("mila-nwel");
+    expect(fr?.pages.map((p) => p.id)).toEqual(
+      Array.from({ length: 12 }, (_, i) => `p${String(i + 1).padStart(2, "0")}`),
+    );
+    const text = (fr?.pages ?? [])
+      .map((p) => [p.title, ...p.blocks.map((b) => b.text)].join("\n"))
+      .join("\n\n");
+    const bytes = new TextEncoder().encode(text);
+    const digest = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))]
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+    expect(digest).toBe("c49a6341b18a3b9b1a8b8473a6f5becd554b16fcb843e9b1691aa49b9dc06614");
+  });
+
+  it("sings the same words on every page, in both languages", async () => {
+    const stories = await registry.loadStories("mila-nwel");
+    for (const [lang, line, answer] of [
+      ["fr", "Dans la nuit de Noël, une voix m’appelle", "— J’arrive !"],
+      ["gcf", "Adan lannuit a Nwèl, on vwa ka kriyé-mwen", "— An ka vin !"],
+    ] as const) {
+      const pages = spoken(stories, lang);
+      expect(pages.flatMap((p, i) => (p.includes(line) ? [i + 1] : []))).toEqual([7, 11]);
+      expect(pages.flatMap((p, i) => (p.includes(answer) ? [i + 1] : []))).toEqual([8, 11]);
+    }
+  });
+
+  it("puts the star on a letter its Kréyòl verse really has, and carries no draft marker", async () => {
+    const pages = spoken(await registry.loadStories("mila-nwel"), "gcf");
+    expect(pages[10]).toContain("Vin sizé");
+    expect(pages[11]).toContain("pwen a i-la, adan « sizé »");
+    expect(pages[11].endsWith("— Sizé.")).toBe(true);
+    expect(nwelGcf).not.toMatch(/^draft:|bwouyon|à valider/im);
   });
 });

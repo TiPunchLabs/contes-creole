@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createTerrain, highestUnderSole, type Sole } from "./terrain";
+import { createTerrain, highestUnderSole, type Sole } from "@shared/garden/terrain";
 
 /** A ridge 0.2 m high and 0.1 m wide along z, centred on x = `at`, from z = -1 to z = 1. */
 function ridge(at: number): number[] {
