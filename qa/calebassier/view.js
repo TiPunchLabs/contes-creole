@@ -2,14 +2,18 @@
 // the book's world alone, without the app shell, so captures share exact pages and instants.
 //   ?page=3&t=4.5   page (1-based) frozen at an instant of its action (default: its last instant)
 //   ?graybox=1      grey proxies instead of the painted materials (layout and animatic)
+//   ?book=id        another tale of the garden (mila-nwel); default mila-calebassier
 //   ?slate=1        shows the page id and instant (animatic)
 //   ?card=0         frames the scene as in "scène seule" (no text shift)
 // window.__cal: seek(page0, t), resume(), setGraybox(on), info(), setPage(page0), ready (promise).
 import { parseStory } from "/src/app/story/parse.ts";
-import source from "/src/books/mila-calebassier/story/fr.md?raw";
-import world from "/src/books/mila-calebassier/world/index.ts";
 
 const params = new URLSearchParams(location.search);
+const book = params.get("book") ?? "mila-calebassier";
+const [{ default: source }, { default: world }] = await Promise.all([
+  import(/* @vite-ignore */ `/src/books/${book}/story/fr.md?raw`),
+  import(/* @vite-ignore */ `/src/books/${book}/world/index.ts`),
+]);
 const story = parseStory(source, "story/fr.md");
 const stage = document.getElementById("stage");
 const slate = document.getElementById("slate");
@@ -20,7 +24,7 @@ const ready = world
   .then((handle) => {
     const { probe } = handle;
     if (params.get("card") === "0") handle.setCardHidden(true);
-    if (params.get("graybox") === "1") probe.setGraybox(true);
+    if (params.get("graybox") === "1") probe.setGraybox?.(true);
     if (params.has("t") || !params.has("live")) {
       probe.seek(page, params.has("t") ? Number(params.get("t")) : 1e3);
     }

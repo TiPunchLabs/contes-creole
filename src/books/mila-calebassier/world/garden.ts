@@ -5,7 +5,14 @@ import type { Assets } from "./assets";
 import report from "./assets.json";
 import LAYOUT from "./layout.json";
 import { MASSES } from "./masses";
-import { cardMaterial, skyMaterial, starMaterial, washed, type Cell, type Wash } from "./paint";
+import {
+  cardMaterial,
+  skyMaterial,
+  starMaterial,
+  washed,
+  type Cell,
+  type Wash,
+} from "@shared/garden/paint";
 
 /** Radius of the hero calabash and the drop from its stalk's top to its centre (build report). */
 export const GOURD_R = report.props.gourdRadius;

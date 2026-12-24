@@ -12,6 +12,8 @@ const OUT = (process.env.OUT ?? new URL("./out/animatic/", import.meta.url).path
   /\/?$/,
   "/",
 );
+/** Another tale of the garden: BOOK=mila-nwel. */
+const BOOK = process.env.BOOK ?? "mila-calebassier";
 const FPS = Number(process.env.FPS ?? 6);
 const HOLD = Number(process.env.HOLD ?? 1.5);
 const GRAYBOX = process.env.GRAYBOX === "1";
@@ -41,7 +43,9 @@ try {
     mkdirSync(dir, { recursive: true });
     const context = await browser.newContext(VIEWPORTS[vp]);
     const page = await context.newPage();
-    await page.goto(`${SITE}qa/calebassier/index.html?slate=1${GRAYBOX ? "&graybox=1" : ""}`);
+    await page.goto(
+      `${SITE}qa/calebassier/index.html?book=${BOOK}&slate=1${GRAYBOX ? "&graybox=1" : ""}`,
+    );
     await page.waitForFunction(() => window.__cal, null, { timeout: 30000 });
     await page.evaluate(() => window.__cal.ready.then((api) => void (window.__api = api)));
     const pages = await page.evaluate(() => window.__api.pages);

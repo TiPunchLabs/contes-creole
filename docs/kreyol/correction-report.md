@@ -411,3 +411,7 @@ Décision éditoriale du propriétaire : « dans le bulle de kompé lapen à la 
 | Fichier                         | Avant           | Après             | Catégorie           | Source                 | Confiance |
 | ------------------------------- | --------------- | ----------------- | ------------------- | ---------------------- | --------- |
 | `src/tree/index.ts` (bulle gcf) | `Ti, mé malen…` | `Piti, mé malen…` | DÉCISION_ÉDITORIALE | propriétaire du projet | validée   |
+
+## 14. Mila é kantik obliyé-la (2026-12-23, branche `feat/mila-nwel`)
+
+Texte nouveau, pas une correction : `src/books/mila-nwel/story/gcf.md` traduit `story/fr.md` page à page. Aucune source A/B ne tranche ses formes : elles sont listées dans [variants.md](variants.md) § 3 (#21) et dans le glossaire. Le refrain (`Adan lannuit a Nwèl, on vwa ka kriyé-mwen`) et la réponse (`An ka vin !`) sont écrits mot pour mot de la même façon à chaque reprise (`books.test.ts`).

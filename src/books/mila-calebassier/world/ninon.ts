@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { makeHand, skinnedLimb, taper, type Arm, type Leg } from "@shared/mila/figure";
 import type { Rand } from "@shared/mila/textures";
-import type { FaceRig } from "./face";
-import { shoeSole, shoeUpper, skinArm, type Last } from "./joints";
-import { createNinonHead, paintGreyHair } from "./ninon-head";
-import { createSkirt, washed, type Wash } from "./paint";
-import { ELDER_STEP, type Dims, type Figure } from "./puppet";
+import type { FaceRig } from "@shared/garden/face";
+import { shoeSole, shoeUpper, skinArm, type Last } from "@shared/garden/joints";
+import { createAdultHead, paintGreyHair } from "@shared/garden/adult-head";
+import { createSkirt, washed, type Wash } from "@shared/garden/paint";
+import { ELDER_STEP, type Dims, type Figure } from "@shared/garden/puppet";
 
 const V3 = (x = 0, y = 0, z = 0): THREE.Vector3 => new THREE.Vector3(x, y, z);
 
@@ -353,7 +353,7 @@ export function createNinon(
   curls.colorSpace = THREE.SRGBColorSpace;
   curls.wrapS = curls.wrapT = THREE.RepeatWrapping;
   curls.repeat.set(5, 3);
-  const built = createNinonHead(
+  const built = createAdultHead(
     {
       skin: washed(wash, ramp, {
         vertexColors: true,

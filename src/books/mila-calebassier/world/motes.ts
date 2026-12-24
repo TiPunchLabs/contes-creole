@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Rand } from "@shared/mila/textures";
-import type { Wash } from "./paint";
+import type { Wash } from "@shared/garden/paint";
 
 /** Fireflies of the garden, and the lights that leap from the crown to the stars (page 11). */
 const FLIES = 70;

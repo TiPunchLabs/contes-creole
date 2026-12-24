@@ -15,7 +15,7 @@ export function armRadius(radii: readonly number[], t: number): number {
  */
 export function skinArm(arm: Arm, radii: readonly number[]): void {
   const mesh = arm.sh.parent;
-  if (!(mesh instanceof THREE.SkinnedMesh)) throw new Error("mila-calebassier: an arm has no skin");
+  if (!(mesh instanceof THREE.SkinnedMesh)) throw new Error("garden: an arm has no skin");
   const total = arm.L1 + arm.L2;
   const bend = 0.26 * Math.min(arm.L1, arm.L2);
   const first = radii[0];

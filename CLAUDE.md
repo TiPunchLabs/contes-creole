@@ -47,6 +47,7 @@ src/
     reading-ui/                # back and language buttons, text card, page counter and buttons, bubble
     veil.ts, backdrop.ts, bubble.ts, fallback.ts, languages.ts
   shared/                      # optional toolbox: random.ts (createRng), math.ts, paging.ts (createPager), gesture.ts (isPhone, bindSwipe: smartphone swipes), brand.ts, three/ helpers
+                               # garden/ (the painted engine of the two garden tales: paint, finish, puppet, faces, lens, light, assets/)
                                # mila/ (Mila's procedural figure, arm IK and texture painters, shared by her two tales)
   books/
     ti-kannot/                 # book.ts, cover.ts (CoverDesign; cover/{360,720}.webp, opening/{wide,tall}.webp), staging.ts, theme.css, story/{gcf,fr}.md, world/
@@ -55,6 +56,8 @@ src/
     mila-calebassier/          # 2.5D watercolour garden: book.ts, cover.ts, staging.ts (camera presets), theme.css,
                                # story/{gcf,fr}.md (gcf = owner-corrected over time), assets/{glb,tex}, world/ (layout.json,
                                # pages.ts timelines, garden.ts, paint.ts, finish.ts)
+    mila-nwel/                 # Christmas night in a lotissement, on the same painted engine: book.ts, cover.ts, staging.ts, theme.css,
+                               # story/{gcf,fr}.md, world/ (plan.ts, set.ts, cast.ts, props.ts: all built in code; pages.ts: STATE + timelines)
     zanba/, konpe-lapen/       # manifest only (book.ts), ready: false — kept, not shown
 index.html                     # home page; lire/index.html = the reader; arbre/index.html = the former 3D tree's address, a light
                                # page sending its links to the reader or the library
@@ -94,7 +97,7 @@ doc/                           # architecture.md, development.md
 - Each universe owns its own seeded RNG (`createRng`).
 - The former 3D tree is kept in the local branch `archive/arbre-3d-ee570f1`, not in this code.
 - Each world's mount disposes whatever it built if it throws.
-- `src/books/mila-calebassier/assets/` is generated: change `art/mila-calebassier/scripts/` or
+- `src/books/mila-calebassier/assets/` and `src/shared/garden/assets/` are generated: change `art/mila-calebassier/scripts/` or
   `world/layout.json` and rebuild (`art/mila-calebassier/README.md`), never edit a GLB or a texture by hand.
 - Mila is one character in two tales: her build lives in `src/shared/mila/`; a change there must
   leave the underwater tale's frames unchanged (`qa/mila-underwater.mjs`).

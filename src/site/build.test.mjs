@@ -60,6 +60,7 @@ describe("production build", () => {
       "arbre/index.html",
       "contes/index.html",
       "contes/mila-calebassier/index.html",
+      "contes/mila-nwel/index.html",
       "contes/mila/index.html",
       "contes/ti-kannot/index.html",
       "en-classe/index.html",

@@ -25,13 +25,14 @@ python3 art/mila-calebassier/scripts/draw_plan.py
 
 Outputs:
 
-| Path                                                         | Content                                                                |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| `art/mila-calebassier/textures/master/src_*.png`             | painted masters (git-ignored)                                          |
-| `src/books/mila-calebassier/assets/tex/rt_*.webp`            | runtime textures                                                       |
-| `src/books/mila-calebassier/assets/glb/{tree,set,props}.glb` | runtime models                                                         |
-| `src/books/mila-calebassier/world/assets.json`               | build report read by the engine (fruit positions, bent sockets, table) |
-| `art/mila-calebassier/blend/mila_calebassier.blend`          | Blender scene with packed masters (git-ignored)                        |
+| Path                                                    | Content                                                                |
+| ------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `art/mila-calebassier/textures/master/src_*.png`        | painted masters (git-ignored)                                          |
+| `src/shared/garden/assets/tex/rt_*.webp`                | runtime textures, shared with « Mila et le cantique oublié »           |
+| `src/shared/garden/assets/{glb/tree.glb,tree.json}`     | the tree and where its fruits hang, shared the same way                |
+| `src/books/mila-calebassier/assets/glb/{set,props}.glb` | runtime models                                                         |
+| `src/books/mila-calebassier/world/assets.json`          | build report read by the engine (fruit positions, bent sockets, table) |
+| `art/mila-calebassier/blend/mila_calebassier.blend`     | Blender scene with packed masters (git-ignored)                        |
 
 The master layout is `src/books/mila-calebassier/world/layout.json`; Blender and the web engine
 both read it. Geometry is authored in the web engine's axes (x east, y up, z south, metres) and

@@ -173,7 +173,9 @@ async function pages(browser) {
   );
 }
 
-const book = (p, id = "ti-kannot") => p.locator(`[data-tale="${id}"] .album`);
+/** A shared-reader tale among the three the home shows. */
+const SHOWN = "mila-calebassier";
+const book = (p, id = SHOWN) => p.locator(`[data-tale="${id}"] .album`);
 const inTale = (p, id) =>
   p
     .waitForFunction((tale) => document.querySelector("#app")?.dataset.book === tale, id, {
@@ -203,7 +205,7 @@ async function opening(browser) {
   check(
     run,
     "double-press-one-navigation",
-    (await inTale(p, "ti-kannot")) && (await p.evaluate(() => history.length)) === entries + 1,
+    (await inTale(p, SHOWN)) && (await p.evaluate(() => history.length)) === entries + 1,
     `${Date.now() - t0} ms`,
   );
   await p.goBack();
@@ -213,13 +215,13 @@ async function opening(browser) {
   check(
     run,
     "browser-back-on-the-home-its-book-focused",
-    s.path === "/" && s.focus === "ti-kannot" && whole(s),
+    s.path === "/" && s.focus === SHOWN && whole(s),
     JSON.stringify(s),
   );
   await p.goForward();
-  check(run, "browser-forward-opens-the-tale", await inTale(p, "ti-kannot"));
+  check(run, "browser-forward-opens-the-tale", await inTale(p, SHOWN));
   await p.reload();
-  check(run, "reload-keeps-the-tale", await inTale(p, "ti-kannot"));
+  check(run, "reload-keeps-the-tale", await inTale(p, SHOWN));
 
   await p.goto(at("/contes/"));
   await p.waitForLoadState("load");
@@ -275,7 +277,7 @@ async function fallbacks(browser) {
         .evaluate(() => new Promise((r) => addEventListener("pagehide", () => r(window.__books))))
         .catch(() => 0);
       await book(p).click();
-      check(run, "reduced-motion-goes-straight", (await inTale(p, "ti-kannot")) && !(await seen));
+      check(run, "reduced-motion-goes-straight", (await inTale(p, SHOWN)) && !(await seen));
       await ctx.close();
     })(),
     (async () => {
@@ -289,7 +291,7 @@ async function fallbacks(browser) {
       check(
         run,
         "missing-pictures-the-tale-opens",
-        titles === 3 && (await inTale(p, "ti-kannot")) && !errors.length,
+        titles === 3 && (await inTale(p, SHOWN)) && !errors.length,
         `${titles} titles ${errors.join()}`,
       );
       await ctx.close();
@@ -309,7 +311,7 @@ async function fallbacks(browser) {
       check(run, "slow-network-waits-then-opens", await inTale(p, "mila-calebassier"));
       await ctx.close();
     })(),
-    ...["ti-kannot", "mila", "mila-calebassier"].map(async (id) => {
+    ...["ti-kannot", "mila", "mila-calebassier", "mila-nwel"].map(async (id) => {
       const { ctx, p } = await open(browser, SCREENS[390]);
       await ctx.addInitScript(() => {
         const get = HTMLCanvasElement.prototype.getContext;
