@@ -4,8 +4,8 @@ import { fbm } from "@shared/mila/noise";
 import { createAdultHead, headSurface, type HeadShape } from "@shared/garden/adult-head";
 import type { FaceRig } from "@shared/garden/face";
 import { ringSurface, shoeSole, shoeUpper, skinArm, type Last } from "@shared/garden/joints";
-import { createSkirt, washed, type Wash } from "@shared/garden/paint";
-import type { Dims, Figure, Step } from "@shared/garden/puppet";
+import { createGarmentShadow, createSkirt, washed, type Wash } from "@shared/garden/paint";
+import type { Dims, Figure, Step, Supple } from "@shared/garden/puppet";
 import { GARMENT_BODY } from "./garments";
 import { fuse, fuseTinted } from "./masonry";
 
@@ -134,6 +134,8 @@ export interface Look {
   hair: THREE.Material;
   brow?: string;
   step: Step;
+  /** How the back bends (heights in adult measures). */
+  supple: Supple;
   /** How far the arms swing with the walk (metres of an adult); 0.15 by default. */
   swing?: number;
   /** What the head wears besides the hair of its shape (head space, metres of an adult head). */
@@ -232,9 +234,9 @@ function hipsGeometry(size: number, girth: number): THREE.BufferGeometry {
   return ringSurface(
     [
       [0.86, 0.13, 0.095],
-      [0.78, 0.145, 0.104],
-      [0.72, 0.15, 0.106],
-      [0.68, 0.148, 0.1],
+      [0.78, 0.136, 0.098],
+      [0.72, 0.14, 0.098],
+      [0.68, 0.142, 0.096],
       [0.655, 0.1, 0.066],
       [0.645, 0.01, 0.01],
     ].map(([y, wide, deep]) =>
@@ -267,9 +269,10 @@ function sleeve(size: number, wide: number, flat: boolean): THREE.BufferGeometry
     for (let i = 0; i < uv.count; i++)
       uv.setY(i, GARMENT_BODY + 0.02 + (0.96 - GARMENT_BODY) * uv.getY(i));
   }
+  // Not on the trunk: the sleeve goes with the arm, whatever the back does.
   g.setAttribute(
     "aHem",
-    new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1),
+    new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(-1), 1),
   );
   return g;
 }
@@ -323,13 +326,16 @@ export function rigVoice(face: FaceRig, dark: THREE.Material): (amount: number) 
   hollow.visible = false;
   upper.mesh.parent?.add(hollow);
   const middle = hollow.position.y;
+  const depth = lower.mesh.position.z;
   return (amount) => {
     const k = clamp(amount, 0, 1);
     hollow.visible = k > 0.04;
     hollow.scale.y = 0.1 + 0.62 * k;
     hollow.position.y = middle - half * 0.2 * k;
     upper.mesh.position.y = rest[0] + half * 0.16 * k;
-    lower.mesh.position.y = rest[1] - half * 0.6 * k;
+    lower.mesh.position.y = rest[1] - half * 0.5 * k;
+    // The jaw drops on its hinge: the lower lip goes back as it goes down.
+    lower.mesh.position.z = depth - half * 0.2 * k;
   };
 }
 
@@ -495,6 +501,9 @@ export function createPerson(
   pose.add(inner);
   const body = new THREE.Group();
   inner.add(body);
+  // Above the waist: arms, neck and head go with the bend of the back.
+  const chest = new THREE.Group();
+  body.add(chest);
   const flat = (color: string, gran = 0.25, brush = 0.7): THREE.MeshToonMaterial =>
     washed(wash, ramp, {
       color,
@@ -525,12 +534,14 @@ export function createPerson(
     kind: "dress",
     skirt,
   });
-  body.add(new THREE.Mesh(clothes(cut, s, girth, look.dress ? 1 : 0.25, laid), fabric));
+  const garment = new THREE.Mesh(clothes(cut, s, girth, look.dress ? 1 : 0.25, laid), fabric);
+  garment.customDepthMaterial = createGarmentShadow(skirt);
+  body.add(garment);
   const pants = look.trousers ?? look.shorts;
   const denim = pants ? flat(pants, 0.4) : null;
   if (denim) {
     denim.side = THREE.DoubleSide;
-    body.add(new THREE.Mesh(hipsGeometry(s, girth), denim));
+    inner.add(new THREE.Mesh(hipsGeometry(s, girth), denim));
   }
 
   const pictured = (map: THREE.Texture | undefined): THREE.MeshToonMaterial | null =>
@@ -563,7 +574,7 @@ export function createPerson(
   const legs: Leg[] = [-1, 1].map((sx) => {
     const long = look.trousers !== undefined;
     const radii = long
-      ? [0.08, 0.079, 0.074, 0.068, 0.064, 0.061, 0.058, 0.056, 0.057]
+      ? [0.068, 0.075, 0.074, 0.068, 0.064, 0.061, 0.058, 0.056, 0.057]
       : [0.066, 0.06, 0.052, 0.045, 0.043, 0.046, 0.039, 0.03, 0.027];
     const limb = skinnedLimb(long && denim ? (striped ?? denim) : skin, {
       lens: [0.36 * s, 0.335 * s],
@@ -602,7 +613,7 @@ export function createPerson(
     ),
   );
   fuse(neck);
-  body.add(neck);
+  chest.add(neck);
   const full = typeof look.sleeves === "object" ? look.sleeves : null;
   const armRadii = ARM.map((r) => r * s * (full ? 1.26 : 1));
   const linen = full ? flat(full.cloth) : null;
@@ -622,7 +633,7 @@ export function createPerson(
     const x = SHOULDER.x * s * (1 + (girth - 1) * 0.6);
     const limb = skinnedLimb(linen ?? skin, { lens: [L1, L2], axis: 1, radii: armRadii });
     limb.mesh.position.set(sd * x, SHOULDER.y * s, 0);
-    body.add(limb.mesh);
+    chest.add(limb.mesh);
     if (!look.sleeves)
       limb.bones[0].add(new THREE.Mesh(sleeve(s, look.dress ? 1 : 1.08, laid), fabric));
     if (cuffs) {
@@ -636,7 +647,7 @@ export function createPerson(
     if (look.openHands) openFingers(hand, skin);
     fingers.push(addIndex(hand, skin));
     hand.scale.setScalar(1.14 * Math.max(0.82, s));
-    body.add(hand);
+    chest.add(hand);
     const arm: Arm = {
       sd,
       L1,
@@ -662,6 +673,7 @@ export function createPerson(
         ragged: 0.12,
       }),
       ear: flat(look.skin, 0.18, 0.2),
+      shade: fine(`#${new THREE.Color(look.skin).multiplyScalar(0.62).getHexString()}`),
       hair: look.hair,
       lash: fine("#22130d"),
       lid: fine("#4a2819"),
@@ -695,14 +707,14 @@ export function createPerson(
   head.position.set(0, 1.337 * s + 0.111 * reach, 0.02 * s);
   built.head.scale.setScalar(reach);
   head.add(built.head);
-  body.add(head);
+  chest.add(head);
 
   const scaled = (v: readonly [number, number, number]): [number, number, number] => [
     v[0] * s,
     v[1] * s,
     v[2] * s,
   ];
-  const { step } = look;
+  const { step, supple } = look;
   const dims: Dims = {
     thigh: 0.36 * s,
     shin: 0.335 * s,
@@ -713,6 +725,7 @@ export function createPerson(
     clasp: scaled([0.03, 0.935, 0.2]),
     swing: (look.swing ?? 0.15) * s,
     step: { ...step, ball: 0.13 * s, heel: 0.055 * s },
+    supple: { ...supple, low: supple.low * s, high: supple.high * s, back: supple.back * s },
     sole: { front: 0.135 * s, back: 0.05 * s, half: 0.042 * s },
     arm: armRadii,
     radius(y, x, z) {
@@ -728,6 +741,7 @@ export function createPerson(
     pose,
     inner,
     body,
+    chest,
     head,
     legs,
     arms,

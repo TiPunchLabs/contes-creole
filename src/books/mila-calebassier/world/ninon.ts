@@ -4,7 +4,7 @@ import type { Rand } from "@shared/mila/textures";
 import type { FaceRig } from "@shared/garden/face";
 import { shoeSole, shoeUpper, skinArm, type Last } from "@shared/garden/joints";
 import { createAdultHead, paintGreyHair } from "@shared/garden/adult-head";
-import { createSkirt, washed, type Wash } from "@shared/garden/paint";
+import { createGarmentShadow, createSkirt, washed, type Wash } from "@shared/garden/paint";
 import { ELDER_STEP, type Dims, type Figure } from "@shared/garden/puppet";
 
 const V3 = (x = 0, y = 0, z = 0): THREE.Vector3 => new THREE.Vector3(x, y, z);
@@ -93,8 +93,18 @@ export const NINON_DIMS: Dims = {
   stride: 0.52,
   restHand: [0.232, 0.775, 0.045],
   clasp: [0.03, 0.935, 0.19],
-  swing: 0.1,
-  step: ELDER_STEP,
+  swing: 0.12,
+  step: { ...ELDER_STEP, sway: 0.024, lean: 0.035 },
+  // Upright and slim: her back takes its share of a stoop, her hips little.
+  supple: {
+    low: 0.8,
+    high: 1.12,
+    round: 0.44,
+    back: 0.22,
+    turn: 0.065,
+    drop: 0.034,
+    rest: 13,
+  },
   sole: { front: 0.135, back: 0.05, half: 0.042 },
   arm: ARM,
   radius: ninonDressRadius,
@@ -210,7 +220,7 @@ function sleeveGeometry(): THREE.LatheGeometry {
   const g = new THREE.LatheGeometry(profile, 28);
   g.setAttribute(
     "aHem",
-    new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1),
+    new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(-1), 1),
   );
   return g;
 }
@@ -236,6 +246,9 @@ export function createNinon(
   pose.add(inner);
   const body = new THREE.Group();
   inner.add(body);
+  // Above the waist: arms, neck and head go with the bend of her back; the dress bends by itself.
+  const chest = new THREE.Group();
+  body.add(chest);
   const flat = (color: string, gran = 0.25, brush = 0.7): THREE.MeshToonMaterial =>
     washed(wash, ramp, {
       color,
@@ -272,7 +285,14 @@ export function createNinon(
   const trim = flat("#8a6f55", 0.15, 0.5);
   const sole = flat("#6d5644", 0.1);
 
-  const buttons = flat("#efe2cb", 0.1, 0.4);
+  const buttons = washed(wash, ramp, {
+    color: "#efe2cb",
+    gran: 0.1,
+    brush: 0.4,
+    scale: 8,
+    kind: "dress",
+    skirt,
+  });
   body.add(
     new THREE.Mesh(band(CUT[0][0], HEM, 64), dressM),
     // A belt of the same cotton draws the waist.
@@ -280,11 +300,14 @@ export function createNinon(
     new THREE.Mesh(collarGeometry(), trimM),
   );
   for (const y of [1.25, 1.18, 1.11, 1.04]) {
-    const button = new THREE.Mesh(new THREE.SphereGeometry(0.0062, 10, 8), buttons);
-    button.position.copy(onDress(y, Math.PI / 2, 1.01));
-    button.scale.z = 0.5;
-    body.add(button);
+    // Sewn in the dress: each bends with the cloth it is on.
+    const button = new THREE.SphereGeometry(0.0062, 10, 8).scale(1, 1, 0.5);
+    const { x, y: up, z } = onDress(y, Math.PI / 2, 1.01);
+    body.add(new THREE.Mesh(hemmed(button.translate(x, up, z)), buttons));
   }
+
+  for (const part of body.children)
+    if (part instanceof THREE.Mesh) part.customDepthMaterial = createGarmentShadow(skirt);
 
   const legs: Leg[] = [];
   for (const sx of [-1, 1]) {
@@ -307,7 +330,7 @@ export function createNinon(
     const leg: Leg = { hip, knee, ankle, sx, prevC: 0 };
     legs.push(leg);
   }
-  body.add(
+  chest.add(
     taper(
       [V3(0, 1.255, -0.012), V3(0, 1.315, -0.002), V3(0, 1.385, 0.012)],
       [0.062, 0.044, 0.044],
@@ -325,12 +348,12 @@ export function createNinon(
       radii: ARM,
     });
     limb.mesh.position.set(sd * SHOULDER.x, SHOULDER.y, 0);
-    body.add(limb.mesh);
+    chest.add(limb.mesh);
     // The sleeve rides the upper arm.
     limb.bones[0].add(new THREE.Mesh(sleeveGeometry(), dressM));
     const hand = makeHand(skinM, skinL);
     hand.scale.setScalar(1.12);
-    body.add(hand);
+    chest.add(hand);
     const arm: Arm = {
       sd,
       L1,
@@ -365,6 +388,7 @@ export function createNinon(
         ragged: 0.12,
       }),
       ear: flat(SKIN, 0.18, 0.2),
+      shade: fine("#54301f"),
       hair: washed(wash, ramp, { map: curls, gran: 0.25, pool: 0.15, scale: 9, rim: 0.5 }),
       lash: fine("#22130d"),
       lid: fine("#4a2819"),
@@ -383,6 +407,6 @@ export function createNinon(
   // Carried upright, over the shoulders.
   head.position.set(0, HEAD_Y, 0.02);
   head.add(built.head);
-  body.add(head);
-  return { g, pose, inner, body, head, legs, arms, skirt, face: built.face };
+  chest.add(head);
+  return { g, pose, inner, body, chest, head, legs, arms, skirt, face: built.face };
 }

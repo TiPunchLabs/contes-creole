@@ -415,3 +415,14 @@ Décision éditoriale du propriétaire : « dans le bulle de kompé lapen à la 
 ## 14. Mila é kantik obliyé-la (2026-12-23, branche `feat/mila-nwel`)
 
 Texte nouveau, pas une correction : `src/books/mila-nwel/story/gcf.md` traduit `story/fr.md` page à page. Aucune source A/B ne tranche ses formes : elles sont listées dans [variants.md](variants.md) § 3 (#21) et dans le glossaire. Le refrain (`Adan lannuit a Nwèl, on vwa ka kriyé-mwen`) et la réponse (`An ka vin !`) sont écrits mot pour mot de la même façon à chaque reprise (`books.test.ts`).
+
+## 15. Proverbes ajoutés (2026-12-24, branche `feat/gestes-naturels`)
+
+Quatre proverbes donnés par le propriétaire, « à mettre en forme et corriger si besoin ». Seules la casse, la soudure et les accents changent ; les mots sont les siens. Formes incertaines : [variants.md](variants.md) § 3 (#37).
+
+| Reçu                          | Écrit                       | Catégorie   | Explication                                        | Source              | Confiance |
+| ----------------------------- | --------------------------- | ----------- | -------------------------------------------------- | ------------------- | --------- |
+| `PADON PAKA GUERI BOS`        | `Padon pa ka géri bòs`      | ORTHOGRAPHE | `pa ka` en deux mots, `g` dur sans `u`, `é`, `ò`   | orthography.md (A)  | haute     |
+| `BANNANN JONN PA KA VIN VET`  | `Bannann jòn pa ka vin vèt` | ORTHOGRAPHE | `jòn` et `vèt`, comme dans les contes publiés      | glossaire du projet | haute     |
+| `Sak vid pa ka tjenn doubout` | inchangé                    | —           | `tjenn` à confirmer pour la Guadeloupe             | E                   | à valider |
+| `Pa konnet move`              | `Pa konnèt mové`            | ORTHOGRAPHE | `è` et `é` écrits ; `konnèt` comme dans les contes | orthography.md (A)  | haute     |

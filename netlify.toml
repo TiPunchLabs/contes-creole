@@ -28,3 +28,14 @@
   from = "/contes-des-classes/*"
   to = "/en-classe/"
   status = 301
+
+# The lexicon became the proverbs' page.
+[[redirects]]
+  from = "/lexique"
+  to = "/proverbes/"
+  status = 301
+
+[[redirects]]
+  from = "/lexique/*"
+  to = "/proverbes/"
+  status = 301

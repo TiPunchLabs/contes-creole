@@ -32,7 +32,7 @@ beforeEach(() => {
 
 describe("the tree in flower", () => {
   it("draws its flowers in the page itself, said to no one", () => {
-    root.innerHTML = page({ lang: "fr" }, "lexique", "", "");
+    root.innerHTML = page({ lang: "fr" }, "proverbes", "", "");
     const drawings = [...root.querySelectorAll(".fleurs")];
     expect(drawings).toHaveLength(2);
     for (const drawing of drawings) expect(drawing.getAttribute("aria-hidden")).toBe("true");
@@ -49,7 +49,7 @@ describe("the tree in flower", () => {
 
   it("keeps the header still on the other pages until the mouse comes to the signature", () => {
     browser(false);
-    mountPage(root, (chrome) => page(chrome, "lexique", "", ""));
+    mountPage(root, (chrome) => page(chrome, "proverbes", "", ""));
     expect(animate).not.toHaveBeenCalled();
     const enter = new Event("pointerenter");
     Object.assign(enter, { pointerType: "mouse" });
@@ -59,7 +59,7 @@ describe("the tree in flower", () => {
 
   it("lets the footer's petals fall once, and finds them on the ground when drawn again", () => {
     browser(false);
-    const mounted = mountPage(root, (chrome) => page(chrome, "lexique", "", ""));
+    const mounted = mountPage(root, (chrome) => page(chrome, "proverbes", "", ""));
     expect(petals(".site-footer")).toBe(0);
     appear();
     expect(petals(".site-footer")).toBeGreaterThan(0);

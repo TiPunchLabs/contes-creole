@@ -17,9 +17,9 @@ import { contactView, sentView } from "./pages/contact";
 import { classesView } from "./pages/classes";
 import { notFoundView } from "./pages/notfound";
 import { taleLangs, taleView } from "./pages/tale";
-import { applyWords, lexiconView, tabAfter, wordMatches } from "./pages/lexicon";
+import { proverbsView } from "./pages/proverbs";
 import { soonView } from "./pages/soon";
-import { PROVERBS, WORDS, readProverbs, readWords } from "./lexicon";
+import { PROVERBS, readProverbs } from "./proverbs";
 import { SECTIONS, sectionAt, taleIdAt, taleRoute, type Section, type SiteLang } from "./sections";
 import { STRINGS } from "./strings";
 import { TALES, latestTales, taleList } from "./tales";
@@ -86,7 +86,12 @@ describe("sections: one config entry", () => {
 
   it("keeps the mockup's menu; the footer holds the rest, without the tales", () => {
     const nav = dom(siteHead({ lang: "fr" }));
-    expect(texts(nav, ".site-menu a")).toEqual(["Bibliothèque", "Lexique", "En classe", "Contact"]);
+    expect(texts(nav, ".site-menu a")).toEqual([
+      "Bibliothèque",
+      "Proverbes",
+      "En classe",
+      "Contact",
+    ]);
     expect(texts(nav, ".site-lang button")).toEqual(["KR", "FR", "EN", "ES"]);
     expect(
       [...nav.querySelectorAll(".site-lang button")].map((b) => b.getAttribute("aria-label")),
@@ -118,7 +123,7 @@ describe("sections: one config entry", () => {
       for (const page of [
         homeView({ lang }),
         libraryView({ lang }, { reading: "fr", query: "" }),
-        lexiconView({ lang }, { tab: "mots", query: "" }),
+        proverbsView({ lang }),
         classesView({ lang }),
         aboutView({ lang }),
         notFoundView({ lang }),
@@ -135,7 +140,7 @@ describe("sections: one config entry", () => {
   it("lists the sections, each in every language", () => {
     expect(SECTIONS.map((s) => s.route)).toEqual([
       "/contes/",
-      "/lexique/",
+      "/proverbes/",
       "/en-classe/",
       "/a-propos/",
       "/contact/",
@@ -147,9 +152,9 @@ describe("sections: one config entry", () => {
   });
 
   it("finds a section by its path, with or without the closing slash", () => {
-    expect(sectionAt("/lexique")?.id).toBe("lexique");
-    expect(sectionAt("/lexique/")?.id).toBe("lexique");
-    expect(sectionAt("/lexique/index.html")?.id).toBe("lexique");
+    expect(sectionAt("/proverbes")?.id).toBe("proverbes");
+    expect(sectionAt("/proverbes/")?.id).toBe("proverbes");
+    expect(sectionAt("/proverbes/index.html")?.id).toBe("proverbes");
     expect(sectionAt("/")).toBeUndefined();
   });
 
@@ -234,7 +239,7 @@ describe("home", () => {
     expect(page.querySelectorAll(".shelf")).toHaveLength(count ? 1 : 0);
     expect(hrefs(page, ".home-all a, .home-ways a")).toEqual([
       "/contes/",
-      "/lexique/",
+      "/proverbes/",
       "/en-classe/",
     ]);
     // The library has them all.
@@ -270,12 +275,12 @@ describe("home", () => {
     expect(texts(fr, ".theme")).toEqual(["La nuit de Noël", "Le jardin", "La mer"]);
     expect(texts(fr, ".home-all a, .home-ways a")).toEqual([
       "Voir toute la bibliothèque",
-      "Lexique et proverbes",
+      "Proverbes",
       "En classe",
     ]);
     const gcf = dom(homeView({ lang: "gcf" }));
     expect(gcf.querySelector(".home-latest")?.textContent).toBe(STRINGS.gcf.latest[3]);
-    expect(texts(gcf, ".home-ways a")[0]).toBe("Mo é pwovèb");
+    expect(texts(gcf, ".home-ways a")[0]).toBe("Pwovèb");
   });
 });
 
@@ -698,54 +703,14 @@ describe("library", () => {
   });
 });
 
-describe("lexicon", () => {
-  const view = (tab: "mots" | "proverbes" = "mots"): HTMLElement =>
-    dom(lexiconView({ lang: "fr" }, { tab, query: "" }));
-
-  it("shows the search field, the two tabs and the mockup's words", () => {
-    const page = view();
-    expect(page.querySelector(".search input")?.getAttribute("placeholder")).toBe(
-      "Rechercher un mot",
-    );
-    const tabs = [...page.querySelectorAll('[role="tab"]')];
-    expect(tabs.map((tab) => tab.textContent)).toEqual(["Mots", "Proverbes"]);
-    expect(tabs.map((tab) => tab.getAttribute("aria-selected"))).toEqual(["true", "false"]);
-    expect(tabs.map((tab) => tab.getAttribute("tabindex"))).toEqual(["0", "-1"]);
-    for (const tab of tabs)
-      expect(page.querySelector(`#${tab.getAttribute("aria-controls")}`)).not.toBeNull();
+describe("proverbs", () => {
+  it("lists the owner's proverbs, letter for letter, each with its literal line and its moral", () => {
     expect(
-      [...page.querySelectorAll("#panneau-mots .word")].map((w) =>
-        w.textContent?.replace(/\s+/g, " ").trim(),
-      ),
-    ).toEqual(["fèy feuille", "kont conte", "pyébwa arbre"]);
-    expect(page.querySelector(".word dt")?.getAttribute("lang")).toBe("gcf");
-    expect(page.querySelector(".lexicon-all a")?.textContent).toBe("Voir tous les mots");
-  });
-
-  it("puts the first word that answers the search forward, and says when none does", () => {
-    const page = view();
-    applyWords(page, "");
-    const feature = (): string | undefined =>
-      page.querySelector<HTMLElement>(".word.is-feature")?.dataset.word;
-    const shown = (): (string | undefined)[] =>
-      [...page.querySelectorAll<HTMLElement>("#panneau-mots .word")]
-        .filter((w) => !w.hidden)
-        .map((w) => w.dataset.word);
-    expect(feature()).toBe("fèy");
-    expect(shown()).toEqual(WORDS.map((w) => w.gcf));
-    applyWords(page, "ARBRE");
-    expect(shown()).toEqual(["pyébwa"]);
-    expect(feature()).toBe("pyébwa");
-    expect(page.querySelector<HTMLElement>(".lexicon-empty")?.hidden).toBe(true);
-    applyWords(page, "zzz");
-    expect(shown()).toEqual([]);
-    expect(page.querySelector<HTMLElement>(".lexicon-empty")?.hidden).toBe(false);
-    expect(wordMatches(WORDS[0], "fey")).toBe(true);
-  });
-
-  it("lists the owner's three proverbs, letter for letter, each with its literal line and its moral", () => {
-    expect(
-      PROVERBS.map(({ gcf, literal, moral }) => ({ gcf, literal: literal.fr, moral: moral.fr })),
+      PROVERBS.slice(0, 3).map(({ gcf, literal, moral }) => ({
+        gcf,
+        literal: literal.fr,
+        moral: moral.fr,
+      })),
     ).toEqual([
       {
         gcf: "Se an lanmen ka lave lot",
@@ -763,11 +728,17 @@ describe("lexicon", () => {
         moral: "le vrai amour ne meurt pas",
       },
     ]);
-    const page = view("proverbes");
-    expect(page.querySelector<HTMLElement>("#panneau-mots")?.hidden).toBe(true);
-    expect(page.querySelector<HTMLElement>("#panneau-proverbes")?.hidden).toBe(false);
-    expect(page.querySelector(".lexicon-soon")).toBeNull();
-    const rows = [...page.querySelectorAll("#panneau-proverbes .proverb")];
+    expect(PROVERBS.slice(3).map(({ gcf }) => gcf)).toEqual([
+      "Padon pa ka géri bòs",
+      "Bannann jòn pa ka vin vèt",
+      "Sak vid pa ka tjenn doubout",
+      "Pa konnèt mové",
+    ]);
+    const page = dom(proverbsView({ lang: "fr" }));
+    // The proverbs alone: no word list, no tab, no search.
+    expect(page.querySelector("h1")?.textContent).toBe("Proverbes");
+    expect(page.querySelector('[role="tab"], .search, .proverbs-soon')).toBeNull();
+    const rows = [...page.querySelectorAll(".proverbs .proverb")];
     expect(rows.map((row) => row.querySelector("dt")?.textContent)).toEqual(
       PROVERBS.map((proverb) => proverb.gcf),
     );
@@ -778,26 +749,18 @@ describe("lexicon", () => {
     expect(rows[1].querySelectorAll('dd [lang="fr"]')).toHaveLength(2);
   });
 
-  describe("content files (content/lexique/*.yaml)", () => {
-    it("holds the words and the proverbs: every field filled, no entry twice", () => {
-      expect(WORDS.length).toBeGreaterThan(0);
+  describe("content file (content/lexique/proverbes.yaml)", () => {
+    it("holds the proverbs: every field filled, no entry twice", () => {
       expect(PROVERBS.length).toBeGreaterThan(0);
-      for (const word of WORDS) expect(Object.values(word).every((text) => text.trim())).toBe(true);
       for (const proverb of PROVERBS)
         for (const texts of [proverb.literal, proverb.moral])
           expect(Object.values(texts).filter((text) => text.trim())).toHaveLength(3);
       const twice = (texts: string[]): boolean =>
         new Set(texts.map((text) => text.toLocaleLowerCase("fr"))).size !== texts.length;
-      expect(twice(WORDS.map((word) => word.gcf))).toBe(false);
       expect(twice(PROVERBS.map((proverb) => proverb.gcf))).toBe(false);
     });
 
     it("reads an added entry as the page will show it", () => {
-      const words = readWords([
-        { kreyol: "fèy", francais: "feuille", anglais: "leaf", espagnol: "hoja" },
-        { kreyol: " dlo ", francais: "eau", anglais: "water", espagnol: "agua" },
-      ]);
-      expect(words[1]).toEqual({ gcf: "dlo", fr: "eau", en: "water", es: "agua" });
       const proverb = {
         kreyol: "A",
         litteral: "b",
@@ -813,33 +776,30 @@ describe("lexicon", () => {
     });
 
     it("refuses a faulty file, naming the entry: missing or empty field, unknown field, entry twice", () => {
-      expect(() => readWords({ kreyol: "fèy" }, "mots.yaml")).toThrow("mots.yaml: a list");
-      expect(() => readWords([{ kreyol: "fèy" }], "mots.yaml")).toThrow(
-        "mots.yaml, entry 1: « francais » is missing or empty",
+      const whole = {
+        kreyol: "A",
+        litteral: "b",
+        morale: "c",
+        litteral_anglais: "d",
+        morale_anglais: "e",
+        litteral_espagnol: "f",
+        morale_espagnol: "g",
+      };
+      const file = "proverbes.yaml";
+      expect(() => readProverbs({ kreyol: "A" }, file)).toThrow("proverbes.yaml: a list");
+      expect(() => readProverbs([{ kreyol: "A" }], file)).toThrow(
+        "proverbes.yaml, entry 1: « litteral » is missing or empty",
       );
-      expect(() => readWords([{ kreyol: "fèy", francais: "  " }], "mots.yaml")).toThrow("entry 1");
-      expect(() => readWords([{ kreyol: "fèy", francais: "feuille" }], "mots.yaml")).toThrow(
-        "« anglais » is missing or empty",
+      expect(() => readProverbs([{ ...whole, morale: "  " }])).toThrow("« morale »");
+      expect(() => readProverbs([{ ...whole, morale_anglais: undefined }])).toThrow(
+        "« morale_anglais » is missing or empty",
       );
-      expect(() => readWords([{ kreyol: "fèy", francais: "feuille", note: "x" }])).toThrow(
-        "unknown field note",
+      expect(() => readProverbs([{ ...whole, note: "x" }])).toThrow("unknown field note");
+      expect(() => readProverbs([whole, { ...whole, kreyol: " a " }])).toThrow(
+        "entry 2: « a » is there twice",
       );
-      expect(() =>
-        readWords([
-          { kreyol: "fèy", francais: "feuille", anglais: "leaf", espagnol: "hoja" },
-          { kreyol: "Fèy", francais: "feuillage", anglais: "leaves", espagnol: "follaje" },
-        ]),
-      ).toThrow("entry 2: « Fèy » is there twice");
-      expect(() => readProverbs([{ kreyol: "A", litteral: "b" }])).toThrow("« morale »");
       expect(() => readProverbs(["A"])).toThrow("entry 1");
     });
-  });
-
-  it("moves between the tabs with the arrow keys, round the list", () => {
-    expect(tabAfter("mots", "ArrowRight")).toBe("proverbes");
-    expect(tabAfter("proverbes", "ArrowRight")).toBe("mots");
-    expect(tabAfter("mots", "ArrowLeft")).toBe("proverbes");
-    expect(tabAfter("mots", "Enter")).toBeNull();
   });
 });
 
@@ -886,7 +846,7 @@ describe("a tale's own page", () => {
     expect(taleIdAt("/contes/mila")).toBe("mila");
     expect(taleIdAt("/contes/mila/index.html")).toBe("mila");
     expect(taleIdAt("/contes/")).toBeUndefined();
-    expect(taleIdAt("/lexique/mila/")).toBeUndefined();
+    expect(taleIdAt("/proverbes/mila/")).toBeUndefined();
     expect(taleIdAt("/contes/mila/suite/")).toBeUndefined();
   });
 
@@ -1000,9 +960,9 @@ describe("from one page to another", () => {
 
   it("follows the menu's order, a tale's page standing after the library", () => {
     expect(wayBetween(at("/"), at("/contes/"))).toBe("suivant");
-    expect(wayBetween(at("/en-classe/"), at("/lexique/"))).toBe("precedent");
+    expect(wayBetween(at("/en-classe/"), at("/proverbes/"))).toBe("precedent");
     expect(wayBetween(at("/contes/"), at("/contes/mila/"))).toBe("suivant");
-    expect(wayBetween(at("/lexique/"), at("/contes/mila/"))).toBe("precedent");
+    expect(wayBetween(at("/proverbes/"), at("/contes/mila/"))).toBe("precedent");
     expect(wayBetween(at("/contes/"), at("/contes/?q=1"))).toBeUndefined();
     expect(wayBetween(at("/inconnu/"), at("/"))).toBeUndefined();
     expect(wayBetween(null, at("/"))).toBeUndefined();
@@ -1046,7 +1006,7 @@ describe("from one page to another", () => {
 });
 
 describe("one language at a time", () => {
-  it("shows no other language than the chosen one, but names and what the lexicon explains", async () => {
+  it("shows no other language than the chosen one, but names and what the proverbs explain", async () => {
     const [tale] = TALES;
     const stories = await registry.loadStories(tale.id);
     for (const lang of LANGS) {
@@ -1076,11 +1036,11 @@ describe("one language at a time", () => {
     }
   });
 
-  it("explains the Kréyòl words in the site's language alone", () => {
-    const meanings = (lang: SiteLang): (string | undefined)[] =>
-      texts(dom(lexiconView({ lang }, { tab: "mots", query: "" })), ".word:not(.proverb) dd");
-    expect(meanings("en")).toEqual(WORDS.map((word) => word.en));
-    expect(meanings("es")).toEqual(WORDS.map((word) => word.es));
-    expect(meanings("gcf")).toEqual(WORDS.map((word) => word.fr));
+  it("explains the proverbs in the site's language alone", () => {
+    const morals = (lang: SiteLang): (string | undefined)[] =>
+      texts(dom(proverbsView({ lang })), ".proverb p:last-child [lang]");
+    for (const lang of ["en", "es", "fr"] as const)
+      expect(morals(lang)).toEqual(PROVERBS.map((proverb) => proverb.moral[lang]));
+    expect(morals("gcf")).toEqual(PROVERBS.map((proverb) => proverb.moral.fr));
   });
 });

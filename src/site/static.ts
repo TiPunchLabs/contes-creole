@@ -7,7 +7,7 @@ import { aboutView } from "./pages/about";
 import { classesView } from "./pages/classes";
 import { contactView, sentView } from "./pages/contact";
 import { homeView } from "./pages/home";
-import { lexiconView } from "./pages/lexicon";
+import { proverbsView } from "./pages/proverbs";
 import { libraryView } from "./pages/library";
 import { notFoundView } from "./pages/notfound";
 import { soonView } from "./pages/soon";
@@ -16,7 +16,7 @@ import {
   ABOUT_ROUTE,
   CLASSES_ID,
   HOME,
-  LEXICON_ROUTE,
+  PROVERBS_ROUTE,
   LIBRARY_ROUTE,
   NOT_FOUND_ROUTE,
   OLD_TREE_ROUTE,
@@ -139,7 +139,7 @@ export function pageBody(route: string, sections: readonly Section[] = SECTIONS)
   const section = sectionAt(route, sections);
   if (!section) return null;
   if (section.route === LIBRARY_ROUTE) return libraryView(chrome, { reading: LANG, query: "" });
-  if (section.route === LEXICON_ROUTE) return lexiconView(chrome, { tab: "mots", query: "" });
+  if (section.route === PROVERBS_ROUTE) return proverbsView(chrome);
   if (section.route === ABOUT_ROUTE) return aboutView(chrome);
   if (section.id === CLASSES_ID) return classesView(chrome);
   if (section.route === CONTACT_ROUTE) return contactView(chrome);

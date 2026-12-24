@@ -29,17 +29,10 @@ import {
 } from "../staging";
 import { createCast, type Actor } from "./cast";
 import { KEYS } from "./keys";
-import {
-  createFrame,
-  from as fromBody,
-  groundUnder,
-  PAGES,
-  STATE,
-  resetFrame,
-  type Spot,
-} from "./pages";
+import { createFrame, from as fromBody, PAGES, STATE, resetFrame, type Spot } from "./pages";
+import { jointsOf } from "@shared/garden/trace";
 import { NAMES, type Name } from "./people";
-import { heightAt, TREE } from "./plan";
+import { groundUnder, heightAt, TREE } from "./plan";
 import { createProps, type Props } from "./props";
 import { createQuarter, LAMPS, TEXTURES, type NwelAssets, type Quarter } from "./set";
 
@@ -89,6 +82,8 @@ export interface Probe {
   keep(): void;
   /** Resumes the page's own clock. */
   resume(): void;
+  /** Where everybody's head, hips and joints are at an instant of a page (world, metres). */
+  trace(page: number, seconds: number): Record<string, Record<string, number[]>>;
   readonly scene: THREE.Scene;
   info(): {
     page: number;
@@ -116,6 +111,9 @@ export interface Probe {
     subjects: Record<string, Framed>;
   };
 }
+
+/** How late the chest, the free arms and the hems follow a movement (seconds). */
+const FOLLOW = 0.16;
 
 /** The Chanté Nwèl of the quarter: twelve pages between a terrace and the end of a street. */
 export default defineWorld({
@@ -172,7 +170,18 @@ export default defineWorld({
       const props = createProps(wash, ramp, cloth, createRng(13));
       const actors = NAMES.map((name) => [name, cast[name]] as const);
       const people = new THREE.Group();
-      for (const [, actor] of actors) people.add(actor.figure.g);
+      for (const [name, { figure }] of actors) {
+        figure.g.name = name;
+        figure.head.name = "head";
+        people.add(figure.g);
+      }
+      people.name = "people";
+      built.group.name = "set";
+      props.group.name = "props";
+      for (const [name, prop] of Object.entries(props))
+        if (prop instanceof THREE.Object3D && prop !== props.group) prop.name = name;
+      props.accordion.group.name = "accordion";
+      props.book.group.name = "book";
       people.traverse((object) => {
         object.frustumCulled = false;
       });
@@ -262,6 +271,8 @@ export default defineWorld({
       const terrain: Terrain = { heightAt: (x, z, floor) => Math.max(0, heightAt(x, z) - floor) };
 
       const state = createFrame();
+      /** The page a moment earlier: what follows a movement is late by the difference. */
+      const earlier = createFrame();
       const key = createMixedKey();
       let target = ctx.page;
       let shown = ctx.page;
@@ -332,6 +343,7 @@ export default defineWorld({
         const { id, staging } = pages[shown];
         const f = resetFrame(state);
         PAGES[id].run(clock, f);
+        PAGES[id].run(Math.max(0, clock - FOLLOW), resetFrame(earlier));
 
         blendKeys(KEYS[f.keyFrom], KEYS[f.keyTo], f.keyMix, key);
         built.sky.uniforms.uTop.value.copy(key.top);
@@ -370,7 +382,8 @@ export default defineWorld({
           const beat = calm ? 0 : time + i * 1.7;
           actor.point.right.visible = f.point[name] === "right";
           actor.point.left.visible = f.point[name] === "left";
-          applyPose(actor.figure, actor.dims, p, beat, terrain);
+          const was = calm || !earlier.cast[name].visible ? p : earlier.cast[name];
+          applyPose(actor.figure, actor.dims, p, beat, terrain, was);
           applyMood(actor.face, p.mood, beat);
           actor.sing(f.voice[name] ?? 0);
           blobs[i].position.set(p.x, heightAt(p.x, p.z) + 0.012, p.z);
@@ -390,6 +403,7 @@ export default defineWorld({
         put(props.trunk, f.trunk && onGround(f.trunk));
         put(props.chair, onGround(f.chair));
         put(props.ka, f.ka);
+        put(props.stool, f.stool);
         put(props.tray, f.tray);
         put(props.baked, f.baked);
         put(props.fork, f.fork, STICK);
@@ -494,7 +508,7 @@ export default defineWorld({
           out.feet[name] = feetOf(actor);
           out.arms[name] = Math.max(
             ...figure.arms.map((arm) =>
-              armDepth(arm, dims, (arm.sd > 0 ? p.right : p.left) !== null),
+              armDepth(arm, dims, (arm.sd > 0 ? p.right : p.left) !== null, figure),
             ),
           );
           out.subjects[`${name}Face`] = framed(
@@ -609,6 +623,18 @@ export default defineWorld({
         },
         resume() {
           frozen = false;
+        },
+        trace(page, seconds) {
+          target = shown = page;
+          clock = clamp(seconds, 0, PAGES[pages[shown].id].seconds);
+          frozen = true;
+          compose(clock);
+          const out: ReturnType<Probe["trace"]> = {};
+          for (const [name, { figure }] of actors) {
+            if (!state.cast[name].visible) continue;
+            out[name] = jointsOf(figure);
+          }
+          return out;
         },
         info: () => ({
           page: shown,

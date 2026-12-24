@@ -23,8 +23,11 @@ const V3 = (x = 0, y = 0, z = 0): THREE.Vector3 => new THREE.Vector3(x, y, z);
 export const PAGE = { width: 0.155, height: 0.215 } as const;
 /** Radius of the chacha's shell and the distance from the grip to its middle. */
 export const CHACHA = { radius: 0.056, reach: 0.118 } as const;
-/** The ka lying on the ground: radius, length, and how far in front of its player its skin is. */
+/** The ka: radius and length. */
 export const KA = { radius: 0.19, length: 0.52 } as const;
+
+/** The drummer's low bench: height of its seat, width and depth. */
+export const STOOL = { seat: 0.36, wide: 0.42, deep: 0.27 } as const;
 
 /** The old trunk: height of the bench under it, and of the folded linen the books lie on. */
 export const TRUNK = { bench: 0.18, linen: 0.46 } as const;
@@ -53,6 +56,8 @@ export interface Props {
   feast: THREE.Mesh;
   chair: THREE.Group;
   ka: THREE.Group;
+  /** The low bench the drummer sits on. */
+  stool: THREE.Group;
   accordion: { group: THREE.Group; stretch(half: number): void };
   /** The tray of pasties Lise works on, the one from the oven, and her fork. */
   tray: THREE.Group;
@@ -431,7 +436,7 @@ export function createProps(
     new THREE.Mesh(cushion, paint("#e0705a", cloth)),
   );
 
-  // The ka: a barrel of staves on its side, its skin forward, held by ropes and pegs.
+  // The ka: a barrel of staves, its skin at the end of its z axis, held by ropes and pegs.
   const ka = new THREE.Group();
   {
     const { radius, length } = KA;
@@ -491,6 +496,24 @@ export function createProps(
     }
     ka.add(lace.build(() => rope));
     fuse(ka);
+  }
+
+  // The drummer's bench: a plank on two boards and a rail.
+  const stool = new THREE.Group();
+  {
+    const { seat, wide, deep } = STOOL;
+    const board = (w: number, h: number, d: number, x: number, y: number): THREE.Mesh => {
+      const part = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wood);
+      part.position.set(x, y, 0);
+      return part;
+    };
+    stool.add(
+      board(wide, 0.035, deep, 0, seat - 0.0175),
+      ...[-1, 1].map((s) =>
+        board(0.032, seat - 0.035, deep * 0.86, s * (wide / 2 - 0.055), (seat - 0.035) / 2),
+      ),
+      board(wide - 0.11, 0.05, 0.026, 0, seat * 0.42),
+    );
   }
 
   // The accordion: two rigid boxes, a bellows between them that alone stretches.
@@ -629,6 +652,7 @@ export function createProps(
     trunk,
     chair,
     ka,
+    stool,
     accordion,
     tray,
     baked,
@@ -650,6 +674,7 @@ export function createProps(
     feast,
     chair,
     ka,
+    stool,
     accordion: {
       group: accordion,
       stretch(half) {

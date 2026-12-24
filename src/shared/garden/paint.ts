@@ -72,7 +72,7 @@ export function softRamp(): THREE.DataTexture {
 
 /** What a skirt follows (body space): the legs under it, and the way its hem trails. */
 export interface Skirt {
-  /** Right then left leg: hip, knee and ankle. */
+  /** Right then left leg: hip, knee and ankle, as they are against a skirt that hangs straight. */
   uHip: { value: THREE.Vector3[] };
   uKnee: { value: THREE.Vector3[] };
   uAnkle: { value: THREE.Vector3[] };
@@ -80,6 +80,12 @@ export interface Skirt {
   uLegRoom: { value: number };
   /** The hem trails: sideways, along her way (metres) and round her (radians). */
   uTrail: { value: THREE.Vector3 };
+  /** What the skirt turns back of the hips' lean, to hang straight down: forward, sideways. */
+  uHang: { value: THREE.Vector2 };
+  /** Turn of the chest on the hips, which the top of the garment follows. */
+  uBend: { value: THREE.Vector3 };
+  /** Heights of the hips, of the foot and the top of the bend, and of its middle. */
+  uSpine: { value: THREE.Vector4 };
 }
 
 /** A skirt at rest. */
@@ -93,7 +99,43 @@ export function createSkirt(room: number): Skirt {
     uAnkle: pair(),
     uLegRoom: { value: room },
     uTrail: { value: new THREE.Vector3() },
+    uHang: { value: new THREE.Vector2() },
+    uBend: { value: new THREE.Vector3() },
+    uSpine: { value: new THREE.Vector4(0.5, 0.6, 0.8, 0.7) },
   };
+}
+
+/**
+ * A garment bends with the spine above the waist and hangs from the hips below it. `aHem` is negative
+ * on what is not on the trunk (sleeves): those stay with their own bone.
+ */
+const SUPPLE_PARS = `attribute float aHem; uniform vec2 uHang; uniform vec3 uBend; uniform vec4 uSpine;
+vec3 turnAll(vec3 v, vec3 a){ vec3 c=cos(a); vec3 s=sin(a);
+  v=vec3(c.z*v.x-s.z*v.y,s.z*v.x+c.z*v.y,v.z);
+  v=vec3(c.y*v.x+s.y*v.z,v.y,c.y*v.z-s.y*v.x);
+  return vec3(v.x,c.x*v.y-s.x*v.z,s.x*v.y+c.x*v.z); }
+vec3 supple(vec3 v, float y, float place){
+  if(aHem<0.) return v;
+  vec3 h=vec3(0.,uSpine.w*place,0.);
+  v=turnAll(v-h,uBend*smoothstep(uSpine.y,uSpine.z,y))+h;
+  h.y=uSpine.x*place;
+  return turnAll(v-h,vec3(uHang.x,0.,uHang.y)*(1.-smoothstep(uSpine.x-.06,uSpine.x+.12,y)))+h; }
+`;
+
+/** What draws the shadow of a garment that bends: its cloth is moved as on the picture. */
+export function createGarmentShadow(skirt: Skirt): THREE.MeshDepthMaterial {
+  const mat = new THREE.MeshDepthMaterial();
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, skirt);
+    sh.vertexShader =
+      SUPPLE_PARS +
+      sh.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\ntransformed=supple(transformed,position.y,1.);",
+      );
+  };
+  mat.customProgramCacheKey = () => "garment-shadow";
+  return mat;
 }
 
 export interface WashedOptions {
@@ -230,6 +272,7 @@ export function washed(
     if (options.earth) sh.uniforms.uEarth = { value: options.earth };
     let vertexHead = "varying vec3 vWcP; varying vec3 vWcN;\n" + FRUIT_PARS;
     let vertexBody = "vWcP=position; vWcN=normal;\n";
+    let normalBody = "";
     let fragmentHead = WASH_PARS + "uniform float uBrush; uniform float uRagged;\n";
     let diffuse = "";
     // The calabashes in the branches light what grows around them.
@@ -278,22 +321,30 @@ export function washed(
       // Each hem (aHem 0 at the seam, 1 at the edge) stirs a little in the air and trails behind
       // the walk; where a leg comes against the cloth, the cloth goes with it.
       Object.assign(sh.uniforms, skirt);
-      vertexHead += `attribute float aHem; uniform float uTime; uniform float uWind;
+      vertexHead += `${SUPPLE_PARS} uniform float uTime; uniform float uWind;
         uniform vec3 uHip[2]; uniform vec3 uKnee[2]; uniform vec3 uAnkle[2];
         uniform float uLegRoom; uniform vec3 uTrail;\n`;
-      vertexBody += `{ float hh=aHem*aHem; float tw=uTrail.z*hh; float c=cos(tw); float s=sin(tw);
+      normalBody = "objectNormal=supple(objectNormal,position.y,0.);\n";
+      vertexBody += `float hem=max(0.,aHem);
+        { float hh=hem*hem; float tw=uTrail.z*hh; float c=cos(tw); float s=sin(tw);
         transformed.xz=vec2(c*transformed.x+s*transformed.z,c*transformed.z-s*transformed.x);
         transformed.xz+=uTrail.xy*hh;
+        float stoop=min(1.,abs(uHang.x)*4.);
         if(uLegRoom>0.&&aHem>0.) for(int i=0;i<2;i++){
           vec3 k=uKnee[i]; float y=transformed.y;
           vec3 l=y>k.y?mix(k,uHip[i],clamp((y-k.y)/max(.01,uHip[i].y-k.y),0.,1.))
             :mix(uAnkle[i],k,clamp((y-uAnkle[i].y)/max(.01,k.y-uAnkle[i].y),0.,1.));
-          float near=(transformed.x-l.x)/.16; near=exp(-near*near)*smoothstep(0.,.25,aHem);
+          float slope=y>k.y?(k.z-uHip[i].z)/max(.05,uHip[i].y-k.y):0.;
+          slope=clamp(slope,-1.5,1.5);
+          float room=(uLegRoom+.018*stoop)*mix(1.,sqrt(1.+slope*slope),stoop);
+          float near=(transformed.x-l.x)/mix(.16,.22,stoop); near=exp(-near*near)*smoothstep(0.,mix(.25,.05,stoop),aHem);
           float side=position.z>0.?1.:-1.;
-          transformed.z+=side*near*max(0.,side*l.z+uLegRoom+.006*aHem-side*transformed.z); } }\n`;
-      vertexBody += `{ float an=atan(transformed.z,transformed.x); float hh=aHem*aHem*uWind;
+          transformed.z+=side*near*max(0.,side*l.z+room+.006*aHem-side*transformed.z); } }\n`;
+      vertexBody += `{ float an=atan(transformed.z,transformed.x); float hh=hem*hem*uWind;
         transformed.x+=sin(uTime*1.6+an*3.+transformed.y*9.)*.009*hh;
         transformed.z+=cos(uTime*1.3+an*2.)*.008*hh; }\n`;
+      // The legs were met by a skirt hanging straight; now the whole garment takes the bend.
+      vertexBody += "transformed=supple(transformed,position.y,1.);\n";
     } else if (kind === "ground") {
       vertexHead += "attribute vec4 color; varying vec2 vMask;\n";
       vertexBody += "vMask=color.rg;\n";
@@ -324,6 +375,7 @@ export function washed(
     sh.vertexShader =
       vertexHead +
       sh.vertexShader
+        .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n" + normalBody)
         .replace("#include <begin_vertex>", "#include <begin_vertex>\n" + vertexBody)
         .replace("#include <project_vertex>", FRUIT_VERTEX + "#include <project_vertex>");
     sh.fragmentShader =

@@ -3,17 +3,18 @@ import { clamp, lerp } from "@shared/math";
 import type { KeyName } from "./keys";
 import {
   armPole,
+  curve,
+  dance,
   facing,
   feel,
-  pivot,
+  leaving,
   pulse,
   ramp,
+  reaching,
   route,
   stand,
   stroll,
 } from "@shared/garden/moves";
-import { MILA_DIMS } from "@shared/garden/mila";
-import { NINON_DIMS } from "./ninon";
 import { restPose, type Pose } from "@shared/garden/puppet";
 
 /** Where the hero calabash can be: on its branch, in Mila's hands, on her bedside table. */
@@ -136,40 +137,66 @@ const WEST = -Math.PI / 2;
 // Routes of the garden (x, z), all on the stepping-stone path of the master layout.
 // She stops in the gate's opening as both lenses see it, not behind its post.
 const P1_COME = route([
-  [4.7, 1.7],
+  [5.15, 1.62],
   [6.9, 1.2],
 ]);
-const P1_GO = route([
-  [6.9, 1.2],
-  [5.4, 1.68],
-  [4.5, 1.7],
-]);
-const P2 = route([
-  [1.7, 1.5],
-  [-0.7, 0.95],
-  [-1.55, 0.05],
-]);
-const P4_MILA = route([
-  [7.15, 1.75],
-  [8.3, 1.8],
-  [9.6, 1.45],
-  [10.55, 0.75],
-]);
-const P4_NINON = route([
-  [8.35, 1.2],
-  [9.9, 0.75],
-  [11.05, -0.05],
-]);
-const P5_COME = route([
-  [2.5, 1.6],
-  [0.75, 1.45],
-]);
+const P1_GO = leaving(
+  route([
+    [6.9, 1.2],
+    [5.4, 1.68],
+    [4.8, 1.7],
+  ]),
+  P1_COME.at(P1_COME.length).yaw,
+);
+/** Man Ninon turns round to the child who comes. */
+const P1_NINON = curve({ x: 8.72, z: 2.08, yaw: 1.9 }, { x: 8.42, z: 1.86, yaw: WEST + 0.25 });
+const P2 = reaching(
+  route([
+    [1.05, 1.35],
+    [-0.7, 0.95],
+    [-1.55, 0.05],
+  ]),
+  facing(-1.55, 0.05, 1.4, -1.1),
+);
+const P4_MILA = reaching(
+  route([
+    [7.15, 1.75],
+    [8.3, 1.8],
+    [9.6, 1.45],
+    [10.55, 0.75],
+  ]),
+  1.95,
+  0.4,
+);
+// Man Ninon turns round first, then both go; at her step she comes round to the child as she stops.
+const P4_NINON = reaching(
+  leaving(
+    route([
+      [8.35, 1.2],
+      [9.9, 0.75],
+      [11.05, -0.05],
+    ]),
+    WEST + 0.3,
+  ),
+  -0.35,
+);
+const P5_COME = reaching(
+  route([
+    [2.1, 1.57],
+    [0.75, 1.45],
+  ]),
+  WEST + 0.6,
+);
 // A few steps the way she faces at the end of page 5 (heading WEST + 0.4): feet that stay where
 // they land cannot walk one way while the body faces another.
-const P5_GO = route([
-  [0.75, 1.45],
-  [0.474, 1.567],
-]);
+const P5_GO = leaving(
+  route([
+    [0.75, 1.45],
+    [0.474, 1.567],
+  ]),
+  WEST + 0.6,
+  0.2,
+);
 export const P9 = route([
   [-0.7, 1.0],
   [0.5, 1.28],
@@ -177,17 +204,25 @@ export const P9 = route([
   [2.4, 1.66],
 ]);
 const P10_NINON = route([
-  [7.3, 1.6],
+  // North of the open gate leaf, with room for the lamp in her hand.
+  [7.3, 1.22],
+  [6, 1.36],
   [4.75, 1.72],
 ]);
-const P10_BACK_MILA = route([
-  [3.5, 1.65],
-  [2.3, 1.58],
-]);
-const P10_BACK_NINON = route([
-  [4.75, 1.72],
-  [3.5, 1.95],
-]);
+const P10_BACK_MILA = leaving(
+  route([
+    [3.5, 1.65],
+    [2.3, 1.5],
+  ]),
+  EAST,
+);
+const P10_BACK_NINON = leaving(
+  route([
+    [4.75, 1.72],
+    [3.5, 1.98],
+  ]),
+  P10_NINON.at(P10_NINON.length).yaw,
+);
 
 export interface PageScript {
   /** Length of the page's action in seconds; after it the scene holds its last state. */
@@ -195,12 +230,16 @@ export interface PageScript {
   run(t: number, f: Frame, at: Places): void;
 }
 
-/** Mila's standing spot under branch A, facing the fruit (pages 3 and 11). */
+/**
+ * Mila's standing spot under branch A, facing the fruit (pages 3 and 11): a little aslant, where the
+ * leaves of the bent branch hang clear of her hair.
+ */
 function underBranchA(f: Frame, at: Places): void {
-  stand(f.mila, at.giveA.x - 0.34, at.giveA.z, EAST);
+  const yaw = EAST - 0.52;
+  stand(f.mila, at.giveA.x - 0.34 * Math.sin(yaw), at.giveA.z - 0.34 * Math.cos(yaw), yaw);
 }
 
-/**
+/*
  * Held against her (pages 8 to 11): the fruit sits in front of her belly, just outside the dress,
  * at 0.68 m and 0.3 m forward. Nearer or higher and it would sink into the flounces or rise to her
  * shoulder, and her hands, kept clear of the dress, would leave the shell.
@@ -212,64 +251,66 @@ const OFFER: Carry = { side: 0, height: 1.0, forward: 0.34 };
 export const PAGES: Record<string, PageScript> = {
   // Dusk at the gate: Man Ninon hesitates, Mila comes, promises a light and sets off for the tree.
   p01: {
-    seconds: 10,
+    seconds: 11.5,
     run(t, f) {
       f.keyFrom = f.keyTo = "dusk";
       f.lit = 0.14;
       f.stars = 0.08;
       f.ninon.visible = true;
-      stand(f.ninon, 8.5, 1.9, 1.9);
-      pivot(f.ninon, 1.9, WEST + 0.25, t, 2.8, 4.4);
+      stroll(f.ninon, P1_NINON, t, 2.5, 4.7);
+      // She bends a little towards the child who speaks to her, and nods as it is settled.
+      f.ninon.lean = 0.07 * pulse(t, 4.2, 5.2, 6.4, 7.6);
       // Hands joined while she hesitates; they part as the child speaks to her.
       f.ninon.clasp = 1 - ramp(t, 4.4, 5.4);
       f.ninon.headYaw = pulse(t, 0.3, 1.2, 1.8, 2.8) * 0.5 - pulse(t, 1.8, 2.8, 3.2, 4) * 0.3;
-      f.ninon.headPitch = 0.12 + 0.1 * ramp(t, 3.4, 4.6);
+      f.ninon.headPitch =
+        0.12 +
+        0.1 * ramp(t, 3.4, 4.6) +
+        0.1 * pulse(t, 5.9, 6.2, 6.3, 6.8) -
+        0.08 * ramp(t, 7, 8.4);
       const eased = ramp(t, 4.4, 5.6);
       feel(f.ninon, { smile: lerp(-0.5, 0.7, eased), brows: lerp(-0.8, 0.2, eased), gazeY: -0.4 });
       feel(f.mila, { smile: 0.8, brows: 0.4, gazeY: 0.5 });
       if (t < 6.2) {
-        stroll(f.mila, P1_COME, t, 0.4, 3.6);
+        stroll(f.mila, P1_COME, t, 0.2, 4);
         f.mila.headPitch = -0.2 * ramp(t, 2.6, 3.8);
+        // The child leans into what she says, up on her good reasons.
+        f.mila.lean = 0.06 * pulse(t, 3.8, 4.8, 5.4, 6.2);
         // "Attendez-moi": an open hand raised towards her.
         const wave = pulse(t, 4.1, 4.8, 5.5, 6.2);
         if (wave > 0) {
-          // From where her arm hangs, and back to it.
-          const [rx, ry, rz] = MILA_DIMS.restHand;
           const { x, z } = f.mila;
-          const s = Math.sin(f.mila.yaw);
-          const c = Math.cos(f.mila.yaw);
-          const here = new THREE.Vector3(x + rx * c + rz * s, ry, z - rx * s + rz * c);
-          const palm = here.clone().add(new THREE.Vector3(-0.2 * c, 0, 0.2 * s));
-          here.lerp(new THREE.Vector3(x + 0.24, 1.02, z - 0.13), wave);
           f.mila.right = {
-            at: here,
-            face: palm.lerp(new THREE.Vector3(x + 0.7, 1.12, z), wave),
-            up: [0, lerp(-1, 1, wave), Math.sin(Math.PI * wave) + 0.2 * wave],
-            pole: armPole(wave),
-            free: true,
+            at: new THREE.Vector3(x + 0.24, 1.02, z - 0.13),
+            face: new THREE.Vector3(x + 0.7, 1.12, z),
+            up: [0, 1, 0.2],
+            pole: armPole(1),
+            k: wave,
           };
         }
       } else {
-        stroll(f.mila, P1_GO, t, 7.1, 10);
-        pivot(f.mila, P1_COME.at(P1_COME.length).yaw, f.mila.yaw, t, 6.2, 7.1);
+        stroll(f.mila, P1_GO, t, 6.3, 11.3);
+        // A last look at her over the shoulder.
+        f.mila.headYaw = 0.45 * pulse(t, 8.4, 9, 9.4, 10.2);
       }
     },
   },
   // The tree at nightfall: Mila walks under it while its calabashes light up one group at a time.
   p02: {
-    seconds: 9,
+    seconds: 10.5,
     run(t, f) {
       f.keyFrom = "dusk";
       f.keyTo = "night";
       f.keyMix = ramp(t, 1, 7.5);
       f.lit = lerp(0.14, 1, ramp(t, 1.5, 7));
       f.stars = lerp(0.08, 1, ramp(t, 3, 8.5));
-      stroll(f.mila, P2, t, 0, 5);
-      if (t > 5) pivot(f.mila, f.mila.yaw, facing(-1.55, 0.05, 1.4, -1.1), t, 5, 6.2);
+      stroll(f.mila, P2, t, 0, 7);
+      // Her back follows her eyes up into the branches.
+      f.mila.lean = -0.07 * ramp(t, 5.8, 7.8);
       // The light has reached the crown: her hands come together.
-      f.mila.clasp = ramp(t, 6.4, 7.6);
+      f.mila.clasp = ramp(t, 7.6, 9);
       f.mila.headPitch = -0.55 * ramp(t, 2.6, 5);
-      f.mila.headYaw = 0.35 * pulse(t, 5.8, 6.6, 7.2, 8.4);
+      f.mila.headYaw = 0.35 * pulse(t, 7, 7.9, 8.6, 9.9);
       const wonder = ramp(t, 2.4, 4.6);
       feel(f.mila, { smile: lerp(0.3, 1, wonder), brows: wonder, gazeY: 0.8 * wonder });
     },
@@ -279,6 +320,7 @@ export const PAGES: Record<string, PageScript> = {
     seconds: 11,
     run(t, f, at) {
       underBranchA(f, at);
+      f.mila.lean = 0.09 * pulse(t, 2.2, 3.4, 4.8, 6.6) - 0.05 * pulse(t, 6.8, 7.8, 8.8, 9.8);
       const back = 0.45 * ramp(t, 5.6, 8.2);
       f.branchA = ramp(t, 0.6, 3.2) * (1 - back);
       f.hold = ramp(t, 2.6, 3.8);
@@ -311,9 +353,8 @@ export const PAGES: Record<string, PageScript> = {
       f.gourd = { from: "carry", to: "carry", k: 1, glow: 1 };
       f.hold = 1;
       f.carry = { side: 0.1, height: 0.9, forward: 0.22 };
-      stroll(f.mila, P4_MILA, t, 2.4, 9.4);
-      stroll(f.ninon, P4_NINON, t, 2.6, 9.6);
-      if (t < 2.6) pivot(f.ninon, WEST + 0.3, f.ninon.yaw, t, 1.2, 2.6);
+      stroll(f.mila, P4_MILA, t, 2.2, 10);
+      stroll(f.ninon, P4_NINON, t, 1.1, 10.4);
       f.ninon.clasp = 1 - ramp(t, 0.6, 1.4) + ramp(t, 10.6, 11.6);
       f.mila.headYaw = 0.35 * (1 - ramp(t, 2, 3.2)) + 0.4 * ramp(t, 8.6, 9.8);
       f.mila.headPitch = -0.22 * (1 - ramp(t, 2, 3.2)) - 0.25 * ramp(t, 8.6, 9.8);
@@ -321,9 +362,8 @@ export const PAGES: Record<string, PageScript> = {
       f.ninon.headPitch = 0.22 * ramp(t, 3, 4) * (1 - ramp(t, 7.6, 9)) + 0.2 * ramp(t, 8, 9.6);
       // At her step they stop and turn to each other over the light: "Quelle belle lumière".
       const met = ramp(t, 9.6, 11);
-      if (t > 9.6) pivot(f.ninon, f.ninon.yaw, -0.35, t, 9.6, 11);
       f.ninon.headYaw *= 1 - met;
-      if (t > 9.6) pivot(f.mila, f.mila.yaw, 1.95, t, 9.7, 10.9);
+      f.ninon.lean = 0.08 * met;
       f.mila.headYaw = lerp(f.mila.headYaw, 0.1, met);
       feel(f.mila, { smile: 0.9, brows: 0.4, gazeY: 0.5 * ramp(t, 8.4, 9.6) });
       feel(f.ninon, { smile: 0.8, brows: 0.4, gazeY: -0.5 });
@@ -337,8 +377,8 @@ export const PAGES: Record<string, PageScript> = {
       f.hold = 1;
       f.sparks = ramp(t, 2.4, 4);
       if (t < 7.8) {
-        stroll(f.mila, P5_COME, t, 0, 2.6);
-        pivot(f.mila, f.mila.yaw, WEST + 0.6, t, 2.6, 3.5);
+        stroll(f.mila, P5_COME, t, 0, 3.3);
+        f.mila.lean = 0.07 * ramp(t, 2.8, 3.8) * (1 - pulse(t, 4.8, 5.6, 6.2, 7));
         f.carry = { side: 0, height: lerp(0.9, 0.97, ramp(t, 2.4, 3.6)), forward: 0.25 };
         f.mila.headPitch = 0.34 * ramp(t, 2.6, 3.6) - 0.5 * pulse(t, 4.8, 5.6, 6.2, 7);
         f.mila.headYaw = 0.22 * ramp(t, 2.6, 3.6) - 1.1 * pulse(t, 4.8, 5.6, 6.2, 7);
@@ -349,8 +389,8 @@ export const PAGES: Record<string, PageScript> = {
           gazeX: -0.7 * pulse(t, 4.6, 5.1, 6.4, 7),
         });
       } else {
-        stroll(f.mila, P5_GO, t, 8.4, 10);
-        pivot(f.mila, WEST + 0.6, f.mila.yaw, t, 7.8, 8.4);
+        stroll(f.mila, P5_GO, t, 8.2, 10);
+        f.mila.lean = 0.07;
         f.carry = { side: 0, height: 0.97, forward: 0.25 };
         f.mila.headPitch = 0.3;
         f.mila.headYaw = 0.22;
@@ -360,7 +400,7 @@ export const PAGES: Record<string, PageScript> = {
   },
   // Her bedroom: the calabash by the bed, the walls turning gold, the shutters pulled closed.
   p06: {
-    seconds: 11,
+    seconds: 12,
     run(t, f, at) {
       f.keyFrom = f.keyTo = "inside";
       const yaw = at.houseYaw;
@@ -368,19 +408,24 @@ export const PAGES: Record<string, PageScript> = {
       const toWindow = route([at.house(-2.5, 1.1), at.house(-2.45, 1.92)]);
       f.mila.y = at.floor;
       if (t < 4.6) {
-        stroll(f.mila, side, t, 0, 1.9);
-        pivot(f.mila, f.mila.yaw, yaw + WEST, t, 1.9, 2.4);
+        stroll(f.mila, reaching(side, yaw + WEST, 0.4), t, 0, 2.4);
+        // She sets it down with her whole back, not from the ends of her arms.
+        f.mila.lean = 0.12 * pulse(t, 2.2, 3.4, 3.8, 4.8);
       } else {
-        stroll(f.mila, toWindow, t, 5.4, 6.7);
-        pivot(f.mila, yaw + WEST, f.mila.yaw, t, 4.6, 5.4);
-        if (t > 9) pivot(f.mila, f.mila.yaw, yaw - 2.1, t, 9.1, 10.3);
+        stroll(f.mila, leaving(toWindow, yaw + WEST, 0.7), t, 4.6, 7);
+        if (t > 9.4) {
+          const [ax, az] = at.house(-2.45, 1.92);
+          const [bx, bz] = at.house(-2.2, 1.68);
+          const round = curve({ x: ax, z: az, yaw }, { x: bx, z: bz, yaw: yaw - 2.1 });
+          stroll(f.mila, round, t, 9.6, 11.6);
+        }
       }
       f.gourd = { from: "carry", to: "table", k: ramp(t, 2.3, 3.7), glow: 1 };
       f.hold = 1 - ramp(t, 3.5, 4.3);
       f.carry = { side: 0, height: 0.88, forward: lerp(0.24, 0.36, ramp(t, 2, 3)) };
       f.shutters = 1 - ramp(t, 6.9, 8.8);
       // She leans out, takes the two leaves as they come round and draws them together.
-      f.shut = pulse(t, 7.5, 8.2, 8.9, 9.4);
+      f.shut = pulse(t, 6.9, 8.1, 8.8, 9.8);
       f.mila.lean = 0.2 * pulse(t, 6.6, 7.4, 8.8, 9.4);
       f.shimmer = ramp(t, 3.3, 5.2);
       f.mila.headPitch = 0.3 * pulse(t, 2, 3, 4, 4.6) + 0.2 * ramp(t, 9.4, 10.4);
@@ -413,43 +458,44 @@ export const PAGES: Record<string, PageScript> = {
   },
   // What Mila had kept: she opens the shutters on an emptied night, then takes the calabash back.
   p08: {
-    seconds: 12,
+    seconds: 13,
     run(t, f, at) {
       f.keyFrom = f.keyTo = "inside";
       f.stars = 0.1;
       f.lit = 0.06;
       const yaw = at.houseYaw;
       f.home = 0;
-      const back = route([at.house(-2.45, 1.92), at.house(-2.52, 1.12)]);
       f.mila.y = at.floor;
-      stroll(f.mila, back, t, 7.8, 8.9);
-      pivot(f.mila, yaw, f.mila.yaw, t, 6.8, 7.8);
-      if (t > 8.9) pivot(f.mila, f.mila.yaw, yaw + WEST, t, 8.9, 9.6);
+      // Away from the window and round to the bedside in one curve.
+      const [wx, wz] = at.house(-2.45, 1.92);
+      const [bx, bz] = at.house(-2.52, 1.12);
+      const back = curve({ x: wx, z: wz, yaw }, { x: bx, z: bz, yaw: yaw + WEST });
+      stroll(f.mila, back, t, 6.8, 9.6);
       f.shutters = ramp(t, 0.8, 2.8);
       // Both hands push the leaves apart, then she leans on the sill to look out.
-      f.shut = pulse(t, 0.2, 0.7, 1.3, 1.9);
+      f.shut = pulse(t, 0, 0.95, 1.5, 2.6);
       f.shimmer = 0.45;
       f.mila.lean = 0.2 * pulse(t, 0.2, 0.8, 1.5, 2.2) + 0.16 * pulse(t, 2.8, 3.6, 6.4, 7);
       f.mila.headYaw = -0.6 * pulse(t, 3.2, 4, 4.4, 5) + 0.6 * pulse(t, 4.6, 5.4, 5.8, 6.4);
-      f.mila.headPitch = -0.38 * pulse(t, 5.8, 6.4, 6.8, 7.2) + 0.3 * ramp(t, 9, 10);
+      f.mila.headPitch = -0.38 * pulse(t, 5.8, 6.4, 6.8, 7.2) + 0.3 * ramp(t, 9.6, 10.6);
       const tremble = 0.5 + 0.5 * Math.sin(t * 9) * Math.sin(t * 2.3);
       feel(f.mila, {
-        smile: lerp(0.2, -0.7, ramp(t, 2.6, 4)) + 0.5 * ramp(t, 10.4, 11.6),
+        smile: lerp(0.2, -0.7, ramp(t, 2.6, 4)) + 0.5 * ramp(t, 11.4, 12.6),
         brows: lerp(0.4, -0.9, ramp(t, 3, 5)),
         gazeY: -0.5 * ramp(t, 9, 10),
       });
-      f.hold = ramp(t, 9, 9.8);
-      f.gourd = { from: "table", to: "carry", k: ramp(t, 9.8, 10.9), glow: 0.5 + 0.2 * tremble };
+      f.hold = ramp(t, 9.8, 10.8);
+      f.gourd = { from: "table", to: "carry", k: ramp(t, 10.8, 11.8), glow: 0.5 + 0.2 * tremble };
       f.carry = {
         side: 0,
-        height: lerp(0.86, 0.68, ramp(t, 10.2, 11.2)),
-        forward: lerp(0.34, 0.3, ramp(t, 10.2, 11.2)),
+        height: lerp(0.86, 0.68, ramp(t, 11.2, 12.4)),
+        forward: lerp(0.34, 0.3, ramp(t, 11.2, 12.4)),
       };
     },
   },
   // One step after another: she trips on the root, holds the fruit against her, goes on slowly.
   p09: {
-    seconds: 11,
+    seconds: 12.8,
     run(t, f, at) {
       f.keyFrom = f.keyTo = "dark";
       f.stars = 0.1;
@@ -457,31 +503,31 @@ export const PAGES: Record<string, PageScript> = {
       f.gourd = { from: "carry", to: "carry", k: 1, glow: 0.42 };
       f.hold = 1;
       const [before, after] = at.root;
-      if (t < 3.4) stroll(f.mila, P9, t, 0, 3.4, 0, before);
-      else if (t < 4.4) stroll(f.mila, P9, t, 3.4, 4.4, before, after);
-      else stroll(f.mila, P9, t, 5.8, 10.6, after, after + 0.85);
+      if (t < 5) stroll(f.mila, P9, t, 0, 5, 0, before);
+      else if (t < 6.3) stroll(f.mila, P9, t, 5, 6.3, before, after);
+      else stroll(f.mila, P9, t, 7.6, 12.4, after, after + 0.85);
       // The foot catches: she pitches forward, bends, and draws the calabash in.
-      const trip = pulse(t, 3.3, 3.75, 4.3, 5.4);
+      const trip = pulse(t, 4.9, 5.4, 6, 7.2);
       f.mila.lean = 0.5 * trip;
       f.mila.crouch = 0.38 * trip;
       f.carry = {
         side: 0,
         height: lerp(0.68, 0.66, trip),
-        forward: lerp(0.3, 0.28, ramp(t, 3.3, 4)),
+        forward: lerp(0.3, 0.28, ramp(t, 4.9, 5.6)),
       };
       f.mila.headPitch = 0.24 + 0.2 * trip;
       // She searches the dark on both sides before she trusts the next stone.
       f.mila.headYaw =
-        0.4 * pulse(t, 0.8, 1.4, 2, 2.6) -
-        0.35 * pulse(t, 7, 7.6, 8.4, 9) +
-        0.12 * ramp(t, 9.4, 10.6);
-      feel(f.mila, { smile: -0.5 + 0.4 * ramp(t, 9, 10.6), brows: -0.9, gazeY: -0.4 });
+        0.4 * pulse(t, 1, 1.8, 2.8, 3.8) -
+        0.35 * pulse(t, 8.6, 9.4, 10.2, 11) +
+        0.12 * ramp(t, 11.2, 12.4);
+      feel(f.mila, { smile: -0.5 + 0.4 * ramp(t, 10.8, 12.4), brows: -0.9, gazeY: -0.4 });
       f.home = 0;
     },
   },
   // The light given back: Man Ninon comes from the gate with her lamp, and they turn to the tree.
   p10: {
-    seconds: 11.5,
+    seconds: 13,
     run(t, f) {
       f.keyFrom = f.keyTo = "dark";
       f.stars = 0.1;
@@ -494,36 +540,26 @@ export const PAGES: Record<string, PageScript> = {
       if (t < 8.6) {
         stand(f.mila, 3.5, 1.65, EAST);
         stroll(f.ninon, P10_NINON, t, 0.6, 5);
+        // The old lady comes down to the child's height, and the child leans in.
+        f.ninon.lean = 0.13 * pulse(t, 4.8, 6, 7.4, 8.5);
+        f.mila.lean = 0.05 * pulse(t, 5.8, 6.8, 7.6, 8.5);
         f.mila.headPitch = lerp(0.3, -0.2, ramp(t, 1.4, 2.6)) + 0.5 * pulse(t, 5.8, 6.6, 7.4, 8.2);
         f.ninon.headPitch = 0.22 * ramp(t, 4, 5.2);
         // "À mon tour": her free hand opens towards the child.
         const open = pulse(t, 5.2, 6.1, 7.6, 8.5);
         if (open > 0) {
-          // From where her arm hangs, so the hand neither leaves nor comes back in a jump.
-          const [rx, ry, rz] = NINON_DIMS.restHand;
-          const s = Math.sin(f.ninon.yaw);
-          const c = Math.cos(f.ninon.yaw);
-          const reach = new THREE.Vector3(
-            f.ninon.x - rx * c + rz * s,
-            f.ninon.y + ry,
-            f.ninon.z + rx * s + rz * c,
-          );
-          const palm = new THREE.Vector3(0.2 * c, 0, -0.2 * s);
-          reach.lerp(new THREE.Vector3(f.ninon.x - 0.46, 1.06, f.ninon.z - 0.18), open);
-          palm.lerp(new THREE.Vector3(-0.1, 0.5, 0.3), open);
+          const at = new THREE.Vector3(f.ninon.x - 0.46, 1.06, f.ninon.z - 0.18);
           f.ninon.left = {
-            at: reach,
-            face: palm.add(reach),
-            up: [0, lerp(-1, 0.1, open), open],
-            pole: armPole(open),
-            free: true,
+            at,
+            face: at.clone().add(new THREE.Vector3(-0.1, 0.5, 0.3)),
+            up: [0, 0.1, 1],
+            pole: armPole(1),
+            k: open,
           };
         }
       } else {
-        stroll(f.mila, P10_BACK_MILA, t, 9.5, 11.5);
-        pivot(f.mila, EAST, f.mila.yaw, t, 8.6, 9.5);
-        stroll(f.ninon, P10_BACK_NINON, t, 9.3, 11.5);
-        pivot(f.ninon, WEST, f.ninon.yaw, t, 8.9, 9.3);
+        stroll(f.mila, P10_BACK_MILA, t, 8.6, 12.8);
+        stroll(f.ninon, P10_BACK_NINON, t, 9.6, 13);
         f.ninon.headPitch = 0.15;
       }
       const comfort = ramp(t, 6.6, 8.6);
@@ -548,6 +584,8 @@ export const PAGES: Record<string, PageScript> = {
       f.lamp = 1 - 0.5 * ramp(t, 8, 10);
       stand(f.ninon, at.giveA.x - 1.2, at.giveA.z + 1.0, facing(-1.2, 1.0, 0.5, 0));
       f.ninon.headPitch = -0.3 * ramp(t, 7, 9);
+      f.ninon.lean = -0.05 * ramp(t, 7, 9);
+      f.mila.lean = 0.09 * pulse(t, 2.6, 4.4, 6, 7.4) - 0.07 * ramp(t, 7.4, 9.4);
       f.stir = t > 0.3 && t < 1.8 ? (t - 0.3) / 1.5 : -1;
       f.crow = t > 11.6 ? clamp((t - 11.6) / 2.4, 0, 1) : -1;
       const up = ramp(t, 6.8, 9.2);
@@ -579,6 +617,11 @@ export const PAGES: Record<string, PageScript> = {
       // From the fruit she turns to the trunk as the light runs up it.
       f.mila.headYaw = -0.25 * ramp(t, 1.6, 3) + 0.45 * ramp(t, 7, 8.4);
       f.mila.headPitch = lerp(0.2, -0.1, ramp(t, 1.4, 3)) - 0.42 * ramp(t, 6.6, 8.6);
+      // Her hands, empty now, come together; the light rocks them both.
+      f.mila.clasp = ramp(t, 8, 9.4);
+      const beat = Math.min(t, this.seconds);
+      dance(f.mila, beat, ramp(t, 9, 10.6), 0.5, 9);
+      dance(f.ninon, beat, 0.8 * ramp(t, 9.4, 11), 0.5, 9.4);
     },
   },
   // What stays in the hands: at dawn the tree lowers a green calabash to Man Ninon.
@@ -603,10 +646,15 @@ export const PAGES: Record<string, PageScript> = {
       // The fruit received, she turns to the child, both faces and the calabash open to the lens:
       // the two of them stay there, over the green fruit, with the set table behind them.
       const turned = ramp(t, 6.8, 8.6);
-      stand(f.ninon, nx, nz, EAST);
-      pivot(f.ninon, EAST, 0.15, t, 6.8, 8.6);
-      const fx = nx + 0.3 * Math.sin(f.ninon.yaw);
-      const fz = nz + 0.3 * Math.cos(f.ninon.yaw);
+      stroll(
+        f.ninon,
+        curve({ x: nx, z: nz, yaw: EAST }, { x: nx - 0.02, z: nz + 0.16, yaw: 0.15 }),
+        t,
+        6.6,
+        9,
+      );
+      const fx = f.ninon.x + 0.3 * Math.sin(f.ninon.yaw);
+      const fz = f.ninon.z + 0.3 * Math.cos(f.ninon.yaw);
       stand(
         f.mila,
         mx,
@@ -616,6 +664,9 @@ export const PAGES: Record<string, PageScript> = {
       f.ninon.headPitch =
         lerp(-0.32, 0.12, ramp(t, 2.4, 3.6)) + 0.14 * turned - 0.1 * ramp(t, 10.6, 11.6);
       f.ninon.headYaw = -0.55 * ramp(t, 8.2, 9.4);
+      f.ninon.lean = 0.06 * pulse(t, 2.6, 3.8, 4.8, 6.4) + 0.05 * turned;
+      f.mila.lean = -0.05 * pulse(t, 0.6, 2, 4.6, 6) + 0.06 * turned;
+      f.mila.clasp = pulse(t, 1.4, 2.6, 8.6, 9.8);
       f.mila.headPitch = lerp(-0.34, 0.12, ramp(t, 4.4, 6.4)) - 0.34 * ramp(t, 8.6, 9.8);
       f.mila.headYaw = -0.2 * turned;
       feel(f.ninon, { smile: 0.9, brows: 0.4, gazeY: lerp(0.4, -0.6, ramp(t, 2.4, 3.6)) });

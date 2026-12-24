@@ -74,6 +74,24 @@ sitemap and the former links follow. Without a cover it gets a plain one with it
 cover without lettering (4:5, 360 and 720 px wide) and take its opening pictures with
 `ONLY=<id> node qa/openings.mjs`.
 
+### People who move naturally (garden tales)
+
+The painted engine (`src/shared/garden/`) makes the gestures; a new tale on it keeps these rules:
+
+- Give a figure `supple` dimensions: bent back, swinging skirt, elbows opening against the clothes,
+  hands that follow through.
+- Nobody spins on their feet. A turn is walked: `leaving` and `reaching` put it at the ends of a
+  route, `curve` joins two places and headings, `turnRound` comes back to the same spot. `pivot` is
+  for less than a quarter turn.
+- A walk stays under about 0.7 m/s for a child or an old person; when it is faster, lengthen the page.
+- A hand on a task is given its true target, and `k` brings it there.
+- A child's head is a little smaller than an adult's in metres (`HEAD_SIZE` in `mila.ts`).
+- Faces are a `HeadShape` (`adult-head.ts`): change its values per person, not the geometry.
+
+Then check with `pnpm dev` running: `BOOK=<id> node qa/gestures.mjs` (jolts), `BOOK=<id> node
+qa/contacts.mjs` (who passes through what; what moves in the set needs `userData.moves`) and
+`node qa/faces.mjs` (portraits).
+
 ## Language notes
 
 A book may ship `src/books/<id>/langue/fr.md`, shown in the "Lang kréyòl" panel (burger, top right).

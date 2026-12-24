@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from "vitest";
 import TOML from "../../../netlify.toml?raw";
-import { CLASSES_ROUTE, SECTIONS, sectionAt } from "../sections";
+import { CLASSES_ROUTE, PROVERBS_ROUTE, SECTIONS, sectionAt } from "../sections";
 import { LANGS } from "@app/contract";
 import { CLASSES } from "../texts/classes";
 import { classesView } from "./classes";
@@ -137,9 +137,17 @@ describe("the old page's address", () => {
 
   it("is redirected for good to the page by the host", () => {
     const rules = [...TOML.matchAll(/from = "([^"]+)"\n\s*to = "([^"]+)"\n\s*status = (\d+)/g)];
-    expect(rules.map((rule) => rule.slice(1))).toEqual([
+    const old = rules.filter((rule) => rule[1].startsWith("/contes-des-classes"));
+    expect(old.map((rule) => rule.slice(1))).toEqual([
       ["/contes-des-classes", CLASSES_ROUTE, "301"],
       ["/contes-des-classes/*", CLASSES_ROUTE, "301"],
     ]);
+  });
+});
+
+describe("the former lexicon's address", () => {
+  it("is redirected for good to the proverbs", () => {
+    for (const from of ["/lexique", "/lexique/*"])
+      expect(TOML).toContain(`from = "${from}"\n  to = "${PROVERBS_ROUTE}"\n  status = 301`);
   });
 });

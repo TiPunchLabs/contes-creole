@@ -1078,7 +1078,7 @@ button.btn:hover .icon-arrow,
   }
 }
 
-/* ---------- Tabs: the lexicon, a tale's openings ---------- */
+/* ---------- Tabs: a tale's openings ---------- */
 .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -1105,53 +1105,25 @@ button.btn:hover .icon-arrow,
   color: var(--encre);
 }
 
-/* ---------- Lexicon ---------- */
-.page > .tabs {
-  justify-content: center;
-  margin-bottom: 1.5rem;
-}
-
-.page > [role="tabpanel"] {
+/* ---------- Proverbs ---------- */
+.proverbs {
   max-width: 60rem;
   margin-inline: auto;
 }
 
-.word {
+.proverb {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 0.3rem 2rem;
-  align-items: baseline;
+  gap: 0.8rem;
   padding: 1.1rem clamp(1rem, 3vw, 2rem);
   border-bottom: 1px solid var(--filet);
 }
 
-.word dt {
+.proverb dt {
   font: 600 condensed 1.9rem/1.1 var(--affiche);
   overflow-wrap: anywhere;
 }
 
-.word.is-feature {
-  padding-block: clamp(1.5rem, 3vw, 2.25rem);
-  border: 0;
-  border-radius: var(--rond);
-  background: var(--lin);
-}
-
-.word.is-feature dt {
-  font-size: clamp(2.4rem, 5vw, 3.5rem);
-  line-height: 1;
-}
-
-.word.is-feature dd {
-  font-size: 1.35rem;
-}
-
-.word.proverb {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.8rem;
-}
-
-.word dd p + p {
+.proverb dd p + p {
   margin-top: 0.5rem;
 }
 
@@ -1161,27 +1133,8 @@ button.btn:hover .icon-arrow,
   font-weight: 600;
 }
 
-.lexicon-all {
-  margin-top: 1.25rem;
-  padding-left: clamp(1rem, 3vw, 2rem);
-}
-
-.lexicon-all a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  font-weight: 600;
-}
-
-.lexicon-empty,
-.lexicon-soon {
+.proverbs-soon {
   padding: 1.5rem clamp(1rem, 3vw, 2rem);
-}
-
-@media (max-width: 40rem) {
-  .word {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 /* ---------- Classes, about, coming pages ---------- */
