@@ -45,8 +45,8 @@ export const SITE_NAME = BRAND_NAME;
 export const SHARE_IMAGE = { path: "/og/pyebwa-a-konesans.jpg", width: 1200, height: 630 };
 const SHARE_ALT =
   "Trois livres de contes côte à côte : Mila et le lambi qui avait perdu son chant, Mila et le calebassier magique, Mila et le cantique oublié.";
-/** The paper of the pages (edition.css `--papier`), as the browser's own colour around them. */
-const THEME_COLOR = "#fffefa";
+/** The ink of the header (edition.css `--encre`), as the browser's own colour around the pages. */
+const THEME_COLOR = "#17432f";
 const PUBLISHER = "TiPunchLabs";
 const ORG_ID = `${CREDIT_URL}#organization`;
 const SITE_ID = `${ORIGIN}/#website`;

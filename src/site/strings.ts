@@ -1,4 +1,4 @@
-import { BRAND } from "@shared/brand";
+import { BRAND_NAME } from "@shared/brand";
 import type { SiteLang } from "./sections";
 
 /** Interface texts of the site pages, in the two languages of the site. */
@@ -10,14 +10,21 @@ export interface Strings {
   openMenu: string;
   closeMenu: string;
   lede: string;
-  /** What the project is, in one sentence, on the home. */
+  /** The home's opening: its heading, what the project is, what a tale does once open. */
+  promise: string;
   intro: string;
+  animated: string;
+  /** How a tale is read: a heading, three steps, what it takes. */
+  how: string;
+  steps: readonly { title: string; text: string }[];
+  free: string;
   /** The home page's heading for one, two or three tales, and for none yet. */
   latest: readonly [none: string, one: string, two: string, three: string];
   allTales: string;
   licence: string;
   footerNav: string;
-  taleNumber: string;
+  /** The link from a tale on the library's shelf to its own page. */
+  taleDetails: string;
   search: string;
   searchWord: string;
   words: string;
@@ -30,6 +37,10 @@ export interface Strings {
   proverbMoral: string;
   readingLanguage: string;
   readTale: string;
+  /** Said of a tale's length, after a number. */
+  pages: string;
+  /** The heading over the other tales, on a tale's page. */
+  otherTales: string;
   noResult: string;
   nextKicker: string;
   nextTitle: string;
@@ -52,7 +63,23 @@ export const STRINGS: Record<SiteLang, Strings> = {
     openMenu: "Ouvrir le menu",
     closeMenu: "Fermer le menu",
     lede: "Des contes de Guadeloupe à lire en kréyòl et en français.",
-    intro: `${BRAND.name} réunit des contes de Guadeloupe à lire en kréyòl et en français, pour les enfants, leurs familles et les classes.`,
+    promise: "Des contes qui s'animent",
+    intro: `${BRAND_NAME} réunit des contes de Guadeloupe à lire en kréyòl et en français, pour les enfants, leurs familles et les classes.`,
+    animated:
+      "Ici, chaque livre s'ouvre sur un monde animé. Le décor prend vie, les personnages bougent, et la scène change au fil des pages.",
+    how: "Comment lire un conte\u00a0?",
+    steps: [
+      { title: "Choisissez un livre", text: "Touchez sa couverture\u00a0: il s'ouvre." },
+      {
+        title: "Tournez les pages",
+        text: "Utilisez les boutons. Sur téléphone, vous pouvez aussi glisser le doigt.",
+      },
+      {
+        title: "Changez de langue",
+        text: "Quand vous voulez, même au milieu de l'histoire.",
+      },
+    ],
+    free: "C'est gratuit, sans compte ni application à installer, sur ordinateur, tablette ou téléphone.",
     latest: [
       "Bientôt",
       "Le dernier conte",
@@ -62,7 +89,7 @@ export const STRINGS: Record<SiteLang, Strings> = {
     allTales: "Voir toute la bibliothèque",
     licence: "Licence",
     footerNav: "Rubriques du site",
-    taleNumber: "Conte n°",
+    taleDetails: "Voir les détails",
     search: "Rechercher un conte",
     searchWord: "Rechercher un mot",
     words: "Mots",
@@ -74,6 +101,8 @@ export const STRINGS: Record<SiteLang, Strings> = {
     proverbMoral: "Morale",
     readingLanguage: "Langue de lecture",
     readTale: "Lire le conte",
+    pages: "pages",
+    otherTales: "Les autres contes",
     noResult: "Aucun conte ne correspond à cette recherche.",
     nextKicker: "Et s'il venait de votre classe ?",
     nextTitle: "Le prochain conte",
@@ -91,12 +120,25 @@ export const STRINGS: Record<SiteLang, Strings> = {
     openMenu: "Ouvè meni-la",
     closeMenu: "Fèmé meni-la",
     lede: "Kont Gwadloup pou li an kréyòl é an fransé.",
-    intro: "Kont Gwadloup pou li an kréyòl é an fransé.",
+    promise: "Kont ka boujé",
+    intro: `${BRAND_NAME} ka prézanté kont Gwadloup pou li an kréyòl é an fransé, pou timoun, fanmi a-yo é klas.`,
+    animated:
+      "Isidan, chak liv ka ouvè asi on monn ka boujé. Sé pèsonnaj-la ka pwan vi, é paj apré paj, péyizaj-la ka chanjé.",
+    how: "Ki jan pou li on kont\u00a0?",
+    steps: [
+      { title: "Chwazi on liv", text: "Touché kouvèti-la\u00a0: i ka ouvè." },
+      {
+        title: "Tounen sé paj-la",
+        text: "Sèvi épi sé bouton-la. Asi téléfòn, ou pé glisé dwèt a-w osi.",
+      },
+      { title: "Chanjé lang", text: "Lè ou vlé, menm anmitan istwa-la." },
+    ],
+    free: "Sa gratis. Ou pa bizwen enskri-w ni enstalé ayen, asi òwdinatè, tablèt oben téléfòn.",
     latest: ["Talè", "Dènyé kont-la", "Sé dé dènyé kont-la", "Sé twa dènyé kont-la"],
     allTales: "Vwè tout bibliyotèk-la",
     licence: "Lisans",
     footerNav: "Ribrik a sit-la",
-    taleNumber: "Kont n°",
+    taleDetails: "Plis asi kont-la",
     search: "Chèché on kont",
     searchWord: "Chèché on mo",
     words: "Mo",
@@ -108,6 +150,8 @@ export const STRINGS: Record<SiteLang, Strings> = {
     proverbMoral: "Sans a-y",
     readingLanguage: "Lang pou li",
     readTale: "Li kont-la",
+    pages: "paj",
+    otherTales: "Dòt kont",
     noResult: "Nou pa touvé pon kont.",
     nextKicker: "É si i té ka sòti an klas a-zòt ?",
     nextTitle: "Pwochen kont-la",

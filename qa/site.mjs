@@ -31,6 +31,7 @@ const ROUTES = [
   "/en-classe/",
   "/a-propos/",
   "/contes/mila/",
+  "/contes/mila-nwel/",
   "/rien",
 ];
 const phone = (width, height) =>
@@ -256,6 +257,34 @@ async function opening(browser) {
     .locator("[data-tale]:visible")
     .evaluateAll((l) => l.map((e) => e.dataset.tale));
   check(run, "search-in-kreyol", shown.join() === "mila-calebassier", shown.join());
+
+  // A tale's page: its openings behind two tabs, by click and by arrow; another tale opens from it.
+  await p.goto(at("/contes/mila-nwel/"));
+  const front = () =>
+    p.evaluate(() => ({
+      open: [...document.querySelectorAll(".tale-opening")]
+        .filter((el) => el.getClientRects().length)
+        .map((el) => el.lang)
+        .join(),
+      focus: document.activeElement?.dataset.opening ?? null,
+    }));
+  const first = await front();
+  await p.locator('[data-opening="gcf"]').click();
+  const clicked = await front();
+  await p.keyboard.press("ArrowRight");
+  const arrowed = await front();
+  check(
+    run,
+    "tale-page-tabs",
+    first.open === "fr" &&
+      clicked.open === "gcf" &&
+      clicked.focus === "gcf" &&
+      arrowed.open === "fr" &&
+      arrowed.focus === "fr",
+    JSON.stringify([first, clicked, arrowed]),
+  );
+  await p.locator('.tale-others [data-tale="mila"] .album').click();
+  check(run, "tale-page-opens-another-tale", await inTale(p, "mila"));
   check(run, "no-page-error", !errors.length, errors.join(" | "));
   await ctx.close();
 }
@@ -339,7 +368,13 @@ async function fallbacks(browser) {
       await p.goto(at("/"));
       const links = await p.locator("[data-tale] .album").count();
       await p.goto(at("/contes/mila/"));
-      check(run, "no-script-pages-stand", links === 3 && (await p.locator("h1").count()) === 1);
+      const openings = await p.locator(".tale-opening:visible").count();
+      check(
+        run,
+        "no-script-pages-stand",
+        links === 3 && (await p.locator("h1").count()) === 1 && openings === 2,
+        `${openings} openings`,
+      );
       await ctx.close();
     })(),
   ]);

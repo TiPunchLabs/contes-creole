@@ -28,7 +28,7 @@ export interface Tale {
 /** The binding of a book that has no cover of its own yet: plain cloth, its title in ink. */
 export const PLAIN_COVER: CoverDesign = {
   cloth: "#e8dccb",
-  ink: "#20364c",
+  ink: "#17432f",
   lettering: "serif",
   title: { left: 12, top: 14, width: 78, size: 11 },
 };

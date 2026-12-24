@@ -2,8 +2,8 @@ import { HOME, LIBRARY_ROUTE, READER_ROUTE, SECTIONS, taleIdAt } from "./section
 
 /** On `<html>` while the header is out of sight: it then takes no part in the change of page. */
 const HEAD_AWAY = "tete-loin";
-/** The title's words come one after the other, once the page itself has begun to arrive. */
-const TITLE = { delay: 120, step: 35, word: 600, spread: 200 } as const;
+/** A title's lines rise by `rise` from behind an unseen edge, one shortly after the other. */
+const TITLE = { delay: 100, line: 110, duration: 1000, rise: 0.55 } as const;
 
 /** The place of a page in the menu's order, the home first; undefined for a page outside it. */
 function placeOf(url: string | null | undefined): number | undefined {
@@ -84,9 +84,23 @@ function splitWords(title: HTMLElement): HTMLElement[] {
   return words;
 }
 
+/** The line each word stands on, counted from the title's first. */
+function linesOf(words: readonly HTMLElement[]): number[] {
+  let line = -1;
+  let top = -Infinity;
+  return words.map((word) => {
+    if (word.offsetTop > top + word.offsetHeight / 2) {
+      line += 1;
+      top = word.offsetTop;
+    }
+    return line;
+  });
+}
+
 /**
- * The title of a page that has just loaded: its words settle into place, barely one after the other, then it
- * is plain text again. Not when the page comes back under a tale's picture, whose book is closing.
+ * The title of a page that has just loaded: each line rises into place from behind its own edge
+ * (a "line mask reveal"), then it is plain text again. The words of a line move as one. Not when
+ * the page comes back under a tale's picture, whose book is closing.
  */
 export async function enterTitle(root: HTMLElement): Promise<void> {
   const title = root.querySelector<HTMLElement>("h1");
@@ -95,17 +109,20 @@ export async function enterTitle(root: HTMLElement): Promise<void> {
   if (document.documentElement.classList.contains("retour")) return;
   const plain = [...title.childNodes].map((node) => node.cloneNode(true));
   const words = splitWords(title);
-  const step = Math.min(TITLE.step, TITLE.spread / words.length);
+  const lines = linesOf(words);
+  // The clip moves with the word: its lower side gives way as the word rises, so the edge stays put.
+  const edge = (hidden: number): string => `inset(-0.4em -0.2em ${hidden - 0.2}em)`;
   const moves = words.map((word, i) =>
     word.animate(
       [
-        { opacity: 0, transform: "translateY(0.16em)" },
-        { opacity: 1, transform: "none" },
+        { opacity: 0, transform: `translateY(${TITLE.rise}em)`, clipPath: edge(TITLE.rise) },
+        { opacity: 1, offset: 0.5 },
+        { opacity: 1, transform: "none", clipPath: edge(0) },
       ],
       {
-        duration: TITLE.word,
-        delay: TITLE.delay + i * step,
-        easing: "cubic-bezier(.2,.7,.2,1)",
+        duration: TITLE.duration,
+        delay: TITLE.delay + lines[i] * TITLE.line,
+        easing: "cubic-bezier(.22,1,.36,1)",
         fill: "backwards",
       },
     ),

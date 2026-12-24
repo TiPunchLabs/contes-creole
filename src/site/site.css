@@ -1,4 +1,4 @@
-/* The site pages: warm white paper, ink, one accent; the colours belong to the books. */
+/* The site pages: ink above and below, paper between, rounded sheets; the colours belong to the books. */
 *,
 *::before,
 *::after {
@@ -11,6 +11,7 @@
 
 :root {
   --marge: clamp(1rem, 4vw, 4rem);
+  --rond: clamp(1rem, 2vw, 1.75rem);
 }
 
 html {
@@ -39,31 +40,49 @@ body {
 }
 
 .contenu {
-  width: min(80rem, 100% - 2 * var(--marge));
+  width: min(82rem, 100% - 2 * var(--marge));
   margin-inline: auto;
+}
+
+/* A ground running to both edges of the window from inside `.contenu`, without widening the page. */
+.tale-ground,
+.band {
+  box-shadow: 0 0 0 100vmax var(--sol);
+  background: var(--sol);
+  clip-path: inset(0 -100vmax);
 }
 
 h1,
 h2,
 h3 {
   margin: 0;
-  font-family: var(--titre);
+  font-family: var(--affiche);
+  font-stretch: condensed;
   font-weight: 600;
-  line-height: 1.14;
+  line-height: 1.02;
   text-wrap: balance;
 }
 
+h1,
+h2 {
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
 h1 {
-  font-size: clamp(1.8rem, 4vw, 3.5rem);
-  letter-spacing: -0.012em;
+  font-size: clamp(3rem, 7vw, 6rem);
 }
 
 h2 {
-  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  font-size: clamp(2.4rem, 4.2vw, 3.75rem);
 }
 
 h3 {
-  font-size: 1.35rem;
+  font-size: 2rem;
+}
+
+.insecable {
+  white-space: nowrap;
 }
 
 p,
@@ -101,7 +120,7 @@ button {
 
 :focus-visible {
   outline: 3px solid var(--accent);
-  outline-offset: 5px;
+  outline-offset: 4px;
 }
 
 .sr-only {
@@ -119,8 +138,8 @@ button {
   top: -5rem;
   z-index: 5;
   padding: 0.75rem 1rem;
-  background: var(--encre);
-  color: var(--papier);
+  background: var(--papier);
+  color: var(--encre);
 }
 
 .site-skip:focus {
@@ -131,18 +150,110 @@ button {
   flex: none;
   width: 1.15em;
   height: auto;
-  color: var(--accent);
   transition: transform 0.2s;
 }
 
+/* A way in: an ink pill, its arrow in a disc of the accent. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  min-height: 3.1rem;
+  padding: 0.4rem 0.5rem 0.4rem 1.4rem;
+  border-radius: 99rem;
+  background: var(--encre);
+  color: var(--papier);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.btn .icon-arrow {
+  box-sizing: content-box;
+  width: 1.05rem;
+  height: 1.05rem;
+  padding: 0.55rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--papier);
+}
+
+.btn:not(:has(.icon-arrow)) {
+  padding-inline: 1.5rem;
+}
+
+a.btn:hover,
+.album:hover .btn {
+  background: var(--accent);
+  color: var(--papier);
+}
+
+a.btn:hover .icon-arrow,
+.album:hover .icon-arrow {
+  background: var(--papier);
+  color: var(--accent);
+}
+
+/* A lesser way: a line of the interface, underlined. */
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+.more:hover .icon-arrow,
+.ways a:hover .icon-arrow {
+  transform: translateX(3px);
+}
+
+/* What a tale is, in a word or two. */
+.tag {
+  display: inline-block;
+  padding: 0.32rem 0.7rem 0.36rem;
+  border-radius: 0.35rem;
+  background: var(--papier);
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tags .tag {
+  background: var(--fond);
+}
+
 /* ---------- Header ---------- */
+.site-head,
+.site-footer {
+  --accent: var(--accent-clair);
+  --encre-douce: #c6d6ca;
+  --filet: #ffffff30;
+
+  background: var(--encre);
+  color: var(--papier);
+}
+
 .site-head > .contenu {
   display: flex;
   align-items: center;
-  gap: 1.5rem 2.5rem;
+  gap: 1.5rem 2.75rem;
   min-height: 6.75rem;
   padding-block: 0.6rem;
-  border-bottom: 1px solid var(--filet);
 }
 
 .signature {
@@ -163,21 +274,9 @@ button {
   height: auto;
 }
 
-.signature-text {
-  display: grid;
-  gap: 0.3rem;
-}
-
 .signature-name {
-  font: 600 clamp(1.9rem, 2.9vw, 2.65rem)/1 var(--titre);
-  letter-spacing: -0.015em;
+  font: 600 condensed clamp(1.9rem, 3.4vw, 2.9rem)/1 var(--affiche);
   white-space: nowrap;
-}
-
-.signature-suffix {
-  font: 600 0.8rem/1 var(--interface);
-  letter-spacing: 0.42em;
-  text-transform: uppercase;
 }
 
 .site-menu {
@@ -189,8 +288,10 @@ button {
 .site-menu a {
   display: flex;
   align-items: center;
+  min-width: 2rem;
   min-height: 2.75rem;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -206,20 +307,23 @@ button {
   display: none;
 }
 
-/* A choice between languages: the one in use is underlined, in the accent colour. */
+/* A choice between languages: the one in use fills its half of the pill. */
 .choices {
   display: flex;
-  gap: 0.35rem;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border: 1px solid var(--encre-douce);
+  border-radius: 99rem;
 }
 
 .choices button {
   min-width: 2.75rem;
   min-height: 2.75rem;
-  padding: 0 0.6rem;
+  padding: 0 1rem;
   border: 0;
+  border-radius: 99rem;
   background: none;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.45em;
+  font-weight: 600;
 }
 
 .choices button:hover {
@@ -227,25 +331,13 @@ button {
 }
 
 .choices button[aria-pressed="true"] {
-  color: var(--accent);
-  text-decoration-line: underline;
+  background: var(--encre);
+  color: var(--papier);
 }
 
-.site-lang {
-  font-size: 1.2rem;
-}
-
-@media (min-width: 64.01rem) {
-  .site-nav,
-  .site-lang {
-    padding-left: 2.25rem;
-    border-left: 1px solid var(--encre-douce);
-  }
-
-  .site-lang {
-    padding-left: 1.65rem;
-    margin-right: -0.6rem;
-  }
+.site-lang.choices button[aria-pressed="true"] {
+  background: var(--papier);
+  color: var(--encre);
 }
 
 @media (max-width: 80rem) {
@@ -256,32 +348,20 @@ button {
   .site-menu {
     column-gap: 1.35rem;
   }
-
-  .site-nav {
-    padding-left: 1.5rem;
-  }
-
-  .site-lang {
-    padding-left: 0.9rem;
-  }
 }
 
-/* The signature on two lines, the menu under its button, the languages always in sight. */
+/* The menu under its button, the languages always in sight. */
 @media (max-width: 64rem) {
   .site-head > .contenu {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
     gap: 0 1rem;
     min-height: 0;
-    padding-block: 0.8rem 0.6rem;
+    padding-block: 0.8rem;
   }
 
   .signature-emblem {
     width: 5.6rem;
-  }
-
-  .signature-name {
-    font-size: 1.6rem;
   }
 
   .site-nav {
@@ -312,7 +392,7 @@ button {
     grid-column: 1 / -1;
     grid-row: 3;
     display: block;
-    margin-top: 0.4rem;
+    margin-top: 0.8rem;
     border-top: 1px solid var(--filet);
   }
 
@@ -328,19 +408,17 @@ button {
 
   .signature-name {
     max-width: 7em;
-    font-size: 1.5rem;
     line-height: 1.02;
     white-space: normal;
   }
 
-  .signature-suffix {
-    font-size: 0.72rem;
-  }
-
   .site-lang {
     grid-area: 2 / 1 / auto / -1;
-    justify-content: center;
-    gap: 1rem;
+    margin-top: 0.7rem;
+  }
+
+  .site-lang button {
+    flex: 1;
   }
 }
 
@@ -411,34 +489,39 @@ button {
   letter-spacing: -0.005em;
 }
 
-/* Tales as volumes standing side by side. */
+/* Tales side by side, each volume on a sheet of its own colour (`--fond`, from its cloth). */
 .shelf {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 21rem));
-  justify-content: center;
-  gap: 2.5rem clamp(1.75rem, 4vw, 3.6rem);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.75rem);
   list-style: none;
 }
 
 .shelf[data-count="2"] {
-  grid-template-columns: repeat(2, minmax(0, 21rem));
+  grid-template-columns: repeat(2, minmax(0, 26rem));
+  justify-content: center;
 }
 
 .shelf[data-count="1"] {
-  grid-template-columns: minmax(0, 21rem);
+  grid-template-columns: minmax(0, 26rem);
+  justify-content: center;
 }
 
-.shelf.is-library {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 21rem));
-  row-gap: 3rem;
+.shelf-item {
+  position: relative;
+  border-radius: var(--rond);
+  background: var(--fond);
+}
+
+.shelf-item:has(.album:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
 }
 
 .album {
   display: grid;
-  justify-items: center;
-  gap: 1.1rem;
+  height: 100%;
   color: inherit;
-  text-align: center;
   text-decoration: none;
 }
 
@@ -446,49 +529,48 @@ button {
   color: inherit;
 }
 
+.album:focus-visible {
+  outline: none;
+}
+
 .album-title {
-  font-size: 1.45rem;
-}
-
-.theme {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font: 500 1.45rem/1.2 var(--titre);
-}
-
-.album:hover .theme {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-
-.album:hover .icon-arrow,
-.more:hover .icon-arrow {
-  transform: translateX(3px);
-}
-
-.album-more {
-  margin-top: 0.35rem;
-  color: var(--encre-douce);
-  text-align: center;
+  font-size: clamp(2rem, 2.8vw, 2.6rem);
 }
 
 .tale-page-link {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  text-decoration-color: var(--filet);
 }
 
 @media (hover: hover) and (min-width: 56.01rem) {
   .album:hover .volume {
-    transform: translateY(-3px);
+    transform: translateY(-4px);
   }
 }
 
-/* Large covers carry the title: the caption's own is only heard. The library keeps it in sight. */
+/* The home's large covers carry the title: the caption's own is only heard. */
 @media (min-width: 56.01rem) {
+  .home .album {
+    grid-template-rows: 1fr auto;
+    justify-items: center;
+    gap: 1.75rem;
+    padding: clamp(1.75rem, 3vw, 2.75rem) clamp(1.25rem, 2vw, 1.75rem) clamp(1.25rem, 2vw, 1.75rem);
+  }
+
+  .home .volume {
+    width: min(86%, 19rem);
+  }
+
+  .home .legende {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    width: 100%;
+  }
+
   .home .album-title {
     position: absolute;
     width: 1px;
@@ -498,161 +580,239 @@ button {
   }
 }
 
-/* Small screens: a list, one tale per line, the small volume beside its full title. */
+/* The small volume beside its full title: the library, the other tales, every small screen. */
+.is-library,
+.is-others {
+  --petit: clamp(6.5rem, 13vw, 11.5rem);
+  --retrait: clamp(1rem, 2.4vw, 2rem);
+}
+
+.shelf.is-library {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.is-others {
+  --petit: clamp(6.5rem, 9vw, 8rem);
+  --retrait: clamp(1rem, 1.8vw, 1.5rem);
+}
+
+.is-library .album,
+.is-others .album {
+  grid-template-columns: var(--petit) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--retrait);
+  padding: var(--retrait);
+}
+
+.is-library .legende,
+.is-others .legende {
+  display: grid;
+  justify-items: start;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.is-others .album-title {
+  font-size: 2.1rem;
+}
+
+.is-library .shelf-item {
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+
+.is-library .album {
+  height: auto;
+  padding-bottom: 0.4rem;
+}
+
+.is-library .album-more {
+  padding: 0 var(--retrait) 0.6rem calc(var(--petit) + 2 * var(--retrait));
+}
+
+@media (max-width: 72rem) {
+  .shelf.is-others {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+}
+
 @media (max-width: 56rem) {
   .shelf,
   .shelf[data-count],
-  .shelf.is-library {
+  .shelf.is-library,
+  .shelf.is-others {
+    --petit: clamp(6.25rem, 31vw, 9rem);
+    --retrait: clamp(0.9rem, 4vw, 1.5rem);
+
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+    gap: 1rem;
     max-width: 40rem;
     margin-inline: auto;
   }
 
-  .shelf-item {
-    position: relative;
-    border-bottom: 1px solid var(--filet);
-  }
-
-  .album {
-    grid-template-columns: clamp(6.25rem, 31vw, 8.25rem) minmax(0, 1fr);
+  .home .album {
+    grid-template-columns: var(--petit) minmax(0, 1fr);
     align-items: center;
-    justify-items: start;
-    gap: clamp(1rem, 6vw, 2rem);
-    padding-block: 1.1rem;
-    text-align: left;
+    gap: var(--retrait);
+    padding: var(--retrait);
   }
 
-  .legende {
+  .home .legende {
     display: grid;
-    gap: 0.6rem;
+    justify-items: start;
+    gap: 0.7rem;
     min-width: 0;
-    overflow-wrap: break-word;
   }
 
-  .album-title {
-    font-size: clamp(1.3rem, 6vw, 1.6rem);
-    text-wrap: balance;
+  .album-title,
+  .is-others .album-title {
+    font-size: clamp(1.8rem, 7.6vw, 2.5rem);
   }
 
-  .theme {
-    font-size: 1.2rem;
+  .album-go {
+    min-height: 2.75rem;
+    padding-left: 1.1rem;
+    font-size: 1rem;
   }
 
-  .is-library .album {
-    padding-bottom: 0.2rem;
-  }
-
-  .album-more {
-    margin: 0 0 0.3rem;
-    padding-left: calc(clamp(6.25rem, 31vw, 8.25rem) + clamp(1rem, 6vw, 2rem));
-    text-align: left;
+  .album-go .icon-arrow {
+    padding: 0.42rem;
   }
 }
 
 /* ---------- Home ---------- */
 .home-intro {
-  max-width: 44rem;
-  margin: clamp(1.4rem, 2.6vw, 2.2rem) auto 0;
-  color: var(--encre-douce);
-  font-size: clamp(1.125rem, 1.6vw, 1.3rem);
-  line-height: 1.5;
+  margin-top: clamp(1.75rem, 3vw, 2.5rem);
+  font-size: clamp(1.125rem, 1.6vw, 1.35rem);
+  line-height: 1.45;
   text-align: center;
   text-wrap: balance;
 }
 
-.home h1 {
-  margin-block: clamp(1.3rem, 2.4vw, 2rem) clamp(0.9rem, 3vw, 2.2rem);
-  text-align: center;
+.home-intro > p {
+  max-width: 46rem;
+  margin: 0.9rem auto 0;
 }
 
-/* A way further on: serif, underlined, its arrow. */
-.more {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 2.75rem;
-  color: var(--accent);
-  font: 500 1.3rem/1.25 var(--titre);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.35em;
+.home-latest {
+  margin-block: clamp(2rem, 4vw, 3.25rem) clamp(1.25rem, 2.5vw, 2rem);
+  text-align: center;
 }
 
 .home-all {
-  margin-block: 1.4rem;
+  margin-block: clamp(1.5rem, 3vw, 2.5rem) clamp(2.5rem, 5vw, 4.5rem);
   text-align: center;
 }
 
-.home-all .more {
-  font-size: clamp(1.35rem, 2vw, 1.75rem);
+/* How a tale is read: three numbered cards. */
+.home-how {
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+  text-align: center;
 }
 
+.home-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.75rem);
+  margin-block: clamp(1.25rem, 2.5vw, 2rem);
+  list-style: none;
+  text-align: left;
+  counter-reset: etape;
+}
+
+.home-steps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 0.4rem 1.1rem;
+  padding: clamp(1.25rem, 2.2vw, 1.9rem);
+  border: 1px solid var(--filet);
+  border-radius: var(--rond);
+  counter-increment: etape;
+}
+
+.home-steps li::before {
+  content: counter(etape);
+  grid-row: span 2;
+  font: 600 condensed 4rem/0.9 var(--affiche);
+  color: var(--accent);
+}
+
+.home-steps h3 {
+  font: 600 condensed 1.9rem/1.05 var(--affiche);
+  text-transform: uppercase;
+}
+
+.home-free {
+  max-width: 46rem;
+  margin-inline: auto;
+  text-wrap: balance;
+}
+
+@media (max-width: 56rem) {
+  .home-steps {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+}
+
+/* The two other rooms of the house: wide sheets, one on linen, one on sand. */
 .home-ways {
-  display: flex;
-  justify-content: center;
-  padding-block: 0.9rem;
-  border-top: 1px solid var(--filet);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: clamp(1rem, 2vw, 1.75rem);
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
   list-style: none;
 }
 
-.home-ways li + li {
-  border-left: 1px solid var(--encre-douce);
-}
-
 .home-ways a {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.6rem;
-  min-height: 2.75rem;
-  padding-inline: 2.4rem;
-  font: 500 1.4rem/1.2 var(--titre);
+  justify-content: space-between;
+  gap: 1.5rem;
+  height: 100%;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: var(--rond);
+  background: var(--lin);
+  font: 600 condensed clamp(2.2rem, 3.8vw, 3.25rem)/1.02 var(--affiche);
   text-decoration: none;
+  text-transform: uppercase;
 }
 
-.home-ways a:hover {
-  text-decoration: underline;
+.home-ways li:last-child a {
+  background: var(--sable);
 }
 
-@media (max-width: 40rem) {
-  .home-ways a {
-    gap: 0.4rem;
-    padding-inline: clamp(0.4rem, 3.4vw, 1.4rem);
-    font-size: clamp(1.02rem, 4.6vw, 1.2rem);
-  }
+.home-ways .icon-arrow {
+  box-sizing: content-box;
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0.85rem;
+  border-radius: 50%;
+  background: var(--encre);
+  color: var(--papier);
+}
 
-  .home-ways li:first-child a {
-    padding-left: 0;
-  }
-
-  .home-ways li:last-child a {
-    padding-right: 0;
-  }
+.home-ways a:hover .icon-arrow {
+  background: var(--accent);
 }
 
 /* ---------- Other pages ---------- */
-.page {
-  padding-bottom: 3rem;
-}
-
 .page-head {
-  max-width: 52rem;
-  margin: clamp(1.75rem, 4vw, 3rem) auto clamp(1.5rem, 3vw, 2.25rem);
+  max-width: 62rem;
+  margin: clamp(2rem, 4.5vw, 4rem) auto clamp(1.5rem, 3vw, 2.5rem);
   text-align: center;
 }
 
 .page-head > * + * {
-  margin-top: 0.8rem;
+  margin-top: 1.1rem;
 }
 
 .lede,
 .page-motto {
-  color: var(--encre-douce);
-  font: 500 1.3rem/1.4 var(--titre);
-}
-
-.kicker {
-  color: var(--encre-douce);
+  font-size: 1.35rem;
+  line-height: 1.4;
 }
 
 .kicker a {
@@ -661,74 +821,54 @@ button {
   min-height: 2.75rem;
 }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.7rem;
-  min-height: 3rem;
-  padding: 0.6rem 1.3rem;
-  border: 1px solid var(--encre);
-  border-radius: 3px;
-  background: var(--encre);
-  color: var(--papier);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.btn:hover {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--papier);
-}
-
-.btn .icon-arrow {
-  color: inherit;
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1.75rem;
-  margin-top: 1.5rem;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.75rem;
 }
 
-/* A page's closing invitation, between two rules' width of paper. */
+/* A page's closing invitation, on sand down to the footer. */
 .band {
+  --sol: var(--sable);
+
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem 2.5rem;
-  margin-top: clamp(2.5rem, 5vw, 4rem);
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--filet);
+  gap: 1.5rem 2.5rem;
+  margin-top: clamp(2.5rem, 6vw, 5rem);
+  padding-block: clamp(2.25rem, 5vw, 4rem);
 }
 
 .band h2 {
-  font-size: 1.6rem;
+  max-width: 18em;
+}
+
+.band p {
+  margin-top: 0.6rem;
 }
 
 .search {
   position: relative;
   display: flex;
   align-items: center;
-  width: min(100%, 23rem);
+  width: min(100%, 25rem);
 }
 
 .search .icon-search {
   position: absolute;
-  left: 0.9rem;
+  left: 1.15rem;
   pointer-events: none;
 }
 
 .search input {
   width: 100%;
-  min-height: 2.9rem;
-  padding: 0.4rem 1rem 0.4rem 2.8rem;
+  min-height: 3.1rem;
+  padding: 0.4rem 1.25rem 0.4rem 3.1rem;
   border: 1px solid #857d73;
-  border-radius: 3px;
+  border-radius: 99rem;
   background: var(--papier);
 }
 
@@ -751,30 +891,23 @@ button {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 2rem;
-  max-width: 71rem;
-  margin: 0 auto clamp(1rem, 3vw, 2.5rem);
+  gap: 1rem 2rem;
+  margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
 }
 
 .library-reading {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 0.5rem;
-  color: var(--encre-douce);
-}
-
-.library-reading button {
-  color: var(--encre);
+  gap: 0.4rem 1rem;
 }
 
 .library-empty {
   margin-bottom: 1.5rem;
+  font-size: 1.35rem;
   text-align: center;
-  font: 500 1.3rem/1.4 var(--titre);
 }
 
-/* Phones: the page's title starts at the margin, as on the library's mockup. */
 @media (max-width: 40rem) {
   .page-head {
     text-align: left;
@@ -784,39 +917,44 @@ button {
 @media (max-width: 56rem) {
   .library-tools {
     max-width: 40rem;
-  }
-
-  .page-head {
-    margin-block: 1.4rem 1rem;
+    margin-inline: auto;
   }
 }
 
-/* ---------- Lexicon ---------- */
+/* ---------- Tabs: the lexicon, a tale's openings ---------- */
 .tabs {
   display: flex;
-  justify-content: center;
-  gap: 2rem;
-  margin-bottom: 1.5rem;
-  border-bottom: 1px solid var(--filet);
+  gap: 0.4rem 1.75rem;
 }
 
 .tabs button {
-  min-height: 3rem;
-  margin-bottom: -1px;
-  padding: 0 0.4rem;
+  min-height: 2.75rem;
+  padding: 0;
   border: 0;
   border-bottom: 3px solid transparent;
   background: none;
-  font: 500 1.35rem/1 var(--titre);
+  color: var(--encre-douce);
+  font: 600 condensed 1.8rem/1 var(--affiche);
+  text-transform: uppercase;
+}
+
+.tabs button:hover {
+  color: var(--accent);
 }
 
 .tabs button[aria-selected="true"] {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--encre);
 }
 
-[role="tabpanel"] {
-  max-width: 52rem;
+/* ---------- Lexicon ---------- */
+.page > .tabs {
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.page > [role="tabpanel"] {
+  max-width: 60rem;
   margin-inline: auto;
 }
 
@@ -825,27 +963,34 @@ button {
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   gap: 0.3rem 2rem;
   align-items: baseline;
-  padding-block: 1rem;
+  padding: 1.1rem clamp(1rem, 3vw, 2rem);
   border-bottom: 1px solid var(--filet);
 }
 
 .word dt {
-  font: 600 1.35rem/1.25 var(--titre);
+  font: 600 condensed 1.9rem/1.1 var(--affiche);
   overflow-wrap: anywhere;
 }
 
 .word.is-feature {
-  padding: 1.6rem 1.5rem;
+  padding-block: clamp(1.5rem, 3vw, 2.25rem);
   border: 0;
+  border-radius: var(--rond);
   background: var(--lin);
 }
 
 .word.is-feature dt {
-  font-size: 1.9rem;
+  font-size: clamp(2.4rem, 5vw, 3.5rem);
+  line-height: 1;
+}
+
+.word.is-feature dd {
+  font-size: 1.35rem;
 }
 
 .word.proverb {
   grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
 }
 
 .word dd p + p {
@@ -860,17 +1005,19 @@ button {
 
 .lexicon-all {
   margin-top: 1.25rem;
+  padding-left: clamp(1rem, 3vw, 2rem);
 }
 
 .lexicon-all a {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
+  font-weight: 600;
 }
 
 .lexicon-empty,
 .lexicon-soon {
-  padding-block: 1.5rem;
+  padding: 1.5rem clamp(1rem, 3vw, 2rem);
 }
 
 @media (max-width: 40rem) {
@@ -885,62 +1032,95 @@ button {
 .about-facts,
 .contribute,
 .soon {
-  max-width: 60rem;
+  max-width: 68rem;
   margin-inline: auto;
+}
+
+.classes {
+  padding-bottom: clamp(2.5rem, 6vw, 5rem);
 }
 
 .classes-intro-line,
 .about-line {
-  font: 500 1.45rem/1.4 var(--titre);
+  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+  line-height: 1.35;
+}
+
+.classes-invite {
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-radius: var(--rond);
+  background: var(--sable);
 }
 
 .classes-steps {
-  margin-top: 1.25rem;
-  padding-left: 1.4em;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem 2rem;
+  margin-top: 1.75rem;
+  list-style: none;
+  counter-reset: etape;
 }
 
-.classes-steps li,
-.classes-card li {
-  padding-left: 0.3em;
-}
-
-.classes-steps li + li,
-.classes-card li + li {
-  margin-top: 0.45rem;
-}
-
-.classes-steps li::marker,
-.classes-card li::marker {
-  color: var(--accent);
+.classes-steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
   font-weight: 600;
+  counter-increment: etape;
+}
+
+.classes-steps li::before {
+  content: counter(etape);
+  font: 600 condensed 3.25rem/1 var(--affiche);
+  color: var(--accent);
 }
 
 .classes-head,
 .classes-part {
-  margin-top: 2.75rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--filet);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
 }
 
 .classes-head > * + *,
 .classes-part > * + *,
 .classes-card > * + *,
 .about-intro > * + * {
-  margin-top: 0.9rem;
+  margin-top: 1rem;
 }
 
-.classes-head .lede {
-  color: inherit;
+.classes-lead {
+  max-width: 48rem;
 }
 
 .classes-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  gap: 2rem 3.5rem;
+  gap: clamp(1rem, 2vw, 1.75rem);
+}
+
+.classes-part > .classes-cards {
+  margin-top: 1.5rem;
+}
+
+.classes-card {
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border-radius: var(--rond);
+  background: var(--lin);
 }
 
 .classes-card ul {
   padding-left: 1.2em;
+}
+
+.classes-card li {
+  padding-left: 0.3em;
+}
+
+.classes-card li + li {
+  margin-top: 0.45rem;
+}
+
+.classes-card li::marker {
+  color: var(--accent);
 }
 
 .classes-subject {
@@ -952,18 +1132,15 @@ button {
 
 .classes-copy {
   min-height: 2.75rem;
-  padding: 0 0.9rem;
+  padding: 0 1.1rem;
   border: 1px solid var(--encre);
-  border-radius: 3px;
+  border-radius: 99rem;
   background: none;
+  font-weight: 600;
 }
 
 .classes-copy-status:empty {
   display: none;
-}
-
-.classes-note {
-  color: var(--encre-douce);
 }
 
 .classes-privacy {
@@ -972,27 +1149,40 @@ button {
 
 .about-facts,
 .contribute {
-  margin-top: 2.5rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.contribute {
+  margin-bottom: clamp(2.5rem, 6vw, 5rem);
 }
 
 .about-facts dl {
-  margin-top: 1rem;
+  margin-top: 1.25rem;
+  padding: 0.5rem clamp(1.25rem, 3vw, 2.25rem);
+  border-radius: var(--rond);
+  background: var(--lin);
 }
 
 .about-facts dl > div {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-  gap: 0.2rem 2rem;
-  padding-block: 1rem;
+  gap: 0.3rem 2rem;
+  padding-block: 1.2rem;
+}
+
+.about-facts dl > div + div {
   border-top: 1px solid var(--filet);
 }
 
 .about-facts dt {
-  font: 600 1.3rem/1.3 var(--titre);
+  font: 600 condensed 1.9rem/1.1 var(--affiche);
 }
 
 .ways {
-  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2.5rem;
+  margin-top: 1rem;
   list-style: none;
 }
 
@@ -1001,8 +1191,7 @@ button {
   align-items: center;
   gap: 0.6rem;
   min-height: 2.9rem;
-  color: var(--accent);
-  font: 500 1.3rem/1.3 var(--titre);
+  font-weight: 600;
 }
 
 .soon {
@@ -1013,36 +1202,89 @@ button {
   justify-content: center;
 }
 
+.not-found {
+  padding-bottom: clamp(2.5rem, 6vw, 5rem);
+}
+
 @media (max-width: 40rem) {
   .about-facts dl > div {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* ---------- A tale's page ---------- */
-.tale-page {
-  display: grid;
-  grid-template-columns: minmax(0, 21rem) minmax(0, 36rem);
-  justify-content: center;
-  align-items: start;
-  gap: 2rem clamp(2rem, 5vw, 4.5rem);
+/* ---------- A tale's page: a sheet in two panels, on its own colour ---------- */
+.tale-ground {
+  --sol: var(--fond-pale);
+
+  padding-block: clamp(1rem, 4vw, 3.5rem);
 }
 
-.tale-openings .actions {
-  margin-top: 0;
+.tale-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: var(--rond);
+  background: var(--papier);
+}
+
+.tale-cover {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  place-items: center;
+  gap: 1rem;
+  padding: 1rem clamp(1.25rem, 3vw, 2.5rem) clamp(2rem, 4vw, 3.5rem);
+  background: var(--fond);
+}
+
+.tale-cover .volume {
+  width: min(78%, 25rem);
+}
+
+.tale-text {
+  padding: clamp(1.5rem, 3.5vw, 3rem);
+}
+
+.tale-text h1 {
+  margin-block: 1.1rem 1.25rem;
+  font-size: clamp(3rem, 6vw, 5.5rem);
 }
 
 .tale-opening {
-  margin-top: 1.9rem;
-  font: 400 1.2rem/1.6 var(--titre);
+  margin-top: 1.25rem;
+  font: 400 1.22rem/1.55 var(--titre);
 }
 
+/* The page's title is the tale's; its first page's own is a line of the text. */
 .tale-opening h2 {
   margin-bottom: 0.6rem;
+  font: 600 1.45rem/1.2 var(--titre);
+  text-transform: none;
 }
 
 .tale-opening p + p {
   margin-top: 0.4rem;
+}
+
+/* Without a script: no tab, every opening. */
+@media (scripting: none) {
+  .tale-text .tabs {
+    display: none;
+  }
+}
+
+@media (scripting: enabled) {
+  .tale-opening:not([data-open]) {
+    display: none;
+  }
+}
+
+.tale-others {
+  margin-top: clamp(2.5rem, 6vw, 5rem);
+}
+
+.tale-others > h2 {
+  margin-bottom: clamp(1.25rem, 3vw, 2.25rem);
+  text-align: center;
 }
 
 @media (max-width: 56rem) {
@@ -1050,26 +1292,48 @@ button {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .tale-page > .volume {
-    width: min(62vw, 16rem);
-    margin-inline: auto;
+  .tale-cover {
+    padding-bottom: 1.75rem;
+  }
+
+  .tale-cover .volume {
+    width: min(56vw, 16rem);
   }
 }
 
 /* ---------- Footer ---------- */
+.site-footer {
+  position: relative;
+  overflow: hidden;
+}
+
+/* The house's tree, grown large out of the page's corner. */
+.site-footer::after {
+  content: "";
+  position: absolute;
+  right: -3rem;
+  bottom: -2.5rem;
+  width: 30rem;
+  aspect-ratio: 112 / 72;
+  background: url("/brand/embleme-clair.svg") center / contain no-repeat;
+  opacity: 0.09;
+  pointer-events: none;
+}
+
 .site-footer > .contenu {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 0.25rem 2rem;
-  padding-block: 0.9rem 1.1rem;
-  border-top: 1px solid var(--filet);
+  gap: 1.25rem 3rem;
+  padding-block: clamp(2rem, 4vw, 3.25rem);
   font-size: 1rem;
 }
 
-.home + .site-footer > .contenu {
-  border-top-color: transparent;
+.footer-name {
+  font: 600 condensed 1.75rem/1.1 var(--affiche);
 }
 
 .footer-credit a {
@@ -1077,6 +1341,7 @@ button {
   align-items: center;
   gap: 0.6rem;
   min-height: 2.75rem;
+  margin-top: 0.4rem;
   text-decoration: none;
 }
 
@@ -1091,7 +1356,6 @@ button {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  text-decoration-color: var(--filet);
 }
 
 /* ---------- A book opening (open-album.ts) ---------- */

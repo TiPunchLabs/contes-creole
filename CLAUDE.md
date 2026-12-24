@@ -1,7 +1,7 @@
-# contes-creole — Pyébbwa a Konesans Édition
+# contes-creole — Pyébbwa a Konesans
 
 Illustrated Guadeloupean Creole tales (Kréyòl / French / bilingual): a library of books, each opening
-on its own Three.js world. The name is written « Pyébbwa a Konesans » (two b) + « ÉDITION », in
+on its own Three.js world. The name is written « Pyébbwa a Konesans » (two b), in
 `src/shared/brand.ts` only; the old spelling « Pyébwa » stays in the licence credit and identifiers.
 
 **Project type**: node-frontend — Vite 8 + TypeScript 6 + Three.js r186, vanilla (no UI framework).
@@ -26,8 +26,9 @@ design/                        # reference only — never edited, excluded from 
   v13/                         # extracted sources: template.html, scene13.js, kont-data.js, konteur.png
 docs/superpowers/              # spec + plan for the universes-per-book architecture
 src/
-  site/                        # the house's pages: natural-white paper, ink, one terracotta accent, Newsreader and Source Sans 3
-                               # (fonts.ts, @shared/theme/edition.css, site.css). No Three.js on them (build.test.mjs).
+  site/                        # the house's pages: deep green header and footer, warm white paper, rounded sheets tinted with each cover's hue, one
+                               # burnt orange accent (palette "Mango"); Fredoka condensed (headings, name), Andika, Newsreader (tale text, covers)
+                               # (fonts.ts, @shared/theme/{edition,polices}.css, site.css). No Three.js on them (build.test.mjs).
                                # album.ts (a book as a volume: cloth, drawing, title as real text), page-turn.ts (page changes, titles), open-album.ts (the opening:
                                # the cover turns, the first page grows to the reader; focus back on the book), tales.ts (the one
                                # tale list, from the registry; latestTales: the home's three), sections.ts (routes: menu, footer,

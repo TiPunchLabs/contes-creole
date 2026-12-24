@@ -1,16 +1,21 @@
 /*
- * The publishing house's palette and type (kit "Pyébbwa a Konesans Édition"), shared by the site
+ * The publishing house's palette and type (kit "Pyébbwa a Konesans", palette "Mango"), shared by the site
  * pages and the frame around a tale. A book's own universe never reads these.
  */
 :root {
-  --papier: #fffefa;
-  --encre: #20364c;
-  --encre-douce: #4d6074;
-  --accent: #9c3d21;
-  --filet: #d3ccc2;
-  --lin: #f6f1e7;
+  --papier: #fffef6;
+  --encre: #17432f;
+  --encre-douce: #4d6b5b;
+  --accent: #a64500;
+  --filet: #d0d9c3;
+  --lin: #eaf3da;
+  /* The closing invitations, and the accent where the ground is ink. */
+  --sable: #ffe28a;
+  --accent-clair: #ffd24a;
 
+  /* Display: the site pages' headings and the house's name, always `condensed` (polices.css). The covers and the reader keep `--titre`. */
+  --affiche: "Fredoka Variable", "Arial Narrow", sans-serif;
   --titre: "Newsreader Variable", Georgia, serif;
   --pinceau: "Caveat Brush", "Newsreader Variable", cursive;
-  --interface: "Source Sans 3", system-ui, sans-serif;
+  --interface: Andika, system-ui, sans-serif;
 }

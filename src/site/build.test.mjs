@@ -127,7 +127,7 @@ describe("production build", () => {
     expect(String(files.get("llms.txt").source)).toMatch(new RegExp(`^# ${BRAND_NAME}\n`));
 
     // The home says what the site is, before its books and any script.
-    expect(html("index.html")).toMatch(/réunit des contes de Guadeloupe[\s\S]*<h1>/);
+    expect(html("index.html")).toMatch(/réunit des contes de Guadeloupe[\s\S]*class="shelf"/);
     // The reader needs scripts: its text is there for a reader without them.
     expect(html("lire/index.html")).toMatch(/<noscript>[\s\S]*href="\/contes\/ti-kannot\/"/);
     for (const name of unlisted) {
@@ -145,7 +145,7 @@ describe("production build", () => {
   it("ships nothing of the former 3D tree, and a light page at its address", async () => {
     const files = await emitted(SECTIONS);
     const names = [...files.keys()].join("\n");
-    expect(names).not.toMatch(/hero|konteur|bricolage|andika|figtree/i);
+    expect(names).not.toMatch(/hero|konteur|bricolage|figtree/i);
     /** Every script a page loads before anything is asked of it. */
     const scripts = (page) =>
       [...String(files.get(page).source).matchAll(/(?:src|href)="\/(assets\/[^"]+\.js)"/g)].map(
