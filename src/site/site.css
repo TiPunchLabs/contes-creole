@@ -241,6 +241,25 @@ button.btn:hover .icon-arrow,
   background: var(--fond);
 }
 
+/* The flag of an original creation: a pennant, notched on its right. */
+.fanion {
+  display: inline-block;
+  padding: 0.32rem 1.35rem 0.36rem 0.7rem;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.6rem) 50%, 100% 100%, 0 100%);
+  color: var(--papier);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 /* ---------- Header ---------- */
 .site-head,
 .site-footer {
@@ -1407,7 +1426,13 @@ button.btn:hover .icon-arrow,
   margin-top: 0.4rem;
 }
 
-/* Without a script: no tab, every opening. */
+.tale-made {
+  margin-top: 1.5rem;
+  color: var(--encre-douce);
+  font-size: 0.9rem;
+}
+
+/* Without a script: no tab, every opening and every way to read. */
 @media (scripting: none) {
   .tale-text .tabs {
     display: none;
@@ -1415,7 +1440,8 @@ button.btn:hover .icon-arrow,
 }
 
 @media (scripting: enabled) {
-  .tale-opening:not([data-open]) {
+  .tale-opening:not([data-open]),
+  .tale-read:not([data-open]) {
     display: none;
   }
 }

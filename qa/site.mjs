@@ -269,6 +269,10 @@ async function opening(browser) {
         .filter((el) => el.getClientRects().length)
         .map((el) => el.lang)
         .join(),
+      read: [...document.querySelectorAll(".tale-read")]
+        .filter((el) => el.getClientRects().length)
+        .map((el) => el.lang)
+        .join(),
       focus: document.activeElement?.dataset.opening ?? null,
     }));
   const first = await front();
@@ -279,7 +283,8 @@ async function opening(browser) {
   check(
     run,
     "tale-page-tabs",
-    first.open === "fr" &&
+    [first, clicked, arrowed].every((state) => state.read === state.open) &&
+      first.open === "fr" &&
       clicked.open === "gcf" &&
       clicked.focus === "gcf" &&
       arrowed.open === "fr" &&
@@ -372,11 +377,12 @@ async function fallbacks(browser) {
       const links = await p.locator("[data-tale] .album").count();
       await p.goto(at("/contes/mila/"));
       const openings = await p.locator(".tale-opening:visible").count();
+      const reads = await p.locator(".tale-read:visible").count();
       check(
         run,
         "no-script-pages-stand",
-        links === 3 && (await p.locator("h1").count()) === 1 && openings === 2,
-        `${openings} openings`,
+        links === 3 && (await p.locator("h1").count()) === 1 && openings === 2 && reads === 2,
+        `${openings} openings, ${reads} buttons`,
       );
       await ctx.close();
     })(),

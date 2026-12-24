@@ -3,7 +3,7 @@ import { bindFlamboyant, flowers } from "./flamboyant";
 import { getLang, onLang, setLang, syncLang } from "./lang";
 import { CREDIT_URL, LICENCE_URL } from "./links";
 import { enterTitle } from "./page-turn";
-import { CLASSES_ROUTE, HOME, SECTIONS, type Section, type SiteLang } from "./sections";
+import { CLASSES_ROUTE, HOME, SECTIONS, type Section, type SiteLang, sectionAt } from "./sections";
 import { LANG_LABELS, STRINGS } from "./strings";
 
 /** Escapes a text for HTML content and attribute values. */
@@ -109,18 +109,18 @@ export function siteFooter({ lang, sections = SECTIONS }: Chrome): string {
 }
 
 /** A page's closing invitation: `body` (markup) and one link (`href`, `label`). */
-export function band(title: string, body: string, href: string, label: string, lang = ""): string {
+export function band(title: string, body: string, href: string, label: string): string {
   return `
-    <section class="band"${lang ? ` lang="${lang}"` : ""} aria-labelledby="bande-titre">
+    <section class="band" aria-labelledby="bande-titre">
       <div><h2 id="bande-titre">${title}</h2>${body}</div>
       <a class="btn" href="${href}">${esc(label)}${ICON_ARROW}</a>
     </section>`;
 }
 
-/** The invitation to classes to write the next tale, leading to the "En classe" page; in French. */
-export function classesBand(): string {
-  const title = "Et si le prochain conte venait de votre classe&nbsp;?";
-  return band(title, "", CLASSES_ROUTE, "En classe", "fr");
+/** The invitation to classes to write the next tale, leading to the "En classe" page. */
+export function classesBand({ lang, sections }: Chrome): string {
+  const label = sectionAt(CLASSES_ROUTE, sections)?.text[lang].nav ?? "";
+  return band(esc(STRINGS[lang].classesInvite), "", CLASSES_ROUTE, label);
 }
 
 /** Link jumping over the navigation, shown on keyboard focus. */
@@ -148,7 +148,7 @@ export function page(chrome: Chrome, current: string, head: string, main: string
 export function sectionPage(section: Section, chrome: Chrome, content: string): string {
   const text = section.text[chrome.lang];
   const head = `<h1>${esc(text.title)}</h1><p class="lede">${esc(text.description)}</p>`;
-  return page(chrome, section.id, head, `${content}${classesBand()}`);
+  return page(chrome, section.id, head, `${content}${classesBand(chrome)}`);
 }
 
 /**

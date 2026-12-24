@@ -21,6 +21,8 @@ export interface Tale {
   sub: string;
   /** One sentence that makes one want to read it; absent until the owner writes it. */
   hook?: string;
+  /** An original creation, not generated with AI: shown with its flag. */
+  original?: boolean;
   cover: CoverDesign;
   opening?: OpeningPicture;
 }
@@ -39,7 +41,7 @@ export const LATEST_COUNT = 3;
 /** The published books in editorial order (`BookManifest.order`, unique): the one source of every list. */
 export function taleList(books: readonly BookManifest[]): Tale[] {
   return publishedBooks(books).map((book, index) => {
-    const { title, titles, lang = "gcf", theme, sub, hook } = book.card;
+    const { title, titles, lang = "gcf", theme, sub, hook, original } = book.card;
     const titleIn = (wanted: SiteLang): TaleTitle => {
       const own = titles?.[wanted];
       return own ? { text: own, lang: wanted } : { text: title, lang };
@@ -51,6 +53,7 @@ export function taleList(books: readonly BookManifest[]): Tale[] {
       theme,
       sub,
       ...(hook ? { hook } : {}),
+      ...(original ? { original } : {}),
       cover: book.cover ?? PLAIN_COVER,
       ...(book.opening ? { opening: book.opening } : {}),
     };
