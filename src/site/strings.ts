@@ -37,6 +37,8 @@ export interface Strings {
   proverbMoral: string;
   readingLanguage: string;
   readTale: string;
+  /** The discreet line on the page of a tale generated with AI. */
+  madeWithAi: string;
   /** Said of a tale's length, after a number. */
   pages: string;
   /** The heading over the other tales, on a tale's page. */
@@ -46,6 +48,8 @@ export interface Strings {
   nextTitle: string;
   nextText: string;
   propose: string;
+  /** The closing invitation to classes, under the tales' pages and the lexicon. */
+  classesInvite: string;
   soon: string;
   soonText: string;
   home: string;
@@ -101,6 +105,7 @@ export const STRINGS: Record<SiteLang, Strings> = {
     proverbMoral: "Morale",
     readingLanguage: "Langue de lecture",
     readTale: "Lire le conte",
+    madeWithAi: "Ce conte a été généré par intelligence artificielle (IA).",
     pages: "pages",
     otherTales: "Les autres contes",
     noResult: "Aucun conte ne correspond à cette recherche.",
@@ -108,6 +113,7 @@ export const STRINGS: Record<SiteLang, Strings> = {
     nextTitle: "Le prochain conte",
     nextText: "Histoire à inventer. Proposez-la.",
     propose: "Proposer un conte",
+    classesInvite: "Et si le prochain conte venait de votre classe\u00a0?",
     soon: "Bientôt",
     soonText: "Cette rubrique est en préparation. En attendant, les contes sont déjà là.",
     home: "Accueil",
@@ -150,6 +156,7 @@ export const STRINGS: Record<SiteLang, Strings> = {
     proverbMoral: "Sans a-y",
     readingLanguage: "Lang pou li",
     readTale: "Li kont-la",
+    madeWithAi: "Kont-lasa fèt épi entélijans artifisyèl (IA).",
     pages: "paj",
     otherTales: "Dòt kont",
     noResult: "Nou pa touvé pon kont.",
@@ -157,6 +164,7 @@ export const STRINGS: Record<SiteLang, Strings> = {
     nextTitle: "Pwochen kont-la",
     nextText: "On istwa pou envanté. Pwopozé-y.",
     propose: "Pwopozé on kont",
+    classesInvite: "É si pwochen kont-la té ka sòti an klas a-zòt\u00a0?",
     soon: "Talè",
     soonText: "Ribrik-lasa ka vin talè. Annatandan, sé kont-la ja la.",
     home: "Lakèy",

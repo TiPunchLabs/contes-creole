@@ -84,6 +84,8 @@ doc/                           # architecture.md, development.md
 - Universes: each `src/books/<id>/` is isolated (ESLint `no-restricted-imports`).
   They may import only their own files, `@shared/*` and `@app/contract`. Add a book = add a folder
   with `book.ts` (+ `story/gcf.md`, `cover.ts`, `staging.ts`, `world/` when ready); the home and the library follow.
+- The tales are generated with AI, as the about page and each tale's page say; an original creation has `original: true` in its
+  `book.ts` card and gets the « Création originale » flag. Only the owner says which tale is one.
 - The home shows the three highest `order` published books; `order` is the publication order (no dates are recorded).
 - Tale text lives in `src/books/<id>/story/<lang>.md` (gcf required, fr, en). Format: spec §4 in
   `docs/superpowers/specs/2026-09-29-universes-per-book-design.md`.

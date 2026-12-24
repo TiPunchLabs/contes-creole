@@ -74,7 +74,7 @@ export function lexiconView(chrome: Chrome, state: LexiconState): string {
       <div role="tabpanel" id="panneau-proverbes" aria-labelledby="onglet-proverbes" tabindex="0"${state.tab === "proverbes" ? "" : " hidden"}>
         ${proverbs}
       </div>
-      ${classesBand()}`;
+      ${classesBand(chrome)}`;
   return page(chrome, section.id, head, main);
 }
 

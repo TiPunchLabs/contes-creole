@@ -99,6 +99,8 @@ export interface BookCard {
   lang?: Lang;
   /** One sentence that makes one want to read the tale, for the site's lists; optional. */
   hook?: string;
+  /** An original creation, not generated with AI: the site's lists and the tale's page flag it. */
+  original?: boolean;
 }
 
 /** A picture at one width, in pixels. */

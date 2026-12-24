@@ -19,7 +19,7 @@ import { taleLangs, taleView } from "./pages/tale";
 import { applyWords, lexiconView, tabAfter, wordMatches } from "./pages/lexicon";
 import { soonView } from "./pages/soon";
 import { PROVERBS, WORDS, readProverbs, readWords } from "./lexicon";
-import { SECTIONS, sectionAt, taleIdAt, taleRoute, type Section } from "./sections";
+import { SECTIONS, sectionAt, taleIdAt, taleRoute, type Section, type SiteLang } from "./sections";
 import { STRINGS } from "./strings";
 import { TALES, latestTales, taleList } from "./tales";
 
@@ -633,6 +633,32 @@ describe("library", () => {
     expect(library.querySelector(".album-title")?.textContent).toBe(title);
   });
 
+  it("flags an original creation, and it alone, as the about page explains", async () => {
+    const card = { title: "Conte", sub: "", theme: "La mer" };
+    const tales = taleList([
+      book("a", 1, { card }),
+      book("b", 2, { card: { ...card, original: true } }),
+    ]);
+    const flag = dom(aboutView({ lang: "fr" })).querySelector(".about-facts .fanion")?.textContent;
+    expect(flag).toBe("Création originale");
+    for (const page of [view("fr", { tales }), dom(homeView({ lang: "fr" }, tales))]) {
+      expect(page.querySelector('[data-tale="a"] .fanion')).toBeNull();
+      expect(page.querySelector('[data-tale="b"] .fanion')?.textContent).toBe(flag);
+    }
+    const stories = await registry.loadStories(TALES[0].id);
+    const own = tales.map((tale) => dom(taleView({ lang: "fr" }, tale, stories, "fr", [tale])));
+    expect(own.map((page) => page.querySelector(".tags .fanion")?.textContent)).toEqual([
+      undefined,
+      flag,
+    ]);
+    expect(own.map((page) => page.querySelector(".tale-made")?.textContent)).toEqual([
+      STRINGS.fr.madeWithAi,
+      undefined,
+    ]);
+    const creole = dom(taleView({ lang: "gcf" }, tales[0], stories));
+    expect(creole.querySelector(".tale-made")?.textContent).toBe(STRINGS.gcf.madeWithAi);
+  });
+
   it("leads to the classes' page to propose a tale, and to each tale's own page", () => {
     expect(view().querySelector("main .band a")?.getAttribute("href")).toBe("/en-classe/");
     expect(view().querySelector(".tale-page-link")?.textContent).toContain("Voir les détails");
@@ -790,8 +816,8 @@ describe("about", () => {
   });
 });
 
-describe("about: the site in four answers", () => {
-  it("says who, what, for whom and under which licence, in French", () => {
+describe("about: the site in five answers", () => {
+  it("says who, what, for whom, how and under which licence, in French", () => {
     for (const lang of ["fr", "gcf"] as const) {
       const facts = dom(aboutView({ lang })).querySelector(".about-facts");
       expect(facts?.getAttribute("lang")).toBe("fr");
@@ -799,6 +825,7 @@ describe("about: the site in four answers", () => {
         "Qui\u00a0?",
         "Quoi\u00a0?",
         "Pour qui\u00a0?",
+        "Comment\u00a0?",
         "Licence",
       ]);
       expect(hrefs(facts as Element, "a")).toEqual([
@@ -842,20 +869,24 @@ describe("a tale's own page", () => {
     }
   });
 
-  it("puts one opening in front, the site's language first, and lists the other tales", async () => {
+  it("puts one opening and its button in front, the site's language first, and lists the other tales", async () => {
     const tale = TALES[0];
     const stories = await registry.loadStories(tale.id);
     const front = (page: HTMLElement): (string | null)[] => [
       ...[...page.querySelectorAll('[role="tab"][aria-selected="true"]')].map((el) =>
         el.getAttribute("lang"),
       ),
-      ...[...page.querySelectorAll(".tale-opening[data-open]")].map((el) =>
+      ...[...page.querySelectorAll(".tale-opening[data-open], .tale-read[data-open]")].map((el) =>
         el.getAttribute("lang"),
       ),
     ];
     const page = dom(taleView({ lang: "fr" }, tale, stories));
-    expect(front(page)).toEqual(["fr", "fr"]);
-    expect(front(dom(taleView({ lang: "fr" }, tale, stories, "gcf")))).toEqual(["gcf", "gcf"]);
+    expect(front(page)).toEqual(["fr", "fr", "fr"]);
+    expect(front(dom(taleView({ lang: "fr" }, tale, stories, "gcf")))).toEqual([
+      "gcf",
+      "gcf",
+      "gcf",
+    ]);
     for (const tab of page.querySelectorAll('[role="tab"]'))
       expect(page.querySelector(`#${tab.getAttribute("aria-controls")}`)).not.toBeNull();
     expect(hrefs(page, ".tale-others .album")).toEqual(
@@ -864,6 +895,16 @@ describe("a tale's own page", () => {
     expect(dom(taleView({ lang: "fr" }, tale, stories, "fr", [tale])).textContent).not.toContain(
       STRINGS.fr.otherTales,
     );
+  });
+
+  it("closes on the invitation to classes, in the site's language", async () => {
+    const stories = await registry.loadStories(TALES[0].id);
+    const invitation = (lang: SiteLang): (string | undefined)[] => {
+      const band = dom(taleView({ lang }, TALES[0], stories)).querySelector(".band");
+      return [band?.querySelector("h2")?.textContent, band?.querySelector("a")?.textContent];
+    };
+    expect(invitation("fr")).toEqual([STRINGS.fr.classesInvite, "En classe"]);
+    expect(invitation("gcf")).toEqual([STRINGS.gcf.classesInvite, "An klas"]);
   });
 
   it("holds a hyphenated word together and keeps the title's text", () => {
