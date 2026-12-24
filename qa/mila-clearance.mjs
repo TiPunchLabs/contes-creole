@@ -468,7 +468,7 @@ try {
     const num = () => p.evaluate(() => document.querySelector(".mila-num")?.textContent);
     const shown = () =>
       p.evaluate(() => document.querySelector(".mila-story")?.classList.contains("is-on"));
-    for (let i = 0; i < 200 && ((await num()) !== "Page 01" || !(await shown())); i++)
+    for (let i = 0; i < 200 && ((await num()) !== "Paj 01" || !(await shown())); i++)
       await run(100);
     if (!(await p.evaluate(() => !!window.__mila)))
       throw new Error("no probe in this build: see qa/mila-probe-inject.mjs");

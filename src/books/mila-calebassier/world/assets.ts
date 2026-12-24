@@ -14,12 +14,16 @@ export interface Assets {
 }
 
 /** Loads the tale's three GLB files and every painted texture (see `loadGarden`). */
-export async function loadAssets(maxAnisotropy: number): Promise<Assets> {
+export async function loadAssets(
+  maxAnisotropy: number,
+  onShare?: (share: number) => Promise<void>,
+): Promise<Assets> {
   const { models, tex, dispose } = await loadGarden(
     "mila-calebassier",
     { tree: treeUrl, set: setUrl, props: propsUrl },
     TEXTURE_NAMES,
     maxAnisotropy,
+    onShare,
   );
   return { ...models, tex, dispose };
 }

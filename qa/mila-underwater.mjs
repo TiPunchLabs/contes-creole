@@ -389,7 +389,7 @@ function driver(p, touch, fake) {
         const ok = await p.evaluate(
           () =>
             document.querySelector(".mila-story")?.classList.contains("is-on") &&
-            document.querySelector(".mila-num")?.textContent === "Page 01",
+            /^(Paj|Page) 01$/.test(document.querySelector(".mila-num")?.textContent),
         );
         if (ok) break;
         await p.clock.runFor(50);
@@ -398,7 +398,7 @@ function driver(p, touch, fake) {
       await p.waitForFunction(
         () =>
           document.querySelector(".mila-story")?.classList.contains("is-on") &&
-          document.querySelector(".mila-num")?.textContent === "Page 01",
+          /^(Paj|Page) 01$/.test(document.querySelector(".mila-num")?.textContent),
         null,
         { timeout: 30000, polling: 50 },
       );
@@ -1467,7 +1467,6 @@ const textRects = (p) =>
       ["num", ".mila-num"],
       ["heading", ".mila-heading"],
       ["text", ".mila-text"],
-      ["gloss", ".mila-gloss"],
     ]) {
       const el = document.querySelector(sel);
       if (!el || el.hidden || !el.getClientRects().length) continue;

@@ -1,6 +1,6 @@
 # contes-creole — Pyébwa a Konesans
 
-Illustrated Guadeloupean Creole tales (Kréyòl / French / bilingual): a library of books, each opening
+Illustrated Guadeloupean Creole tales (Kréyòl / French / English / Spanish, one at a time): a library of books, each opening
 on its own Three.js world. The name is written « Pyébwa a Konesans » (one b, owner's
 ruling of 2026-12-24); the pages' signature and titles take it from `src/shared/brand.ts`.
 
@@ -32,7 +32,7 @@ src/
                                # album.ts (a book as a volume: cloth, drawing, title as real text), page-turn.ts (page changes, titles), open-album.ts (the opening:
                                # the cover turns, the first page grows to the reader; focus back on the book), tales.ts (the one
                                # tale list, from the registry; latestTales: the home's three), sections.ts (routes: menu, footer,
-                               # build entries), links.ts (reader links, former /arbre/ links), layout.ts, flamboyant.ts (the tree in flower: header on the home, footer), strings.ts, lang.ts,
+                               # build entries), links.ts (reader links, former /arbre/ links), layout.ts, flamboyant.ts (the tree in flower: header on the home, footer), strings.ts, texts/ (the longer pages, per language), lang.ts,
                                # lexicon.ts, pages/ (home, library, tale: "/contes/<id>/", lexicon, classes, about, contact (one form for classes, corrections and messages; Netlify Forms), soon,
                                # notfound; reader.entry.ts: "/lire/?conte=<id>&lire=<lang>"; old-tree.entry.ts: "/arbre/")
                                # static.ts (build only, loaded by vite.config.ts through Vite's module runner): each page's content
@@ -46,19 +46,20 @@ src/
     language/parse.ts          # langue/<lang>.md parser (language notes)
     language-panel/            # "Lang kréyòl" burger + dialog, over the tale
     reading-ui/                # back and language buttons, text card, page counter and buttons, bubble
+    loader.ts                  # the percentage while a tale is prepared: steps from reader.ts, files from the world (`ctx.loading`)
     veil.ts, backdrop.ts, bubble.ts, fallback.ts, languages.ts
   shared/                      # optional toolbox: random.ts (createRng), math.ts, paging.ts (createPager), gesture.ts (isPhone, bindSwipe: smartphone swipes), brand.ts, three/ helpers
                                # garden/ (the painted engine of the two garden tales: paint, finish, puppet, faces, lens, light, assets/)
                                # mila/ (Mila's procedural figure, arm IK and texture painters, shared by her two tales)
   books/
-    ti-kannot/                 # book.ts, cover.ts (CoverDesign; cover/{360,720}.webp, opening/{wide,tall}.webp), staging.ts, theme.css, story/{gcf,fr}.md, world/
+    ti-kannot/                 # book.ts, cover.ts (CoverDesign; cover/{360,720}.webp, opening/{wide,tall}.webp), staging.ts, theme.css, story/{gcf,fr,en,es}.md, world/
     mila/                      # immersive book (own reading UI, shell's language switch): book.ts, cover.ts,
-                               # cover/, opening/, story/{gcf,fr}.md, world/ (port of the owner's prototype)
+                               # cover/, opening/, story/{gcf,fr,en,es}.md, world/ (port of the owner's prototype)
     mila-calebassier/          # 2.5D watercolour garden: book.ts, cover.ts, staging.ts (camera presets), theme.css,
-                               # story/{gcf,fr}.md (gcf = owner-corrected over time), assets/{glb,tex}, world/ (layout.json,
+                               # story/{gcf,fr,en,es}.md (gcf = owner-corrected over time), assets/{glb,tex}, world/ (layout.json,
                                # pages.ts timelines, garden.ts, paint.ts, finish.ts)
     mila-nwel/                 # Christmas night in a lotissement, on the same painted engine: book.ts, cover.ts, staging.ts, theme.css,
-                               # story/{gcf,fr}.md, world/ (plan.ts, set.ts, cast.ts, props.ts: all built in code; pages.ts: STATE + timelines)
+                               # story/{gcf,fr,en,es}.md, world/ (plan.ts, set.ts, cast.ts, props.ts: all built in code; pages.ts: STATE + timelines)
     zanba/, konpe-lapen/       # manifest only (book.ts), ready: false — kept, not shown
 index.html                     # home page; lire/index.html = the reader; arbre/index.html = the former 3D tree's address, a light
                                # page sending its links to the reader or the library
@@ -86,8 +87,9 @@ doc/                           # architecture.md, development.md
   with `book.ts` (+ `story/gcf.md`, `cover.ts`, `staging.ts`, `world/` when ready); the home and the library follow.
 - The tales are generated with AI, as the about page and each tale's page say; an original creation has `original: true` in its
   `book.ts` card and gets the « Création originale » flag. Only the owner says which tale is one.
-- The home shows the three highest `order` published books; `order` is the publication order (no dates are recorded).
-- Tale text lives in `src/books/<id>/story/<lang>.md` (gcf required, fr, en). Format: spec §4 in
+- The home shows the three highest `order` published books, the newest first; `order` is the publication order (no dates are recorded).
+- Tale text lives in `src/books/<id>/story/<lang>.md` (gcf required, fr, en, es: a published tale has the four). The site and the
+  tales share the languages of `LANGS` (`contract.ts`); every new text is written in the four. Format: spec §4 in
   `docs/superpowers/specs/2026-09-29-universes-per-book-design.md`.
 - Language notes live in `src/books/<id>/langue/fr.md` (optional; none in a tale since TKP-EDU, Ti Kannot's
   are kept in `docs/explanations/ti-kannot/langue/fr.md`), format in

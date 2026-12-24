@@ -6,5 +6,11 @@
 export const BRAND_NAME = "Pyébwa a Konesans";
 
 /** The way back from a tale, in the reading language (the site's own names for the library). */
-export const libraryLabel = (lang: string): string =>
-  lang === "fr" ? "Bibliothèque" : "Bibliyotèk";
+export const libraryLabel = (lang: string): string => LIBRARY[lang] ?? LIBRARY.gcf;
+
+const LIBRARY: Record<string, string> = {
+  gcf: "Bibliyotèk",
+  fr: "Bibliothèque",
+  en: "Library",
+  es: "Biblioteca",
+};

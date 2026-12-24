@@ -2,6 +2,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import TOML from "../../../netlify.toml?raw";
 import { CLASSES_ROUTE, SECTIONS, sectionAt } from "../sections";
+import { LANGS } from "@app/contract";
+import { CLASSES } from "../texts/classes";
 import { classesView } from "./classes";
 import { homeView } from "./home";
 import { aboutView } from "./about";
@@ -14,22 +16,19 @@ beforeEach(() => {
 });
 
 describe("En classe, the classes' page", () => {
-  it("is a page of the menu in both languages, its content in French", () => {
+  it("is a page of the menu in every language, its content too", () => {
     expect(sectionAt(CLASSES_ROUTE)?.menu).toBe(true);
     expect(CLASSES_ROUTE).toBe("/en-classe/");
-    for (const lang of ["fr", "gcf"] as const) {
+    for (const lang of LANGS) {
       document.body.innerHTML = classesView({ lang });
-      expect(document.querySelector<HTMLElement>("main .classes")?.lang).toBe("fr");
       expect(document.querySelectorAll("h1")).toHaveLength(1);
-      expect(text(document.querySelector("h1"))).toBe(
-        "Et si le prochain conte venait de votre classe ?",
-      );
+      expect(text(document.querySelector("h1"))).toBe(CLASSES[lang].title.replace("\u00a0", " "));
       expect(document.querySelector('[aria-current="page"]')?.getAttribute("href")).toBe(
         CLASSES_ROUTE,
       );
       expect(document.querySelectorAll(".site-footer")).toHaveLength(1);
     }
-    expect(text(document.querySelector(".site-menu a[aria-current]"))).toBe("An klas");
+    expect(text(document.querySelector(".site-menu a[aria-current]"))).toBe("En clase");
   });
 
   it("is where the home leads, and no longer a part of the home", () => {
@@ -53,7 +52,7 @@ describe("En classe, the classes' page", () => {
 
   it("keeps the page's text as it was written", () => {
     expect(text(document.querySelector(".classes-lead"))).toBe(
-      "Vos élèves imaginent une histoire, en français, en créole guadeloupéen ou dans les deux langues. Contes Créoles peut lui donner vie dans le Pyébwa a Konesans, avec sa propre couverture, ses personnages et son univers.",
+      "Vos élèves imaginent une histoire, en créole guadeloupéen, en français, en anglais ou en espagnol. Contes Créoles peut lui donner vie dans le Pyébwa a Konesans, avec sa propre couverture, ses personnages et son univers.",
     );
     expect(document.querySelector('.classes-lead [lang="gcf"]')?.textContent).toBe(
       "Pyébwa a Konesans",
@@ -97,7 +96,7 @@ describe("En classe, the classes' page", () => {
     expect(asked).toEqual([
       "le nom de l'école et la commune ;",
       "le niveau de la classe ;",
-      "la langue envisagée : français, créole guadeloupéen ou les deux ;",
+      "la langue envisagée : créole guadeloupéen, français, anglais, espagnol ou plusieurs ;",
       "quelques lignes sur le projet, même s'il n'est encore qu'une idée.",
     ]);
     expect(text(document.querySelector(".classes-privacy"))).toContain(

@@ -16,6 +16,8 @@ premier mot est celui mis en avant) :
 ```yaml
 - kreyol: dlo
   francais: eau
+  anglais: water
+  espagnol: agua
 ```
 
 ## Ajouter un proverbe
@@ -26,10 +28,16 @@ Dans `proverbes.yaml` :
 - kreyol: Le proverbe en créole
   litteral: sa traduction mot à mot
   morale: ce qu'il veut dire
+  litteral_anglais: sa traduction mot à mot en anglais
+  morale_anglais: ce qu'il veut dire, en anglais
+  litteral_espagnol: sa traduction mot à mot en espagnol
+  morale_espagnol: ce qu'il veut dire, en espagnol
 ```
 
 ## Règles
 
+- La page montre le créole et sa traduction dans la langue choisie. Quand le site est en créole, la
+  traduction est en français.
 - Chaque bloc commence par un tiret, puis deux espaces au début des lignes suivantes.
 - Tous les champs sont obligatoires et ne peuvent pas être vides.
 - Un même mot ou un même proverbe ne peut pas figurer deux fois.

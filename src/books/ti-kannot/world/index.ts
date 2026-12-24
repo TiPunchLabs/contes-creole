@@ -84,7 +84,7 @@ export default defineWorld({
     let removeListeners = (): void => {};
     let paint: ReturnType<typeof createPaint> | null = null;
     let ambience: Ambience | null = null;
-    let mute: { dispose(): void } | null = null;
+    let mute: ReturnType<typeof createMuteButton> | null = null;
     let water: ReturnType<typeof createWater> | null = null;
     const release = (): void => {
       clearTimeout(speakTimer);
@@ -132,7 +132,7 @@ export default defineWorld({
       paint = painter;
       const sound = createAmbience();
       ambience = sound;
-      mute = createMuteButton(container, (muted) => sound.setMuted(muted));
+      mute = createMuteButton(container, ctx.story.lang, (muted) => sound.setMuted(muted));
 
       let story = ctx.story;
       let page = ctx.page;
@@ -173,7 +173,7 @@ export default defineWorld({
 
       /** Shows a character's line in the bubble for a few seconds. */
       const speak = (name: CharacterName): void => {
-        ctx.bubble.show(lineFor(name, dialogueLines(story, page)), () => {
+        ctx.bubble.show(lineFor(name, dialogueLines(story, page), story.lang), () => {
           const a = cast.anchor(name, anchorPoint);
           const s = stage.project(a.point);
           return { x: s.x, y: s.y, visible: s.visible && a.visible };
@@ -268,6 +268,7 @@ export default defineWorld({
         },
         setStory(next) {
           story = next;
+          mute?.setLang(next.lang);
         },
         setCardHidden(hidden) {
           const target = [hidden ? 0 : 1];

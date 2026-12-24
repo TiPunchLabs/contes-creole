@@ -4,7 +4,8 @@
 
 Une petite maison d'albums : des contes créoles de Guadeloupe illustrés, à lire en ligne. Choisissez
 un livre dans la bibliothèque : sa couverture tourne et le conte s'ouvre dans son propre univers
-animé, page après page, en Kréyòl, en français ou en mode bilingue.
+animé, page après page, en Kréyòl, en français, en
+anglais ou en espagnol.
 
 En ligne : <https://contes-creoles.tipunchlabs.fr/>
 

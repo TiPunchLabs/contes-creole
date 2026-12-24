@@ -1,5 +1,5 @@
 import { parseNotes } from "@app/language/parse";
-import type { LanguageNotes, Stories } from "@app/contract";
+import { LANGS, type LanguageNotes, type Stories, type Story } from "@app/contract";
 import { registry } from "@app/registry";
 import { describe, expect, it } from "vitest";
 import tiKannotNotes from "../../docs/explanations/ti-kannot/langue/fr.md?raw";
@@ -49,13 +49,24 @@ describe("books", () => {
       if (!storyFolders.has(id)) return;
       const stories = await registry.loadStories(id);
       const ids = stories.gcf.pages.map((p) => p.id);
-      for (const translation of [stories.fr, stories.en]) {
+      for (const translation of [stories.fr, stories.en, stories.es]) {
         if (translation) expect(translation.pages.map((p) => p.id)).toEqual(ids);
       }
       // Labels are the shared reading card's kicker; a book with its own interface has none.
       if (!book.immersive) expect(stories.gcf.pages.every((p) => p.label !== "")).toBe(true);
       const staging = stagings[`./${id}/staging.ts`];
       if (staging) expect(Object.keys(staging.STAGING).sort()).toEqual([...ids].sort());
+    });
+
+    it("tells the same tale in the four languages, paragraph for paragraph", async () => {
+      if (!book.ready) return;
+      const stories = await registry.loadStories(id);
+      /** A page as the kinds of its paragraphs. */
+      const shape = (story?: Story): string[] =>
+        (story?.pages ?? []).map((page) => `${page.id} ${page.blocks.map((b) => b.kind).join()}`);
+      for (const lang of LANGS) expect(stories[lang]?.lang, lang).toBe(lang);
+      expect(shape(stories.en), "en").toEqual(shape(stories.fr));
+      expect(shape(stories.es), "es").toEqual(shape(stories.fr));
     });
 
     it("quotes its language examples verbatim from its Kréyòl pages", async () => {
@@ -131,7 +142,6 @@ describe("mila", () => {
       "Trois voix pour une mer",
       "Ce que Mila rapporta",
     ]);
-    expect(stories.en).toBeUndefined();
   });
 });
 
@@ -145,7 +155,6 @@ describe("mila-calebassier", () => {
     expect(french?.pages.map((p) => p.blocks.map((b) => b.text))).toEqual(
       calebassierBrief.pages.map((p) => p.paragraphs),
     );
-    expect(stories.en).toBeUndefined();
   });
 
   it("carries no draft marker, in the file or on any page", async () => {

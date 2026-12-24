@@ -99,8 +99,8 @@ async function tale(browser, vp) {
     .evaluateAll((bs) => bs.map((b) => b.dataset.lang));
   check(
     run,
-    "language switch offers Kréyòl, Bileng, Français",
-    langs.join() === "gcf,bi,fr",
+    "language switch offers the four languages",
+    langs.join() === "gcf,fr,en,es",
     langs.join(),
   );
   const counts = [];
@@ -118,29 +118,27 @@ async function tale(browser, vp) {
     counts.join("|"),
   );
   const titles = {};
-  for (const lang of ["gcf", "bi", "fr"]) {
+  for (const lang of ["gcf", "en", "es", "fr"]) {
     await press(p.locator(`.reading-langs button[data-lang="${lang}"]`), touch);
     await p.waitForTimeout(500);
     titles[lang] = {
       title: await p.locator(".reading-title").textContent(),
       cardLang: await p.locator(".reading-card").getAttribute("lang"),
-      gloss: await p.locator(".reading-gloss").isVisible(),
       count: await p.locator(".reading-count").textContent(),
     };
   }
   await p.screenshot({ path: `${OUT}${vp}-p12-fr.png` });
-  check(
-    run,
-    "Kréyòl card",
-    titles.gcf.cardLang === "gcf" && !titles.gcf.gloss,
-    JSON.stringify(titles.gcf),
-  );
-  check(
-    run,
-    "Bileng adds the French",
-    titles.bi.cardLang === "gcf" && titles.bi.gloss,
-    JSON.stringify(titles.bi),
-  );
+  check(run, "Kréyòl card", titles.gcf.cardLang === "gcf", JSON.stringify(titles.gcf));
+  for (const [lang, name] of [
+    ["en", "English"],
+    ["es", "Español"],
+  ])
+    check(
+      run,
+      `${name} card`,
+      titles[lang].cardLang === lang && titles[lang].title !== titles.gcf.title,
+      JSON.stringify(titles[lang]),
+    );
   check(
     run,
     "Français card",
@@ -150,12 +148,12 @@ async function tale(browser, vp) {
   check(
     run,
     "language change keeps the page",
-    ["gcf", "bi", "fr"].every((l) => titles[l].count === "12 / 12"),
+    ["gcf", "en", "es", "fr"].every((l) => titles[l].count === "12 / 12"),
   );
   await press(p.locator(`.reading-langs button[data-lang="gcf"]`), touch);
   await press(p.locator(".reading-back"), touch);
   await inLibrary(p);
-  check(run, "way back to the library", (await p.locator(BOOKS).count()) === 3);
+  check(run, "way back to the library", (await p.locator(BOOKS).count()) === 4);
   check(run, "no errors", errors.length === 0, errors.join(" | "));
   await ctx.close();
 }
@@ -208,7 +206,7 @@ async function mila(browser, vp) {
   await p.waitForFunction(
     () =>
       document.querySelector(".mila-story")?.classList.contains("is-on") &&
-      document.querySelector(".mila-num")?.textContent === "Page 01",
+      document.querySelector(".mila-num")?.textContent === "Paj 01",
     null,
     { timeout: 25000, polling: 50 },
   );

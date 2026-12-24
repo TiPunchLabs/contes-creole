@@ -22,7 +22,7 @@ if (root && tale) {
     (el) => {
       const tabs = [...el.querySelectorAll<HTMLButtonElement>("[data-opening]")];
       const select = (button: HTMLButtonElement): void => {
-        tab = button.dataset.opening === "gcf" ? "gcf" : "fr";
+        tab = button.dataset.opening as SiteLang;
         page.render();
         root.querySelector<HTMLButtonElement>(`[data-opening="${tab}"]`)?.focus();
       };

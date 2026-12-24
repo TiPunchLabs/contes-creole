@@ -4,17 +4,24 @@
  * as it parses it.
  */
 
-/** A Kréyòl word of the lexicon and its French meaning. */
-export interface Word {
+import type { Lang } from "../app/contract.ts";
+
+/** The languages the Kréyòl is explained in. */
+export type MeaningLang = Exclude<Lang, "gcf">;
+
+/** The one language a page in `lang` explains the Kréyòl in: its own, French for a page in Kréyòl. */
+export const meaningLang = (lang: Lang): MeaningLang => (lang === "gcf" ? "fr" : lang);
+
+/** A Kréyòl word of the lexicon and what it means in each language. */
+export interface Word extends Record<MeaningLang, string> {
   gcf: string;
-  fr: string;
 }
 
-/** A Kréyòl proverb, what it says word for word in French, and what it means. */
+/** A Kréyòl proverb, what it says word for word in each language, and what it means. */
 export interface Proverb {
   gcf: string;
-  literal: string;
-  moral: string;
+  literal: Record<MeaningLang, string>;
+  moral: Record<MeaningLang, string>;
 }
 
 /**
@@ -55,18 +62,28 @@ export function readEntries<Field extends string>(
 
 /** The words of a `mots.yaml` content. */
 export function readWords(raw: unknown, file = "content/lexique/mots.yaml"): Word[] {
-  return readEntries(raw, file, ["kreyol", "francais"]).map((entry) => ({
+  return readEntries(raw, file, ["kreyol", "francais", "anglais", "espagnol"]).map((entry) => ({
     gcf: entry.kreyol,
     fr: entry.francais,
+    en: entry.anglais,
+    es: entry.espagnol,
   }));
 }
 
 /** The proverbs of a `proverbes.yaml` content. */
 export function readProverbs(raw: unknown, file = "content/lexique/proverbes.yaml"): Proverb[] {
-  return readEntries(raw, file, ["kreyol", "litteral", "morale"]).map((entry) => ({
+  return readEntries(raw, file, [
+    "kreyol",
+    "litteral",
+    "morale",
+    "litteral_anglais",
+    "morale_anglais",
+    "litteral_espagnol",
+    "morale_espagnol",
+  ]).map((entry) => ({
     gcf: entry.kreyol,
-    literal: entry.litteral,
-    moral: entry.morale,
+    literal: { fr: entry.litteral, en: entry.litteral_anglais, es: entry.litteral_espagnol },
+    moral: { fr: entry.morale, en: entry.morale_anglais, es: entry.morale_espagnol },
   }));
 }
 

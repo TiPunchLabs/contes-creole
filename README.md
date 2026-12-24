@@ -3,8 +3,8 @@
 🇬🇧 **English** | 🇫🇷 [Français](README.fr.md)
 
 A small house of illustrated Guadeloupean Creole tales to read online. Pick a book in the library:
-its cover turns, and the tale opens in its own animated world, page by page, in Kréyòl, French or
-bilingual mode.
+its cover turns, and the tale opens in its own animated world, page by page, in Kréyòl, French,
+English or Spanish.
 
 Online: <https://contes-creoles.tipunchlabs.fr/>
 

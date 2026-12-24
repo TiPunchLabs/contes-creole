@@ -1,17 +1,14 @@
-import type { Lang, Stories, Story } from "@app/contract";
-import { ORIGINAL_FLAG, album, grounds, volume } from "../album";
+import { LANGS, type Lang, type Stories, type Story } from "@app/contract";
+import { originalFlag, album, grounds, volume } from "../album";
 import { ICON_ARROW, classesBand, esc, page, whole, type Chrome } from "../layout";
 import { readHref } from "../links";
 import { LIBRARY_ROUTE, sectionAt, type SiteLang } from "../sections";
 import { LANG_LABELS, STRINGS } from "../strings";
 import { TALES, type Tale } from "../tales";
 
-/** The languages a tale's page offers, in this order: the site's own two. */
-const READING: readonly SiteLang[] = ["gcf", "fr"];
-
-/** The languages a tale is written in, among the site's. */
+/** The languages a tale is written in, in the order of the switches. */
 export function taleLangs(stories: Stories): SiteLang[] {
-  return READING.filter((lang) => stories[lang]);
+  return LANGS.filter((lang) => stories[lang]);
 }
 
 /** How a tale opens in one language: its first page, word for word; a panel of the tabs. */
@@ -79,7 +76,7 @@ export function taleView(
             ${volume(tale, lang, true)}
           </div>
           <div class="tale-text">
-            <p class="tags"><span class="tag" lang="fr">${esc(tale.theme)}</span> <span class="tag">${stories.gcf.pages.length} ${esc(t.pages)}</span>${tale.original ? ` ${ORIGINAL_FLAG}` : ""}</p>
+            <p class="tags"><span class="tag">${esc(tale.themes[lang])}</span> <span class="tag">${stories.gcf.pages.length} ${esc(t.pages)}</span>${tale.original ? ` ${originalFlag(lang)}` : ""}</p>
             <h1 lang="${title.lang}">${whole(title.text)}</h1>
             <div class="tabs" role="tablist" aria-label="${esc(t.readingLanguage)}">${tabs}</div>${langs.map((reading) => opening(stories[reading] as Story, reading, reading === front)).join("")}
             <p class="actions tale-go">${read}</p>

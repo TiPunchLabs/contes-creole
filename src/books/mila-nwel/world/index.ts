@@ -4,7 +4,7 @@ import "@fontsource/spectral/400-italic.css";
 import "@fontsource/karla/600.css";
 import "../theme.css";
 import * as THREE from "three";
-import { defineWorld, type Story } from "@app/contract";
+import { defineWorld, type Lang, type Story } from "@app/contract";
 import { loadGarden, treeUrl } from "@shared/garden/assets";
 import { createDensity } from "@shared/garden/density";
 import { applyMood } from "@shared/garden/face";
@@ -73,6 +73,14 @@ export interface Framed {
   front: boolean;
 }
 
+/** Said while the scene is prepared. */
+const LOADING: Record<Lang, string> = {
+  gcf: "Téras-la ka rivé…",
+  fr: "La terrasse se dessine…",
+  en: "The terrace is taking shape…",
+  es: "La terraza se está dibujando…",
+};
+
 /** What a QA script may ask of the mounted world (never used by the app). */
 export interface Probe {
   /** Jumps to a page (index) at an instant of its action and freezes the clock (see `keep`). */
@@ -128,8 +136,8 @@ export default defineWorld({
     const status = document.createElement("p");
     status.className = "nwel-status";
     status.setAttribute("role", "status");
-    status.lang = "fr";
-    status.textContent = "La terrasse se dessine…";
+    status.lang = ctx.story.lang;
+    status.textContent = LOADING[ctx.story.lang];
     container.append(veil, status);
     let assets: NwelAssets | null = null;
     let quarter: Quarter | null = null;
@@ -151,6 +159,7 @@ export default defineWorld({
         { tree: treeUrl },
         TEXTURES,
         renderer.capabilities.getMaxAnisotropy(),
+        ctx.loading,
       );
       const { cloth, grain } = assets.tex;
       const wash = createWash(grain);

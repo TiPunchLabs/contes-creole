@@ -1,8 +1,8 @@
 import rawProverbs from "../../content/lexique/proverbes.yaml";
 import rawWords from "../../content/lexique/mots.yaml";
-import { readProverbs, readWords, type Proverb, type Word } from "./lexicon-content";
+import { meaningLang, readProverbs, readWords, type Proverb, type Word } from "./lexicon-content";
 
-export { readProverbs, readWords, type Proverb, type Word };
+export { meaningLang, readProverbs, readWords, type Proverb, type Word };
 
 /**
  * The lexicon's words, from `content/lexique/mots.yaml` (hand-edited: see the README beside it).

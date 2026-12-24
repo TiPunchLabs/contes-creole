@@ -99,6 +99,27 @@
     color 0.25s;
 }
 
+/* A phone has room for the codes only; the names stay the buttons' accessible names. */
+.reading-lang-code {
+  display: none;
+}
+
+@media (max-width: 600px), (max-height: 500px) {
+  .reading-langs button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+  }
+
+  .reading-lang-name {
+    display: none;
+  }
+
+  .reading-lang-code {
+    display: inline;
+  }
+}
+
 .reading-langs button[aria-pressed="true"] {
   background: var(--reading-chrome-ink);
   color: var(--color-paper);
@@ -155,6 +176,7 @@
 }
 
 .reading-num {
+  white-space: nowrap;
   font: italic 500 14px/1 var(--reading-font-display);
   color: var(--color-night-ink-soft);
 }
@@ -172,18 +194,8 @@
   text-wrap: pretty;
 }
 
-.reading-body p,
-.reading-gloss p {
+.reading-body p {
   margin: 0;
-}
-
-.reading-gloss {
-  margin-top: 4px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--color-rule);
-  font: italic 500 15px/1.5 var(--reading-font-display);
-  color: var(--color-night-ink-soft);
-  text-wrap: pretty;
 }
 
 /* One row, left to right: text toggle, previous, counter, next. */
@@ -367,12 +379,7 @@
 
   .reading-langs {
     right: 12px;
-    top: 14px;
-  }
-
-  .reading-langs button {
-    min-height: 38px;
-    padding: 0 11px;
+    top: 10px;
   }
 
   .reading-card {
@@ -392,10 +399,6 @@
   .reading-body {
     font-size: 15px;
     line-height: 1.5;
-  }
-
-  .reading-gloss {
-    font-size: 14px;
   }
 
   .reading-arrows {
@@ -420,14 +423,6 @@
   .reading-hint {
     right: 280px;
     bottom: 29px;
-  }
-}
-
-/* The narrowest phones: the language switch stays clear of the back button. */
-@media (max-width: 340px) {
-  .reading-langs button {
-    padding: 0 7px;
-    font-size: 13px;
   }
 }
 

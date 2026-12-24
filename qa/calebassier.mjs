@@ -838,7 +838,7 @@ async function runResize(browser) {
         canvas: box(sel),
         card: box(".reading-card"),
         next: box(".reading-next"),
-        scrollX: document.documentElement.scrollWidth - innerWidth,
+        scrollX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       };
     }, CANVAS);
     const inside = (b) =>

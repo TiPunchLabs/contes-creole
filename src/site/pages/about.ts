@@ -1,46 +1,53 @@
-import { ORIGINAL_FLAG } from "../album";
-import { ICON_ARROW, NEW_TAB, esc, page, type Chrome } from "../layout";
+import { BRAND_NAME } from "@shared/brand";
+import { originalFlag } from "../album";
+import { ICON_ARROW, esc, newTab, page, type Chrome } from "../layout";
 import { CREDIT_URL, LICENCE_URL } from "../links";
-import { ABOUT_ROUTE, CLASSES_ROUTE, sectionAt } from "../sections";
+import { ABOUT_ROUTE, CLASSES_ROUTE, sectionAt, type SiteLang } from "../sections";
 import { STRINGS } from "../strings";
+import { ABOUT } from "../texts/about";
 import { contactHref } from "./contact";
 
 /**
- * The site in five plain answers (who, what, for whom, how the tales are made, under which licence), in French: the facts
- * a reader, a search engine or an assistant looks for, in one place.
+ * The site in five plain answers (who, what, for whom, how the tales are made, under which
+ * licence): the facts a reader, a search engine or an assistant looks for, in one place.
  */
-const FACTS = `
-      <section class="about-facts" lang="fr" aria-labelledby="en-bref">
-        <h2 id="en-bref">En bref</h2>
+function facts(lang: SiteLang): string {
+  const { brief, who, what, whom, how, licence } = ABOUT[lang];
+  const row = (question: string, answer: string): string =>
+    `<div><dt>${esc(question)}</dt><dd>${answer}</dd></div>`;
+  const house = `<a href="${CREDIT_URL}" target="_blank" rel="noopener">TiPunchLabs${newTab(lang)}</a>`;
+  const deed = `<a href="${LICENCE_URL}${STRINGS[lang].deed}" target="_blank" rel="noopener license">CC BY-NC 4.0${newTab(lang)}</a>`;
+  return `
+      <section class="about-facts" aria-labelledby="en-bref">
+        <h2 id="en-bref">${esc(brief)}</h2>
         <dl>
-          <div><dt>Qui&nbsp;?</dt><dd><span lang="gcf">Pyébwa a Konesans</span> est un projet de <a href="${CREDIT_URL}" target="_blank" rel="noopener">TiPunchLabs${NEW_TAB}</a>, qui le conçoit et le publie.</dd></div>
-          <div><dt>Quoi&nbsp;?</dt><dd>Des contes de Guadeloupe à lire en créole guadeloupéen (kréyòl) et en français, avec un lexique des mots et des proverbes croisés dans les contes.</dd></div>
-          <div><dt>Pour qui&nbsp;?</dt><dd>Pour les enfants, leurs familles et les classes du primaire de Guadeloupe.</dd></div>
-          <div><dt>Comment&nbsp;?</dt><dd>Les contes ont été générés par intelligence artificielle (IA). Lorsqu'un conte est une création originale, il porte ce fanion&nbsp;: ${ORIGINAL_FLAG}</dd></div>
-          <div><dt>Licence</dt><dd><a href="${LICENCE_URL}deed.fr" target="_blank" rel="noopener license">CC BY-NC 4.0${NEW_TAB}</a>&nbsp;: l'utilisation non commerciale est libre, à condition de citer «&nbsp;Pyébwa a Konesans — Kont Gwadloup&nbsp;», par TiPunchLabs. Toute utilisation commerciale demande une autorisation écrite préalable.</dd></div>
+          ${row(who[0], `<span lang="gcf">${BRAND_NAME}</span> ${esc(who[1])} ${house}${esc(who[2])}`)}
+          ${row(what[0], esc(what[1]))}
+          ${row(whom[0], esc(whom[1]))}
+          ${row(how[0], `${esc(how[1])} ${originalFlag(lang)}`)}
+          ${row(licence[0], `${deed}${esc(licence[1])}`)}
         </dl>
       </section>`;
+}
 
 /**
- * The about page: the heading, what the site is, the site in five answers (FACTS),
- * then « Contribuer » and its two ways (a correction goes to the contact form, a
- * contribution to the classes' page). Its texts are French whatever the site's language, but the
- * heading and the presenting sentence.
+ * The about page: the heading, what the site is, the site in five answers (`facts`), then the two
+ * ways to contribute (a correction goes to the contact form, a contribution to the classes' page).
  */
 export function aboutView(chrome: Chrome): string {
   const { lang } = chrome;
+  const t = ABOUT[lang];
   const section = sectionAt(ABOUT_ROUTE, chrome.sections);
   if (!section) throw new Error("the section list has no about page");
   const main = `
-      <section class="about-intro prose" lang="fr">
-        <p class="about-line"><strong lang="gcf">Pyébwa a Konesans</strong> réunit des contes à lire en créole guadeloupéen et en français.</p>
-        <p class="about-more" lang="${lang}">${esc(STRINGS[lang].lede)}</p>
-      </section>${FACTS}
-      <section class="contribute" lang="fr" aria-labelledby="contribuer">
-        <h2 id="contribuer">Contribuer</h2>
+      <section class="about-intro prose">
+        <p class="about-line"><strong lang="gcf">${BRAND_NAME}</strong> ${esc(t.line)}</p>
+      </section>${facts(lang)}
+      <section class="contribute" aria-labelledby="contribuer">
+        <h2 id="contribuer">${esc(t.contribute)}</h2>
         <ul class="ways">
-          <li><a href="${contactHref("correction")}">Signaler une correction${ICON_ARROW}</a></li>
-          <li><a href="${CLASSES_ROUTE}">Proposer une contribution${ICON_ARROW}</a></li>
+          <li><a href="${contactHref("correction")}">${esc(t.correction)}${ICON_ARROW}</a></li>
+          <li><a href="${CLASSES_ROUTE}">${esc(t.contribution)}${ICON_ARROW}</a></li>
         </ul>
       </section>`;
   return page(chrome, section.id, `<h1>${esc(section.text[lang].title)}</h1>`, main);

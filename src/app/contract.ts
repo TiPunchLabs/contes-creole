@@ -1,6 +1,9 @@
-/** Story languages: Guadeloupean Creole (ISO 639-3), French, English. */
-export type Lang = "gcf" | "fr" | "en";
-export const LANGS: readonly Lang[] = ["gcf", "fr", "en"];
+/**
+ * The languages of the tales and of the site, one shown at a time: Guadeloupean Creole (ISO 639-3),
+ * French, English, Spanish. In the order of the language switches.
+ */
+export type Lang = "gcf" | "fr" | "en" | "es";
+export const LANGS: readonly Lang[] = ["gcf", "fr", "en", "es"];
 
 export interface StoryBlock {
   kind: "text" | "dialogue";
@@ -29,6 +32,7 @@ export interface Stories {
   gcf: Story;
   fr?: Story;
   en?: Story;
+  es?: Story;
 }
 
 /** Plain text plus escaped HTML with <em>/<strong> only. */
@@ -94,11 +98,13 @@ export interface BookCard {
    */
   titles?: Partial<Record<Lang, string>>;
   sub: string;
+  /** Its theme in a few words, in French; `themes` has it in the other languages. */
   theme: string;
+  themes?: Partial<Record<Lang, string>>;
   /** Language of `title`; Kréyòl when absent. */
   lang?: Lang;
   /** One sentence that makes one want to read the tale, for the site's lists; optional. */
-  hook?: string;
+  hooks?: Partial<Record<Lang, string>>;
   /** An original creation, not generated with AI: the site's lists and the tale's page flag it. */
   original?: boolean;
 }
@@ -133,10 +139,16 @@ export interface OpeningPicture {
 }
 
 export interface BookContext {
-  /** Story in the current reading language (Kréyòl when Bileng). */
+  /** Story in the current reading language (Kréyòl when the tale has no such file). */
   story: Story;
   page: number;
   bubble: Bubble;
+  /**
+   * The world says how much of its files has arrived (0 to 1), for the reader's percentage; from 0
+   * at once. Resolves when that is on the screen: awaited before a long build. A world with no file
+   * of its own never calls it.
+   */
+  loading?(share: number): Promise<void>;
 }
 
 export interface BookHandle {
@@ -153,10 +165,9 @@ export interface BookWorld {
   mount(container: HTMLElement, ctx: BookContext): BookHandle | Promise<BookHandle>;
 }
 
-/** The tale in the reading language; `gloss` is the French shown underneath in Bileng. */
+/** The tale in the reading language. */
 export interface ImmersiveText {
   story: Story;
-  gloss?: Story;
 }
 
 /** What the shell gives a world that brings its own reading interface. */

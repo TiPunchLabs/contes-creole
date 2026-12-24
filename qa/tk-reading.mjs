@@ -1,6 +1,6 @@
 // Ti Kannot's reading in the scene (TKR) on the GPU: every page in Kréyòl and French, captured once
 // settled and once mid-glide, with the text box, the controls and the overlap between them.
-// Usage: [SITE=url] [OUT=dir] [VPS=desktop,mobile,narrow] [LANGS=gcf,fr] [QA_INJECT_CSS=css] node qa/tk-reading.mjs
+// Usage: [SITE=url] [OUT=dir] [VPS=desktop,mobile,narrow] [LANGS=gcf,fr,en,es] [QA_INJECT_CSS=css] node qa/tk-reading.mjs
 import { chromium } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { BOOKS, goLibrary, inLibrary } from "./lib/tale.mjs";
@@ -34,7 +34,7 @@ const VIEWPORTS = {
   narrowMouse: { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2 },
 };
 const VPS = (process.env.VPS ?? "desktop,mobile,narrow").split(",");
-const LANGS = (process.env.LANGS ?? "gcf,fr").split(",");
+const LANGS = (process.env.LANGS ?? "gcf,fr,en,es").split(",");
 const results = { site: SITE, pages: [], checks: [] };
 
 /** Records one check; `pass` false fails the run. */

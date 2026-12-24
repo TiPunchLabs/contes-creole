@@ -1,6 +1,6 @@
 ---
 lang: gcf
-title: Mila et le lambi qui avait perdu son chant
+title: Mila é lambi-la ki té pèd chanté a-y
 ---
 
 ## Koté vag-la ka pran sonmèy {#vague}

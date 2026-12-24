@@ -1,9 +1,10 @@
+import { LANGS } from "@app/contract";
 import type { ReadingLang } from "@app/languages";
 import { LIBRARY_ROUTE, READER_ROUTE } from "./sections";
 
 /** The site of TiPunchLabs, which presents the tales. */
 export const CREDIT_URL = "https://xgueret.tipunchlabs.fr/";
-/** The licence of the whole project, CC BY-NC 4.0 (LICENSE); `deed.fr` after it is its French summary. */
+/** The licence of the whole project, CC BY-NC 4.0 (LICENSE); its summaries are under it (`STRINGS[lang].deed`). */
 export const LICENCE_URL = "https://creativecommons.org/licenses/by-nc/4.0/";
 
 /** Query parameters of a reading link: the tale, and the language it opens in. */
@@ -11,8 +12,6 @@ export const TALE_PARAM = "conte";
 export const READ_PARAM = "lire";
 /** Set on the library's address when a link named a tale that is not there. */
 export const MISSING_PARAM = "introuvable";
-
-const READING: readonly ReadingLang[] = ["gcf", "bi", "fr", "en"];
 
 /** Link that opens a tale at its first page, in `read`. */
 export function readHref(taleId: string, read: ReadingLang): string {
@@ -28,7 +27,7 @@ export function readRequest(search: string): { taleId: string; lang: ReadingLang
   const taleId = query.get(TALE_PARAM);
   if (!taleId) return null;
   const asked = query.get(READ_PARAM);
-  return { taleId, lang: READING.find((lang) => lang === asked) ?? "gcf" };
+  return { taleId, lang: LANGS.find((lang) => lang === asked) ?? "gcf" };
 }
 
 /** `search` asking for `lang`, its other parameters kept: a reload keeps the reader's choice. */

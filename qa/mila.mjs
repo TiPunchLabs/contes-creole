@@ -58,7 +58,7 @@ const VIEWPORTS = {
     hasTouch: true,
   },
 };
-const TITLE = "Mila et le lambi qui avait perdu son chant";
+const TITLE = "Mila é lambi-la ki té pèd chanté a-y";
 /** Third-party requests a host injects (Netlify's deploy-preview toolbar), not the site's own. */
 const HOST_NOISE = /cdn\.segment\.com|sessions\.bugsnag\.com/;
 const results = { site: SITE, checks: [], runs: {} };
@@ -177,7 +177,7 @@ async function waitPageOne(p) {
   await p.waitForFunction(
     () =>
       document.querySelector(".mila-story")?.classList.contains("is-on") &&
-      document.querySelector(".mila-num")?.textContent === "Page 01",
+      document.querySelector(".mila-num")?.textContent === "Paj 01",
     null,
     { timeout: 25000, polling: 50 },
   );
@@ -198,7 +198,7 @@ function checkArrival(run, a, ms) {
   check(
     run,
     "opens-on-page-1",
-    a.num === "Page 01" && a.coverScreen === 0 && a.controls,
+    a.num === "Paj 01" && a.coverScreen === 0 && a.controls,
     `${JSON.stringify(a)} in ${ms} ms`,
   );
   check(run, "focus-on-next", /mila-next/.test(a.focus ?? ""), a.focus);
@@ -291,7 +291,7 @@ async function journey(browser, vp) {
     manifest.length >= 2 && shelf.length === manifest.length && shelf[1]?.title === TITLE,
     shelf.map((s) => s.title).join(" | "),
   );
-  check(run, "library-mila-lang-fr", shelf[1]?.lang === "fr");
+  check(run, "library-mila-lang-gcf", shelf[1]?.lang === "gcf");
 
   const openMs = await openMila(p, run, touch, true);
   await p.waitForTimeout(600);
@@ -327,7 +327,7 @@ async function journey(browser, vp) {
   const layouts = {};
   for (let i = 1; i <= 12; i++) {
     const num = await p.locator(".mila-num").textContent();
-    check(run, `page-${i}-shown`, num === `Page ${String(i).padStart(2, "0")}`, num);
+    check(run, `page-${i}-shown`, num === `Paj ${String(i).padStart(2, "0")}`, num);
     const lay = await layout(p);
     layouts[i] = lay;
     check(
@@ -382,7 +382,7 @@ async function journey(browser, vp) {
 
   if (vp === "desktop") {
     await turn(p, ".mila-prev", touch);
-    check(run, "prev-goes-back", (await p.locator(".mila-num").textContent()) === "Page 11");
+    check(run, "prev-goes-back", (await p.locator(".mila-num").textContent()) === "Paj 11");
     await turn(p, ".mila-next", touch);
     const audioBefore = await p.evaluate(() => window.__qa.audio.map((a) => a.state));
     await press(p.locator(".mila-sound"), touch);
@@ -403,7 +403,7 @@ async function journey(browser, vp) {
     await p.screenshot({ path: `${OUT}${run}-p12-paused.png` });
     await press(p.locator(".mila-pause"), touch);
     await turn(p, ".mila-reread", touch);
-    check(run, "reread-to-page-1", (await p.locator(".mila-num").textContent()) === "Page 01");
+    check(run, "reread-to-page-1", (await p.locator(".mila-num").textContent()) === "Paj 01");
     const first = await counters(p);
     results.runs[run].firstOpen = first;
     check(
@@ -442,7 +442,7 @@ async function journey(browser, vp) {
     check(
       run,
       "reopen-on-page-1",
-      again.num === "Page 01" && again.coverScreen === 0 && /mila-next/.test(again.focus ?? ""),
+      again.num === "Paj 01" && again.coverScreen === 0 && /mila-next/.test(again.focus ?? ""),
       `${JSON.stringify(again)} in ${reopenMs} ms`,
     );
     const second = await counters(p);
@@ -488,7 +488,7 @@ async function keys(browser) {
   await p.keyboard.press("ArrowRight");
   await p.waitForSelector(".mila-story:not(.is-on)", { timeout: 5000 });
   await p.waitForSelector(".mila-story.is-on", { timeout: 20000 });
-  check(run, "arrow-right-turns", (await p.locator(".mila-num").textContent()) === "Page 02");
+  check(run, "arrow-right-turns", (await p.locator(".mila-num").textContent()) === "Paj 02");
   await p.keyboard.press("Shift+Tab");
   await p.keyboard.press("Tab");
   await p.waitForTimeout(400);
@@ -540,7 +540,7 @@ async function nogl(browser, vp) {
   await p.waitForTimeout(1000);
   await p.screenshot({ path: `${OUT}${run}-p01.png` });
   for (let i = 1; i < 12; i++) await press(p.locator(".mila-next"), vp !== "desktop");
-  check(run, "reads-to-page-12", (await p.locator(".mila-num").textContent()) === "Page 12");
+  check(run, "reads-to-page-12", (await p.locator(".mila-num").textContent()) === "Paj 12");
   await p.waitForTimeout(1200);
   await p.screenshot({ path: `${OUT}${run}-p12.png` });
   check(run, "no-errors", errors.length === 0, errors.join(" | "));

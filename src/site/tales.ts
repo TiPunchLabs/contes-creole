@@ -1,4 +1,10 @@
-import type { BookManifest, CoverDesign, Lang, OpeningPicture } from "@app/contract";
+import {
+  LANGS,
+  type BookManifest,
+  type CoverDesign,
+  type Lang,
+  type OpeningPicture,
+} from "@app/contract";
 import { publishedBooks, registry } from "@app/registry";
 import type { SiteLang } from "./sections";
 
@@ -15,12 +21,12 @@ export interface Tale {
   number: number;
   /** Its title for each language of the site; the original one where it has no other. */
   titles: Record<SiteLang, TaleTitle>;
-  /** "Kréyòl · Français", or one French label. */
-  theme: string;
+  /** Its theme for each language of the site. */
+  themes: Record<SiteLang, string>;
   /** Searched, not shown. */
   sub: string;
-  /** One sentence that makes one want to read it; absent until the owner writes it. */
-  hook?: string;
+  /** One sentence that makes one want to read it, where the owner has written it. */
+  hooks?: Partial<Record<SiteLang, string>>;
   /** An original creation, not generated with AI: shown with its flag. */
   original?: boolean;
   cover: CoverDesign;
@@ -38,10 +44,14 @@ export const PLAIN_COVER: CoverDesign = {
 /** How many tales the home page puts forward. */
 export const LATEST_COUNT = 3;
 
+/** What `value` gives for each language of the site. */
+const each = <T>(value: (lang: SiteLang) => T): Record<SiteLang, T> =>
+  Object.fromEntries(LANGS.map((lang) => [lang, value(lang)])) as Record<SiteLang, T>;
+
 /** The published books in editorial order (`BookManifest.order`, unique): the one source of every list. */
 export function taleList(books: readonly BookManifest[]): Tale[] {
   return publishedBooks(books).map((book, index) => {
-    const { title, titles, lang = "gcf", theme, sub, hook, original } = book.card;
+    const { title, titles, lang = "gcf", theme, themes, sub, hooks, original } = book.card;
     const titleIn = (wanted: SiteLang): TaleTitle => {
       const own = titles?.[wanted];
       return own ? { text: own, lang: wanted } : { text: title, lang };
@@ -49,10 +59,10 @@ export function taleList(books: readonly BookManifest[]): Tale[] {
     return {
       id: book.id,
       number: index + 1,
-      titles: { gcf: titleIn("gcf"), fr: titleIn("fr") },
-      theme,
+      titles: each(titleIn),
+      themes: each((wanted) => themes?.[wanted] ?? theme),
       sub,
-      ...(hook ? { hook } : {}),
+      ...(hooks ? { hooks } : {}),
       ...(original ? { original } : {}),
       cover: book.cover ?? PLAIN_COVER,
       ...(book.opening ? { opening: book.opening } : {}),
@@ -62,9 +72,9 @@ export function taleList(books: readonly BookManifest[]): Tale[] {
 
 /**
  * The tales the home page puts forward: the last published ones, i.e. the end of the editorial
- * order (no publication date is recorded, `order` stands for it), kept in that order from left to right.
+ * order (no publication date is recorded, `order` stands for it), the newest first.
  */
-export const latestTales = (tales: readonly Tale[]): Tale[] => tales.slice(-LATEST_COUNT);
+export const latestTales = (tales: readonly Tale[]): Tale[] => tales.slice(-LATEST_COUNT).reverse();
 
 /** The site's tales. */
 export const TALES: readonly Tale[] = taleList(registry.books);
