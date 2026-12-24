@@ -36,7 +36,7 @@ export const READER_ROUTE = "/lire/";
 /** Where the tales were read before; it sends each of its links to the reader (old-tree.entry.ts). */
 export const OLD_TREE_ROUTE = "/arbre/";
 export const LIBRARY_ROUTE = "/contes/";
-export const LEXICON_ROUTE = "/lexique/";
+export const PROVERBS_ROUTE = "/proverbes/";
 export const ABOUT_ROUTE = "/a-propos/";
 /** "En classe": the invitation to teachers ("Les contes des classes"), a page of its own. */
 export const CLASSES_ID = "en-classe";
@@ -92,29 +92,29 @@ export const SECTIONS: readonly Section[] = [
     },
   },
   {
-    id: "lexique",
-    route: LEXICON_ROUTE,
+    id: "proverbes",
+    route: PROVERBS_ROUTE,
     menu: true,
     text: {
       fr: {
-        nav: "Lexique",
-        title: "Lexique et proverbes",
-        description: "Les mots et les expressions kréyòl croisés dans les contes.",
+        nav: "Proverbes",
+        title: "Proverbes",
+        description: "Des proverbes kréyòl, leur traduction mot à mot et ce qu’ils veulent dire.",
       },
       gcf: {
-        nav: "Mo",
-        title: "Mo é pwovèb",
-        description: "Sé mo é sé pawòl kréyòl-la nou ka kontré adan sé kont-la.",
+        nav: "Pwovèb",
+        title: "Pwovèb",
+        description: "Pwovèb kréyòl, mo pou mo, épi sans a-yo.",
       },
       en: {
-        nav: "Lexicon",
-        title: "Words and proverbs",
-        description: "The Kréyòl words and expressions met in the tales.",
+        nav: "Proverbs",
+        title: "Proverbs",
+        description: "Kréyòl proverbs, word for word, and what they mean.",
       },
       es: {
-        nav: "Léxico",
-        title: "Léxico y proverbios",
-        description: "Las palabras y las expresiones en kréyòl que aparecen en los cuentos.",
+        nav: "Proverbios",
+        title: "Proverbios",
+        description: "Proverbios en kréyòl, palabra por palabra, y lo que quieren decir.",
       },
     },
   },

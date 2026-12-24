@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { runnerImport, type Connect, type Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { parse as parseYaml } from "yaml";
-import { checkLexiconFile } from "./src/site/lexicon-content.ts";
+import { checkProverbsFile } from "./src/site/proverbs-content.ts";
 import {
   CLASSES_OLD_ROUTE,
   CLASSES_ROUTE,
@@ -23,8 +23,8 @@ const dir = (path: string): string => fileURLToPath(new URL(path, import.meta.ur
 
 /**
  * Content files (the `.yaml` files under `content/`, hand-edited) are parsed when the site is built or tested and
- * imported as plain data: no parser and no fetch in the browser. The lexicon's files are checked
- * on the way (lexicon-content.ts).
+ * imported as plain data: no parser and no fetch in the browser. The proverbs' file is checked
+ * on the way (proverbs-content.ts).
  */
 function yamlContent(): Plugin {
   return {
@@ -32,9 +32,9 @@ function yamlContent(): Plugin {
     transform(code, id) {
       if (!/\.ya?ml$/.test(id.split("?")[0])) return null;
       const data: unknown = parseYaml(code);
-      // A faulty lexicon file stops the build here, naming the entry.
+      // A faulty proverbs file stops the build here, naming the entry.
       try {
-        checkLexiconFile(id, data);
+        checkProverbsFile(id, data);
       } catch (error) {
         this.error(error instanceof Error ? error.message : String(error));
       }

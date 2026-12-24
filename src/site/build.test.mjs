@@ -67,8 +67,8 @@ describe("production build", () => {
       "contes/ti-kannot/index.html",
       "en-classe/index.html",
       "index.html",
-      "lexique/index.html",
       "lire/index.html",
+      "proverbes/index.html",
     ]);
     expect(String(files.get("a-propos/index.html").source)).not.toContain("__SECTION_");
     expect(String(files.get("contes/mila/index.html").source)).not.toContain("__TALE_");

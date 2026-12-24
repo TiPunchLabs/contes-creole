@@ -33,7 +33,7 @@ src/
                                # the cover turns, the first page grows to the reader; focus back on the book), tales.ts (the one
                                # tale list, from the registry; latestTales: the home's three), sections.ts (routes: menu, footer,
                                # build entries), links.ts (reader links, former /arbre/ links), layout.ts, flamboyant.ts (the tree in flower: header on the home, footer), strings.ts, texts/ (the longer pages, per language), lang.ts,
-                               # lexicon.ts, pages/ (home, library, tale: "/contes/<id>/", lexicon, classes, about, contact (one form for classes, corrections and messages; Netlify Forms), soon,
+                               # proverbs.ts, pages/ (home, library, tale: "/contes/<id>/", proverbs, classes, about, contact (one form for classes, corrections and messages; Netlify Forms), soon,
                                # notfound; reader.entry.ts: "/lire/?conte=<id>&lire=<lang>"; old-tree.entry.ts: "/arbre/")
                                # static.ts (build only, loaded by vite.config.ts through Vite's module runner): each page's content
                                # written into the built HTML in French, its head (canonical on the public origin, Open Graph,
@@ -65,10 +65,10 @@ index.html                     # home page; lire/index.html = the reader; arbre/
                                # page sending its links to the reader or the library
 404.html                       # the page of an unknown address (Netlify serves it with status 404); src/site/tale.html = the page
                                # of every published tale, emitted as contes/<id>/index.html
-contes/index.html              # the library's page; a section without its own index.html (lexique, en-classe, a-propos) is served and
+contes/index.html              # the library's page; a section without its own index.html (proverbes, en-classe, a-propos) is served and
                                # built from src/site/section.html by the section-pages plugin (vite.config.ts); no client router
-content/lexique/               # the lexicon's words and proverbs, hand-edited YAML (mots.yaml, proverbes.yaml, README in French);
-                               # parsed and checked at build time (vite.config.ts yamlContent, src/site/lexicon-content.ts)
+content/lexique/               # the proverbs, hand-edited YAML (proverbes.yaml, README in French; mots.yaml: the former lexicon's words, not shown);
+                               # parsed and checked at build time (vite.config.ts yamlContent, src/site/proverbs-content.ts)
 public/                        # favicon.ico, favicon-32.png, apple-touch-icon.png, icon-{192,512}.png, og/ (share image: art/editions/share-image.mjs);
                                # icons made by art/brand/make_icons.py from art/brand/tipunchlabs-mark.png, never edited by hand; site.webmanifest
 public/brand/embleme.svg       # the house's emblem, made by art/editions/make_emblem.py; /contes-des-classes/ is a 301 to /en-classe/ (netlify.toml)
@@ -105,7 +105,10 @@ doc/                           # architecture.md, development.md
 - `src/books/mila-calebassier/assets/` and `src/shared/garden/assets/` are generated: change `art/mila-calebassier/scripts/` or
   `world/layout.json` and rebuild (`art/mila-calebassier/README.md`), never edit a GLB or a texture by hand.
 - Mila is one character in two tales: her build lives in `src/shared/mila/`; a change there must
-  leave the underwater tale's frames unchanged (`qa/mila-underwater.mjs`).
+  leave the underwater tale's frames unchanged (`qa/mila-underwater.mjs`). The garden tales' own face and proportions for her are in
+  `src/shared/garden/mila.ts`.
+- In a garden tale nobody spins on their feet or passes through anything: turns are walked (`leaving`, `reaching`, `curve`,
+  `turnRound` in `src/shared/garden/moves.ts`), and `qa/gestures.mjs`, `qa/contacts.mjs` and `qa/faces.mjs` are run on each tale changed.
 - Package manager: pnpm only.
 
 ## Gotchas

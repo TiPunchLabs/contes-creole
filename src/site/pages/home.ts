@@ -1,14 +1,14 @@
 import type { ReadingLang } from "@app/languages";
 import { album } from "../album";
 import { ICON_ARROW, esc, siteFooter, siteHead, skipLink, type Chrome } from "../layout";
-import { LEXICON_ROUTE, CLASSES_ROUTE, LIBRARY_ROUTE, SECTIONS, sectionAt } from "../sections";
+import { PROVERBS_ROUTE, CLASSES_ROUTE, LIBRARY_ROUTE, SECTIONS, sectionAt } from "../sections";
 import { STRINGS } from "../strings";
 import { TALES, latestTales, type Tale } from "../tales";
 
 /**
  * The home page, after the owner's mockup: what the project is, the last three tales as volumes
  * standing side by side (a list on small screens), the way to the whole library, how a tale is read,
- * then the ways to the lexicon and the classes.
+ * then the ways to the proverbs and the classes.
  */
 export function homeView(
   chrome: Chrome,
@@ -48,7 +48,7 @@ export function homeView(
       <h2 class="home-latest">${esc(t.latest[latest.length])}</h2>
       ${shelf}
       <p class="home-all"><a class="btn" href="${LIBRARY_ROUTE}">${esc(t.allTales)}${ICON_ARROW}</a></p>${how}
-      <ul class="home-ways">${way(LEXICON_ROUTE, "title")}${way(CLASSES_ROUTE, "nav")}</ul>
+      <ul class="home-ways">${way(PROVERBS_ROUTE, "title")}${way(CLASSES_ROUTE, "nav")}</ul>
     </main>
     ${siteFooter(chrome)}`;
 }

@@ -21,7 +21,7 @@ export const ABOUT: Record<SiteLang, AboutTexts> = {
     who: ["Qui\u00a0?", "est un projet de", ", qui le conçoit et le publie."],
     what: [
       "Quoi\u00a0?",
-      "Des contes de Guadeloupe à lire en créole guadeloupéen (kréyòl), en français, en anglais ou en espagnol, avec un lexique des mots et des proverbes croisés dans les contes.",
+      "Des contes de Guadeloupe à lire en créole guadeloupéen (kréyòl), en français, en anglais ou en espagnol, avec des proverbes kréyòl expliqués.",
     ],
     whom: [
       "Pour qui\u00a0?",
@@ -45,7 +45,7 @@ export const ABOUT: Record<SiteLang, AboutTexts> = {
     who: ["Kimoun\u00a0?", "sé on pwojé a", ". Sé yo ki fè-y é ki pibliyé-y."],
     what: [
       "Ki biten\u00a0?",
-      "Kont Gwadloup pou li an kréyòl, an fransé, an anglé oben an èspanyòl, épi mo é pwovèb nou ka kontré adan sé kont-la.",
+      "Kont Gwadloup pou li an kréyòl, an fransé, an anglé oben an èspanyòl, épi pwovèb kréyòl.",
     ],
     whom: [
       "Pou kimoun\u00a0?",
@@ -69,7 +69,7 @@ export const ABOUT: Record<SiteLang, AboutTexts> = {
     who: ["Who?", "is a project by", ", who design and publish it."],
     what: [
       "What?",
-      "Tales from Guadeloupe to read in Guadeloupean Creole (Kréyòl), French, English or Spanish, with a lexicon of the words and proverbs met in the tales.",
+      "Tales from Guadeloupe to read in Guadeloupean Creole (Kréyòl), French, English or Spanish, with Kréyòl proverbs explained.",
     ],
     whom: [
       "Who for?",
@@ -93,7 +93,7 @@ export const ABOUT: Record<SiteLang, AboutTexts> = {
     who: ["¿Quién?", "es un proyecto de", ", que lo diseña y lo publica."],
     what: [
       "¿Qué?",
-      "Cuentos de Guadalupe para leer en criollo guadalupeño (kréyòl), en francés, en inglés o en español, con un léxico de las palabras y los proverbios que aparecen en los cuentos.",
+      "Cuentos de Guadalupe para leer en criollo guadalupeño (kréyòl), en francés, en inglés o en español, con proverbios en kréyòl explicados.",
     ],
     whom: [
       "¿Para quién?",

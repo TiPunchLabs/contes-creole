@@ -31,11 +31,6 @@ export interface Strings {
   /** The link from a tale on the library's shelf to its own page. */
   taleDetails: string;
   search: string;
-  searchWord: string;
-  words: string;
-  proverbs: string;
-  allWords: string;
-  noWord: string;
   proverbsSoon: string;
   /** Labels of a proverb's two lines: what it says word for word, what it means. */
   proverbLiteral: string;
@@ -55,7 +50,7 @@ export interface Strings {
   nextTitle: string;
   nextText: string;
   propose: string;
-  /** The closing invitation to classes, under the tales' pages and the lexicon. */
+  /** The closing invitation to classes, under the tales' pages and the proverbs. */
   classesInvite: string;
   soon: string;
   soonText: string;
@@ -108,11 +103,6 @@ export const STRINGS: Record<SiteLang, Strings> = {
     footerNav: "Rubriques du site",
     taleDetails: "Voir les détails",
     search: "Rechercher un conte",
-    searchWord: "Rechercher un mot",
-    words: "Mots",
-    proverbs: "Proverbes",
-    allWords: "Voir tous les mots",
-    noWord: "Aucun mot ne correspond à cette recherche.",
     proverbsSoon: "Les proverbes arrivent bientôt.",
     proverbLiteral: "Traduction littérale",
     proverbMoral: "Morale",
@@ -164,11 +154,6 @@ export const STRINGS: Record<SiteLang, Strings> = {
     footerNav: "Ribrik a sit-la",
     taleDetails: "Plis asi kont-la",
     search: "Chèché on kont",
-    searchWord: "Chèché on mo",
-    words: "Mo",
-    proverbs: "Pwovèb",
-    allWords: "Vwè tout sé mo-la",
-    noWord: "Nou pa touvé pon mo.",
     proverbsSoon: "Sé pwovèb-la ka vin talè.",
     proverbLiteral: "Mo pou mo",
     proverbMoral: "Sans a-y",
@@ -220,11 +205,6 @@ export const STRINGS: Record<SiteLang, Strings> = {
     footerNav: "Site sections",
     taleDetails: "See the details",
     search: "Search for a tale",
-    searchWord: "Search for a word",
-    words: "Words",
-    proverbs: "Proverbs",
-    allWords: "See all the words",
-    noWord: "No word matches this search.",
     proverbsSoon: "The proverbs are coming soon.",
     proverbLiteral: "Word for word",
     proverbMoral: "Moral",
@@ -284,11 +264,6 @@ export const STRINGS: Record<SiteLang, Strings> = {
     footerNav: "Secciones del sitio",
     taleDetails: "Ver los detalles",
     search: "Buscar un cuento",
-    searchWord: "Buscar una palabra",
-    words: "Palabras",
-    proverbs: "Proverbios",
-    allWords: "Ver todas las palabras",
-    noWord: "Ninguna palabra coincide con esta búsqueda.",
     proverbsSoon: "Los proverbios llegarán pronto.",
     proverbLiteral: "Palabra por palabra",
     proverbMoral: "Moraleja",

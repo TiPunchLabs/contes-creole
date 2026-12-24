@@ -1,6 +1,6 @@
 /*
- * Reading and checking the lexicon's content files (`content/lexique/*.yaml`). Kept apart from
- * lexicon.ts, which imports the files themselves, so the build (vite.config.ts) can check a file
+ * Reading and checking the proverbs' content file (`content/lexique/proverbes.yaml`). Kept apart
+ * from proverbs.ts, which imports the file itself, so the build (vite.config.ts) can check a file
  * as it parses it.
  */
 
@@ -12,11 +12,6 @@ export type MeaningLang = Exclude<Lang, "gcf">;
 /** The one language a page in `lang` explains the Kréyòl in: its own, French for a page in Kréyòl. */
 export const meaningLang = (lang: Lang): MeaningLang => (lang === "gcf" ? "fr" : lang);
 
-/** A Kréyòl word of the lexicon and what it means in each language. */
-export interface Word extends Record<MeaningLang, string> {
-  gcf: string;
-}
-
 /** A Kréyòl proverb, what it says word for word in each language, and what it means. */
 export interface Proverb {
   gcf: string;
@@ -25,7 +20,7 @@ export interface Proverb {
 }
 
 /**
- * Reads a content file of the lexicon (`content/lexique/*.yaml`, parsed at build time): a list of
+ * Reads a content file (`content/lexique/*.yaml`, parsed at build time): a list of
  * entries, each with exactly the `fields` asked for, as non-empty texts, no entry twice (same
  * first field, case and surrounding spaces aside). Throws, naming the file and the entry, on
  * anything else: a faulty file stops the build rather than reaching the page.
@@ -60,16 +55,6 @@ export function readEntries<Field extends string>(
   });
 }
 
-/** The words of a `mots.yaml` content. */
-export function readWords(raw: unknown, file = "content/lexique/mots.yaml"): Word[] {
-  return readEntries(raw, file, ["kreyol", "francais", "anglais", "espagnol"]).map((entry) => ({
-    gcf: entry.kreyol,
-    fr: entry.francais,
-    en: entry.anglais,
-    es: entry.espagnol,
-  }));
-}
-
 /** The proverbs of a `proverbes.yaml` content. */
 export function readProverbs(raw: unknown, file = "content/lexique/proverbes.yaml"): Proverb[] {
   return readEntries(raw, file, [
@@ -87,9 +72,8 @@ export function readProverbs(raw: unknown, file = "content/lexique/proverbes.yam
   }));
 }
 
-/** Checks a parsed content file of the lexicon by its name; other files are not this module's. */
-export function checkLexiconFile(id: string, raw: unknown): void {
-  const file = /content\/lexique\/(mots|proverbes)\.ya?ml$/.exec(id);
-  if (file?.[1] === "mots") readWords(raw, file[0]);
-  else if (file?.[1] === "proverbes") readProverbs(raw, file[0]);
+/** Checks the parsed file of the proverbs; other files are not this module's. */
+export function checkProverbsFile(id: string, raw: unknown): void {
+  const file = /content\/lexique\/proverbes\.ya?ml$/.exec(id);
+  if (file) readProverbs(raw, file[0]);
 }

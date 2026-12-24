@@ -62,7 +62,7 @@ Each book is isolated; the reader drives it through `src/app/contract.ts`. Origi
 index.html ─ src/site/pages/home.entry.ts        home
 contes/index.html ─ …/library.entry.ts           library
 src/site/tale.html ─ …/tale.entry.ts             a tale's own page, emitted as contes/<id>/
-src/site/section.html ─ …/section.entry.ts       lexique, en-classe, a-propos: served and emitted per route
+src/site/section.html ─ …/section.entry.ts       proverbes, en-classe, a-propos: served and emitted per route
 lire/index.html ─ …/reader.entry.ts ─ app/reader.ts     the reader
    ├─ app/                   shell: opening, reading UI, languages, load failures
    ├─ shared/                optional toolbox: createRng, lerp/clamp/smoothstep, three helpers
@@ -89,7 +89,7 @@ Three.js (`src/site/build.test.mjs`).
   without a cover gets `PLAIN_COVER`.
 - **From one page to another** (`page-turn.ts`, `site.css`): the site pages use the browser's view
   transitions between documents. The content leaves and arrives in the menu's order (home, library,
-  lexicon, classes), under a header that stays; the title's words settle just after it, once
+  proverbs, classes), under a header that stays; the title's words settle just after it, once
   per page load. Reduced motion, or a browser without these transitions, gets the plain page. The
   reader takes no part in them: its books open and close by themselves.
 - **The opening and the closing** (`open-album.ts`): on a plain click or the keyboard's own
@@ -111,8 +111,8 @@ Three.js (`src/site/build.test.mjs`).
 es. One is shown at a time; there is no bilingual display, and a former `lire=bi` link opens the
 Kréyòl. The pages are built in French and drawn again in the chosen language (`lang.ts`,
 `mountPage`); short texts are in `src/site/strings.ts` and `sections.ts`, the longer pages' in
-`src/site/texts/`. The contact form sends the same French values whatever the language. The lexicon
-gives each Kréyòl word in the chosen language, in French when the site is in Kréyòl
+`src/site/texts/`. The contact form sends the same French values whatever the language. The proverbs
+are explained in the chosen language, in French when the site is in Kréyòl
 (`meaningLang`). A tale without a story in the chosen language is read in Kréyòl (`storyFor`).
 
 ### The reader

@@ -1,14 +1,21 @@
 import * as THREE from "three";
 import {
+  hairline,
   NINON_SHAPE,
   paintGreyHair,
-  RELIEF,
   type HairCut,
   type HeadShape,
 } from "@shared/garden/adult-head";
 import { createMila, MILA_DIMS } from "@shared/garden/mila";
 import { washed, type Wash } from "@shared/garden/paint";
-import { CHILD_STEP, ELDER_STEP, type Dims, type Figure, type Step } from "@shared/garden/puppet";
+import {
+  CHILD_STEP,
+  ELDER_STEP,
+  type Dims,
+  type Figure,
+  type Step,
+  type Supple,
+} from "@shared/garden/puppet";
 import { MILA_SKIN } from "@shared/mila/figure";
 import type { FaceRig } from "@shared/garden/face";
 import { createRng } from "@shared/random";
@@ -69,7 +76,6 @@ const ADULT_STEP: Step = {
 
 /** Everyone walks their own way: nobody's weight, shoulders and feet go quite like another's. */
 const STEPS = {
-  mila: { ...CHILD_STEP, twist: 0.085, sway: 0.012 },
   child: { ...CHILD_STEP, lift: 0.026, twist: 0.095 },
   guest: { ...CHILD_STEP, lift: 0.023, twist: 0.08, out: 0.08 },
   yaya: { ...ELDER_STEP, sway: 0.025, lean: 0.038, twist: 0.06 },
@@ -81,39 +87,51 @@ const STEPS = {
   friend: { ...ADULT_STEP, sway: 0.022, out: 0.18 },
 } as const satisfies Record<string, Step>;
 
+/** A back that bends from the waist to under the arms (adult measures); each moves it their own way. */
+const BACK: Supple = {
+  low: 0.8,
+  high: 1.12,
+  round: 0.4,
+  back: 0.24,
+  turn: 0.07,
+  drop: 0.028,
+  rest: 13,
+};
+const SUPPLE = {
+  child: { ...BACK, turn: 0.1, drop: 0.022, rest: 7.4 },
+  guest: { ...BACK, turn: 0.09, drop: 0.024, rest: 9.7 },
+  yaya: { ...BACK, round: 0.46, turn: 0.06, drop: 0.036, rest: 14 },
+  jo: { ...BACK, round: 0.45, turn: 0.05, drop: 0.034, rest: 16 },
+  lise: { ...BACK, turn: 0.075, drop: 0.04, rest: 12 },
+  cousin: { ...BACK, turn: 0.06, drop: 0.026, rest: 11 },
+  player: { ...BACK, turn: 0.055, drop: 0.026, rest: 12.6 },
+  neighbour: { ...BACK, turn: 0.085, drop: 0.036, rest: 10.4 },
+  friend: { ...BACK, turn: 0.055, drop: 0.024, rest: 13.7 },
+} as const satisfies Record<keyof typeof STEPS, Supple>;
+
 /** Hair starting at the forehead and stopping at the ears and the nape. */
 const crop =
   (thick: number, crown = thick): HairCut["full"] =>
   (v) =>
     thick + (crown - thick) * smoothstep(v.y, 0.1, 0.8);
-const hairline =
-  (front: number, nape = 0.36): HairCut["line"] =>
-  (angle) =>
-    front -
-    0.18 * smoothstep(angle, 0.55, 1.15) -
-    0.42 * smoothstep(angle, 1.15, 1.5) -
-    nape * smoothstep(angle, 1.55, 2.9);
-
-/** A relief with some of its features changed: `at` picks a feature by its rank in `RELIEF`. */
-const features = (
-  changes: Record<number, [number, number, number, number, number]>,
-): HeadShape["relief"] => RELIEF.map((feature, i) => changes[i] ?? feature);
 
 const child = (over: Partial<HeadShape>): HeadShape => ({
   ...NINON_SHAPE,
-  skull: { wide: 0.08, tall: 0.103, front: 0.086, back: 0.098 },
-  jaw: 0.1,
-  // A child's face: rounder cheeks, a small nose, no hollow under the cheekbone.
-  relief: features({
-    3: [0.005, 0, -0.16, 0.1, 0.16],
-    4: [0.0095, 0, -0.33, 0.12, 0.1],
-    6: [0.004, 0.55, -0.3, 0.26, 0.2],
-    7: [0.0018, 0.62, -0.5, 0.2, 0.18],
-  }),
+  // A child's face: a high forehead over low wide eyes, round cheeks, a short nose, a small chin.
+  skull: { wide: 0.081, tall: 0.103, front: 0.084, back: 0.098 },
+  jaw: 0.14,
+  corner: 0.0012,
+  chin: 0.0068,
+  brow: 0.001,
+  cheek: 0.0072,
+  hollow: 0,
+  nose: { bridge: 0.0052, tip: 0.0142, wide: 0.115, wing: 0.0062 },
+  lips: 0.0052,
+  plan: { eyes: -0.05, brows: 0.17, nose: -0.43, mouth: -0.63, apart: 0.43 },
   fold: 0,
   foldShade: 0,
-  eyes: 1.36,
-  mouth: 0.95,
+  eyes: 1.5,
+  mouth: 0.92,
   earrings: false,
   detail: 0.42,
   ...over,
@@ -200,7 +218,7 @@ export function createCast(
   const mila: Actor = {
     figure: built as Figure,
     face: built.face,
-    dims: { ...MILA_DIMS, swing: 0.15, step: STEPS.mila },
+    dims: MILA_DIMS,
     sing: rigVoice(built.face, hollow),
     point: {
       right: fingers[built.arms[0].sd < 0 ? 0 : 1],
@@ -217,17 +235,16 @@ export function createCast(
     shape: adult({
       skull: { wide: 0.081, tall: 0.108, front: 0.085, back: 0.098 },
       jaw: 0.07,
-      relief: features({
-        3: [0.0065, 0, -0.16, 0.12, 0.17],
-        4: [0.0125, 0, -0.33, 0.145, 0.105],
-        6: [0.0072, 0.56, -0.2, 0.25, 0.17],
-        7: [0.0014, 0.62, -0.5, 0.2, 0.18],
-      }),
+      corner: 0.004,
+      chin: 0.0085,
+      cheek: 0.0088,
+      hollow: 0.0012,
+      nose: { bridge: 0.011, tip: 0.0205, wide: 0.148, wing: 0.0098 },
       fold: 0.0032,
       foldShade: 0.34,
-      eyes: 1.14,
+      eyes: 1.26,
       earrings: true,
-      hair: { line: hairline(0.62, 0.3), full: crop(0.006, 0.011) },
+      hair: { line: hairline(0.62), full: crop(0.006, 0.011) },
       detail: 0.72,
     }),
     hair: white,
@@ -235,6 +252,7 @@ export function createCast(
     dress: { ...sewn(yayaDress), cut: "long" },
     shoes: "#b98a5e",
     step: STEPS.yaya,
+    supple: SUPPLE.yaya,
     swing: 0.12,
     wear(head) {
       const bun = mesh(puff(0.047, 0.82), white, 0, 0.096, -0.066);
@@ -254,9 +272,14 @@ export function createCast(
     shape: adult({
       skull: { wide: 0.0735, tall: 0.112, front: 0.084, back: 0.1 },
       jaw: 0.14,
+      corner: 0.006,
+      chin: 0.0115,
+      brow: 0.0042,
+      cheek: 0.005,
+      nose: { bridge: 0.0125, tip: 0.0205, wide: 0.132, wing: 0.0088 },
       fold: 0,
       foldShade: 0,
-      hair: { line: hairline(0.56, 0.2), full: crop(0.005, 0.03) },
+      hair: { line: hairline(0.56), full: crop(0.005, 0.03) },
     }),
     hair: dark,
     shirt: lettered(letterShirt),
@@ -264,20 +287,20 @@ export function createCast(
     shoes: "#e9e4d8",
     cut: "trainer",
     step: STEPS.cousin,
+    supple: SUPPLE.cousin,
   });
 
   // Monsieur Jo: white hair and beard, a blue linen shirt, sand-coloured trousers.
   const joShape = adult({
     skull: { wide: 0.0785, tall: 0.112, front: 0.086, back: 0.102 },
     jaw: 0.1,
-    relief: features({
-      0: [0.0052, 0.34, 0.25, 0.28, 0.09],
-      4: [0.0155, 0, -0.35, 0.15, 0.115],
-      5: [0.0085, 0.17, -0.395, 0.075, 0.07],
-    }),
+    corner: 0.006,
+    chin: 0.0105,
+    brow: 0.0056,
+    nose: { bridge: 0.0145, tip: 0.0235, wide: 0.152, wing: 0.011 },
     fold: 0.0034,
     foldShade: 0.36,
-    hair: { line: hairline(0.72, 0.36), full: crop(0.012, 0.02) },
+    hair: { line: hairline(0.72), full: crop(0.012, 0.02) },
   });
   const jo = make({
     size: SIZE.jo,
@@ -292,6 +315,7 @@ export function createCast(
     shoes: "#7c5a42",
     openHands: true,
     step: STEPS.jo,
+    supple: SUPPLE.jo,
     wear(head) {
       const beard = shell(
         joShape,
@@ -304,7 +328,7 @@ export function createCast(
           );
           const sides = 1 - smoothstep(angle, 1.35, 1.6);
           const lips = 1 - Math.exp(-(((v.x / 0.27) ** 2 + ((v.y + 0.6) / 0.075) ** 2) ** 2));
-          return v.z > -0.1 ? low * sides * lips : 0;
+          return low * sides * lips * smoothstep(v.z, -0.12, 0.12);
         },
         (v) => 0.007 + 0.009 * smoothstep(-v.y, 0.6, 0.95),
       );
@@ -316,11 +340,10 @@ export function createCast(
   const liseShape = adult({
     skull: { wide: 0.077, tall: 0.108, front: 0.084, back: 0.098 },
     jaw: 0.12,
-    relief: features({
-      4: [0.0118, 0, -0.34, 0.13, 0.1],
-      6: [0.0066, 0.6, -0.14, 0.22, 0.14],
-      8: [0.0078, 0, -0.6, 0.32, 0.13],
-    }),
+    corner: 0.0044,
+    cheek: 0.0078,
+    nose: { bridge: 0.011, tip: 0.0195, wide: 0.134, wing: 0.0088 },
+    lips: 0.0076,
     fold: 0.0016,
     foldShade: 0.18,
     earrings: true,
@@ -346,12 +369,13 @@ export function createCast(
     shoes: "#9a6a3f",
     cut: "sandal",
     step: STEPS.lise,
+    supple: SUPPLE.lise,
     wear(head) {
       const wrap = shell(
         liseShape,
         (v, angle) =>
           smoothstep(
-            v.y - (0.42 - 0.3 * smoothstep(angle, 0.7, 1.4) - 0.3 * smoothstep(angle, 1.6, 2.8)),
+            v.y - (0.42 - 0.3 * smoothstep(angle, 0.7, 1.4) - 0.72 * smoothstep(angle, 1.6, 2.4)),
             -0.02,
             0.07,
           ),
@@ -376,15 +400,14 @@ export function createCast(
   // The accordionist: a straw hat, a moustache, a white embroidered tunic.
   const playerShape = adult({
     skull: { wide: 0.076, tall: 0.11, front: 0.085, back: 0.1 },
-    jaw: 0.04,
-    relief: features({
-      3: [0.011, 0, -0.16, 0.1, 0.18],
-      4: [0.0128, 0, -0.37, 0.12, 0.1],
-      10: [0.0085, 0, -0.9, 0.36, 0.11],
-    }),
+    jaw: 0.1,
+    corner: 0.006,
+    chin: 0.0125,
+    brow: 0.0046,
+    nose: { bridge: 0.0148, tip: 0.0218, wide: 0.134, wing: 0.0094 },
     fold: 0.002,
     foldShade: 0.22,
-    hair: { line: hairline(0.5, 0.3), full: crop(0.006) },
+    hair: { line: hairline(0.5), full: crop(0.006) },
   });
   const player = make({
     size: SIZE.player,
@@ -399,6 +422,7 @@ export function createCast(
     trousers: "#5a5468",
     shoes: "#6d4d39",
     step: STEPS.player,
+    supple: SUPPLE.player,
     wear(head, { flat }) {
       const straw = flat("#e2c487");
       const hat = new THREE.LatheGeometry(
@@ -444,20 +468,21 @@ export function createCast(
     head: 1.34,
     girth: 0.92,
     skin: "#7d4a31",
-    shape: child({ hair: { line: hairline(0.52, 0.2), full: crop(0.006, 0.014) } }),
+    shape: child({ hair: { line: hairline(0.52), full: crop(0.006, 0.014) } }),
     hair: dark,
     shirt: sewn(teamShirt),
     shorts: "#4c6a86",
     shoes: "#d4503f",
     cut: "trainer",
     step: STEPS.child,
+    supple: SUPPLE.child,
   });
   const tall = make({
     size: SIZE.tall,
     head: 1.22,
     girth: 0.88,
     skin: "#5f3725",
-    shape: child({ eyes: 1.26, hair: { line: hairline(0.56, 0.3), full: crop(0.006, 0.01) } }),
+    shape: child({ eyes: 1.4, hair: { line: hairline(0.56), full: crop(0.006, 0.01) } }),
     hair: dark,
     shirt: { ...sewn(stripedShirt), cut: "short" },
     shorts: "#26385a",
@@ -465,6 +490,7 @@ export function createCast(
     shoes: "#3d8f97",
     cut: "high",
     step: STEPS.child,
+    supple: SUPPLE.child,
     wear(head, { flat }) {
       // Long braids gathered at the nape.
       const bead = flat("#e8b04c");
@@ -485,13 +511,14 @@ export function createCast(
     head: 1.5,
     girth: 0.95,
     skin: "#8c5a3c",
-    shape: child({ hair: { line: hairline(0.5, 0.3), full: crop(0.02, 0.034) } }),
+    shape: child({ hair: { line: hairline(0.5), full: crop(0.02, 0.034) } }),
     hair: dark,
     shirt: sewn(sunShirt),
     shorts: "#d9634a",
     shoes: "#3fa79c",
     cut: "sandal",
     step: STEPS.child,
+    supple: SUPPLE.child,
   });
 
   // The child at the gate: one high round puff, a yellow band, a black top and a lace skirt.
@@ -500,13 +527,14 @@ export function createCast(
     head: 1.44,
     girth: 0.94,
     skin: "#7b4a33",
-    shape: child({ eyes: 1.4, hair: { line: hairline(0.6, 0.3), full: crop(0.005, 0.009) } }),
+    shape: child({ eyes: 1.54, hair: { line: hairline(0.6), full: crop(0.005, 0.009) } }),
     hair: dark,
     dress: { ...sewn(laceOutfit(tailor)), cut: "flared" },
     sleeves: "none",
     shoes: "#dfe3e6",
     cut: "trainer",
     step: STEPS.guest,
+    supple: SUPPLE.guest,
     wear(head, { flat }) {
       const top = mesh(puff(0.064), dark, 0, 0.138, -0.028);
       const band = mesh(
@@ -528,11 +556,15 @@ export function createCast(
     skin: "#6f4029",
     shape: adult({
       jaw: 0.13,
+      cheek: 0.0074,
+      nose: { bridge: 0.0095, tip: 0.0182, wide: 0.122, wing: 0.0078 },
+      lips: 0.0072,
+      eyes: 1.34,
       fold: 0.001,
       foldShade: 0.1,
       earrings: true,
       detail: 0.42,
-      hair: { line: hairline(0.55, 0.36), full: crop(0.03, 0.05) },
+      hair: { line: hairline(0.55), full: crop(0.03, 0.05) },
     }),
     hair: dark,
     shirt: { ...sewn(flowerTop), cut: "short" },
@@ -542,6 +574,7 @@ export function createCast(
     shoes: "#3b2d28",
     cut: "sandal",
     step: STEPS.neighbour,
+    supple: SUPPLE.neighbour,
   });
   const friend = make({
     size: SIZE.friend,
@@ -550,11 +583,15 @@ export function createCast(
     skin: "#83512f",
     shape: adult({
       skull: { wide: 0.079, tall: 0.11, front: 0.085, back: 0.1 },
-      jaw: 0.03,
+      jaw: 0.1,
+      corner: 0.0058,
+      chin: 0.0118,
+      brow: 0.005,
+      nose: { bridge: 0.0135, tip: 0.0215, wide: 0.148, wing: 0.0102 },
       fold: 0.0018,
       foldShade: 0.2,
       detail: 0.42,
-      hair: { line: hairline(0.76, 0.2), full: crop(0.006) },
+      hair: { line: hairline(0.76), full: crop(0.006) },
     }),
     hair: grey,
     brow: "#4a403b",
@@ -563,6 +600,7 @@ export function createCast(
     legs: painted(64, 16, trackLeg),
     shoes: "#6b5140",
     step: STEPS.friend,
+    supple: SUPPLE.friend,
   });
 
   return { mila, yaya, cousin, jo, lise, player, boy, tall, small, guest, neighbour, friend };

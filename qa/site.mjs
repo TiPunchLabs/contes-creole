@@ -27,7 +27,7 @@ const at = (path) => new URL(path, SITE).href;
 const ROUTES = [
   "/",
   "/contes/",
-  "/lexique/",
+  "/proverbes/",
   "/en-classe/",
   "/contact/?objet=classe",
   "/contact/merci/",

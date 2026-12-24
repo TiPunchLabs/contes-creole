@@ -66,6 +66,25 @@ export function heightAt(x: number, z: number): number {
   return levelAt(x) + street;
 }
 
+/**
+ * Ground a body rides on: never above what its feet stand on, and eased over the edges of the
+ * terraces and of the street, so that nobody is lifted at once by a step.
+ */
+export function groundUnder(x: number, z: number): number {
+  const ease = (inside: number): number => {
+    const u = clamp((inside - 0.24) / 0.3, 0, 1);
+    return u * u * (3 - 2 * u);
+  };
+  let rise =
+    x > 8.1 ? 0.03 * ease(Math.min(x - 8.1, STREET_HALF + 0.55 - Math.abs(z - streetAt(x)))) : 0;
+  for (const pad of Object.values(PADS))
+    rise = Math.max(
+      rise,
+      pad.rise * ease(Math.min(x - pad.x0, pad.x1 - x, z - pad.z0, pad.z1 - z)),
+    );
+  return Math.min(levelAt(x - 0.24), levelAt(x + 0.24)) + rise;
+}
+
 /** The table of the terrace: its middle, its half sizes and the height of its top. */
 export const TABLE = { x: 3.7, z: 5.9, halfX: 1.45, halfZ: 0.46, top: 0.8 } as const;
 

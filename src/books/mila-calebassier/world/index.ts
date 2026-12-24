@@ -23,6 +23,7 @@ import { createMila, MILA_DIMS } from "@shared/garden/mila";
 import { createMotes } from "./motes";
 import { createNinon, NINON_DIMS } from "./ninon";
 import { createWash, MAX_FRUITS, softRamp } from "@shared/garden/paint";
+import { jointsOf, type Joints } from "@shared/garden/trace";
 import { createTerrain, highestUnderSole } from "@shared/garden/terrain";
 import { createFrame, PAGES, resetFrame, type Anchor, type Carry, type Places } from "./pages";
 import {
@@ -35,6 +36,8 @@ import {
   type Pose,
 } from "@shared/garden/puppet";
 
+/** How late the chest, the free arms and the hems follow a movement (seconds). */
+const FOLLOW = 0.16;
 /** Seconds the paper takes to lift when the tale opens. */
 const LIFT = 0.5;
 /**
@@ -122,6 +125,8 @@ export interface Probe {
   keep(): void;
   /** Resumes the page's own clock. */
   resume(): void;
+  /** Where the joints of those on a page are at an instant (world, metres). */
+  trace(page: number, seconds: number): Record<string, Joints>;
   /** The scene graph, for inspection. */
   readonly scene: THREE.Scene;
   /**
@@ -249,7 +254,28 @@ export default defineWorld({
           object.frustumCulled = false;
         });
       }
-      scene.add(built.group, mila.g, ninon.g);
+      const people = new THREE.Group();
+      people.name = "people";
+      for (const [name, figure] of [
+        ["mila", mila],
+        ["ninon", ninon],
+      ] as const) {
+        figure.g.name = name;
+        figure.head.name = "head";
+        people.add(figure.g);
+      }
+      built.group.name = "set";
+      // What moves of itself is met where it is, not where it was built.
+      Object.entries({
+        fruit: built.hero,
+        gift: built.gift,
+        lamp: built.lamp,
+        leftShutter: built.shutters.left,
+        rightShutter: built.shutters.right,
+      }).forEach(([name, object]) => {
+        object.userData.moves = name;
+      });
+      scene.add(built.group, people);
       const quality = finishQuality(coarse, devicePixelRatio);
       const sheet = createFinish(renderer, scene, camera, assets.tex.grain, quality);
       finish = sheet;
@@ -393,6 +419,8 @@ export default defineWorld({
       const solidOver = (x: number, z: number, floor: number): number =>
         terrain.heightAt(x, z, floor);
       const frameState = createFrame();
+      /** The page a moment earlier: what follows a movement is late by the difference. */
+      const earlier = createFrame();
       const key = createMixedKey();
       let story = ctx.story;
       let target = ctx.page;
@@ -445,32 +473,23 @@ export default defineWorld({
         return out;
       };
       /** Both hands of a figure on a fruit at `centre`, blended in from her resting hands. */
-      const holdFruit = (p: Pose, dims: Dims, centre: THREE.Vector3, amount: number): void => {
+      const holdFruit = (p: Pose, centre: THREE.Vector3, amount: number): void => {
         if (amount <= 0.001) return;
         const s = Math.sin(p.yaw);
         const co = Math.cos(p.yaw);
-        const grip = (sd: number): Grip => {
-          const [rx, ry, rz] = dims.restHand;
-          const rest = new THREE.Vector3(
-            p.x + sd * rx * co + rz * s,
-            p.y + ry,
-            p.z - sd * rx * s + rz * co,
-          );
-          // Cupped under the fruit's sides, a little towards her: the shell stays in view.
-          const reach = GOURD_R + 0.031;
-          const on = new THREE.Vector3(
+        // Cupped under the fruit's sides, a little towards her: the shell stays in view.
+        const reach = GOURD_R + 0.031;
+        const grip = (sd: number): Grip => ({
+          at: new THREE.Vector3(
             centre.x + sd * reach * co * 0.86 - 0.035 * s,
             centre.y - 0.058,
             centre.z - sd * reach * s * 0.86 - 0.035 * co,
-          );
-          return {
-            at: rest.lerp(on, amount),
-            free: amount < 0.999,
-            face: centre.clone(),
-            up: [0, 0.55, 1],
-            pole: [0.34, -0.2, -0.12],
-          };
-        };
+          ),
+          k: amount,
+          face: centre.clone(),
+          up: [0, 0.55, 1],
+          pole: [0.34, -0.2, -0.12],
+        });
         p.left = grip(-1);
         p.right = grip(1);
       };
@@ -481,6 +500,7 @@ export default defineWorld({
         const script = PAGES[id];
         const f = resetFrame(frameState);
         script.run(clock, f, places);
+        script.run(Math.max(0, clock - FOLLOW), resetFrame(earlier), places);
 
         mixKeys(f.keyFrom, f.keyTo, f.keyMix, key);
         built.sky.uniforms.uTop.value.copy(key.top);
@@ -528,14 +548,14 @@ export default defineWorld({
         heroOwner = f.gourd.k >= 0.5 ? f.gourd.to : f.gourd.from;
         built.hero.position.set(heroAt.x, heroAt.y + GOURD_DROP, heroAt.z);
         built.heroGlow.value = f.gourd.glow * f.gold;
-        holdFruit(f.mila, MILA_DIMS, heroAt, f.hold);
+        holdFruit(f.mila, heroAt, f.hold);
         // The dawn gift: on branch B until the tree lets it down into Man Ninon's hands.
         built.branchB.socket.getWorldPosition(from);
         from.y -= GOURD_DROP;
         carried(f.ninon, NINON_DIMS, NINON_CARRY, to);
         giftAt.lerpVectors(from, to, f.gift.k);
         built.gift.position.set(giftAt.x, giftAt.y + GOURD_DROP, giftAt.z);
-        holdFruit(f.ninon, NINON_DIMS, giftAt, f.gift.hold);
+        holdFruit(f.ninon, giftAt, f.gift.hold);
         if (f.lamp > 0 && f.ninon.visible) {
           carried(f.ninon, null, LAMP_HAND, lampAt);
           f.ninon.right = {
@@ -545,6 +565,10 @@ export default defineWorld({
             pole: [0.36, -0.2, -0.2],
           };
           built.lamp.position.copy(lampAt);
+          // Hung from her hand, it swings a little behind her steps.
+          const steps = (f.ninon.walked / NINON_DIMS.stride) * Math.PI;
+          const going = clamp((f.ninon.walked - earlier.ninon.walked) / 0.08, 0, 1);
+          built.lamp.rotation.set(0.07 * Math.sin(steps - 0.6) * going, f.ninon.yaw, 0.03 * going);
         }
         built.lamp.visible = f.lamp > 0 && f.ninon.visible;
         // Shutters, and her hands on their meeting edges while she closes or opens them.
@@ -554,28 +578,15 @@ export default defineWorld({
         if (f.shut > 0.001) {
           const s = Math.sin(f.mila.yaw);
           const co = Math.cos(f.mila.yaw);
-          const [rx, ry, rz] = MILA_DIMS.restHand;
           const hold = (leaf: THREE.Object3D, sd: number): Grip => {
             leaf.updateMatrixWorld(true);
             // A hand's width back from the meeting edge, so her two hands stay apart.
             const edge = leaf.localToWorld(
               new THREE.Vector3(-sd * (SHUTTER_EDGE - 0.13), -0.12, 0),
             );
-            const rest = new THREE.Vector3(
-              f.mila.x + sd * rx * co + rz * s,
-              f.mila.y + ry,
-              f.mila.z - sd * rx * s + rz * co,
-            );
             return {
-              // On its way up the hand swings out and forward, round her dress, not through it.
-              at: rest
-                .lerp(edge, f.shut)
-                .add(
-                  scratch
-                    .set(sd * co * 0.2 + s * 0.14, 0, -sd * s * 0.2 + co * 0.14)
-                    .multiplyScalar(Math.sin(Math.PI * f.shut)),
-                ),
-              free: f.shut < 0.999,
+              at: edge,
+              k: f.shut,
               face: edge.clone().add(scratch.set(s, 0, co)),
               up: [0, 1, 0.2],
               pole: [0.34, -0.2, -0.08],
@@ -586,8 +597,23 @@ export default defineWorld({
           f.mila.left = hold(built.shutters.left, -1);
           f.mila.right = hold(built.shutters.right, 1);
         }
-        applyPose(mila as Figure, MILA_DIMS, f.mila, calm ? 0 : time, terrain);
-        applyPose(ninon, NINON_DIMS, f.ninon, calm ? 0 : time + 2, terrain);
+        const was = (now: Pose, then: Pose): Pose => (calm || !then.visible ? now : then);
+        applyPose(
+          mila as Figure,
+          MILA_DIMS,
+          f.mila,
+          calm ? 0 : time,
+          terrain,
+          was(f.mila, earlier.mila),
+        );
+        applyPose(
+          ninon,
+          NINON_DIMS,
+          f.ninon,
+          calm ? 0 : time + 2,
+          terrain,
+          was(f.ninon, earlier.ninon),
+        );
         applyMood(mila.face, f.mila.mood, calm ? 0 : time);
         applyMood(ninon.face, f.ninon.mood, calm ? 0 : time + 5);
         milaShadow.visible = f.mila.visible;
@@ -935,6 +961,16 @@ export default defineWorld({
         },
         resume() {
           frozen = false;
+        },
+        trace(page, seconds) {
+          target = shown = page;
+          clock = clamp(seconds, 0, PAGES[pages[shown].id].seconds);
+          frozen = true;
+          compose(clock);
+          const out: ReturnType<Probe["trace"]> = {};
+          if (frameState.mila.visible) out.mila = jointsOf(mila);
+          if (frameState.ninon.visible) out.ninon = jointsOf(ninon);
+          return out;
         },
         visibility,
         solidAt: (x, z) => solidOver(x, z, 0),

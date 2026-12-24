@@ -1,24 +1,10 @@
-# Contenu du lexique
+# Proverbes
 
-Les mots et les proverbes de la page `/lexique/` sont dans deux fichiers de ce dossier :
+Les proverbes de la page `/proverbes/` sont dans `proverbes.yaml`. `mots.yaml` garde les mots de
+l'ancien lexique : le site ne les montre plus.
 
-- `mots.yaml` : les mots, onglet « Mots » ;
-- `proverbes.yaml` : les proverbes, onglet « Proverbes ».
-
-Ils sont lus à la construction du site : après une modification, il faut reconstruire le site
+Le fichier est lu à la construction du site : après une modification, il faut reconstruire le site
 (`pnpm build`) ou relancer `pnpm dev` pour la voir.
-
-## Ajouter un mot
-
-Dans `mots.yaml`, ajouter un bloc à l'endroit voulu (l'ordre du fichier est l'ordre de la page ; le
-premier mot est celui mis en avant) :
-
-```yaml
-- kreyol: dlo
-  francais: eau
-  anglais: water
-  espagnol: agua
-```
 
 ## Ajouter un proverbe
 
@@ -40,7 +26,7 @@ Dans `proverbes.yaml` :
   traduction est en français.
 - Chaque bloc commence par un tiret, puis deux espaces au début des lignes suivantes.
 - Tous les champs sont obligatoires et ne peuvent pas être vides.
-- Un même mot ou un même proverbe ne peut pas figurer deux fois.
+- Un même proverbe ne peut pas figurer deux fois.
 - Si le texte contient `:` suivi d'un espace, ou commence par un guillemet, un tiret ou `#`,
   le mettre entre guillemets doubles : `morale: "Attention : ..."`.
 - Le créole est affiché tel qu'il est écrit ici, sans correction automatique.
