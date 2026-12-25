@@ -64,7 +64,7 @@ export const STAGING: Record<string, PageStaging> = {
       foreground: [],
     },
     tall: {
-      from: { pos: [4.4, 1.2, 9.7], look: [4.75, 0.98, 6.6], fov: 46 },
+      from: { pos: [4.45, 1.25, 10.1], look: [4.75, 0.98, 6.6], fov: 54 },
       to: { pos: [4.5, 1.35, 10.6], look: [4.8, 1.02, 5.8], fov: 56 },
       seconds: 3,
       after: 4.6,
@@ -106,15 +106,15 @@ export const STAGING: Record<string, PageStaging> = {
   p06: {
     intent: "From the teeth of the fork up to the mouth that sings; the bay turns to honey.",
     wide: {
-      from: { pos: [28.85, 0.28, 7.6], look: [28.18, -0.16, 9.05], fov: 31 },
+      from: { pos: [29.1, 0.35, 5.2], look: [27.75, -0.05, 9.0], fov: 33 },
       to: { pos: [28.7, 0.3, 4.3], look: [27.45, 0.18, 9], fov: 33 },
       seconds: 3.6,
       after: 3,
       foreground: [],
     },
     tall: {
-      from: { pos: [28.75, 0.3, 7.6], look: [28.28, -0.14, 9.05], fov: 46 },
-      to: { pos: [29.0, 0.35, 5.0], look: [27.95, 0.05, 9.0], fov: 54 },
+      from: { pos: [29.2, 0.35, 5.6], look: [27.75, -0.1, 9.0], fov: 54 },
+      to: { pos: [29.0, 0.4, 4.7], look: [27.75, 0.05, 9.0], fov: 56 },
       seconds: 3.6,
       after: 3,
       foreground: [],
@@ -123,15 +123,15 @@ export const STAGING: Record<string, PageStaging> = {
   p07: {
     intent: "Two breaths of the bellows; on the second Man Yaya raises her head and sings.",
     wide: {
-      from: { pos: [35.0, -0.5, 6.5], look: [39.1, -0.65, 5.1], fov: 37 },
-      to: { pos: [35.2, -0.5, 6.2], look: [39.1, -0.6, 5.15], fov: 37 },
+      from: { pos: [34.9, -0.5, 6.1], look: [39.1, -0.65, 4.75], fov: 38 },
+      to: { pos: [35.1, -0.5, 5.8], look: [39.1, -0.6, 4.75], fov: 38 },
       seconds: 9,
       foreground: [],
     },
     tall: {
-      // Wide enough for the children, whose joy ends the page; on a phone Mila is out of the frame.
-      from: { pos: [34.2, -0.4, 5.5], look: [38.95, -0.75, 4.15], fov: 66 },
-      to: { pos: [34.4, -0.4, 5.3], look: [38.95, -0.7, 4.05], fov: 66 },
+      // Wide enough for the children and Mila beside them, whose joy ends the page.
+      from: { pos: [34.2, -0.4, 5.5], look: [38.95, -0.75, 4.0], fov: 69 },
+      to: { pos: [34.4, -0.4, 5.3], look: [38.95, -0.7, 3.95], fov: 69 },
       seconds: 9,
       foreground: [],
     },
@@ -176,8 +176,8 @@ export const STAGING: Record<string, PageStaging> = {
       foreground: [],
     },
     tall: {
-      from: { pos: [4.9, 1.95, 8.0], look: [4.75, 0.85, 6.1], fov: 48 },
-      to: { pos: [4.86, 1.62, 6.95], look: [4.68, 0.82, 6.2], fov: 46 },
+      from: { pos: [4.9, 1.95, 8.0], look: [4.55, 0.85, 6.1], fov: 50 },
+      to: { pos: [5.05, 1.8, 7.6], look: [4.5, 0.85, 6.2], fov: 50 },
       seconds: 4.5,
       after: 1.4,
       foreground: [],
@@ -187,7 +187,7 @@ export const STAGING: Record<string, PageStaging> = {
     intent: "The framing of the first page; the answer lights the garland, then the old tree.",
     wide: {
       from: { pos: [5.0, 1.8, 12.2], look: [5.5, 1.1, 5], fov: 40 },
-      to: { pos: [5.0, 1.9, 13.0], look: [4.95, 1.75, 5], fov: 43 },
+      to: { pos: [5.0, 1.9, 13.0], look: [5.25, 1.75, 5], fov: 43 },
       seconds: 4.5,
       after: 9.4,
       foreground: [],
@@ -203,17 +203,18 @@ export const STAGING: Record<string, PageStaging> = {
   p12: {
     intent: "From one star to the other: a leaf turned, a chair, a blank page and a pencil.",
     wide: {
-      from: { pos: [5.12, 1.5, 6.8], look: [4.75, 0.8, 6.2], fov: 34 },
-      to: { pos: [3.45, 1.5, 6.75], look: [5.55, 0.86, 5.8], fov: 38 },
-      seconds: 3.4,
-      after: 5.6,
+      from: { pos: [5.0, 1.85, 8.0], look: [4.6, 0.85, 6.2], fov: 38 },
+      to: { pos: [3.9, 1.55, 7.9], look: [6.45, 0.86, 5.8], fov: 43 },
+      seconds: 2.6,
+      after: 6.2,
       foreground: [],
     },
     tall: {
-      from: { pos: [5.05, 1.5, 6.8], look: [4.75, 0.8, 6.2], fov: 46 },
-      to: { pos: [3.5, 1.55, 6.6], look: [5.6, 0.86, 5.62], fov: 60 },
-      seconds: 3.4,
-      after: 5.6,
+      // The lens waits for her to leave the book, then goes with her to the chair.
+      from: { pos: [5.0, 1.85, 8.0], look: [4.5, 0.85, 6.2], fov: 50 },
+      to: { pos: [3.9, 1.55, 7.9], look: [6.35, 0.86, 5.76], fov: 64 },
+      seconds: 2.6,
+      after: 6.2,
       foreground: [],
     },
   },

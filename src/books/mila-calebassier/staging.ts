@@ -71,7 +71,7 @@ export const STAGING: Record<string, PageStaging> = {
       foreground: [],
     },
     tall: {
-      from: { pos: [0.6, 1.3, 4.6], look: [-1.2, 2.2, -2.2], fov: 60 },
+      from: { pos: [0.6, 1.3, 4.6], look: [0.3, 1.9, -2.2], fov: 60 },
       to: { pos: [0.5, 1.05, 4.3], look: [-1.25, 2.0, -1.6], fov: 62 },
       seconds: 6,
       foreground: [],
@@ -127,15 +127,16 @@ export const STAGING: Record<string, PageStaging> = {
     move: "Almost fixed: a few centimetres of drift in.",
     space: "garden",
     wide: {
-      from: { pos: [1.75, 1.02, 3.55], look: [0.66, 0.98, 1.49], fov: 34 },
+      from: { pos: [1.75, 1.02, 3.55], look: [1.75, 0.98, 1.49], fov: 34 },
       to: { pos: [1.65, 1.02, 3.35], look: [0.66, 0.98, 1.49], fov: 34 },
-      seconds: 6,
+      seconds: 3.6,
       foreground: [],
     },
     tall: {
-      from: { pos: [0.95, 1.05, 3.7], look: [0.45, 1.0, 1.4], fov: 50 },
+      // On a narrow screen the lens meets her on the path and comes back with her.
+      from: { pos: [0.95, 1.05, 3.7], look: [1.8, 1.0, 1.4], fov: 50 },
       to: { pos: [0.9, 1.05, 3.5], look: [0.45, 1.0, 1.4], fov: 50 },
-      seconds: 6,
+      seconds: 3.6,
       foreground: [],
     },
     portrait: "Face and calabash.",
@@ -153,7 +154,7 @@ export const STAGING: Record<string, PageStaging> = {
       foreground: [],
     },
     tall: {
-      from: { pos: [-1.2, 1.6, -1.9], look: [-2.9, 1.2, 1.3], fov: 62 },
+      from: { pos: [-1.2, 1.6, -1.9], look: [-2.2, 1.2, 1.5], fov: 62 },
       to: { pos: [-1.2, 1.6, -1.9], look: [-2.65, 1.25, 1.8], fov: 62 },
       seconds: 6,
       foreground: [],

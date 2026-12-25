@@ -16,16 +16,16 @@ export interface AboutTexts {
 
 export const ABOUT: Record<SiteLang, AboutTexts> = {
   fr: {
-    line: "réunit des contes de Guadeloupe à lire en créole guadeloupéen, en français, en anglais et en espagnol.",
+    line: "réunit des contes inspirés de la culture antillaise à lire en créole guadeloupéen, en français, en anglais et en espagnol.",
     brief: "En bref",
     who: ["Qui\u00a0?", "est un projet de", ", qui le conçoit et le publie."],
     what: [
       "Quoi\u00a0?",
-      "Des contes de Guadeloupe à lire en créole guadeloupéen (kréyòl), en français, en anglais ou en espagnol, avec des proverbes kréyòl expliqués.",
+      "Des contes inspirés de la culture antillaise à lire en créole guadeloupéen (kréyòl), en français, en anglais ou en espagnol, avec des proverbes kréyòl expliqués.",
     ],
     whom: [
       "Pour qui\u00a0?",
-      "Pour les enfants, leurs familles et les classes du primaire, en Guadeloupe et ailleurs.",
+      "Pour les enfants, leurs familles et les classes du primaire et du collège, en Guadeloupe et ailleurs.",
     ],
     how: [
       "Comment\u00a0?",
@@ -40,16 +40,16 @@ export const ABOUT: Record<SiteLang, AboutTexts> = {
     contribution: "Proposer une contribution",
   },
   gcf: {
-    line: "ka prézanté kont Gwadloup pou li an kréyòl, an fransé, an anglé é an èspanyòl.",
+    line: "ka prézanté kont ki ka pran lidé an kilti Zantiy, pou li an kréyòl, an fransé, an anglé é an èspanyòl.",
     brief: "An dé mo",
     who: ["Kimoun\u00a0?", "sé on pwojé a", ". Sé yo ki fè-y é ki pibliyé-y."],
     what: [
       "Ki biten\u00a0?",
-      "Kont Gwadloup pou li an kréyòl, an fransé, an anglé oben an èspanyòl, épi pwovèb kréyòl.",
+      "Kont ki ka pran lidé an kilti Zantiy, pou li an kréyòl, an fransé, an anglé oben an èspanyòl, épi pwovèb kréyòl.",
     ],
     whom: [
       "Pou kimoun\u00a0?",
-      "Pou timoun, fanmi a-yo é klas a lékòl primè, an Gwadloup é lòt koté.",
+      "Pou timoun, fanmi a-yo é klas a lékòl primè é kolèj, an Gwadloup é lòt koté.",
     ],
     how: [
       "Ki jan\u00a0?",
@@ -64,16 +64,16 @@ export const ABOUT: Record<SiteLang, AboutTexts> = {
     contribution: "Pwopozé on kontribisyon",
   },
   en: {
-    line: "brings together tales from Guadeloupe to read in Guadeloupean Creole, French, English and Spanish.",
+    line: "brings together tales inspired by French Caribbean culture to read in Guadeloupean Creole, French, English and Spanish.",
     brief: "In short",
     who: ["Who?", "is a project by", ", who design and publish it."],
     what: [
       "What?",
-      "Tales from Guadeloupe to read in Guadeloupean Creole (Kréyòl), French, English or Spanish, with Kréyòl proverbs explained.",
+      "Tales inspired by French Caribbean culture to read in Guadeloupean Creole (Kréyòl), French, English or Spanish, with Kréyòl proverbs explained.",
     ],
     whom: [
       "Who for?",
-      "For children, their families and primary school classes, in Guadeloupe and beyond.",
+      "For children, their families and primary and lower secondary school classes, in Guadeloupe and beyond.",
     ],
     how: [
       "How?",
@@ -88,16 +88,16 @@ export const ABOUT: Record<SiteLang, AboutTexts> = {
     contribution: "Suggest a contribution",
   },
   es: {
-    line: "reúne cuentos de Guadalupe para leer en criollo guadalupeño, en francés, en inglés y en español.",
+    line: "reúne cuentos inspirados en la cultura antillana para leer en criollo guadalupeño, en francés, en inglés y en español.",
     brief: "En pocas palabras",
     who: ["¿Quién?", "es un proyecto de", ", que lo diseña y lo publica."],
     what: [
       "¿Qué?",
-      "Cuentos de Guadalupe para leer en criollo guadalupeño (kréyòl), en francés, en inglés o en español, con proverbios en kréyòl explicados.",
+      "Cuentos inspirados en la cultura antillana para leer en criollo guadalupeño (kréyòl), en francés, en inglés o en español, con proverbios en kréyòl explicados.",
     ],
     whom: [
       "¿Para quién?",
-      "Para los niños, sus familias y las clases de primaria, en Guadalupe y en otros lugares.",
+      "Para los niños, sus familias y las clases de primaria y secundaria, en Guadalupe y en otros lugares.",
     ],
     how: [
       "¿Cómo?",

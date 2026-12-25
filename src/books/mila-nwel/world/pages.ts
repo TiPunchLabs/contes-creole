@@ -1033,11 +1033,11 @@ export const PAGES: Record<string, PageScript> = {
       const on = Math.min(t, 12) + f.beyond;
       const more = ramp(f.beyond, 0, 2);
       const breath = 0.05 * more * Math.sin(f.beyond * 1.1) ** 2;
-      const player = accordionist(f, 38.9, 4.45, WEST + 0.35, bellowsAt(t) + breath);
+      const player = accordionist(f, 38.9, 4.62, WEST + 0.35, bellowsAt(t) + breath);
       player.headPitch = 0.12 - 0.1 * ramp(t, 6, 7.4);
       player.headYaw = -0.1 + 0.3 * ramp(t, 6.4, 7.8);
       feel(player, { smile: lerp(0.4, 1, ramp(t, 6.4, 7.8)), gazeY: -0.2 });
-      const yaya = set(f, "yaya", 39.62, 5.18, WEST + 0.2);
+      const yaya = set(f, "yaya", 39.62, 5.3, WEST + 0.2);
       yaya.clasp = 1;
       const wake = ramp(t, 5.8, 7.4);
       yaya.headPitch = lerp(0.3, -0.12, wake);
@@ -1053,15 +1053,16 @@ export const PAGES: Record<string, PageScript> = {
       onHeart(f, "yaya", ramp(t, 6.2, 7.8), 0.05 * pulse(t, 7.4, 8.4, 9, 10.4));
       dance(yaya, on, Math.max(0.9 * pulse(t, 6.2, 7.6, 10.4, 12), 0.6 * more), 0.75);
       dance(player, on, Math.max(0.8 * pulse(t, 0, 1.2, 10.4, 12), 0.6 * more), 0.5);
-      const mila = set(f, "mila", 38.05, 5.95, 2.62);
+      // Between the children and the musician, turned to him: in the frame of a phone too.
+      const mila = set(f, "mila", 39.1, 3.75, facing(39.1, 3.75, 37.2, 4.4));
       shake(f, strikes(t, BEATS.p07.chacha, 0.35, 0.2), 0.84, 0.28, 0.14);
-      mila.headYaw = -0.12 - 0.2 * ramp(t, 7.4, 8.8);
+      mila.headYaw = 0.3 + 0.15 * ramp(t, 7.4, 8.8);
       mila.headPitch = -0.2;
       feel(mila, { smile: 0.9, brows: 0.5, gazeY: 0.5 });
       f.voice.mila = 0.7 * pulse(t, 4.3, 4.6, 5, 5.3) + 0.2 * ramp(t, 8.6, 9.4);
-      const boy = set(f, "boy", 39.8, 2.2, WEST + 0.5);
+      const boy = set(f, "boy", 39.9, 1.95, WEST + 0.5);
       boy.headYaw = 0.2;
-      const small = set(f, "small", 40.1, 2.88, WEST + 0.3);
+      const small = set(f, "small", 39.95, 2.65, WEST + 0.3);
       small.headYaw = 0.1;
       dance(boy, on, 0.8 * ramp(t, 1, 2.4), 0.75, 0.3);
       dance(small, on, ramp(t, 5.6, 6.8), 0.75);

@@ -108,7 +108,7 @@ export function talePages(): TalePage[] {
     id: tale.id,
     route: taleRoute(tale.id),
     title: tale.titles[LANG].text,
-    description: `« ${tale.titles[LANG].text} », un conte de Guadeloupe (${tale.themes[LANG]}) à lire en ${langPhrase(tale)}, page après page. ${SITE_NAME}.`,
+    description: `« ${tale.titles[LANG].text} », un conte inspiré de la culture antillaise (${tale.themes[LANG]}) à lire en ${langPhrase(tale)}, page après page. ${SITE_NAME}.`,
   }));
 }
 
@@ -378,7 +378,7 @@ export function llmsTxt(
 
 > ${found(HOME)?.description ?? STRINGS[LANG].lede}
 
-${SITE_NAME} (sous-titre « Kont Gwadloup ») est un site de ${PUBLISHER} : des contes de Guadeloupe à lire en créole guadeloupéen (kréyòl, code de langue gcf), en français, en anglais et en espagnol. Les pages sont écrites en français et changent de langue sur place. Chaque conte est un livre de la bibliothèque ; il se lit page après page, dans son propre univers illustré. Le site s'adresse aux enfants, à leurs familles et aux classes du primaire de Guadeloupe. Adresse : ${absolute(HOME)}
+${SITE_NAME} (sous-titre « Kont Gwadloup ») est un site de ${PUBLISHER} : des contes inspirés de la culture antillaise à lire en créole guadeloupéen (kréyòl, code de langue gcf), en français, en anglais et en espagnol. Les pages sont écrites en français et changent de langue sur place. Chaque conte est un livre de la bibliothèque ; il se lit page après page, dans son propre univers illustré. Le site s'adresse aux enfants, à leurs familles et aux classes du primaire et du collège de Guadeloupe. Adresse : ${absolute(HOME)}
 
 ## Contes
 

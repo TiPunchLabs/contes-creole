@@ -118,6 +118,7 @@ doc/                           # architecture.md, development.md
   `src/shared/garden/mila.ts`.
 - In a garden tale nobody spins on their feet or passes through anything: turns are walked (`leaving`, `reaching`, `curve`,
   `turnRound` in `src/shared/garden/moves.ts`), and `qa/gestures.mjs`, `qa/contacts.mjs` and `qa/faces.mjs` are run on each tale changed.
+- Mila never leaves the frame on a phone, on any page she plays in (owner's rule); `qa/mila-framing.mjs` checks it.
 - Package manager: pnpm only.
 
 ## Gotchas
