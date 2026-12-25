@@ -2,7 +2,7 @@
 
 🇬🇧 [English](README.md) | 🇫🇷 **Français**
 
-Une petite maison d'albums : des contes créoles de Guadeloupe illustrés, à lire en ligne. Choisissez
+Une petite maison d'albums : des contes illustrés inspirés de la culture antillaise, à lire en ligne. Choisissez
 un livre dans la bibliothèque : sa couverture tourne et le conte s'ouvre dans son propre univers
 animé, page après page, en Kréyòl, en français, en
 anglais ou en espagnol.

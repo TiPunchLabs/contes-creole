@@ -810,7 +810,7 @@ describe("about", () => {
   it("says what the site is and offers the two ways to contribute", () => {
     const about = dom(aboutView({ lang: "fr" }));
     expect(about.querySelector(".about-line")?.textContent).toBe(
-      "Pyébwa a Konesans réunit des contes de Guadeloupe à lire en créole guadeloupéen, en français, en anglais et en espagnol.",
+      "Pyébwa a Konesans réunit des contes inspirés de la culture antillaise à lire en créole guadeloupéen, en français, en anglais et en espagnol.",
     );
     expect(about.querySelector(".contribute h2")?.textContent).toBe("Contribuer");
     const cards = [...about.querySelectorAll<HTMLAnchorElement>(".ways a")];

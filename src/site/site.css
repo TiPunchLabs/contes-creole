@@ -1186,12 +1186,12 @@ button.btn:hover .icon-arrow,
   color: var(--accent);
 }
 
-.classes-head,
+.classes-invite,
 .classes-part {
   margin-top: clamp(2.5rem, 5vw, 4rem);
 }
 
-.classes-head > * + *,
+.classes-why > * + *,
 .classes-part > * + *,
 .classes-card > * + *,
 .about-intro > * + * {
@@ -1200,6 +1200,21 @@ button.btn:hover .icon-arrow,
 
 .classes-lead {
   max-width: 48rem;
+}
+
+.classes-gains {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 0.6rem 2.5rem;
+  padding-left: 1.2em;
+}
+
+.classes-why > h3 {
+  margin-top: 1.75rem;
+}
+
+.classes-gains li::marker {
+  color: var(--accent);
 }
 
 .classes-cards {

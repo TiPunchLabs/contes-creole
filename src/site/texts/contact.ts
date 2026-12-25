@@ -43,10 +43,10 @@ export const CONTACT: Record<SiteLang, ContactTexts> = {
     name: "Votre nom",
     email: "Votre e-mail",
     yourClass: "Votre classe",
-    school: "Nom de l'école",
+    school: "Nom de l'école ou du collège",
     town: "Commune",
     level: "Niveau de la classe",
-    levelHint: "Par exemple\u00a0: CE2, ou CM1-CM2.",
+    levelHint: "Par exemple\u00a0: CM1-CM2, ou 6e.",
     language: "Langue envisagée",
     languages: ["Créole guadeloupéen", "Français", "Anglais", "Espagnol", "Plusieurs langues"],
     classHint:
@@ -77,7 +77,7 @@ export const CONTACT: Record<SiteLang, ContactTexts> = {
     school: "Non a lékòl-la",
     town: "Komin",
     level: "Nivo a klas-la",
-    levelHint: "Pa ègzanp\u00a0: CE2, oben CM1-CM2.",
+    levelHint: "Pa ègzanp\u00a0: CM1-CM2, oben 6e.",
     language: "Lang ou anvi",
     languages: ["Kréyòl Gwadloup", "Fransé", "Anglé", "Èspanyòl", "Plizyè lang"],
     classHint:
@@ -108,7 +108,7 @@ export const CONTACT: Record<SiteLang, ContactTexts> = {
     school: "Name of the school",
     town: "Town",
     level: "Class level",
-    levelHint: "For example: Year 4, or 3rd grade.",
+    levelHint: "For example: Year 4 or Year 7, or 3rd or 6th grade.",
     language: "Language you have in mind",
     languages: ["Guadeloupean Creole", "French", "English", "Spanish", "Several languages"],
     classHint:
@@ -136,10 +136,10 @@ export const CONTACT: Record<SiteLang, ContactTexts> = {
     name: "Su nombre",
     email: "Su correo electrónico",
     yourClass: "Su clase",
-    school: "Nombre de la escuela",
+    school: "Nombre del centro",
     town: "Municipio",
     level: "Nivel de la clase",
-    levelHint: "Por ejemplo: 3.º de primaria.",
+    levelHint: "Por ejemplo: 3.º de primaria o 1.º de secundaria.",
     language: "Lengua prevista",
     languages: ["Criollo guadalupeño", "Francés", "Inglés", "Español", "Varias lenguas"],
     classHint:

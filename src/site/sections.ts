@@ -127,7 +127,7 @@ export const SECTIONS: readonly Section[] = [
         nav: "En classe",
         title: "Les contes des classes",
         description:
-          "Et si le prochain conte du Pyébwa a Konesans venait de votre classe ? Une invitation aux enseignants du primaire de Guadeloupe.",
+          "Et si le prochain conte du Pyébwa a Konesans venait de votre classe ? Une invitation aux enseignants du primaire et du collège de Guadeloupe.",
       },
       gcf: {
         nav: "An klas",
@@ -138,13 +138,13 @@ export const SECTIONS: readonly Section[] = [
         nav: "In class",
         title: "Tales from the classroom",
         description:
-          "What if the next tale of the Pyébwa a Konesans came from your class? An invitation to primary school teachers.",
+          "What if the next tale of the Pyébwa a Konesans came from your class? An invitation to primary and lower secondary school teachers.",
       },
       es: {
         nav: "En clase",
         title: "Los cuentos de las clases",
         description:
-          "¿Y si el próximo cuento del Pyébwa a Konesans viniera de su clase? Una invitación a los maestros de primaria.",
+          "¿Y si el próximo cuento del Pyébwa a Konesans viniera de su clase? Una invitación a los docentes de primaria y secundaria.",
       },
     },
   },

@@ -5,9 +5,9 @@ import { CLASSES } from "../texts/classes";
 import { contactHref } from "./contact";
 
 /**
- * "En classe": the invitation to primary school teachers: the question as heading, the invitation
- * and its three steps, the way to the form (contact.ts); then the details the teachers need
- * (each one's part, how to present a project). Its texts are in texts/classes.ts.
+ * "En classe", for primary and lower secondary school teachers: the question as heading, what the page is for and what
+ * the pupils gain; the invitation, its three steps and the way to the form (contact.ts); then each
+ * one's part and how to present a project. Its texts are in texts/classes.ts.
  */
 export function classesView(chrome: Chrome): string {
   const t = CLASSES[chrome.lang];
@@ -16,6 +16,12 @@ export function classesView(chrome: Chrome): string {
   const head = `<h1 id="classes-title">${esc(t.title)}</h1>`;
   const main = `
     <div class="classes">
+      <section class="classes-why" aria-labelledby="classes-why-title">
+        <h2 id="classes-why-title">${esc(t.why)}</h2>
+        <p class="lede classes-lead">${esc(t.goal[0])} <span lang="gcf">${BRAND_NAME}</span>${esc(t.goal[1])}</p>
+        <h3>${esc(t.gain)}</h3>
+        <ul class="classes-gains">${items(t.gains)}</ul>
+      </section>
       <section class="classes-invite" aria-labelledby="classes-title">
         <p class="classes-intro-line">${esc(t.line)}</p>
         <ol class="classes-steps">${items(t.steps)}</ol>
@@ -24,11 +30,6 @@ export function classesView(chrome: Chrome): string {
           <a class="more" href="#proposer">${esc(t.how)}</a>
         </p>
       </section>
-      <div class="classes-head">
-        <p class="kicker">${esc(t.kicker)}</p>
-        <p class="lede classes-lead">${esc(t.lead[0])} <span lang="gcf">${BRAND_NAME}</span>${esc(t.lead[1])}</p>
-        <p class="classes-audience">${esc(t.audience)}</p>
-      </div>
       <section class="classes-part" aria-labelledby="classes-roles-title">
         <h2 id="classes-roles-title">${esc(t.parts)}</h2>
         <div class="classes-cards">

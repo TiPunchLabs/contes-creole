@@ -39,7 +39,15 @@ describe("En classe, the classes' page", () => {
     expect(document.querySelector(".classes-part, #proposer")).toBeNull();
   });
 
-  it("opens on the invitation and its three steps", () => {
+  it("says first what the page is for, in every language", () => {
+    for (const lang of LANGS) {
+      document.body.innerHTML = classesView({ lang });
+      expect(document.querySelector(".classes")?.firstElementChild?.className).toBe("classes-why");
+      expect(document.querySelectorAll(".classes-gains li")).toHaveLength(4);
+    }
+  });
+
+  it("invites in three steps", () => {
     expect(text(document.querySelector(".classes-intro-line"))).toBe(
       "Votre classe imagine une histoire. Construisons ensemble son adaptation.",
     );
@@ -52,15 +60,14 @@ describe("En classe, the classes' page", () => {
 
   it("keeps the page's text as it was written", () => {
     expect(text(document.querySelector(".classes-lead"))).toBe(
-      "Vos élèves imaginent une histoire, en créole guadeloupéen, en français, en anglais ou en espagnol. Contes Créoles peut lui donner vie dans le Pyébwa a Konesans, avec sa propre couverture, ses personnages et son univers.",
+      "Cette rubrique s'adresse aux enseignants du primaire et du collège. Son objectif : permettre à une classe d'écrire son propre conte, puis, s'il est retenu, de le voir devenir un livre animé du Pyébwa a Konesans, avec sa couverture, ses personnages et son univers.",
     );
     expect(document.querySelector('.classes-lead [lang="gcf"]')?.textContent).toBe(
       "Pyébwa a Konesans",
     );
-    expect(text(document.querySelector(".classes-audience"))).toBe(
-      "Une invitation aux enseignants du primaire.",
-    );
     expect([...document.querySelectorAll("main h2, main h3")].map(text)).toEqual([
+      "Pourquoi « En classe » ?",
+      "Ce que le projet apporte aux élèves",
       "À chacun sa part",
       "En classe",
       "Contes Créoles",
@@ -94,7 +101,7 @@ describe("En classe, the classes' page", () => {
       text,
     );
     expect(asked).toEqual([
-      "le nom de l'école et la commune ;",
+      "le nom de l'école ou du collège et la commune ;",
       "le niveau de la classe ;",
       "la langue envisagée : créole guadeloupéen, français, anglais, espagnol ou plusieurs ;",
       "quelques lignes sur le projet, même s'il n'est encore qu'une idée.",

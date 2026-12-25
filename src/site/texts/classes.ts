@@ -1,15 +1,16 @@
 import type { SiteLang } from "../sections";
 
-/** The texts of "En classe". `lead` is cut around the house's name. */
+/** The texts of "En classe". `goal` is cut around the house's name. */
 export interface ClassesTexts {
   title: string;
   line: string;
   steps: readonly string[];
   propose: string;
   how: string;
-  kicker: string;
-  lead: [before: string, after: string];
-  audience: string;
+  why: string;
+  goal: [before: string, after: string];
+  gain: string;
+  gains: readonly string[];
   parts: string;
   inClass: string;
   classPart: readonly string[];
@@ -29,12 +30,18 @@ export const CLASSES: Record<SiteLang, ClassesTexts> = {
     steps: ["Imaginer le conte", "Préparer le projet", "Partager votre proposition"],
     propose: "Proposer un conte de classe",
     how: "Voir comment proposer un projet",
-    kicker: "Les contes des classes",
-    lead: [
-      "Vos élèves imaginent une histoire, en créole guadeloupéen, en français, en anglais ou en espagnol. Contes Créoles peut lui donner vie dans le",
-      ", avec sa propre couverture, ses personnages et son univers.",
+    why: "Pourquoi «\u00a0En\u00a0classe\u00a0»\u00a0?",
+    goal: [
+      "Cette rubrique s'adresse aux enseignants du primaire et du collège. Son objectif\u00a0: permettre à une classe d'écrire son propre conte, puis, s'il est retenu, de le voir devenir un livre animé du",
+      ", avec sa couverture, ses personnages et son univers.",
     ],
-    audience: "Une invitation aux enseignants du primaire.",
+    gain: "Ce que le projet apporte aux élèves",
+    gains: [
+      "Écrire pour être lus\u00a0: leur histoire sort de la classe et trouve de vrais lecteurs.",
+      "Faire vivre le créole guadeloupéen, à l'écrit comme à l'oral, seul ou avec le français, l'anglais ou l'espagnol.",
+      "Puiser dans ce qui les entoure\u00a0: les lieux, les animaux, les fêtes, les histoires de famille.",
+      "Créer ensemble\u00a0: inventer, raconter, relire et décider à plusieurs.",
+    ],
     parts: "À chacun sa part",
     inClass: "En classe",
     classPart: [
@@ -51,7 +58,7 @@ export const CLASSES: Record<SiteLang, ClassesTexts> = {
     present: "Présenter votre projet",
     intro: "Le formulaire se remplit en quelques minutes. Il vous demande\u00a0:",
     asked: [
-      "le nom de l'école et la commune\u00a0;",
+      "le nom de l'école ou du collège et la commune\u00a0;",
       "le niveau de la classe\u00a0;",
       "la langue envisagée\u00a0: créole guadeloupéen, français, anglais, espagnol ou plusieurs\u00a0;",
       "quelques lignes sur le projet, même s'il n'est encore qu'une idée.",
@@ -66,12 +73,18 @@ export const CLASSES: Record<SiteLang, ClassesTexts> = {
     steps: ["Envanté kont-la", "Préparé pwojé-la", "Voyé pwopozisyon a-zòt"],
     propose: "Pwopozé on kont a klas",
     how: "Vwè ki jan pou pwopozé on pwojé",
-    kicker: "Kont a sé klas-la",
-    lead: [
-      "Sé zélèv a-zòt ka envanté on istwa, an kréyòl Gwadloup, an fransé, an anglé oben an èspanyòl. Contes Créoles pé ba-y lavi adan",
+    why: "Poukwa «\u00a0An\u00a0klas\u00a0»\u00a0?",
+    goal: [
+      "Paj-lasa sé pou sé mèt é sé mètrès lékòl primè é kolèj. Sa nou vlé\u00a0: on klas ka ékri kont a-y, é si nou chwazi-y, i ka vwè-y vin on liv ka boujé adan",
       ", épi kouvèti a-y, pèsonnaj a-y é monn a-y.",
     ],
-    audience: "On envitasyon pou sé mèt é sé mètrès lékòl primè.",
+    gain: "Sa pwojé-la ka pòté ba sé zélèv-la",
+    gains: [
+      "Ékri pou moun li-yo\u00a0: istwa a-yo ka sòti an klas-la é dòt moun ka li-y.",
+      "Fè kréyòl Gwadloup viv, lè yo ka ékri é lè yo ka palé, tousèl oben épi fransé, anglé oben èspanyòl.",
+      "Pran lidé an sa ki alantou a-yo\u00a0: sé koté-la, sé zannimo-la, sé fèt-la, istwa a fanmi a-yo.",
+      "Kréyé ansanm\u00a0: envanté, rakonté, li ankò é désidé ansanm.",
+    ],
     parts: "Chakmoun ni pa a-y",
     inClass: "An klas",
     classPart: [
@@ -103,12 +116,18 @@ export const CLASSES: Record<SiteLang, ClassesTexts> = {
     steps: ["Imagine the tale", "Prepare the project", "Share your proposal"],
     propose: "Propose a class tale",
     how: "See how to propose a project",
-    kicker: "Tales from the classroom",
-    lead: [
-      "Your pupils imagine a story, in Guadeloupean Creole, French, English or Spanish. Contes Créoles can bring it to life in the",
+    why: "Why “In\u00a0class”?",
+    goal: [
+      "This section is for primary and lower secondary school teachers. Its aim: to let a class write its own tale, then, if it is chosen, see it become an animated book of the",
       ", with its own cover, characters and world.",
     ],
-    audience: "An invitation to primary school teachers.",
+    gain: "What the project gives the pupils",
+    gains: [
+      "Writing to be read: their story leaves the classroom and finds real readers.",
+      "Keeping Guadeloupean Creole alive, written and spoken, on its own or alongside French, English or Spanish.",
+      "Drawing on what surrounds them: places, animals, celebrations, family stories.",
+      "Creating together: inventing, telling, rereading and deciding as a group.",
+    ],
     parts: "Everyone plays a part",
     inClass: "In class",
     classPart: [
@@ -140,12 +159,18 @@ export const CLASSES: Record<SiteLang, ClassesTexts> = {
     steps: ["Imaginar el cuento", "Preparar el proyecto", "Compartir su propuesta"],
     propose: "Proponer un cuento de clase",
     how: "Ver cómo proponer un proyecto",
-    kicker: "Los cuentos de las clases",
-    lead: [
-      "Sus alumnos imaginan una historia, en criollo guadalupeño, en francés, en inglés o en español. Contes Créoles puede darle vida en el",
-      ", con su propia portada, sus personajes y su universo.",
+    why: "¿Por qué «En\u00a0clase»?",
+    goal: [
+      "Esta sección se dirige a los docentes de primaria y secundaria. Su objetivo: que una clase escriba su propio cuento y, si es elegido, lo vea convertirse en un libro animado del",
+      ", con su portada, sus personajes y su universo.",
     ],
-    audience: "Una invitación a los maestros de primaria.",
+    gain: "Lo que el proyecto aporta a los alumnos",
+    gains: [
+      "Escribir para ser leídos: su historia sale de la clase y encuentra lectores de verdad.",
+      "Dar vida al criollo guadalupeño, escrito y hablado, solo o junto al francés, el inglés o el español.",
+      "Inspirarse en lo que los rodea: los lugares, los animales, las fiestas, las historias de familia.",
+      "Crear juntos: inventar, contar, releer y decidir en grupo.",
+    ],
     parts: "Cada uno pone su parte",
     inClass: "En clase",
     classPart: [
@@ -162,7 +187,7 @@ export const CLASSES: Record<SiteLang, ClassesTexts> = {
     present: "Presentar su proyecto",
     intro: "El formulario se rellena en unos minutos. Le pide:",
     asked: [
-      "el nombre de la escuela y el municipio;",
+      "el nombre del centro escolar y el municipio;",
       "el nivel de la clase;",
       "la lengua prevista: criollo guadalupeño, francés, inglés, español o varias;",
       "unas líneas sobre el proyecto, aunque todavía sea solo una idea.",

@@ -146,7 +146,9 @@ describe("production build", () => {
       /<form[^>]* name="contact"[^>]* data-netlify="true"/,
     );
     // The home says what the site is, before its books and any script.
-    expect(html("index.html")).toMatch(/réunit des contes de Guadeloupe[\s\S]*class="shelf"/);
+    expect(html("index.html")).toMatch(
+      /réunit des contes inspirés de la culture antillaise[\s\S]*class="shelf"/,
+    );
     // The reader needs scripts: its text is there for a reader without them.
     expect(html("lire/index.html")).toMatch(/<noscript>[\s\S]*href="\/contes\/ti-kannot\/"/);
     for (const name of unlisted) {
