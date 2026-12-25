@@ -2,10 +2,22 @@
  * The way into a tale and out of it (passage.ts): a sky flown through, among soft clouds.
  * `--passe`: how long it has been going on, as a negative delay.
  */
-.passage-fond {
+.passage-ciel,
+.passage-fond,
+.passage-voile {
   position: absolute;
   inset: 0;
+}
+
+.passage-fond {
   background: linear-gradient(#2c4a80, #4c7db3 42%, #93bfdc 74%, #efdccd);
+}
+
+/* In the thick of the clouds. */
+.passage-voile {
+  background: linear-gradient(#b9d0e8, #cfdeee 55%, #dfe5ee);
+  opacity: 0;
+  will-change: opacity;
 }
 
 /* A cloud: one of two small paintings (art/passage/), turned over and grown for each. */
@@ -26,36 +38,36 @@
   background-image: url("./nuage-2.webp?inline");
 }
 
-/* They are born far away, one after the other, grow and go by on every side. */
+/* The fall, slow enough for the page to be held a moment unseen while a tale is built: they come from below, one after the other, grow and rise past on either side. */
 .passage-nuage {
   opacity: 0;
-  animation: passage-nuage 10s calc(var(--passe, 0ms) - var(--rang, 0) * 2.5s) linear infinite;
+  animation: passage-nuage 18s calc(var(--passe, 0ms) - var(--rang, 0) * 4.5s) linear infinite;
 }
 
 .passage-nuage:nth-of-type(2) {
   --rang: 1;
-  --de: 14%, 16%;
-  --vers: 150%, 62%;
+  --de: 26%, 34%;
+  --vers: 135%, -125%;
   --sens: -1;
 }
 
 .passage-nuage:nth-of-type(3) {
   --rang: 2;
-  --de: -20%, -12%;
-  --vers: -150%, -120%;
+  --de: -34%, 26%;
+  --vers: -150%, -95%;
 }
 
 .passage-nuage:nth-of-type(4) {
   --rang: 3;
-  --de: 22%, -10%;
-  --vers: 150%, -110%;
+  --de: 38%, 24%;
+  --vers: 155%, -80%;
 }
 
 @keyframes passage-nuage {
   0% {
     opacity: 0;
-    transform: translate(var(--de, -14%, 18%)) scale(calc(var(--sens, 1) * 0.12), 0.12);
-    animation-timing-function: cubic-bezier(0.5, 0.1, 0.8, 0.6);
+    transform: translate(var(--de, -24%, 36%)) scale(calc(var(--sens, 1) * 0.2), 0.2);
+    animation-timing-function: cubic-bezier(0.4, 0.25, 0.75, 0.75);
   }
 
   22% {
@@ -68,14 +80,23 @@
 
   100% {
     opacity: 0;
-    transform: translate(var(--vers, -150%, 70%)) scale(calc(var(--sens, 1) * 2), 2);
+    transform: translate(var(--vers, -130%, -130%)) scale(calc(var(--sens, 1) * 2), 2);
   }
 }
 
-/* The two great banks the flight goes between. */
+/* The sea of clouds below. */
 .passage-nuage:nth-of-type(n + 5) {
   opacity: 1;
-  animation: passage-rive 7s var(--passe, 0ms) ease-in-out infinite alternate;
+  animation: passage-rive 11s var(--passe, 0ms) ease-in-out infinite alternate;
+}
+
+/* Going back: the clouds that rose past come down again. */
+.passage-retour .passage-nuage {
+  animation-direction: reverse;
+}
+
+.passage-retour .passage-nuage:nth-of-type(n + 5) {
+  animation-direction: alternate-reverse;
 }
 
 .passage-nuage:nth-of-type(5) {
