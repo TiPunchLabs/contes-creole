@@ -107,6 +107,12 @@ doc/                           # architecture.md, development.md
 - Each world's mount disposes whatever it built if it throws.
 - `src/books/mila-calebassier/assets/` and `src/shared/garden/assets/` are generated: change `art/mila-calebassier/scripts/` or
   `world/layout.json` and rebuild (`art/mila-calebassier/README.md`), never edit a GLB or a texture by hand.
+- Smartphones get the garden's large sheets at half size (`rt_*.phone.webp`, made by `phone_textures.py` after `paint_layers.py`;
+  chosen in `src/shared/garden/assets.ts`, and in `src/site/ahead.ts` for the files fetched ahead). The build gzips the GLB files under
+  their own name (`packedModels` in `vite.config.ts`); `src/shared/garden/model.ts` unpacks them.
+- Drawing cost: `src/shared/three/pace.ts` caps the pictures a second (60; 30 on a smartphone, and on a computer once a garden page has played,
+  `stage.rest`); smartphones start at one pixel a point with a light brush (`LIGHT` in `finish.ts`), and `density.ts` goes coarser if they still
+  struggle. No `mix-blend-mode` or `backdrop-filter` over a tale's canvas: the browser would blend the whole screen again at every frame.
 - Mila is one character in two tales: her build lives in `src/shared/mila/`; a change there must
   leave the underwater tale's frames unchanged (`qa/mila-underwater.mjs`). The garden tales' own face and proportions for her are in
   `src/shared/garden/mila.ts`.

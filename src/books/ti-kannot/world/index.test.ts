@@ -25,7 +25,11 @@ vi.mock("@shared/three/stage", async () => {
       stage.camera = new THREE.PerspectiveCamera(50, 1.6);
       return {
         ...stage,
-        renderer: { getSize: (v: THREE.Vector2) => v.set(1440, 900) },
+        renderer: {
+          getSize: (v: THREE.Vector2) => v.set(1440, 900),
+          getPixelRatio: () => 1,
+          setPixelRatio: vi.fn(),
+        },
         scene: new THREE.Scene(),
       };
     },

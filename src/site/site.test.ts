@@ -7,6 +7,7 @@ import { hue } from "./album";
 import { LANG_KEY, getLang, onLang, resetLang, setLang } from "./lang";
 import { mountPage, siteFooter, siteHead, whole } from "./layout";
 import { oldTreeTarget, readHref, readRequest, taleOf, withLang } from "./links";
+import { forDevice } from "./ahead";
 import { LATEST_MS, OPENED_KEY, PICTURE_KEY, bindAlbums, stage } from "./open-album";
 import { enterTitle, wayBetween } from "./page-turn";
 import { READING_KEY, keepReading, keptReading } from "./reading-lang";
@@ -322,6 +323,23 @@ describe("reading links", () => {
     ["?conte=", "", "/contes/?conte="],
   ])("sends the former tree's %s%s to %s", (search, hash, target) => {
     expect(oldTreeTarget(search, hash)).toBe(target);
+  });
+});
+
+describe("the files fetched ahead", () => {
+  const FILES = [
+    "/assets/world-AAAAAAAA.js",
+    "/assets/rt_leaves-DUKkJA-h.webp",
+    "/assets/rt_leaves.phone-BGY8IG4J.webp",
+    "/assets/rt_sky-CDzS2YTq.webp",
+  ];
+
+  it("leaves out the smartphone's sheets elsewhere", () => {
+    expect(forDevice(FILES, false)).toEqual([FILES[0], FILES[1], FILES[3]]);
+  });
+
+  it("takes them on a smartphone in place of the large ones", () => {
+    expect(forDevice(FILES, true)).toEqual([FILES[0], FILES[2], FILES[3]]);
   });
 });
 

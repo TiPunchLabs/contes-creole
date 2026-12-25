@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { breath } from "../breath";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
@@ -17,6 +18,20 @@ const VERTEX = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMat
 // round stroke whose edges wander with the paper's tooth, pigment pooled along value edges,
 // granulation in the darks. The grain is a painted, static texture: nothing crawls between frames.
 const FRAGMENT = `uniform sampler2D tDiffuse; uniform sampler2D uGrain; uniform vec2 uTexel; uniform float uAspect; uniform vec3 uPaper; varying vec2 vUv;
+  #ifdef LIGHT
+  // A phone's brush: the calmest of four corners, each read in four smoothed samples.
+  void corner(vec2 uv,vec2 way,inout vec3 best,inout float least){
+    vec3 m=vec3(0.); vec3 s=vec3(0.);
+    for(int j=0;j<2;j++){ for(int i=0;i<2;i++){
+      vec3 c=sqrt(max(texture2D(tDiffuse,uv+way*(vec2(float(i),float(j))*1.5+.25)*uTexel).rgb,0.)); m+=c; s+=c*c; } }
+    m*=.25; vec3 v=abs(s*.25-m*m); float e=v.r+v.g+v.b;
+    if(e<least){ least=e; best=m; } }
+  vec3 stroke(vec2 uv){
+    vec3 best=vec3(0.); float least=1e9;
+    corner(uv,vec2(1.,1.),best,least); corner(uv,vec2(-1.,1.),best,least);
+    corner(uv,vec2(1.,-1.),best,least); corner(uv,vec2(-1.,-1.),best,least);
+    return best*best; }
+  #else
   // Generalised Kuwahara: eight soft overlapping sectors instead of four squares, so a stroke has
   // a round tip and follows the form. Values are compared after a square root: darks keep detail.
   vec3 stroke(vec2 uv){
@@ -35,6 +50,7 @@ const FRAGMENT = `uniform sampler2D tDiffuse; uniform sampler2D uGrain; uniform 
     for(int k=0;k<8;k++){ vec3 mean=m[k].rgb/max(m[k].a,1e-5); vec3 var=abs(s[k]/max(m[k].a,1e-5)-mean*mean);
       float w=1./(1.+pow(min(900.*(var.r+var.g+var.b),24.),4.)); o+=vec4(mean*w,w); }
     vec3 r=o.rgb/max(o.a,1e-6); return r*r; }
+  #endif
   float luma(vec3 c){ return dot(c,vec3(.299,.587,.114)); }
   void main(){
     vec2 g=vUv*vec2(uAspect,1.)*3.2;
@@ -97,6 +113,12 @@ export function createFinish(
   grain: THREE.Texture,
   quality: FinishQuality,
 ): {
+  /**
+   * Prepares the scene as `render` draws it: its textures go to the graphics card one at a time and
+   * its shaders are compiled aside, so that the page still answers and the first picture and the
+   * first page change do not stall.
+   */
+  warm(textures: readonly THREE.Texture[]): Promise<void>;
   /** Keeps the picture now on the screen, for the next page to soak through (`render`'s `left`). */
   hold(): void;
   /**
@@ -119,7 +141,7 @@ export function createFinish(
       uAspect: { value: 1 },
       uPaper: { value: new THREE.Color("#fbf1df") },
     },
-    defines: { RADIUS: quality === "high" ? 3 : 2, SPREAD: quality === "high" ? "1.15" : "1.5" },
+    defines: quality === "high" ? { RADIUS: 3, SPREAD: "1.15" } : { LIGHT: 1 },
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
   });
@@ -153,6 +175,17 @@ export function createFinish(
   const flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const buffer = new THREE.Vector2();
   return {
+    async warm(textures) {
+      for (const texture of textures) {
+        renderer.initTexture(texture);
+        await breath();
+      }
+      // A shader depends on where it draws: into the sheet, not on the screen.
+      renderer.setRenderTarget(composer.renderTarget1);
+      const compiled = renderer.compileAsync(scene, camera);
+      renderer.setRenderTarget(null);
+      await compiled;
+    },
     hold() {
       renderer.getDrawingBufferSize(buffer);
       if (!held || held.image.width !== buffer.x || held.image.height !== buffer.y) {

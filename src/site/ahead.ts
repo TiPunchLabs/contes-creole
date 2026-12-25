@@ -1,7 +1,22 @@
+import { isPhone } from "../shared/gesture.ts";
 import { taleRoute } from "./sections.ts";
 
 /** The list the build writes beside a tale's page: every file its reader will ask for (vite.config.ts). */
 export const AHEAD_FILE = "fichiers.json";
+
+/**
+ * The files this device will ask for: the large painted sheets come in a smartphone's size too
+ * (`name.phone-hash.webp` beside `name-hash.webp`), and only one of the two is ever used.
+ */
+export function forDevice(files: readonly string[], phone: boolean): string[] {
+  const sheet = (file: string): string | undefined => /([^/]+)\.phone-[^/]+$/.exec(file)?.[1];
+  const halved = new Set(files.map(sheet).filter((name) => name !== undefined));
+  return files.filter((file) => {
+    if (sheet(file) !== undefined) return phone;
+    const name = /([^/]+)-[\w-]{8}\.webp$/.exec(file)?.[1];
+    return !(phone && name !== undefined && halved.has(name));
+  });
+}
 
 /**
  * Has the browser fetch a tale's files while its book opens, so that the reader's page finds them
@@ -12,7 +27,7 @@ export async function fetchAhead(id: string, signal: AbortSignal): Promise<void>
   try {
     const answer = await fetch(`${taleRoute(id)}${AHEAD_FILE}`, { signal });
     if (!answer.ok) return;
-    const files = (await answer.json()) as string[];
+    const files = forDevice((await answer.json()) as string[], isPhone());
     const link = document.createElement("link");
     // A prefetch goes on from one page to the next; Safari only knows the plain request.
     const lasting = link.relList?.supports?.("prefetch") ?? false;

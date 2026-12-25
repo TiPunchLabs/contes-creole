@@ -102,13 +102,15 @@ export function createPaint(
   const size = new THREE.Vector2();
   let width = 0;
   let height = 0;
+  let density = 0;
   return {
     render() {
       renderer.getSize(size);
-      if (size.x !== width || size.y !== height) {
+      const ratio = renderer.getPixelRatio();
+      if (size.x !== width || size.y !== height || ratio !== density) {
+        density = ratio;
         width = size.x;
         height = size.y;
-        const ratio = renderer.getPixelRatio();
         composer.setPixelRatio(ratio);
         composer.setSize(width, height);
         watercolour.uniforms.uTexel.value.set(1 / (width * ratio), 1 / (height * ratio));

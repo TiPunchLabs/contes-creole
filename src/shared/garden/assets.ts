@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
+import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import treeUrl from "./assets/glb/tree.glb?url";
 import barkUrl from "./assets/tex/rt_bark.webp";
 import clothUrl from "./assets/tex/rt_cloth.webp";
@@ -18,6 +18,9 @@ import roomUrl from "./assets/tex/rt_room.webp";
 import skyUrl from "./assets/tex/rt_sky.webp";
 import tuftsUrl from "./assets/tex/rt_tufts.webp";
 import wallUrl from "./assets/tex/rt_wall.webp";
+import { isPhone } from "../gesture";
+import { loadModel } from "./model";
+import { loadPicture } from "./picture";
 
 /** The old calabash tree, with its two rigged low branches. */
 export { treeUrl };
@@ -43,8 +46,25 @@ const TEXTURES = {
   wall: { url: wallUrl, repeat: true, data: false },
 } as const;
 
+/** The large sheets at half their size, for smartphones (`art/.../phone_textures.py`). */
+const PHONE_SHEETS = import.meta.glob<string>("./assets/tex/*.phone.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
 export type TextureName = keyof typeof TEXTURES;
 export const TEXTURE_NAMES = Object.keys(TEXTURES) as TextureName[];
+
+/** Frees a texture, and its picture where the browser holds it apart. */
+const discard = (texture: THREE.Texture): void => {
+  texture.dispose();
+  const image: unknown = texture.image;
+  if (typeof ImageBitmap === "function" && image instanceof ImageBitmap) image.close();
+};
+
+/** Where the smartphone's sheet of a texture is, if it has one. */
+const phoneSheet = (name: TextureName): string => `./assets/tex/rt_${name}.phone.webp`;
 
 export interface GardenAssets<M extends string, T extends TextureName> {
   models: Record<M, GLTF>;
@@ -65,18 +85,17 @@ export async function loadGarden<M extends string, T extends TextureName>(
   maxAnisotropy: number,
   onShare: (share: number) => Promise<void> = async () => undefined,
 ): Promise<GardenAssets<M, T>> {
-  const gltf = new GLTFLoader();
-  const loader = new THREE.TextureLoader();
+  const phone = isPhone();
   const loaded: THREE.Texture[] = [];
   const model = (name: M): Promise<GLTF> =>
-    gltf.loadAsync(models[name]).catch((err: unknown) => {
+    loadModel(models[name]).catch((err: unknown) => {
       throw new Error(`${tale}: ${name}.glb failed to load`, { cause: err });
     });
   const texture = async (name: T): Promise<THREE.Texture> => {
     const spec = TEXTURES[name];
     let tex: THREE.Texture;
     try {
-      tex = await loader.loadAsync(spec.url);
+      tex = await loadPicture((phone && PHONE_SHEETS[phoneSheet(name)]) || spec.url);
     } catch (err) {
       throw new Error(`${tale}: texture "${name}" failed to load`, { cause: err });
     }
@@ -109,10 +128,10 @@ export async function loadGarden<M extends string, T extends TextureName>(
     return {
       models: byName(modelNames, built),
       tex: byName(names, painted),
-      dispose: () => loaded.forEach((t) => t.dispose()),
+      dispose: () => loaded.forEach(discard),
     };
   } catch (err) {
-    loaded.forEach((t) => t.dispose());
+    loaded.forEach(discard);
     throw err;
   }
 }

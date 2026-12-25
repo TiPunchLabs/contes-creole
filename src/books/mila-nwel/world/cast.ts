@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { breath } from "@shared/breath";
 import {
   hairline,
   NINON_SHAPE,
@@ -146,12 +147,12 @@ const adult = (over: Partial<HeadShape>): HeadShape => ({
 });
 
 /** Builds the whole cast. Only those of the page are drawn. */
-export function createCast(
+export async function createCast(
   wash: Wash,
   ramp: THREE.Texture,
   cloth: THREE.Texture,
   rnd: Random,
-): Record<Name, Actor> {
+): Promise<Record<Name, Actor>> {
   const curls = (draw: (g: CanvasRenderingContext2D, size: number) => void): THREE.Material => {
     const map = painted(256, 256, (g, w) => draw(g, w), true);
     map.repeat.set(5, 3);
@@ -227,6 +228,7 @@ export function createCast(
     },
   };
 
+  await breath();
   // Man Yaya: rounder and softer than Man Ninon, white hair drawn into a bun, a long white dress with red leaves.
   const yaya = make({
     size: SIZE.yaya,
@@ -264,6 +266,7 @@ export function createCast(
     },
   });
 
+  await breath();
   // Her grandson, Mila's cousin: a tall young man in a navy T-shirt and jeans.
   const cousin = make({
     size: SIZE.cousin,
@@ -303,6 +306,7 @@ export function createCast(
     foldShade: 0.36,
     hair: { line: hairline(0.72), full: crop(0.012, 0.02) },
   });
+  await breath();
   const jo = make({
     size: SIZE.jo,
     head: 1.02,
@@ -359,6 +363,7 @@ export function createCast(
     scale: 8,
     rim: 0.4,
   });
+  await breath();
   const lise = make({
     size: SIZE.lise,
     head: 1.02,
@@ -410,6 +415,7 @@ export function createCast(
     foldShade: 0.22,
     hair: { line: hairline(0.5), full: crop(0.006) },
   });
+  await breath();
   const player = make({
     size: SIZE.player,
     head: 0.98,
@@ -463,6 +469,7 @@ export function createCast(
     },
   });
 
+  await breath();
   // The three children of the courtyard, each their own size, hair and colour.
   const boy = make({
     size: SIZE.boy,
@@ -478,6 +485,7 @@ export function createCast(
     step: STEPS.child,
     supple: SUPPLE.child,
   });
+  await breath();
   const tall = make({
     size: SIZE.tall,
     head: 1.22,
@@ -506,6 +514,7 @@ export function createCast(
       }
     },
   });
+  await breath();
   const small = make({
     size: SIZE.small,
     head: 1.5,
@@ -521,6 +530,7 @@ export function createCast(
     supple: SUPPLE.child,
   });
 
+  await breath();
   // The child at the gate: one high round puff, a yellow band, a black top and a lace skirt.
   const guest = make({
     size: SIZE.guest,
@@ -549,6 +559,7 @@ export function createCast(
     },
   });
 
+  await breath();
   // Two of the first guests.
   const neighbour = make({
     size: SIZE.neighbour,
@@ -576,6 +587,7 @@ export function createCast(
     step: STEPS.neighbour,
     supple: SUPPLE.neighbour,
   });
+  await breath();
   const friend = make({
     size: SIZE.friend,
     head: 0.96,
