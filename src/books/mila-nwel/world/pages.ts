@@ -20,7 +20,9 @@ import type { KeyName } from "./keys";
 import { NAMES, SIZE, type Name } from "./people";
 import { FREE_CHAIR, groundUnder, heightAt, TABLE, type Seat } from "./plan";
 import { KA, STOOL, PAGE, TRUNK, type Spread } from "./props";
+import { BEATS } from "./score";
 import type { Lamp } from "./set";
+import { noTouch, type Touch } from "./touch";
 
 type P3 = [number, number, number];
 
@@ -89,6 +91,15 @@ export interface Frame {
   glows: Glow[];
   /** Where the sun or the moon looks (middle of the shadows). */
   focus: readonly [number, number];
+  /** Gestures the reader's touch adds; given after `resetFrame`, before the page runs. */
+  touch: Touch;
+  /**
+   * Seconds the reader has stayed after the page's action; given like `touch`, 0 on a still picture.
+   * Only what goes on for ever, a dance or a game, may read it.
+   */
+  beyond: number;
+  /** How high each one is off the ground, jumping (metres). */
+  hop: Partial<Record<Name, number>>;
 }
 
 /** Lights already back at the end of each page (kit, 03 and sequence.json), and what goes with them. */
@@ -156,6 +167,9 @@ export function resetFrame(f: Frame): Frame {
   f.tray = f.baked = f.fork = f.pencil = null;
   f.glows = [];
   f.focus = [3.6, 4];
+  f.touch = noTouch();
+  f.beyond = 0;
+  f.hop = {};
   return f;
 }
 
@@ -203,9 +217,15 @@ export function reach(f: Frame, name: Name, side: Side, to: THREE.Vector3, take:
   else p.left = grip;
 }
 
+/** How far a touch tips the wrist (radians), and how far it rolls the chacha laid on the table. */
+const SHAKEN = 0.55;
+const ROLLED = 0.3;
+
 /** The chacha held upright before her in Mila's right hand; `tip` rocks it on her wrist (radians). */
-function shake(f: Frame, tip: number, height = 0.86, forward = 0.27, side = 0.13): void {
+function shake(f: Frame, own: number, height = 0.86, forward = 0.27, side = 0.13): void {
   const p = f.cast.mila;
+  // A touch never tips the wrist further than the page's own shakes do.
+  const tip = lerp(own, SHAKEN, f.touch.chacha);
   // The elbow gives a little as the wrist rebounds.
   const at = from(p, -side, height + 0.014 * tip, forward + 0.012 * tip);
   reach(f, "mila", "right", at, {
@@ -240,6 +260,71 @@ function claps(f: Frame, name: keyof typeof SIZE, k: number, apart: number): voi
       pole: [0.3, -0.3, -0.08],
     });
   }
+}
+
+/** Seconds a jump lasts in the air, and how high it goes (metres of an adult). */
+const JUMP = { air: 0.44, high: 0.2 } as const;
+
+/** Jumps for joy at some instants: the knees bend, he flies, and they bend again as he lands. */
+function jumps(f: Frame, name: keyof typeof SIZE, t: number, at: readonly number[]): void {
+  const p = f.cast[name];
+  for (const t0 of at) {
+    const u = (t - t0) / JUMP.air;
+    if (u > 0 && u < 1) f.hop[name] = 4 * u * (1 - u) * JUMP.high * SIZE[name];
+    const [push, land] = [t0, t0 + JUMP.air];
+    p.crouch = Math.max(
+      p.crouch,
+      0.42 * pulse(t, push - 0.26, push - 0.08, push - 0.06, push + 0.06),
+      0.36 * pulse(t, land - 0.06, land + 0.07, land + 0.08, land + 0.28),
+    );
+  }
+}
+
+/** Both arms thrown up, the hands waving; they go up with a jump. */
+function cheers(f: Frame, name: keyof typeof SIZE, k: number, t: number): void {
+  const s = SIZE[name];
+  const up = f.hop[name] ?? 0;
+  for (const hand of ["left", "right"] as const) {
+    const sd = hand === "left" ? 1 : -1;
+    const wave = 0.035 * Math.sin(t * 9 + sd);
+    const to = from(f.cast[name], (sd * 0.29 + wave) * s, 1.61 * s, 0.1 * s);
+    to.y += up;
+    reach(f, name, hand, to, {
+      k,
+      palm: [0, 0.1, 1],
+      fingers: [0.25, 1, 0.1],
+      pole: [0.34, -0.05, -0.04],
+    });
+  }
+}
+
+/**
+ * A child's joy when the light comes back at `t0`: a look at it, jumps with both arms up, then
+ * clapping, and again a jump or two every few seconds for as long as the page is read.
+ */
+function rejoices(
+  f: Frame,
+  name: "boy" | "small",
+  t: number,
+  t0: number,
+  first: readonly number[],
+): void {
+  const p = f.cast[name];
+  const last = first[first.length - 1];
+  const claps0 = t0 + last + 0.9;
+  const ROUND = 7;
+  const round = t < claps0 ? 0 : (t - claps0) % ROUND;
+  const again = t < claps0 ? [] : [4.75, 5.35].map((d) => t - round + d);
+  jumps(f, name, t, [...first.map((d) => t0 + d), ...again]);
+  const joy = pulse(t, t0 + 0.15, t0 + 0.5, t0 + last + 0.35, t0 + last + 0.85);
+  const joyAgain = pulse(round, 4.25, 4.7, 5.75, 6.3);
+  const clapping = pulse(round, 0, 0.5, 3.7, 4.2);
+  if (clapping > 0) claps(f, name, clapping, Math.sin(t * 2.9 * Math.PI) ** 2);
+  else cheers(f, name, Math.max(joy, joyAgain), t);
+  p.headPitch -= 0.16 * Math.max(joy, joyAgain) + 0.1 * pulse(t, t0 - 0.5, t0, t0 + 0.4, t0 + 1);
+  f.voice[name] = 0.75 * Math.max(joy, joyAgain) * (0.7 + 0.3 * Math.sin(t * 7));
+  const lit = ramp(t, t0 - 0.4, t0 + 0.3);
+  feel(p, { smile: lerp(0.4, 1, lit), brows: 0.9 * lit });
 }
 
 /** Joins Mila's left hand and Man Yaya's right one at the middle of the two. */
@@ -340,6 +425,11 @@ export const CHACHA_AT: P3 = [4.93, TABLE.top + 0.062, 6.33];
 const LAID_BOOK: P3 = [5.02, TABLE.top + 0.012, 6.26];
 /** Lying on its side, the star up, its handle towards the reader. */
 const LAID: P3 = [0, -1.3, Math.PI / 2];
+/** The chacha on the table; a touch rolls it a little where it lies. */
+const laidChacha = (f: Frame): Spot => ({
+  at: CHACHA_AT,
+  turn: [LAID[0] + ROLLED * f.touch.chacha, LAID[1], LAID[2]],
+});
 /** Height of the ear of the child of the gate. */
 const EAR = 1.02;
 /** Where Mila stands to read it (N10, N12). */
@@ -525,15 +615,20 @@ export const PAGES: Record<string, PageScript> = {
       evening(f);
       f.gate = 1;
       f.trunk = { x: 4.72, z: 7.55, yaw: EAST };
-      const cousin = set(f, "cousin", 4.6, 4.42, 0.05);
-      reach(f, "cousin", "right", from(cousin, -0.06, 1.2, 0.33), {
+      // Behind the back of a chair, not between two: they would cut him in strips.
+      const cousin = set(f, "cousin", 4.36, 4.42, 0.05);
+      // Elbows by his sides: raised, they part the forearms from the sleeves.
+      const pole: [number, number, number] = [0.16, -0.34, -0.14];
+      reach(f, "cousin", "right", from(cousin, -0.055, 1.08, 0.31), {
         palm: [0.5, 0.1, -1],
         fingers: [0.2, 1, 0.1],
+        pole,
       });
       const swipe = 0.022 * Math.sin(t * 2.6) * (1 - ramp(t, 7, 8.4));
-      reach(f, "cousin", "left", from(cousin, 0.05, 1.2 + swipe, 0.37), {
+      reach(f, "cousin", "left", from(cousin, 0.055, 1.08 + swipe, 0.35), {
         palm: [-0.4, 0, 1],
         fingers: [-0.5, 1, 0],
+        pole,
       });
       f.phone = { spot: { by: "cousin", hand: "right" }, glow: 1 };
       cousin.headPitch = 0.3;
@@ -601,6 +696,8 @@ export const PAGES: Record<string, PageScript> = {
 
       const mila = set(f, "mila", 3.92, 7.55, EAST - 0.12);
       const show = ramp(t, 0.2, 1.4);
+      // Her other finger is on the shell: a touch only makes it tremble.
+      f.touch.chacha *= 0.25;
       shake(f, -0.12, lerp(0.76, 0.86, show), 0.29, 0.1);
       // The finger goes round the cut star.
       const a = t * 1.7;
@@ -667,7 +764,7 @@ export const PAGES: Record<string, PageScript> = {
       // As the lights go she straightens and looks round at the street, then back to Mila.
       yaya.lean = 0.24 - 0.1 * ramp(t, 5.8, 7);
       // She hums three notes, one breath each.
-      f.voice.yaya = [0.6, 1.2, 1.8].reduce(
+      f.voice.yaya = BEATS.p03.hum.reduce(
         (s, t0) => s + 0.34 * pulse(t, t0 - 0.12, t0, t0 + 0.24, t0 + 0.42),
         0,
       );
@@ -675,7 +772,7 @@ export const PAGES: Record<string, PageScript> = {
       yaya.headYaw = 0.34 - 0.75 * pulse(t, 5.9, 6.9, 8.2, 9.6);
       feel(yaya, { smile: lerp(0.8, 0.2, out), brows: 0.7 * out, gazeY: -0.3 });
       const mila = set(f, "mila", 4.12, 7.42, EAST - 0.2);
-      const beats = [2.9, 3.6, 4.3];
+      const beats = BEATS.p03.chacha;
       shake(f, strikes(t, beats), 0.9, 0.3, 0.12);
       mila.clasp = 0;
       mila.headPitch = 0.12 - 0.16 * ramp(t, 5, 6);
@@ -733,6 +830,8 @@ export const PAGES: Record<string, PageScript> = {
       // The neighbours try too, look at each other, give up.
       const neighbour = set(f, "neighbour", 5.7, -0.5, 1.1);
       const friend = set(f, "friend", 6.55, -0.95, 0.5);
+      // Seen from above at the edge of the picture, an upright back looks thrown backwards.
+      neighbour.lean = friend.lean = 0.07;
       neighbour.headYaw = 0.5 * ramp(t, 4, 5);
       friend.headYaw = -0.5 * ramp(t, 4.2, 5.2);
       f.voice.neighbour = sung(t, 2.6, 4, 1.8);
@@ -748,6 +847,7 @@ export const PAGES: Record<string, PageScript> = {
       feel(friend, { smile: -0.2, brows: -0.4 });
       // The cousin keeps the book.
       const cousin = set(f, "cousin", 6.5, 0.3, 0.25);
+      cousin.lean = 0.07;
       cousin.headYaw = 0.3 * ramp(t, 6, 7.4);
       holdBook(f, "cousin", 1);
       f.book.spread = "song";
@@ -779,8 +879,8 @@ export const PAGES: Record<string, PageScript> = {
       const y = LEVEL.C;
       // First on his knee, then the skin: ready, touch, rebound.
       const knee = 1 - ramp(t, 4.6, 5.4);
-      const answer = [6.3, 7.1, 7.9, 8.7];
-      const tap = strikes(t, [0.6, 1.3, 2.0, 3.0, 3.7], 1, 0.15);
+      const answer = BEATS.p05.ka;
+      const tap = strikes(t, BEATS.p05.knee, 1, 0.15);
       const hitR = strikes(
         t,
         answer.filter((_, i) => i % 2 === 0),
@@ -802,10 +902,10 @@ export const PAGES: Record<string, PageScript> = {
       feel(jo, { smile: lerp(0.4, 1, ramp(t, 6, 7.4)), gazeY: -0.3, brows: 0.3 });
 
       const mila = set(f, "mila", 17.32, -1.42, EAST + 0.06);
-      const fast = strikes(t, [2.2, 2.45, 2.7, 2.95, 3.2], 0.5, 0.09);
+      const fast = strikes(t, BEATS.p05.fast, 0.5, 0.09);
       // Her wrist hangs, waits for the beat, then falls with it.
       const wait = -0.32 * pulse(t, 4.4, 5, 5.8, 6.1);
-      shake(f, fast + wait + strikes(t, [6.1, 6.9, 7.7, 8.5], 0.62, 0.17), 0.88, 0.29, 0.12);
+      shake(f, fast + wait + strikes(t, BEATS.p05.chacha, 0.62, 0.17), 0.88, 0.29, 0.12);
       mila.headPitch = 0.26 * (1 - ramp(t, 7, 8.2));
       mila.headYaw = -0.05;
       feel(mila, {
@@ -851,7 +951,7 @@ export const PAGES: Record<string, PageScript> = {
       f.tray = { at: [28.2, top, 9.02] };
       f.baked = { at: [29.25, top, 9.02], turn: [0, 0.1, 0] };
       // Four presses along the edge of the last pasty, then the fork rests on it.
-      const press = [0.9, 1.7, 2.5, 3.3];
+      const press = BEATS.p06.fork;
       const down = Math.min(1, Math.max(0, strikes(t, press, 1, 0.2)) + ramp(t, 4, 4.4));
       const along = ramp(t, 0.8, 3.6);
       const edge = new THREE.Vector3(
@@ -929,7 +1029,11 @@ export const PAGES: Record<string, PageScript> = {
       f.lamps.E = lit;
       f.focus = [38, 4];
       const y = LEVEL.E;
-      const player = accordionist(f, 38.9, 4.45, WEST + 0.35, bellowsAt(t));
+      // The music, and the joy it has lit, go on for as long as the page is read.
+      const on = Math.min(t, 12) + f.beyond;
+      const more = ramp(f.beyond, 0, 2);
+      const breath = 0.05 * more * Math.sin(f.beyond * 1.1) ** 2;
+      const player = accordionist(f, 38.9, 4.45, WEST + 0.35, bellowsAt(t) + breath);
       player.headPitch = 0.12 - 0.1 * ramp(t, 6, 7.4);
       player.headYaw = -0.1 + 0.3 * ramp(t, 6.4, 7.8);
       feel(player, { smile: lerp(0.4, 1, ramp(t, 6.4, 7.8)), gazeY: -0.2 });
@@ -947,23 +1051,23 @@ export const PAGES: Record<string, PageScript> = {
       f.voice.yaya = sung(t, 6.4, 10.8, 1.5) + held(t, 10.8, 0.5);
       // Her hand leaves the other one by itself and rises with the tune.
       onHeart(f, "yaya", ramp(t, 6.2, 7.8), 0.05 * pulse(t, 7.4, 8.4, 9, 10.4));
-      dance(yaya, t, 0.9 * pulse(t, 6.2, 7.6, 10.4, 12), 0.75);
-      dance(player, t, 0.8 * pulse(t, 0, 1.2, 10.4, 12), 0.5);
+      dance(yaya, on, Math.max(0.9 * pulse(t, 6.2, 7.6, 10.4, 12), 0.6 * more), 0.75);
+      dance(player, on, Math.max(0.8 * pulse(t, 0, 1.2, 10.4, 12), 0.6 * more), 0.5);
       const mila = set(f, "mila", 38.05, 5.95, 2.62);
-      shake(f, strikes(t, [6.4, 7.4, 8.4], 0.35, 0.2), 0.84, 0.28, 0.14);
+      shake(f, strikes(t, BEATS.p07.chacha, 0.35, 0.2), 0.84, 0.28, 0.14);
       mila.headYaw = -0.12 - 0.2 * ramp(t, 7.4, 8.8);
       mila.headPitch = -0.2;
       feel(mila, { smile: 0.9, brows: 0.5, gazeY: 0.5 });
       f.voice.mila = 0.7 * pulse(t, 4.3, 4.6, 5, 5.3) + 0.2 * ramp(t, 8.6, 9.4);
-      const boy = set(f, "boy", 39.9, 2.55, WEST + 0.5);
+      const boy = set(f, "boy", 39.8, 2.2, WEST + 0.5);
       boy.headYaw = 0.2;
-      const small = set(f, "small", 40.45, 3.1, WEST + 0.3);
+      const small = set(f, "small", 40.1, 2.88, WEST + 0.3);
       small.headYaw = 0.1;
-      dance(boy, t, 0.8 * pulse(t, 1, 2.4, 10, 11.6), 0.75, 0.3);
-      dance(small, t, pulse(t, 5.6, 6.8, 10.4, 12), 0.75);
+      dance(boy, on, 0.8 * ramp(t, 1, 2.4), 0.75, 0.3);
+      dance(small, on, ramp(t, 5.6, 6.8), 0.75);
       small.headYaw -= 0.3 * pulse(t, 6.8, 7.6, 9, 10);
-      feel(boy, { smile: 0.7 });
-      feel(small, { smile: 0.8 });
+      rejoices(f, "boy", on, 8.4, [0.35, 1]);
+      rejoices(f, "small", on, 8.6, [0.3, 0.85, 1.4]);
       f.grains[2] = {
         at: arcTo(
           [38.4, y + 1.9 + 0.03 * Math.sin(t * 1.5), 3.6],
@@ -996,7 +1100,7 @@ export const PAGES: Record<string, PageScript> = {
       const mila = set(f, "mila", 38.35, 5.75, Math.PI - 0.65);
       f.voice.mila =
         0.95 * pulse(t, 3, 3.2, 3.8, 4.1) + 0.6 * pulse(t, 6.4, 6.8, 8, 9) + held(t, 9, 0.2);
-      shake(f, strikes(t, [3.2, 4.9, 5.7], 0.4, 0.18), 0.84, 0.27, 0.15);
+      shake(f, strikes(t, BEATS.p08.chacha, 0.4, 0.18), 0.84, 0.27, 0.15);
       const home = ramp(t, 7.6, 9.4);
       mila.headYaw = lerp(0.05, 0.95, home);
       mila.headPitch = -0.12 * pulse(t, 6.2, 6.8, 7.8, 8.8) - 0.06 * home;
@@ -1043,7 +1147,7 @@ export const PAGES: Record<string, PageScript> = {
       stroll(player, N09_PLAYER, t, 0, 7.2);
       // Ahead of the others, the musician turns round to play for them.
       if (t > 7.2) turnRound(player, N09_PLAYER.at(9).yaw, EAST + 0.05, t, 7.2, 9.4);
-      shake(f, strikes(t, [1.4, 2.8, 4.2, 5.6, 7, 8.4], 0.34, 0.2), 0.84, 0.25, 0.16);
+      shake(f, strikes(t, BEATS.p09.chacha, 0.34, 0.2), 0.84, 0.25, 0.16);
       handInHand(f, 1, 0.68);
       // The ka under Jo's arm, the tray on Lise's two hands.
       const side = from(jo, -0.2 - KA.radius, 0.85, 0.05);
@@ -1063,7 +1167,7 @@ export const PAGES: Record<string, PageScript> = {
           fingers: [0, 0.1, 1],
         });
       }
-      f.bellows = 0.07 + 0.06 * Math.sin(t * 1.9) ** 2 * (1 - ramp(t, 10.6, 12)) + 0.03;
+      f.bellows = 0.1 + 0.06 * Math.sin(t * 1.9) ** 2 * (1 - ramp(t, 10.6, 12));
       accordionHands(f, player);
       const song = (name: Name, off: number): void => {
         f.voice[name] = sung(t, 0.3 + off, 11.6 + off, 1.5, off) + held(t, 11.6 + off, 0.4);
@@ -1117,7 +1221,7 @@ export const PAGES: Record<string, PageScript> = {
       });
       f.phone = { spot: { by: "cousin", hand: "left", turn: [0, 0, Math.PI / 2] }, glow: 1 };
       feel(cousin, { smile: 0.1, brows: -0.2, gazeY: -0.6 });
-      f.chacha = { at: CHACHA_AT, turn: LAID };
+      f.chacha = laidChacha(f);
       const mila = set(f, "mila", BOOK_AT[0], READER.z, Math.PI);
       const reading = facing(READER.x, READER.z, 4.66, 6.12);
       // The book laid, one step to the side brings her in front of the blank page.
@@ -1190,7 +1294,7 @@ export const PAGES: Record<string, PageScript> = {
       f.crown = ramp(t, answer + 1, answer + 4);
       f.gate = 1;
       f.book = { spot: { at: BOOK_AT }, open: 1, spread: "blank", turn: 0, line: 0.6, slip: false };
-      f.chacha = { at: CHACHA_AT, turn: LAID };
+      f.chacha = laidChacha(f);
 
       // Mila draws the free chair out, turns to the gate and sings; then she turns back and opens
       // the place with her hand.
@@ -1222,7 +1326,7 @@ export const PAGES: Record<string, PageScript> = {
       mila.headPitch = -0.04;
       mila.headYaw = 0.5 * ramp(t, 4.6, 6) * (1 - facingChair) - 0.3 * facingChair;
       feel(mila, { smile: 1, brows: 0.5, gazeY: 0.2 });
-      f.voice.mila = sung(t, 4.4, 9, 1.5) + sung(t, answer + 2.4, 14.4, 1.5) + held(t, 14.4);
+      f.voice.mila = sung(t, 4.4, 9, 1.5) + sung(t, 11, 14.4, 1.5) + held(t, 14.4);
 
       const guest = f.cast.guest;
       guest.visible = true;
@@ -1267,7 +1371,7 @@ export const PAGES: Record<string, PageScript> = {
       jo.headYaw = 0.5 * ramp(t, 7, 8.6);
       f.voice.jo = sung(t, 11.1, 14.4, 1.5) + held(t, 14.4, 0.3);
       feel(jo, { smile: 1 });
-      const beats = [11, 11.7, 12.4, 13.1, 13.8];
+      const beats = BEATS.p11.ka;
       for (const [hand, odd] of [
         ["right", 0],
         ["left", 1],
@@ -1315,7 +1419,7 @@ export const PAGES: Record<string, PageScript> = {
       f.gate = 1;
       const turn = ramp(t, 3.2, 5.6);
       f.book = { spot: { at: BOOK_AT }, open: 1, spread: "verse", turn, line: 0, slip: false };
-      f.chacha = { at: CHACHA_AT, turn: LAID };
+      f.chacha = laidChacha(f);
       const mila = set(f, "mila", 0, 0, 0);
       stroll(mila, N12_MILA, t, 6.3, 10);
       // Her hand carries the edge of the leaf over, then goes to the chair.
@@ -1463,8 +1567,11 @@ function joPlays(f: Frame, seat: Seat): Pose {
  * One open hand of Jo flat on the skin, from above. `lift` takes it off the skin (0 on it, 1 ready
  * to fall); `knee` rests it on his thigh instead, `kneeLift` above it.
  */
-function drumHand(f: Frame, side: Side, lift: number, knee = 0, kneeLift = 0): void {
+function drumHand(f: Frame, side: Side, own: number, knee = 0, kneeLift = 0): void {
   const s = side === "left" ? 1 : -1;
+  // A touch is answered by his left hand alone.
+  const { k, lift: touched } = f.touch.ka;
+  const lift = side === "left" ? lerp(own, touched, k) : own;
   const { jo } = f.cast;
   const skin = from(jo, s * 0.085, KA.length + 0.022 + 0.08 * lift, DRUM - 0.05 - 0.02 * lift);
   reach(f, "jo", side, skin.lerp(from(jo, s * 0.25, 0.578 + 0.07 * kneeLift, 0.17), knee), {

@@ -154,3 +154,23 @@ describe("the story's own objects", () => {
     expect(last("p12").book.turn).toBeCloseTo(1, 5);
   });
 });
+
+describe("the children of page 7", () => {
+  /** How high the two of them ever are between two instants, `beyond` seconds after the page's end. */
+  const highest = (from: number, to: number, beyond = false): number => {
+    let high = 0;
+    for (let t = from; t < to; t += 0.05) {
+      const f = resetFrame(createFrame());
+      if (beyond) f.beyond = t;
+      PAGES.p07.run(beyond ? PAGES.p07.seconds : t, f);
+      high = Math.max(high, f.hop.boy ?? 0, f.hop.small ?? 0);
+    }
+    return high;
+  };
+
+  it("jump for joy once the light is back, not before, and again while the page is read", () => {
+    expect(highest(0, 8)).toBe(0);
+    expect(highest(8, 12)).toBeGreaterThan(0.1);
+    expect(highest(20, 28, true)).toBeGreaterThan(0.1);
+  });
+});

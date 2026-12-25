@@ -115,6 +115,7 @@ html.reader-page body {
 .app[data-bare] .mila-back,
 .app[data-bare] .mila-ui,
 .app[data-bare] .tk-sound,
+.app[data-bare] .nwel-sound,
 .app[data-bare] .mila-story {
   opacity: 0;
   transition-duration: 0.3s;

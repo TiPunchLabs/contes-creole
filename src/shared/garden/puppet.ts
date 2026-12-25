@@ -65,6 +65,11 @@ export interface Supple {
   drop: number;
   /** Seconds she keeps her weight on both legs in turn, standing. */
   rest: number;
+  /**
+   * Standing still on all but straight legs, the weight `ahead` of the ankles (share of a leg) and
+   * the trunk leaning forward (radians). Without it the knees stay a little bent, as in a walk.
+   */
+  stance?: { ahead: number; lean: number };
 }
 
 /** A hand's task: where it goes (world), what its palm faces (world) and where its fingers point. */
@@ -314,7 +319,8 @@ function plantedWalk(
   const waist = legs[0].hip.parent?.position.y ?? dims.pivot;
   const full = dims.thigh + dims.shin;
   // A knee is never locked: a leg that comes to its full length snaps as it bends again.
-  const longest = supple ? full * 0.991 : full - 0.0008;
+  const still = supple?.stance ? 1 - walk : 0;
+  const longest = supple ? full * (0.991 + 0.0075 * still) : full - 0.0008;
   const gap = dims.pivot - waist;
   const ground = -gap - 0.006 - full;
   const far = front + 0.7 * STEP.stagger;
@@ -501,12 +507,14 @@ function plantedWalk(
   inner.position.x = -over;
   // The shoulders tip and turn against the hips. The trunk bends from the hips, not from the floor.
   const roll = STEP.lean * (Math.cos(phase - 0.3) * walk + 0.75 * idle * (1 - walk));
-  body.rotation.x = p.lean + STEP.forward * walk;
+  body.rotation.x = p.lean + STEP.forward * walk + (supple?.stance?.lean ?? 0) * still;
   body.rotation.z = -roll * 0.6;
   body.rotation.y = STEP.twist * (Math.sin(phase) * walk - 0.7 * (1 - walk));
   // A back that bends shares all this between the hips and the chest, which turn against each other;
   // the hips go back as the shoulders come forward.
-  const behind = supple ? supple.back * Math.sin(body.rotation.x) : 0;
+  const behind = supple
+    ? supple.back * Math.sin(body.rotation.x) - (supple.stance?.ahead ?? 0) * full * still
+    : 0;
   inner.position.z = -behind;
   if (supple) bendSpine(figure, supple, p, before, phase, walk);
   body.position.set(0, waist, 0).sub(hinge.set(0, waist, 0).applyEuler(body.rotation));

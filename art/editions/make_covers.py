@@ -524,25 +524,47 @@ def nwel() -> np.ndarray:
     shade = np.exp(-((((XX - 850) / 330) ** 2 + ((YY - 1600) / 62) ** 2) ** 2))
     base *= (1 - 0.5 * shade * ground)[..., None]
 
-    # ---- The chair, three-quarter view, lit from the garland above.
+    # ---- The chair of the terrace, seen from the front: pale metal tubes, a grey mesh stretched on them.
     glow = np.clip(1.15 - (YY - 780) / 900 + 0.1 * noise(rng, 30), 0, 1)
-    wood = ("#6a3a22", "#d98f4e")
-    for leg in (
-        [(560, 1250), (604, 1250), (596, 1490), (562, 1490)],
-        [(985, 1250), (1030, 1250), (1040, 1500), (1006, 1500)],
-    ):
-        shape(leg, "#4a2a20", "#a5683c", 1.57, 2, glow * 0.7)
-    shape([(548, 800), (600, 794), (616, 1262), (566, 1268)], *wood, 1.57, 2, glow)
-    shape([(965, 794), (1017, 800), (1030, 1268), (980, 1262)], *wood, 1.57, 2, glow)
-    for y in (812, 912, 1012, 1112):
-        shape([(585, y), (780, y - 12), (985, y), (986, y + 58), (780, y + 47), (586, y + 58)], *wood, -0.02, 2, glow + 0.12)
-    shape([(520, 1262), (1050, 1262), (1112, 1372), (456, 1372)], *wood, 0.02, 2, glow + 0.25)
-    shape([(456, 1372), (1112, 1372), (1108, 1420), (460, 1420)], "#4a2a20", "#a5683c", 0.02, 2, glow)
-    for leg in (
-        [(470, 1415), (524, 1415), (520, 1668), (480, 1668)],
-        [(1046, 1415), (1100, 1415), (1090, 1672), (1050, 1672)],
-    ):
-        shape(leg, *wood, 1.57, 2, glow + 0.2)
+
+    def tube(points: list[tuple[float, float]], width: float, lit: np.ndarray) -> None:
+        """A bent metal tube through `points`: its body, then the light along its left side."""
+        line = spline(points)
+        way = np.gradient(line, axis=0)
+        way /= np.hypot(*way.T)[:, None]
+        side = np.stack([-way[:, 1], way[:, 0]], 1)
+        side *= np.where(side[:, :1] + side[:, 1:] > 0, -1, 1)
+        for middle, half, dark, light in ((0, 0.5, "#575063", "#c9b7a2"), (0.17, 0.2, "#8d8590", "#fff0d6")):
+            edge = line + side * width * middle
+            for k in range(0, len(line) - 1, 6):
+                part = slice(k, min(k + 8, len(line)))
+                run = way[part].mean(0)
+                outline = np.vstack([edge[part] + side[part] * width * half, (edge[part] - side[part] * width * half)[::-1]])
+                shape([tuple(p) for p in outline], dark, light, float(np.arctan2(run[1], run[0])), 2, lit)
+
+    for side in (-1, 1):
+        tube([(785 + side * 212, 1250), (785 + side * 222, 1370), (785 + side * 246, 1500)], 30, glow * 0.7)
+    mesh = 0.72 * glow + 0.16 * np.sin(XX / 9) * np.sin(YY / 9) - 0.22 * np.exp(-(((XX - 785) / 150) ** 2))
+    shape([(562, 806), (785, 818), (1008, 806), (990, 1262), (580, 1262)], "#3f4158", "#b9b4ae", 1.57, 5, mesh)
+    for side in (-1, 1):
+        tube([(785 + side * 226, 786), (785 + side * 220, 1000), (785 + side * 208, 1268)], 32, glow + 0.1)
+    shape([(566, 1262), (1004, 1262), (1092, 1366), (478, 1366)], "#3f4158", "#a9a4a0", 0.02, 5, 0.8 * glow)
+    tube([(462, 1392), (785, 1396), (1108, 1392)], 32, glow + 0.1)
+    for side in (-1, 1):
+        # The arm comes forward from the back, turns down, and is the front leg.
+        tube(
+            [
+                (785 + side * 222, 1030),
+                (785 + side * 280, 1050),
+                (785 + side * 326, 1078),
+                (785 + side * 343, 1122),
+                (785 + side * 342, 1300),
+                (785 + side * 336, 1480),
+                (785 + side * 330, 1672),
+            ],
+            36,
+            glow + 0.2,
+        )
     cushion = spline([(500, 1318), (560, 1248), (780, 1226), (1010, 1248), (1070, 1318), (1000, 1366), (780, 1378), (560, 1366)], True)
     shape([tuple(p) for p in cushion], "#a5392f", "#f08a68", 0.05, 3, 1.1 - (YY - 1226) / 150 + 0.08 * noise(rng, 20))
 

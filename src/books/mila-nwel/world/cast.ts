@@ -96,6 +96,7 @@ const BACK: Supple = {
   turn: 0.07,
   drop: 0.028,
   rest: 13,
+  stance: { ahead: 0.06, lean: 0.06 },
 };
 const SUPPLE = {
   child: { ...BACK, turn: 0.1, drop: 0.022, rest: 7.4 },
@@ -486,7 +487,6 @@ export function createCast(
     hair: dark,
     shirt: { ...sewn(stripedShirt), cut: "short" },
     shorts: "#26385a",
-    bag: "#e2673f",
     shoes: "#3d8f97",
     cut: "high",
     step: STEPS.child,

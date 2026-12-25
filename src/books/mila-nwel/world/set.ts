@@ -24,6 +24,7 @@ import {
   clothTop,
 } from "./canvases";
 import { Masonry } from "./masonry";
+import { CHAIR_COLORS, chairGeometry } from "./furniture";
 import { CHAIRS, GATE, heightAt, levelAt, PADS, STREET_HALF, streetAt, TABLE, TREE } from "./plan";
 import type { Random } from "./types";
 
@@ -421,23 +422,6 @@ function neighbour(m: Masonry, style: HouseStyle, w: number, wall: string): void
     for (const s of [-1, 1]) m.box("russet", [w * 0.2 + s * 0.86, 0, 0.05], [0.5, 2.1, 0.05], 0, 0);
     piercedWall(m, "pierced", [-w * 0.18, 0.05, 1.78], w * 0.62, 3);
   }
-}
-
-/** A wooden garden chair at the origin, facing +z. */
-export function chairGeometry(): THREE.BufferGeometry {
-  const m = new Masonry();
-  for (const sx of [-1, 1]) {
-    m.box("w", [sx * 0.19, 0, 0.18], [0.04, 0.43, 0.04]);
-    m.bar("w", [sx * 0.19, 0, -0.22], [sx * 0.19, 0.93, -0.27], 0.022, 4);
-  }
-  for (let k = 0; k < 4; k++) m.box("w", [0, 0.43, -0.16 + k * 0.11], [0.43, 0.026, 0.095]);
-  for (let k = 0; k < 4; k++)
-    m.box("w", [0, 0.54 + k * 0.095, -0.256 - k * 0.006], [0.39, 0.06, 0.022]);
-  m.box("w", [0, 0.9, -0.268], [0.43, 0.06, 0.03]);
-  const group = m.build(() => new THREE.MeshBasicMaterial());
-  const mesh = group.children[0] as THREE.Mesh;
-  (mesh.material as THREE.Material).dispose();
-  return mesh.geometry;
 }
 
 /** A small city car, nose towards +x: 3.8 m long, 1.7 m wide, 1.5 m high. */
@@ -1042,6 +1026,8 @@ export function createQuarter(
     wall_warm: wallPaint("#f6dfb4"),
     trim: paint("#fbf6ec", tex.wall, { gran: 0.2, vary: 0.5 }),
     alu: paint("#7a8894", null, { gran: 0.12 }),
+    chair_frame: paint(CHAIR_COLORS.frame, null, { gran: 0.12 }),
+    chair_sling: paint(CHAIR_COLORS.sling, tex.cloth, { gran: 0.2 }),
     steel: paint("#c9cdd0", null, { gran: 0.12 }),
     shutter: paint("#e8efe6", null, { gran: 0.2 }),
     shutter_dark: paint("#a4b2a8", null, { gran: 0.2 }),
@@ -1184,7 +1170,7 @@ export function createQuarter(
   const gateSouth = GATE.z + GATE.width / 2;
   fence(walls, [GATE.x, -10.6], [GATE.x, gateNorth - 0.12], "wall_cream", 0.5, 5);
   fence(walls, [GATE.x, gateSouth + 0.12], [GATE.x, 14.6], "wall_cream", 0.5, 5);
-  fence(walls, [-9, -10.6], [GATE.x, -10.6], "wall_cream", 0.7, 0);
+  fence(walls, [-9, -10.6], [GATE.x, -10.6], "wall_cream", 0.5, 5);
   fence(walls, [9.4, -0.95], [15.2, -0.75], "wall_sand", 0.45, 4);
   fence(walls, [23, -0.2], [33.4, 1.6], "wall_pale", 0.4, 5);
   fence(walls, [9.4, 4.4], [24.4, 6.1], "wall_sand", 0.55, 4);
@@ -1192,7 +1178,7 @@ export function createQuarter(
   for (const x of [10.6, 23.6, 33]) streetLamp(walls, x, x === 23.6 ? 1 : -1);
   settle(road, 0);
   settle(walls, 0);
-  // Clipped hedges behind the walls, the beds, and stepping stones from the gate to the terrace.
+  // Clipped hedges along the street, the beds, and stepping stones from the gate to the terrace.
   const hedges = new Masonry();
   const hedgeRow = (
     a: readonly [number, number],
@@ -1215,8 +1201,6 @@ export function createQuarter(
     for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + levelAt(p.getX(i)));
     hedges.add("hedge", g, 0);
   };
-  hedgeRow([-9, -10.2], [7.2, -10.2], 1.1);
-  hedgeRow([7.2, -10], [7.2, -4.2], 1);
   hedgeRow([9.6, -1.5], [12.2, -1.42], 0.85);
   hedgeRow([24.8, -0.7], [33, 1], 0.95);
   hedgeRow([24.2, 6.7], [14.8, 5.5], 0.95);
@@ -1282,23 +1266,26 @@ export function createQuarter(
   table.box("linen", [tx, top - 0.02 - floor, tz], [halfX * 2, 0.022, halfZ * 2], 0, 0.9);
   table.add("linen_side", clothSides(tx, top - floor, tz, halfX, halfZ), 0);
   settle(table, floor);
-  const chair = chairGeometry();
-  const chairs = new THREE.InstancedMesh(chair, materials.wood, CHAIRS.length);
-  chairs.name = "chairs";
+  const seat = chairGeometry();
   const spin = new THREE.Quaternion();
   const up = new THREE.Vector3(0, 1, 0);
-  CHAIRS.forEach((seat, i) => {
-    chairs.setMatrixAt(
-      i,
-      new THREE.Matrix4().compose(
-        new THREE.Vector3(seat.x, heightAt(seat.x, seat.z), seat.z),
-        spin.setFromAxisAngle(up, seat.yaw),
-        new THREE.Vector3(1, 1, 1),
-      ),
-    );
+  const rows = (["frame", "sling"] as const).map((part) => {
+    const chairs = new THREE.InstancedMesh(seat[part], materials[`chair_${part}`], CHAIRS.length);
+    chairs.name = `chairs-${part}`;
+    CHAIRS.forEach((at, i) => {
+      chairs.setMatrixAt(
+        i,
+        new THREE.Matrix4().compose(
+          new THREE.Vector3(at.x, heightAt(at.x, at.z), at.z),
+          spin.setFromAxisAngle(up, at.yaw),
+          new THREE.Vector3(1, 1, 1),
+        ),
+      );
+    });
+    chairs.frustumCulled = false;
+    group.add(chairs);
+    return chairs;
   });
-  chairs.frustumCulled = false;
-  group.add(chairs);
 
   // Garland: a wire, its bulbs, their halos. It lights from the house to the gate.
   const string = garland();
@@ -1570,7 +1557,7 @@ export function createQuarter(
       group.traverse((object) => {
         if (object instanceof THREE.SkinnedMesh) object.skeleton.dispose();
       });
-      chairs.dispose();
+      rows.forEach((chairs) => chairs.dispose());
       bulbs.dispose();
       placeholders.forEach((m) => m.dispose());
     },

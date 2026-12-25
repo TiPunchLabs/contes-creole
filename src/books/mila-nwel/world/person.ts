@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { makeHand, skinnedLimb, taper, type Arm, type Leg } from "@shared/mila/figure";
 import { fbm } from "@shared/mila/noise";
 import { createAdultHead, headSurface, type HeadShape } from "@shared/garden/adult-head";
@@ -165,6 +166,10 @@ function cutAt(cut: Cut, y: number): [number, number, number] {
   return [1, 2, 3].map((n) => a[n] + (b[n] - a[n]) * k) as [number, number, number];
 }
 
+/** How far a cut of clothes is widened by its wearer's girth, from the neck down. */
+const widened = (cut: Cut, girth: number, y: number): number =>
+  1 + (girth - 1) * smoothstep(cut[0][0] - y, 0.02, 0.12);
+
 /**
  * The surface of a cut, with folds that open towards the hem. `flat` lays one picture round the whole
  * garment (its front at three quarters of the width) instead of repeating the cloth.
@@ -185,7 +190,7 @@ function clothes(
       const y = top + ((hem - top) * i) / rows;
       const [wide, front, back] = cutAt(cut, y);
       const low = clamp((0.95 - y) / (0.95 - hem), 0, 1) * folds;
-      const full = 1 + (girth - 1) * smoothstep(top - y, 0.02, 0.12);
+      const full = widened(cut, girth, y);
       return Array.from({ length: across }, (_, j) => {
         const a = (j / (across - 1)) * Math.PI * 2;
         const fold =
@@ -229,6 +234,32 @@ function clothes(
   return g;
 }
 
+/** Skin from the jaw to the top of the chest, height, half width, front, back: always under the cloth. */
+const NECK: Cut = [
+  [1.4, 0.046, 0.058, 0.034],
+  [1.37, 0.046, 0.057, 0.036],
+  [1.34, 0.0465, 0.053, 0.041],
+  [1.318, 0.05, 0.0505, 0.047],
+  [1.3, 0.062, 0.0495, 0.053],
+  [1.285, 0.082, 0.0495, 0.059],
+  [1.27, 0.104, 0.0505, 0.064],
+  [1.25, 0.128, 0.058, 0.07],
+  [1.21, 0.136, 0.078, 0.074],
+];
+
+/** The neck in one surface with the shoulders and the chest: the open collar shows no joint. */
+function neckGeometry(size: number): THREE.BufferGeometry {
+  return ringSurface(
+    NECK.map(([y, wide, front, back]) =>
+      Array.from({ length: 29 }, (_, j) => {
+        const a = (j / 28) * Math.PI * 2;
+        const z = Math.sin(a);
+        return V3(Math.cos(a) * wide, y, z * (z > 0 ? front : back)).multiplyScalar(size);
+      }),
+    ),
+  );
+}
+
 /** Trousers above the legs: hips and seat, from under the shirt. */
 function hipsGeometry(size: number, girth: number): THREE.BufferGeometry {
   return ringSurface(
@@ -248,33 +279,146 @@ function hipsGeometry(size: number, girth: number): THREE.BufferGeometry {
   );
 }
 
-/** A short sleeve along the upper arm (bone space). */
-function sleeve(size: number, wide: number, flat: boolean): THREE.BufferGeometry {
-  const g = new THREE.LatheGeometry(
-    [
-      [0.001, -0.042],
-      [0.02, -0.039],
-      [0.037, -0.028],
-      [0.049, -0.008],
-      [0.055, 0.035],
-      [0.057, 0.09],
-      [0.062, 0.145],
-      [0.058, 0.147],
-      [0.05, 0.12],
-    ].map(([r, y]) => new THREE.Vector2(r * wide * size, y * size)),
-    22,
-  );
-  if (flat) {
-    const { uv } = g.attributes;
-    for (let i = 0; i < uv.count; i++)
-      uv.setY(i, GARMENT_BODY + 0.02 + (0.96 - GARMENT_BODY) * uv.getY(i));
+/** Follows an upper arm by the shortest swing from where it hangs, so that a sleeve never twists. */
+class SleeveBone extends THREE.Bone {
+  constructor(
+    private readonly arm: THREE.Object3D,
+    private readonly hang: THREE.Vector3,
+  ) {
+    super();
   }
-  // Not on the trunk: the sleeve goes with the arm, whatever the back does.
-  g.setAttribute(
-    "aHem",
-    new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(-1), 1),
-  );
+
+  /** The arm is posed by its own rotation: it is read each time the matrices are. */
+  override updateMatrixWorld(force?: boolean): void {
+    this.quaternion.setFromUnitVectors(this.hang, V3(0, 1, 0).applyQuaternion(this.arm.quaternion));
+    super.updateMatrixWorld(force);
+  }
+}
+
+/** Angle all round the armhole and the arm: 0 on the outer side, π against the ribs. */
+const SLEEVE_ROUND = 24;
+const SLEEVE_ROWS = 14;
+
+/** Which way an upper arm hangs at rest. */
+const hanging = (side: number): THREE.Vector3 => V3(side * 0.17, -1, 0).normalize();
+
+/**
+ * A short sleeve in one piece with the garment (chest space): its first ring is sewn to the trunk
+ * round the shoulder and keeps the trunk's own light, its last one goes with bone number `moving`.
+ * `slim` ends it under a long sleeve instead of on a cuff.
+ */
+function sleeveGeometry(
+  at: THREE.Vector3,
+  side: number,
+  moving: number,
+  trunk: { cut: Cut; size: number; girth: number },
+  flat: boolean,
+  slim: boolean,
+): THREE.BufferGeometry {
+  const { cut, size, girth } = trunk;
+  const hang = hanging(side);
+  const out = V3(side, side * hang.x, 0).normalize();
+  /** A point of the garment at a height, `z` forward of the shoulder (adult measures). */
+  const onTrunk = (y: number, z: number): THREE.Vector3 => {
+    const [wide, front, back] = cutAt(cut, y).map((v) => v * widened(cut, girth, y));
+    const deep = z > 0 ? front : back;
+    return V3(side * wide * Math.sqrt(Math.max(0.05, 1 - (z / deep) ** 2)), y, z);
+  };
+  const rings: THREE.Vector3[][] = Array.from({ length: SLEEVE_ROWS + 2 }, () => []);
+  const sewn: THREE.Vector3[] = [];
+  const [low, end] = slim ? [0.076, 0.046] : [0.082, 0.061];
+  for (let j = 0; j <= SLEEVE_ROUND; j++) {
+    const a = (j / SLEEVE_ROUND) * Math.PI * 2;
+    const [y, z] = [1.203 + 0.08 * Math.cos(a), side * 0.062 * Math.sin(a)];
+    const seam = onTrunk(y, z);
+    const across = onTrunk(y, z + 0.004).sub(onTrunk(y, z - 0.004));
+    const along = onTrunk(y + 0.004, z).sub(onTrunk(y - 0.004, z));
+    const normal = across.cross(along).normalize();
+    sewn.push(normal.x * side < 0 ? normal.negate() : normal);
+    // Just under the trunk's cloth: the sleeve comes out of it instead of lying on it.
+    seam.addScaledVector(sewn[j], -0.004).multiplyScalar(size);
+    const radial = out.clone().multiplyScalar(Math.cos(a));
+    radial.z = side * Math.sin(a);
+    const round = (d: number, r: number): THREE.Vector3 =>
+      at
+        .clone()
+        .addScaledVector(hang, d * size)
+        .addScaledVector(radial, r * size);
+    const [shoulder, cuff] = [
+      round(0.012 - 0.03 * Math.max(0, Math.cos(a)), low),
+      round(0.147, end),
+    ];
+    for (let i = 0; i <= SLEEVE_ROWS; i++) {
+      const u = i / SLEEVE_ROWS;
+      rings[i].push(
+        seam
+          .clone()
+          .multiplyScalar((1 - u) ** 2)
+          .addScaledVector(shoulder, 2 * u * (1 - u))
+          .addScaledVector(cuff, u * u),
+      );
+    }
+    // The hem is turned in.
+    rings[SLEEVE_ROWS + 1].push(round(0.135, end - 0.007));
+  }
+  const g = ringSurface(rings);
+  const { count } = g.attributes.position;
+  const n = g.attributes.normal;
+  const uv = new Float32Array(count * 2);
+  const index = new Uint16Array(count * 4);
+  const weight = new Float32Array(count * 4);
+  const v = V3();
+  for (let i = 0; i < count; i++) {
+    const j = i % (SLEEVE_ROUND + 1);
+    const u = Math.min(1, Math.floor(i / (SLEEVE_ROUND + 1)) / SLEEVE_ROWS);
+    const own = smoothstep(u, 0, 0.5);
+    v.fromBufferAttribute(n, i)
+      .lerp(sewn[j], 1 - own)
+      .normalize();
+    n.setXYZ(i, v.x, v.y, v.z);
+    const round = j / SLEEVE_ROUND;
+    uv.set(
+      flat
+        ? [0.5 + 0.01 * round, GARMENT_BODY + 0.012 + (0.98 - GARMENT_BODY) * u]
+        : [round, u * 0.4],
+      i * 2,
+    );
+    const follow = smoothstep(u, 0, 0.6);
+    index.set([0, moving, 0, 0], i * 4);
+    weight.set([1 - follow, follow, 0, 0], i * 4);
+  }
+  g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  g.setAttribute("skinIndex", new THREE.BufferAttribute(index, 4));
+  g.setAttribute("skinWeight", new THREE.BufferAttribute(weight, 4));
+  // Not on the trunk: the chest carries the sleeve, whatever the back does.
+  g.setAttribute("aHem", new THREE.BufferAttribute(new Float32Array(count).fill(-1), 1));
   return g;
+}
+
+/** Both sleeves of a garment in one mesh, each following its own arm. */
+function sleeves(
+  arms: readonly Arm[],
+  trunk: { cut: Cut; size: number; girth: number },
+  paint: THREE.Material,
+  flat: boolean,
+  slim: boolean,
+): THREE.SkinnedMesh {
+  const pieces = arms.map(({ S, sd }, i) => sleeveGeometry(S, sd, i + 1, trunk, flat, slim));
+  const mesh = new THREE.SkinnedMesh(mergeGeometries(pieces), paint);
+  for (const piece of pieces) piece.dispose();
+  mesh.frustumCulled = false;
+  const bones = [
+    new THREE.Bone(),
+    ...arms.map(({ sh, S, sd }) => {
+      const bone = new SleeveBone(sh, hanging(sd));
+      bone.position.copy(S);
+      return bone;
+    }),
+  ];
+  mesh.add(...bones);
+  const rest = arms.map(({ S }) => new THREE.Matrix4().makeTranslation(-S.x, -S.y, -S.z));
+  mesh.bind(new THREE.Skeleton(bones, [new THREE.Matrix4(), ...rest]), new THREE.Matrix4());
+  return mesh;
 }
 
 /**
@@ -602,20 +746,11 @@ export function createPerson(
     ankle.add(shoe(look.cut ?? "plain", last, colors, footwear));
     return { hip, knee, ankle, sx, prevC: 0 };
   });
-  const neck = new THREE.Group();
-  neck.add(
-    taper(
-      [V3(0, 1.255 * s, -0.01 * s), V3(0, 1.318 * s, 0), V3(0, 1.39 * s, 0.012 * s)],
-      [0.064 * s, 0.047 * s, 0.046 * s],
-      skin,
-      8,
-      14,
-    ),
-  );
-  fuse(neck);
-  chest.add(neck);
+  chest.add(new THREE.Mesh(neckGeometry(s), skin));
   const full = typeof look.sleeves === "object" ? look.sleeves : null;
-  const armRadii = ARM.map((r) => r * s * (full ? 1.26 : 1));
+  // Under a sleeve the shoulder is a little thinner than bare: the cloth never lets it through.
+  const covered = look.sleeves === "none" ? [1, 1] : [0.68, 0.88];
+  const armRadii = ARM.map((r, i) => r * s * (full ? 1.26 : 1) * (covered[i] ?? 1));
   const linen = full ? flat(full.cloth) : null;
   const cuffs = full ? flat(full.cuff) : null;
   if (look.bag) {
@@ -634,8 +769,6 @@ export function createPerson(
     const limb = skinnedLimb(linen ?? skin, { lens: [L1, L2], axis: 1, radii: armRadii });
     limb.mesh.position.set(sd * x, SHOULDER.y * s, 0);
     chest.add(limb.mesh);
-    if (!look.sleeves)
-      limb.bones[0].add(new THREE.Mesh(sleeve(s, look.dress ? 1 : 1.08, laid), fabric));
     if (cuffs) {
       const wrist = armRadii[armRadii.length - 1];
       const cuff = new THREE.CylinderGeometry(wrist * 1.12, wrist * 1.2, 0.045 * s, 18, 1, true);
@@ -660,6 +793,8 @@ export function createPerson(
     skinArm(arm, armRadii);
     return arm;
   });
+  if (look.sleeves !== "none")
+    chest.add(sleeves(arms, { cut, size: s, girth }, fabric, laid, full !== null));
 
   const built = createAdultHead(
     {
