@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { runnerImport, type Connect, type Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { parse as parseYaml } from "yaml";
+import { AHEAD_FILE } from "./src/site/ahead.ts";
 import { checkProverbsFile } from "./src/site/proverbs-content.ts";
 import {
   CLASSES_OLD_ROUTE,
@@ -217,6 +218,49 @@ function sectionPages(sections: readonly Section[]): Plugin {
   };
 }
 
+/**
+ * Writes, beside each tale's page, the list of the files its reader asks for (AHEAD_FILE): the
+ * library fetches them while the book opens (src/site/ahead.ts). The world comes first.
+ */
+function taleFiles(): Plugin {
+  return {
+    name: "tale-files",
+    apply: "build",
+    enforce: "post",
+    async generateBundle(_options, bundle) {
+      const chunks = Object.values(bundle).filter((file) => file.type === "chunk");
+      /** A chunk with everything it brings along: chunks, styles, pictures, models. */
+      const gather = (fileName: string, found: Set<string>): void => {
+        const chunk = chunks.find((file) => file.fileName === fileName);
+        if (!chunk || found.has(fileName)) return;
+        found.add(fileName);
+        for (const name of chunk.viteMetadata?.importedCss ?? []) found.add(name);
+        for (const name of chunk.imports) gather(name, found);
+        for (const name of chunk.viteMetadata?.importedAssets ?? []) found.add(name);
+      };
+      for (const { id, route } of (await site()).talePages()) {
+        const own = new RegExp(`/books/${id}/(world/index\\.ts|story/[^/]+\\.md)`);
+        const reader = chunks.filter((file) => file.isEntry && file.name === "lire");
+        const parts = chunks.filter((file) => own.test(file.facadeModuleId ?? ""));
+        if (!parts.length || !reader.length) this.error(`no reader's files found for "${id}"`);
+        const files = new Set<string>();
+        for (const chunk of parts) gather(chunk.fileName, files);
+        const shell = new Set<string>();
+        for (const chunk of reader) gather(chunk.fileName, shell);
+        // The reader knows every tale: their covers are not for this one. Its fonts come in several
+        // alphabets: the page picks its own.
+        for (const name of shell) if (/\.(js|css)$/.test(name)) files.add(name);
+        const list = [...files].filter((name) => !/\.woff2?$/.test(name)).map((name) => `/${name}`);
+        this.emitFile({
+          type: "asset",
+          fileName: `${route.slice(1)}${AHEAD_FILE}`,
+          source: JSON.stringify(list),
+        });
+      }
+    },
+  };
+}
+
 /** Reads back a text escaped for HTML (`esc`). */
 const unesc = (text: string): string =>
   text.replace(
@@ -322,7 +366,13 @@ export function createConfig(sections: readonly Section[] = SECTIONS) {
   return defineConfig({
     // Multi-page site: an unknown path is a 404, as on the host, not the home page.
     appType: "mpa",
-    plugins: [yamlContent(), sectionPages(sections), firstRender(), staticPages(sections)],
+    plugins: [
+      yamlContent(),
+      sectionPages(sections),
+      firstRender(),
+      taleFiles(),
+      staticPages(sections),
+    ],
     resolve: { alias: ALIAS },
   });
 }

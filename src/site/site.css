@@ -1589,21 +1589,25 @@ button.btn:hover .icon-arrow,
   will-change: transform, opacity;
 }
 
+/* The library dims round the book; the clouds its page pours out are the way in (shared/passage/). */
 .livre-fond {
   inset: 0;
-  background: var(--papier);
+  background: #1d3563;
   opacity: 0;
 }
 
-/* The picture a tale was left on, over a page its reader comes back to (script in the page's HTML);
-   the page stays hidden under it until its book closes, and shows by itself if that never comes. */
-.retour-image {
+.livre-ciel {
+  inset: 0;
+  overflow: hidden;
+}
+
+/* The clouds a tale was left in, over a page its reader comes back to (script in the page's HTML);
+   the page stays hidden under them until its book closes, and shows by itself if that never comes. */
+.retour-ciel {
   position: fixed;
   inset: 0;
   z-index: 11;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  overflow: hidden;
   animation: retour-fin 0.4s 4s forwards;
 }
 
@@ -1625,24 +1629,17 @@ button.btn:hover .icon-arrow,
   }
 }
 
-/* The page under the cover: the reader's frame, shrunk to the volume (see `growth`). */
+/* The page under the cover, its picture as the tale's scene is seen first. */
 .livre-page {
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
   overflow: hidden;
   transform-origin: 0 0;
   background: #f4ecdd;
 }
 
 .livre-page img {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform-origin: 0 0;
 }
 
 /* The cover's shadow on the page, gone as it turns. */

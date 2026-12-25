@@ -16,21 +16,24 @@
   </head>
   <body>
     <script>
-      // Back from a tale: its picture covers the page from the first frame (src/site/open-album.ts).
+      // Back from a tale: its clouds cover the page from the first frame, and go back into the
+      // book (src/site/open-album.ts, src/shared/passage/).
       try {
         const opened = sessionStorage.getItem("pyebwa:album");
-        const { id, url } = JSON.parse(sessionStorage.getItem("pyebwa:image") || "{}");
+        const passage = JSON.parse(sessionStorage.getItem("pyebwa:passage") || "{}");
+        sessionStorage.removeItem("pyebwa:passage");
         const back = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
         const fromTale = document.referrer.startsWith(location.origin + "/lire/");
         const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (url && opened === id && (back || fromTale) && !calm) {
-          const image = new Image();
-          image.className = "retour-image";
-          image.alt = "";
-          image.decoding = "sync";
-          image.onerror = () => image.remove();
-          image.src = url;
-          document.body.prepend(image);
+        if (opened && (back || fromTale) && !calm) {
+          const sky = document.createElement("div");
+          sky.className = "retour-ciel";
+          if (passage.id === opened) sky.style.setProperty("--passe", `${-passage.at}ms`);
+          sky.innerHTML =
+            '<div class="passage-ciel"><div class="passage-fond"></div>' +
+            '<i class="passage-nuage"></i>'.repeat(6) +
+            "</div>";
+          document.body.prepend(sky);
           document.documentElement.classList.add("retour");
         }
       } catch {

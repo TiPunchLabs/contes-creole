@@ -1,13 +1,28 @@
 import { taleOf } from "./links";
+import { flown, handOver, PASSAGE, pose, wantsMotion } from "@shared/passage/passage";
+import { fetchAhead } from "./ahead";
 
 /**
- * The three movements of an opening, in ms: the volume lifts, its cover turns, then the reader goes
- * into the page until it fills the window. Each starts before the one before it ends.
+ * The movements of an opening, in ms: the volume lifts and its cover turns; as soon as the page
+ * shows, clouds pour out of it (shared/passage/), overrun the window and part on the sky that goes
+ * on in the reader's page. The book stays where it is. It closes by the same way, backwards.
  */
-export const OPENING = { lift: 380, turn: 820, grow: 960 } as const;
-const TURN_AT = 200;
-const GROW_AT = 700;
-export const OPENING_MS = GROW_AT + OPENING.grow;
+const LIFT = 360;
+const TURN = { at: 160, duration: 760 } as const;
+/** The clouds that pour out, one every `gap`; the sky comes behind them. */
+const POUR = { at: 300, gap: 45, duration: 1050 } as const;
+const SKY = { at: 640, duration: 420 } as const;
+/** Where each cloud goes (shares of the window, from its middle), and whether it is turned over. */
+const POURED = [
+  { x: 0.1, y: -0.62, flip: false },
+  { x: -0.7, y: -0.3, flip: true },
+  { x: 0.7, y: -0.25, flip: false },
+  { x: -0.2, y: 0.75, flip: false },
+  { x: 0.55, y: 0.6, flip: true },
+  { x: -0.75, y: 0.35, flip: false },
+  { x: 0.05, y: 0.1, flip: true },
+] as const;
+export const OPENING_MS = POUR.at + (POURED.length - 1) * POUR.gap + POUR.duration;
 /** The tale opens at the latest this long after the press, whatever became of the animation. */
 export const LATEST_MS = OPENING_MS + 700;
 /** A book closes by the same way, a little faster. */
@@ -17,61 +32,19 @@ const READY_MS = 400;
 /** sessionStorage key: the tale opened last, for the focus when its reader comes back. */
 export const OPENED_KEY = "pyebwa:album";
 /**
- * sessionStorage key: the picture that book opened on, `{ id, url, keys }`. The reader's page and
- * the library's show it before anything else (scripts in lire/, contes/ and the home's HTML), so
- * the picture never leaves the window from one page to the next. `keys`: opened from the keyboard.
+ * sessionStorage key: how that book was opened, `{ id, url, keys }`: the picture on its page, which
+ * the reader's page shows first when less motion is asked for (script in lire/), and whether it
+ * was opened from the keyboard.
  */
 export const PICTURE_KEY = "pyebwa:image";
-/** On `<html>` while that picture covers a page the reader comes back to. */
+/** On `<html>` while the clouds cover a page the reader comes back to. */
 const RETURN_CLASS = "retour";
-/** Steps of the page's growth: enough for the two opposite scales to cancel out on every frame. */
-const STEPS = 48;
 
 export interface Box {
   left: number;
   top: number;
   width: number;
   height: number;
-}
-
-/** Slow start, slower end: the eye arrives in the picture without a stop. */
-const ease = (t: number): number => (t < 0.4 ? 4.6296 * t ** 3 : 1 - 0.7037 * ((1 - t) / 0.6) ** 3);
-const mix = (from: number, to: number, t: number): number => from + (to - from) * t;
-
-/**
- * The page growing from `box` to the whole window, with transforms alone: the frame (the size of
- * the window) is squeezed onto the box, and its picture is stretched back by as much, so it is
- * never distorted: it goes from covering the box to filling the window.
- */
-export function growth(
-  box: Box,
-  view: { width: number; height: number },
-): { frame: string[]; picture: string[]; binding: string[] } {
-  const start = Math.max(box.width / view.width, box.height / view.height);
-  const frame: string[] = [];
-  const picture: string[] = [];
-  const binding: string[] = [];
-  for (let step = 0; step <= STEPS; step += 1) {
-    const t = ease(step / STEPS);
-    const width = mix(box.width, view.width, t);
-    const height = mix(box.height, view.height, t);
-    const [sx, sy] = [width / view.width, height / view.height];
-    const zoom = mix(start, 1, t);
-    // The picture stays centred in the frame while it is larger than it.
-    const dx = (width - view.width * zoom) / 2 / sx;
-    const dy = (height - view.height * zoom) / 2 / sy;
-    frame.push(
-      `translate(${mix(box.left, 0, t).toFixed(2)}px, ${mix(box.top, 0, t).toFixed(2)}px) scale(${sx.toFixed(5)}, ${sy.toFixed(5)})`,
-    );
-    picture.push(
-      `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${(zoom / sx).toFixed(5)}, ${(zoom / sy).toFixed(5)})`,
-    );
-    // The cover stays hinged to the page, as tall as it: it leaves the window by the left.
-    binding.push(
-      `translate(${(mix(box.left, 0, t) - box.left).toFixed(2)}px, ${(mix(box.top, 0, t) - box.top).toFixed(2)}px) scale(${(height / box.height).toFixed(5)})`,
-    );
-  }
-  return { frame, picture, binding };
 }
 
 /**
@@ -108,13 +81,19 @@ function preload(url: string | undefined): void {
 }
 
 /**
- * Builds, over the page, the book of `album` that opens on the picture `url`. Its movements are
- * paused at their start (the book lying on its shelf); `run` plays them forwards or backwards.
+ * Stands the open book over the page: the volume, its cover, its page and the clouds between it and
+ * the sky (`passed`: how long they have been going by already). `run` plays the opening, or plays
+ * it backwards: the clouds go back into the page and the book closes on its shelf.
  */
 function stand(
   album: HTMLElement,
   url: string | undefined,
-): { layer: HTMLElement; img: HTMLImageElement; run(way: "open" | "close"): Promise<void> } | null {
+  passed = 0,
+): {
+  layer: HTMLElement;
+  img: HTMLImageElement;
+  run(way: "open" | "close"): Promise<void>;
+} | null {
   const volume = album.querySelector<HTMLElement>(".volume");
   if (!volume) return null;
   const rect = volume.getBoundingClientRect();
@@ -130,6 +109,7 @@ function stand(
   };
   layer.className = "livre-ouvert";
   layer.setAttribute("aria-hidden", "true");
+  layer.style.setProperty("--passe", `${-passed}ms`);
   const ground = make("livre-fond");
   const page = make("livre-page");
   const img = document.createElement("img");
@@ -142,53 +122,85 @@ function stand(
   const binding = make("livre-reliure");
   const cover = make("livre-plat", binding);
   cover.append(volume.cloneNode(true));
-  Object.assign(binding.style, {
-    left: `${open.left}px`,
-    top: `${open.top}px`,
-    width: `${open.width}px`,
-    height: `${open.height}px`,
-  });
-  // The volume keeps its shape while it lifts, so the picture on its page does not move in it.
-  const moves = growth(open, view);
-  const [resting] = growth(box, view).frame;
+  const sky = make("livre-ciel");
+  sky.innerHTML = PASSAGE;
+  const clouds = make("livre-ciel");
+  for (const el of [page, binding])
+    Object.assign(el.style, {
+      left: `${open.left}px`,
+      top: `${open.top}px`,
+      width: `${open.width}px`,
+      height: `${open.height}px`,
+    });
   document.body.append(layer);
   volume.style.visibility = "hidden";
 
   /** One clock for every movement: each lasts, at rest, to the end of the opening. */
-  const timed = (
-    duration: number,
-    delay: number,
-    more: KeyframeAnimationOptions,
-  ): KeyframeAnimationOptions => ({
+  const timed = (delay: number, duration: number, easing: string): KeyframeAnimationOptions => ({
     duration,
     delay,
     endDelay: OPENING_MS - delay - duration,
-    ...more,
+    easing,
+    fill: "both",
   });
-  const settle = { easing: "cubic-bezier(.3,.1,.2,1)", fill: "both" } as const;
-  const swing = { easing: "cubic-bezier(.5,.08,.3,1)", fill: "both" } as const;
-  const lift = timed(OPENING.lift, 0, settle);
-  const turn = timed(OPENING.turn, TURN_AT, swing);
-  // `forwards` alone: until it starts, the page and its cover follow the volume that lifts.
-  const grow = timed(OPENING.grow, GROW_AT, { fill: "forwards" });
+  const settle = "cubic-bezier(.3,.1,.2,1)";
+  const swing = "cubic-bezier(.5,.08,.3,1)";
   const from = `translate(${box.left - open.left}px, ${box.top - open.top}px) scale(${box.width / open.width})`;
   const animations = [
-    ground.animate([{ opacity: 0 }, { opacity: 1 }], timed(OPENING.lift * 1.4, 0, settle)),
-    binding.animate({ transform: [from, "none"] }, lift),
-    page.animate({ transform: [resting, moves.frame[0]] }, lift),
-    img.animate({ transform: [moves.picture[0], moves.picture[0]] }, lift),
-    cover.animate({ transform: ["rotateY(0deg)", "rotateY(-160deg)"] }, turn),
-    shade.animate([{ opacity: 1 }, { opacity: 0 }], timed(OPENING.turn, TURN_AT + 160, swing)),
-    page.animate({ transform: moves.frame }, grow),
-    img.animate({ transform: moves.picture }, grow),
-    binding.animate({ transform: moves.binding }, grow),
+    ground.animate({ opacity: [0, 0.6] }, timed(0, LIFT * 1.6, settle)),
+    binding.animate({ transform: [from, "none"] }, timed(0, LIFT, settle)),
+    page.animate({ transform: [from, "none"] }, timed(0, LIFT, settle)),
+    cover.animate(
+      { transform: ["rotateY(0deg)", "rotateY(-160deg)"] },
+      timed(TURN.at, TURN.duration, swing),
+    ),
+    shade.animate({ opacity: [1, 0] }, timed(TURN.at + 160, TURN.duration, swing)),
+    sky.animate({ opacity: [0, 1] }, timed(SKY.at, SKY.duration, "ease-in-out")),
   ];
+  // A cloud is 72vmax wide (passage.css): it starts as large as the page, on it.
+  const width = 0.72 * Math.max(view.width, view.height);
+  const small = (open.width * 0.8) / width;
+  const x = open.left + open.width / 2 - view.width / 2;
+  const y = open.top + open.height / 2 - view.height / 2;
+  POURED.forEach((to, i) => {
+    const cloud = make("passage-cumulus", clouds);
+    // Beyond the edge it goes to, whatever the shape of the window.
+    const away = (share: number, side: number): number =>
+      share * side + Math.sign(share) * Math.min(1, Math.abs(share) * 2) * width * 0.6;
+    animations.push(
+      cloud.animate(
+        [
+          { opacity: 0, transform: pose(`${x}px`, `${y}px`, small, to.flip) },
+          { opacity: 1, offset: 0.16 },
+          {
+            transform: pose(
+              `${x * 0.3 + to.x * view.width * 0.55}px`,
+              `${y * 0.3 + to.y * view.height * 0.55}px`,
+              1.15,
+              to.flip,
+            ),
+            offset: 0.5,
+          },
+          { opacity: 1, offset: 0.8 },
+          {
+            opacity: 0,
+            transform: pose(
+              `${away(to.x, view.width)}px`,
+              `${away(to.y, view.height)}px`,
+              1.9,
+              to.flip,
+            ),
+          },
+        ],
+        timed(POUR.at + i * POUR.gap, POUR.duration, "cubic-bezier(.35,.1,.6,.9)"),
+      ),
+    );
+  });
   return {
     layer,
     img,
     async run(way) {
-      for (const animation of animations) {
-        if (way === "open") continue;
+      for (const animation of way === "close" ? animations : []) {
         animation.pause();
         animation.currentTime = OPENING_MS;
         animation.playbackRate = -CLOSING_RATE;
@@ -202,7 +214,7 @@ function stand(
 /** Puts the page back as it was before an opening. */
 function clear(root: HTMLElement): void {
   document.documentElement.classList.remove(RETURN_CLASS);
-  document.querySelector("img.retour-image")?.remove();
+  document.querySelector(".retour-ciel")?.remove();
   document.querySelector(".livre-ouvert")?.remove();
   for (const volume of root.querySelectorAll<HTMLElement>(".album .volume"))
     volume.style.removeProperty("visibility");
@@ -245,7 +257,7 @@ const within = (promise: Promise<unknown>, ms: number): Promise<unknown> =>
 
 /**
  * Back from a tale: gives the focus to its book, in sight; when the page came back under the
- * tale's picture, the picture goes back into the book, which closes on its shelf.
+ * tale's clouds, they go back into the book, which closes on its shelf.
  */
 export async function restore(root: HTMLElement): Promise<void> {
   const covered =
@@ -258,7 +270,7 @@ export async function restore(root: HTMLElement): Promise<void> {
     : undefined;
   if (!opened || !link) return clear(root);
   const focus = (): void => link.focus({ preventScroll: true, focusVisible: opened.keys ?? true });
-  /** The book in sight: under the picture, so nobody sees the page move. */
+  /** The book in sight: under the clouds, so nobody sees the page move. */
   const reach = (): void => {
     const { top, bottom } = link.getBoundingClientRect();
     if (top < 0 || bottom > innerHeight) link.scrollIntoView({ block: "center" });
@@ -272,14 +284,14 @@ export async function restore(root: HTMLElement): Promise<void> {
   if (document.fonts) await within(document.fonts.ready, READY_MS);
   reach();
   const before = document.querySelector(".livre-ouvert");
-  const book = stand(link, opened.url);
+  const book = stand(link, opened.url, flown(before ?? document.querySelector(".retour-ciel")));
   if (!book) return clear(root);
   await within(book.img.decode(), READY_MS);
   const closing = book.run("close");
-  // The book is drawn, its picture over the whole window: what held the picture can go.
+  // The book is drawn, its sky over the whole window: what held the clouds can go.
   before?.remove();
   document.documentElement.classList.remove(RETURN_CLASS);
-  document.querySelector("img.retour-image")?.remove();
+  document.querySelector(".retour-ciel")?.remove();
   // A hidden page takes no focus: only now.
   focus();
   await closing.catch(() => undefined);
@@ -288,8 +300,8 @@ export async function restore(root: HTMLElement): Promise<void> {
 
 /**
  * Opens the books of a page (`.album` links) as books: on a plain click or the keyboard's own
- * activation, the volume lifts, its cover turns and its first page grows to the window, then the
- * link is followed; coming back, it closes the same way (`restore`). Everything else is the plain link: a new tab, reduced motion, no script. A
+ * activation, the volume lifts, its cover turns and clouds pour out over the window, then the
+ * link is followed; coming back, they go back into it (`restore`). Everything else is the plain link: a new tab, reduced motion, no script. A
  * second press while a book opens does nothing; Escape or leaving the page gives it back as it
  * was. `go` follows the link.
  */
@@ -329,8 +341,7 @@ export function bindAlbums(
     const id = taleOf(album.getAttribute("href") ?? "");
     const url = openingPicture(album);
     if (id) remember({ id, keys: event.detail === 0, ...(url ? { url } : {}) });
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (still || typeof album.animate !== "function") return;
+    if (!wantsMotion() || typeof album.animate !== "function") return;
     event.preventDefault();
     const current = new AbortController();
     opening = current;
@@ -339,9 +350,12 @@ export function bindAlbums(
       if (gone || current.signal.aborted) return;
       gone = true;
       left = true;
+      if (id) handOver(book?.layer ?? null, id);
       go(album.href);
     };
     setTimeout(follow, LATEST_MS);
+    // The tale is on its way while its book opens.
+    if (id) fetchAhead(id, current.signal);
     // A book still closing gives way to the one that opens.
     clear(root);
     const book = stand(album, url);
@@ -354,7 +368,7 @@ export function bindAlbums(
     // The book is given back at once: nothing is left to restore later.
     void restore(root);
   });
-  // The browser may keep this page in its cache: with the book open on its picture, so that it
+  // The browser may keep this page in its cache: with the book open, under its sky, so that it
   // closes from there when the reader comes back; as it was, when it is left halfway.
   addEventListener("pagehide", () => {
     if (!left) cancel();

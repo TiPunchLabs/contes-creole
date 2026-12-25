@@ -1,0 +1,99 @@
+/*
+ * The way into a tale and out of it (passage.ts): a sky flown through, among soft clouds.
+ * `--passe`: how long it has been going on, as a negative delay.
+ */
+.passage-fond {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#2c4a80, #4c7db3 42%, #93bfdc 74%, #efdccd);
+}
+
+/* A cloud: one of two small paintings (art/passage/), turned over and grown for each. */
+.passage-nuage,
+.passage-cumulus {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 72vmax;
+  height: 48vmax;
+  margin: -24vmax -36vmax;
+  background: url("./nuage-1.webp?inline") center / 100% 100%;
+  will-change: transform, opacity;
+}
+
+.passage-nuage:nth-of-type(even),
+.passage-cumulus:nth-of-type(even) {
+  background-image: url("./nuage-2.webp?inline");
+}
+
+/* They are born far away, one after the other, grow and go by on every side. */
+.passage-nuage {
+  opacity: 0;
+  animation: passage-nuage 10s calc(var(--passe, 0ms) - var(--rang, 0) * 2.5s) linear infinite;
+}
+
+.passage-nuage:nth-of-type(2) {
+  --rang: 1;
+  --de: 14%, 16%;
+  --vers: 150%, 62%;
+  --sens: -1;
+}
+
+.passage-nuage:nth-of-type(3) {
+  --rang: 2;
+  --de: -20%, -12%;
+  --vers: -150%, -120%;
+}
+
+.passage-nuage:nth-of-type(4) {
+  --rang: 3;
+  --de: 22%, -10%;
+  --vers: 150%, -110%;
+}
+
+@keyframes passage-nuage {
+  0% {
+    opacity: 0;
+    transform: translate(var(--de, -14%, 18%)) scale(calc(var(--sens, 1) * 0.12), 0.12);
+    animation-timing-function: cubic-bezier(0.5, 0.1, 0.8, 0.6);
+  }
+
+  22% {
+    opacity: 0.85;
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--vers, -150%, 70%)) scale(calc(var(--sens, 1) * 2), 2);
+  }
+}
+
+/* The two great banks the flight goes between. */
+.passage-nuage:nth-of-type(n + 5) {
+  opacity: 1;
+  animation: passage-rive 7s var(--passe, 0ms) ease-in-out infinite alternate;
+}
+
+.passage-nuage:nth-of-type(5) {
+  --de: -52%, 52%;
+  --vers: -56%, 47%;
+}
+
+.passage-nuage:nth-of-type(6) {
+  --de: 54%, 56%;
+  --vers: 58%, 50%;
+}
+
+@keyframes passage-rive {
+  from {
+    transform: translate(var(--de)) scale(1.05);
+  }
+
+  to {
+    transform: translate(var(--vers)) scale(1.17);
+  }
+}

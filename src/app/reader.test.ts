@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TIMING, startReader, type ReaderDeps } from "./reader";
+import { TITLE_MS } from "./veil";
 import type {
   BookHandle,
   BookManifest,
@@ -194,7 +195,25 @@ describe("reader", () => {
     expect($(".reading-title")?.textContent).toBe("Page un");
   });
 
-  it("covers the screen with the tale's own picture until its world is drawn", async () => {
+  it("covers the screen with the opening's clouds, not a still picture, until its world is drawn", async () => {
+    const book = { ...manifest("liv", 1, true), opening: { wide: "/w.webp", tall: "/t.webp" } };
+    start({ books: [book] });
+    void apps[0].open("liv");
+    expect($(".app-veil.passage")?.hidden).toBe(false);
+    expect(root.querySelectorAll(".app-veil .passage-nuage").length).toBeGreaterThan(0);
+    expect($(".app-veil img")).toBeNull();
+    expect($(".app-veil-house")?.textContent).toBe("Pyébwa a Konesans ka prézanté");
+    expect($(".app-veil-tale")?.textContent).toBe(book.card.title);
+    // The title stays long enough to be read, however soon the world is there.
+    await vi.advanceTimersByTimeAsync(TITLE_MS - 100);
+    expect($(".app-veil")?.classList.contains("is-waiting")).toBe(true);
+    await vi.advanceTimersByTimeAsync(OPEN_MS + 100);
+    expect($(".app-veil")?.hidden).toBe(true);
+    expect($(".app-veil-picture")?.children.length).toBe(0);
+  });
+
+  it("covers the screen with the tale's own picture when less motion is asked for", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") }));
     const book = { ...manifest("liv", 1, true), opening: { wide: "/w.webp", tall: "/t.webp" } };
     start({ books: [book] });
     void apps[0].open("liv");
