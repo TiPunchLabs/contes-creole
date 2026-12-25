@@ -17,18 +17,32 @@
   <body>
     <div id="app"></div>
     <script>
-      // The picture the book opened on, from the first frame: src/app/veil.ts takes it over.
+      // The first frame, before any module: the clouds the book opened on (src/shared/passage/), where
+      // the page before left them; the tale's picture when less motion is asked for.
+      // src/app/veil.ts takes it over.
       try {
-        const { id, url } = JSON.parse(sessionStorage.getItem("pyebwa:image") || "{}");
-        if (url && id === new URLSearchParams(location.search).get("conte")) {
-          const veil = document.createElement("div");
-          veil.className = "app-veil is-waiting";
-          veil.innerHTML = '<div class="app-veil-picture"><img alt="" decoding="sync"></div>';
-          veil.querySelector("img").src = url;
-          const app = document.querySelector("#app");
-          app.className = "app";
-          app.append(veil);
+        const kept = (key) => JSON.parse(sessionStorage.getItem(key) || "{}");
+        const tale = new URLSearchParams(location.search).get("conte");
+        const passage = kept("pyebwa:passage");
+        const picture = kept("pyebwa:image");
+        sessionStorage.removeItem("pyebwa:passage");
+        const veil = document.createElement("div");
+        veil.className = "app-veil is-waiting";
+        veil.innerHTML = '<div class="app-veil-picture"></div>';
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          veil.classList.add("passage");
+          if (passage.id === tale) veil.style.setProperty("--passe", `${-passage.at}ms`);
+          veil.firstChild.innerHTML =
+            '<div class="passage-ciel"><div class="passage-fond"></div>' +
+            '<i class="passage-nuage"></i>'.repeat(6) +
+            "</div>";
+        } else if (picture.url && picture.id === tale) {
+          const img = Object.assign(new Image(), { alt: "", decoding: "sync", src: picture.url });
+          veil.firstChild.append(img);
         }
+        const app = document.querySelector("#app");
+        app.className = "app";
+        app.append(veil);
       } catch {
         // No storage: the reader brings its picture itself.
       }

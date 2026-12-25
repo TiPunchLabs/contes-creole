@@ -19,7 +19,7 @@ import { createReadingUI } from "./reading-ui/reading-ui";
 import { createVeil } from "./veil";
 
 /** The scene appears from its picture once it runs smoothly (`settle` at the latest), then the words after `words`; the way out is shorter. */
-export const TIMING = { settle: 1500, reveal: 1000, words: 450, leave: 420 } as const;
+export const TIMING = { settle: 1500, reveal: 1900, words: 1000, leave: 1100 } as const;
 /**
  * Where the percentage of a tale being opened stands (of 100) once each step is done: its text, its
  * world's code, its world's files, its world built. Its first frames make the rest.
@@ -297,7 +297,7 @@ export function startReader(
       render();
       mode = "book";
       deps.onLang?.(lang);
-      await smooth(TIMING.settle);
+      await Promise.all([smooth(TIMING.settle), veil.titleRead()]);
       // Left, or disposed, meanwhile: the veil is not this opening's any more.
       if (disposed || mode !== "book" || (book ?? immersive)?.id !== bookId) return true;
       veil.reach(100);
@@ -306,13 +306,14 @@ export function startReader(
       }, TIMING.words);
       await veil.lift(TIMING.reveal, {
         keepPicture: "still" in root.dataset,
-        scene: bookLayer,
+        book: manifest,
       });
     } catch (err) {
       opening = null;
       if (cancel.signal.aborted) discardLate(mount);
       if (disposed) return true;
       closeBook();
+      veil.stop(manifest);
       if (cancel.signal.aborted) {
         mode = "leaving";
         deps.onLeave(bookId);
@@ -329,7 +330,7 @@ export function startReader(
     return true;
   }
 
-  /** Covers the screen with the tale's opening picture, releases the tale, then hands over to the page. */
+  /** Covers the screen (veil.ts), releases the tale, then hands over to the page. */
   async function leave(): Promise<void> {
     const bookId = book?.id ?? immersive?.id;
     if (mode !== "book" || !bookId) return;
@@ -492,6 +493,7 @@ export function startReader(
       window.removeEventListener("keydown", onKey);
       unbindSwipe?.();
       closeBook();
+      veil.stop();
       bubble.dispose();
       panel.dispose();
       root.replaceChildren();

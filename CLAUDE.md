@@ -30,7 +30,7 @@ src/
                                # burnt orange accent (palette "Mango"); Fredoka condensed (headings, name), Andika, Newsreader (tale text, covers)
                                # (fonts.ts, @shared/theme/{edition,polices}.css, site.css). No Three.js on them (build.test.mjs).
                                # album.ts (a book as a volume: cloth, drawing, title as real text), page-turn.ts (page changes, titles), open-album.ts (the opening:
-                               # the cover turns, the first page grows to the reader; focus back on the book), tales.ts (the one
+                               # the cover turns and clouds pour out of the page, shared/passage/, and the reader is drawn in; focus back on the book), ahead.ts (the tale's files fetched meanwhile, from the list "/contes/<id>/fichiers.json" the build writes), tales.ts (the one
                                # tale list, from the registry; latestTales: the home's three), sections.ts (routes: menu, footer,
                                # build entries), links.ts (reader links, former /arbre/ links), layout.ts, flamboyant.ts (the tree in flower: header on the home, footer), strings.ts, texts/ (the longer pages, per language), lang.ts,
                                # proverbs.ts, pages/ (home, library, tale: "/contes/<id>/", proverbs, classes, about, contact (one form for classes, corrections and messages; Netlify Forms), soon,
@@ -49,6 +49,7 @@ src/
     loader.ts                  # the percentage while a tale is prepared: steps from reader.ts, files from the world (`ctx.loading`)
     veil.ts, backdrop.ts, bubble.ts, fallback.ts, languages.ts
   shared/                      # optional toolbox: random.ts (createRng), math.ts, paging.ts (createPager), gesture.ts (isPhone, bindSwipe: smartphone swipes), brand.ts, three/ helpers
+                               # passage/ (the way into a tale: clouds that part on the scene and gather again when it is left, transforms and fades alone; nuage-{1,2}.webp are made by art/passage/make_clouds.py)
                                # garden/ (the painted engine of the two garden tales: paint, finish, puppet, faces, lens, light, assets/)
                                # mila/ (Mila's procedural figure, arm IK and texture painters, shared by her two tales)
   books/

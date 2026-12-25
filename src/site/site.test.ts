@@ -7,7 +7,7 @@ import { hue } from "./album";
 import { LANG_KEY, getLang, onLang, resetLang, setLang } from "./lang";
 import { mountPage, siteFooter, siteHead, whole } from "./layout";
 import { oldTreeTarget, readHref, readRequest, taleOf, withLang } from "./links";
-import { LATEST_MS, OPENED_KEY, PICTURE_KEY, bindAlbums, growth, stage } from "./open-album";
+import { LATEST_MS, OPENED_KEY, PICTURE_KEY, bindAlbums, stage } from "./open-album";
 import { enterTitle, wayBetween } from "./page-turn";
 import { READING_KEY, keepReading, keptReading } from "./reading-lang";
 import { homeView } from "./pages/home";
@@ -35,6 +35,8 @@ const hrefs = (el: ParentNode, selector: string): (string | null)[] =>
   [...el.querySelectorAll(selector)].map((a) => a.getAttribute("href"));
 
 beforeEach(() => {
+  // No list of files to fetch ahead (ahead.ts), as in dev.
+  vi.stubGlobal("fetch", () => Promise.resolve(new Response(null, { status: 404 })));
   localStorage.clear();
   resetLang();
   document.documentElement.lang = "";
@@ -324,27 +326,10 @@ describe("reading links", () => {
 });
 
 describe("a book opening", () => {
-  const view = { width: 390, height: 844 };
-  const box = { left: 20, top: 300, width: 120, height: 150 };
-
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
     sessionStorage.clear();
-  });
-
-  it("grows from the volume to the window, its picture never distorted", () => {
-    const { frame, picture } = growth(box, view);
-    expect(frame[0]).toBe("translate(20.00px, 300.00px) scale(0.30769, 0.17773)");
-    expect(frame.at(-1)).toBe("translate(0.00px, 0.00px) scale(1.00000, 1.00000)");
-    expect(picture.at(-1)).toMatch(/scale\(1\.00000, 1\.00000\)$/);
-    const scales = (move: string): number[] =>
-      (/scale\(([\d.]+), ([\d.]+)\)/.exec(move) ?? []).slice(1).map(Number);
-    frame.forEach((move, i) => {
-      const [fx, fy] = scales(move);
-      const [px, py] = scales(picture[i]);
-      expect(fx * px).toBeCloseTo(fy * py, 3);
-    });
   });
 
   it.each([
@@ -457,7 +442,7 @@ describe("a book opening", () => {
     );
   });
 
-  it("closes the book it comes back from under its picture, then gives the page back", async () => {
+  it("closes the book it comes back from under its clouds, then gives the page back", async () => {
     sessionStorage.setItem(OPENED_KEY, "mila");
     sessionStorage.setItem(PICTURE_KEY, JSON.stringify({ id: "mila", url: "/p.webp" }));
     document.documentElement.classList.add("retour");
