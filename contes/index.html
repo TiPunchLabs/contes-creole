@@ -27,7 +27,7 @@
         const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (opened && (back || fromTale) && !calm) {
           const sky = document.createElement("div");
-          sky.className = "retour-ciel";
+          sky.className = "retour-ciel passage-retour";
           if (passage.id === opened) sky.style.setProperty("--passe", `${-passage.at}ms`);
           sky.innerHTML =
             '<div class="passage-ciel"><div class="passage-fond"></div>' +

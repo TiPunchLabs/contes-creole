@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { isPhone } from "../gesture";
 import { disposeObject } from "./dispose";
-import { EASY_FPS, FULL_FPS, isDue } from "./pace";
+import { coveredFps, EASY_FPS, FULL_FPS, isDue } from "./pace";
 
 export interface ScreenPoint {
   x: number;
@@ -123,7 +123,7 @@ export function createStage(container: HTMLElement, options: StageOptions = {}):
       last = 0;
       const loop = (now: number): void => {
         raf = requestAnimationFrame(loop);
-        if (last && !isDue(now - last, fps)) return;
+        if (last && !isDue(now - last, coveredFps(canvas, fps))) return;
         const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
         last = now;
         resize();

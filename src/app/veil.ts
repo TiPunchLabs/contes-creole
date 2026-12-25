@@ -15,7 +15,7 @@ export interface Veil {
   /** `done` of 100 are ready, and what is under way brings it to `next` (loader.ts). */
   reach(done: number, next?: number): void;
   /**
-   * Goes into the tale's own scene: the clouds part, or the picture fades;
+   * Goes into the tale's own scene: the reader falls through the clouds, or the picture fades;
    * `keepPicture` leaves it under the text instead.
    */
   lift(ms: number, options?: { keepPicture?: boolean; book?: BookManifest }): Promise<void>;
@@ -69,6 +69,8 @@ export function createVeil(root: HTMLElement): Veil {
   }
   const loader = createLoader(el);
   const picture = el.querySelector<HTMLElement>(".app-veil-picture");
+  /** The tale's own layer, behind the veil. */
+  const scene = (): Element | null => root.querySelector(".app-book");
   /** Puts a tale's opening picture on the veil; none leaves its paper. */
   const paint = (book?: BookManifest): void => {
     picture?.replaceChildren();
@@ -105,7 +107,7 @@ export function createVeil(root: HTMLElement): Veil {
       el.style.opacity = "1";
       el.hidden = false;
       el.classList.add("is-waiting");
-      el.classList.remove("is-under", "is-leaving");
+      el.classList.remove("is-under", "is-leaving", "passage-retour");
       loader.start(lang);
     },
     stop,
@@ -123,7 +125,7 @@ export function createVeil(root: HTMLElement): Veil {
       }
       if (picture && el.classList.contains("passage")) {
         loader.hide();
-        await Promise.race([partClouds(picture, ms), wait(ms + 200)]);
+        await Promise.race([partClouds(picture, scene(), ms), wait(ms + 200)]);
       } else {
         el.style.transition = `opacity ${ms}ms ease-in-out`;
         el.style.opacity = "0";
@@ -146,9 +148,9 @@ export function createVeil(root: HTMLElement): Veil {
       el.style.transition = "none";
       if (flies) {
         el.style.opacity = "1";
-        el.classList.add("passage");
+        el.classList.add("passage", "passage-retour");
         picture.innerHTML = PASSAGE;
-        await Promise.race([gatherClouds(picture, ms), wait(ms + 200)]);
+        await Promise.race([gatherClouds(picture, scene(), ms), wait(ms + 200)]);
         if (book) handOver(picture, book.id);
         return;
       }

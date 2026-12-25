@@ -1,28 +1,18 @@
 import { taleOf } from "./links";
-import { flown, handOver, PASSAGE, pose, wantsMotion } from "@shared/passage/passage";
+import { crossClouds, flown, handOver, PASSAGE, wantsMotion } from "@shared/passage/passage";
 import { fetchAhead } from "./ahead";
 
 /**
- * The movements of an opening, in ms: the volume lifts and its cover turns; as soon as the page
- * shows, clouds pour out of it (shared/passage/), overrun the window and part on the sky that goes
- * on in the reader's page. The book stays where it is. It closes by the same way, backwards.
+ * The movements of an opening, in ms: the volume lifts and its cover turns; meanwhile the page melts into
+ * the sky through a few wisps of mist, which never come from the book; that sky goes on in
+ * the reader's page (shared/passage/). The book stays where it is. It closes by the same way,
+ * backwards.
  */
-const LIFT = 360;
-const TURN = { at: 160, duration: 760 } as const;
-/** The clouds that pour out, one every `gap`; the sky comes behind them. */
-const POUR = { at: 300, gap: 45, duration: 1050 } as const;
-const SKY = { at: 640, duration: 420 } as const;
-/** Where each cloud goes (shares of the window, from its middle), and whether it is turned over. */
-const POURED = [
-  { x: 0.1, y: -0.62, flip: false },
-  { x: -0.7, y: -0.3, flip: true },
-  { x: 0.7, y: -0.25, flip: false },
-  { x: -0.2, y: 0.75, flip: false },
-  { x: 0.55, y: 0.6, flip: true },
-  { x: -0.75, y: 0.35, flip: false },
-  { x: 0.05, y: 0.1, flip: true },
-] as const;
-export const OPENING_MS = POUR.at + (POURED.length - 1) * POUR.gap + POUR.duration;
+const LIFT = 420;
+const TURN = { at: 100, duration: 900 } as const;
+/** From the first moment: the book turns its cover in the mist, and closes in it. */
+const CLOUDS = { at: 0, duration: 1700 } as const;
+export const OPENING_MS = CLOUDS.at + CLOUDS.duration;
 /** The tale opens at the latest this long after the press, whatever became of the animation. */
 export const LATEST_MS = OPENING_MS + 700;
 /** A book closes by the same way, a little faster. */
@@ -82,17 +72,18 @@ function preload(url: string | undefined): void {
 
 /**
  * Stands the open book over the page: the volume, its cover, its page and the clouds between it and
- * the sky (`passed`: how long they have been going by already). `run` plays the opening, or plays
- * it backwards: the clouds go back into the page and the book closes on its shelf.
+ * the sky (`passed`: how long they have been going by already). `run` plays the opening or, when
+ * `back`, the way back: the clouds leave the page and the book closes on its shelf.
  */
 function stand(
   album: HTMLElement,
   url: string | undefined,
   passed = 0,
+  back = false,
 ): {
   layer: HTMLElement;
   img: HTMLImageElement;
-  run(way: "open" | "close"): Promise<void>;
+  run(): Promise<void>;
 } | null {
   const volume = album.querySelector<HTMLElement>(".volume");
   if (!volume) return null;
@@ -107,7 +98,7 @@ function stand(
     parent.append(el);
     return el;
   };
-  layer.className = "livre-ouvert";
+  layer.className = `livre-ouvert${back ? " passage-retour" : ""}`;
   layer.setAttribute("aria-hidden", "true");
   layer.style.setProperty("--passe", `${-passed}ms`);
   const ground = make("livre-fond");
@@ -135,14 +126,22 @@ function stand(
   document.body.append(layer);
   volume.style.visibility = "hidden";
 
-  /** One clock for every movement: each lasts, at rest, to the end of the opening. */
-  const timed = (delay: number, duration: number, easing: string): KeyframeAnimationOptions => ({
-    duration,
-    delay,
-    endDelay: OPENING_MS - delay - duration,
-    easing,
-    fill: "both",
-  });
+  /**
+   * One clock for every movement: each lasts, at rest, to the end of the opening. The way back is
+   * written as such, not the opening rewound: Chrome freezes clouds played at a negative rate.
+   */
+  const timed = (delay: number, duration: number, easing?: string): KeyframeAnimationOptions => {
+    const rest = OPENING_MS - delay - duration;
+    const rate = back ? CLOSING_RATE : 1;
+    return {
+      duration: duration / rate,
+      delay: (back ? rest : delay) / rate,
+      endDelay: (back ? delay : rest) / rate,
+      direction: back ? "reverse" : "normal",
+      ...(easing ? { easing } : {}),
+      fill: "both",
+    };
+  };
   const settle = "cubic-bezier(.3,.1,.2,1)";
   const swing = "cubic-bezier(.5,.08,.3,1)";
   const from = `translate(${box.left - open.left}px, ${box.top - open.top}px) scale(${box.width / open.width})`;
@@ -155,57 +154,16 @@ function stand(
       timed(TURN.at, TURN.duration, swing),
     ),
     shade.animate({ opacity: [1, 0] }, timed(TURN.at + 160, TURN.duration, swing)),
-    sky.animate({ opacity: [0, 1] }, timed(SKY.at, SKY.duration, "ease-in-out")),
   ];
-  // A cloud is 72vmax wide (passage.css): it starts as large as the page, on it.
-  const width = 0.72 * Math.max(view.width, view.height);
-  const small = (open.width * 0.8) / width;
-  const x = open.left + open.width / 2 - view.width / 2;
-  const y = open.top + open.height / 2 - view.height / 2;
-  POURED.forEach((to, i) => {
-    const cloud = make("passage-cumulus", clouds);
-    // Beyond the edge it goes to, whatever the shape of the window.
-    const away = (share: number, side: number): number =>
-      share * side + Math.sign(share) * Math.min(1, Math.abs(share) * 2) * width * 0.6;
-    animations.push(
-      cloud.animate(
-        [
-          { opacity: 0, transform: pose(`${x}px`, `${y}px`, small, to.flip) },
-          { opacity: 1, offset: 0.16 },
-          {
-            transform: pose(
-              `${x * 0.3 + to.x * view.width * 0.55}px`,
-              `${y * 0.3 + to.y * view.height * 0.55}px`,
-              1.15,
-              to.flip,
-            ),
-            offset: 0.5,
-          },
-          { opacity: 1, offset: 0.8 },
-          {
-            opacity: 0,
-            transform: pose(
-              `${away(to.x, view.width)}px`,
-              `${away(to.y, view.height)}px`,
-              1.9,
-              to.flip,
-            ),
-          },
-        ],
-        timed(POUR.at + i * POUR.gap, POUR.duration, "cubic-bezier(.35,.1,.6,.9)"),
-      ),
-    );
-  });
+  const clock = timed(CLOUDS.at, CLOUDS.duration);
+  animations.push(...crossClouds(clouds, sky, "comes", clock));
+  // Still until it runs: the page may have to wait for its picture.
+  for (const animation of animations) animation.pause();
   return {
     layer,
     img,
-    async run(way) {
-      for (const animation of way === "close" ? animations : []) {
-        animation.pause();
-        animation.currentTime = OPENING_MS;
-        animation.playbackRate = -CLOSING_RATE;
-        animation.play();
-      }
+    async run() {
+      for (const animation of animations) animation.play();
       await Promise.all(animations.map((animation) => animation.finished));
     },
   };
@@ -257,7 +215,7 @@ const within = (promise: Promise<unknown>, ms: number): Promise<unknown> =>
 
 /**
  * Back from a tale: gives the focus to its book, in sight; when the page came back under the
- * tale's clouds, they go back into the book, which closes on its shelf.
+ * tale's clouds, they clear, and the book closes on its shelf.
  */
 export async function restore(root: HTMLElement): Promise<void> {
   const covered =
@@ -284,10 +242,15 @@ export async function restore(root: HTMLElement): Promise<void> {
   if (document.fonts) await within(document.fonts.ready, READY_MS);
   reach();
   const before = document.querySelector(".livre-ouvert");
-  const book = stand(link, opened.url, flown(before ?? document.querySelector(".retour-ciel")));
+  const book = stand(
+    link,
+    opened.url,
+    flown(before ?? document.querySelector(".retour-ciel")),
+    true,
+  );
   if (!book) return clear(root);
   await within(book.img.decode(), READY_MS);
-  const closing = book.run("close");
+  const closing = book.run();
   // The book is drawn, its sky over the whole window: what held the clouds can go.
   before?.remove();
   document.documentElement.classList.remove(RETURN_CLASS);
@@ -300,8 +263,8 @@ export async function restore(root: HTMLElement): Promise<void> {
 
 /**
  * Opens the books of a page (`.album` links) as books: on a plain click or the keyboard's own
- * activation, the volume lifts, its cover turns and clouds pour out over the window, then the
- * link is followed; coming back, they go back into it (`restore`). Everything else is the plain link: a new tab, reduced motion, no script. A
+ * activation, the volume lifts, its cover turns and clouds close over the window, then the
+ * link is followed; coming back, they clear (`restore`). Everything else is the plain link: a new tab, reduced motion, no script. A
  * second press while a book opens does nothing; Escape or leaving the page gives it back as it
  * was. `go` follows the link.
  */
@@ -359,7 +322,7 @@ export function bindAlbums(
     // A book still closing gives way to the one that opens.
     clear(root);
     const book = stand(album, url);
-    if (book) book.run("open").then(follow, follow);
+    if (book) book.run().then(follow, follow);
     else follow();
   });
   addEventListener("keydown", (event) => {

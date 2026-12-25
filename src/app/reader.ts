@@ -19,7 +19,7 @@ import { createReadingUI } from "./reading-ui/reading-ui";
 import { createVeil } from "./veil";
 
 /** The scene appears from its picture once it runs smoothly (`settle` at the latest), then the words after `words`; the way out is shorter. */
-export const TIMING = { settle: 1500, reveal: 1900, words: 1000, leave: 1100 } as const;
+export const TIMING = { settle: 1500, reveal: 2600, words: 1950, leave: 1500 } as const;
 /**
  * Where the percentage of a tale being opened stands (of 100) once each step is done: its text, its
  * world's code, its world's files, its world built. Its first frames make the rest.

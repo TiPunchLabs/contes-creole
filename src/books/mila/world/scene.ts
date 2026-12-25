@@ -7,7 +7,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { disposeObject } from "@shared/three/dispose";
 import { glowPoints, type GlowPoints } from "@shared/three/glow-points";
-import { EASY_FPS, FULL_FPS, isDue } from "@shared/three/pace";
+import { coveredFps, EASY_FPS, FULL_FPS, isDue } from "@shared/three/pace";
 import { isPhone } from "@shared/gesture";
 import { clamp, lerp } from "@shared/math";
 import {
@@ -3589,7 +3589,7 @@ void main(){
 
   let drawnAt = 0;
   function update(now: number): void {
-    if (drawnAt && !isDue(now - drawnAt, fps)) return;
+    if (drawnAt && !isDue(now - drawnAt, coveredFps(canvas, fps))) return;
     drawnAt = now;
     timer.update();
     const rawDt = timer.getDelta();

@@ -5,6 +5,9 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 
+/** Materials whose shaders are asked for between two frames of the page. */
+const AT_ONCE = 8;
+
 export type FinishQuality = "high" | "low";
 
 /** Lighter brush for touch devices and very dense screens. */
@@ -181,6 +184,28 @@ export function createFinish(
         await breath();
       }
       // A shader depends on where it draws: into the sheet, not on the screen.
+      renderer.setRenderTarget(composer.renderTarget1);
+      // A few materials at a time first: all at once they hold the graphics card, and the page's
+      // own movements with it, for as long as they take.
+      const seen = new Set<string>();
+      const kinds: THREE.Object3D[] = [];
+      scene.traverse((object) => {
+        const { material, type } = object as THREE.Mesh;
+        if (!material || object.children.length) return;
+        const key = `${type} ${[material]
+          .flat()
+          .map(({ uuid }) => uuid)
+          .join(" ")}`;
+        if (!seen.has(key)) kinds.push(object);
+        seen.add(key);
+      });
+      for (let i = 0; i < kinds.length; i += AT_ONCE) {
+        renderer.setRenderTarget(composer.renderTarget1);
+        for (const object of kinds.slice(i, i + AT_ONCE)) renderer.compile(object, camera, scene);
+        renderer.setRenderTarget(null);
+        renderer.getContext().flush();
+        await breath();
+      }
       renderer.setRenderTarget(composer.renderTarget1);
       const compiled = renderer.compileAsync(scene, camera);
       renderer.setRenderTarget(null);

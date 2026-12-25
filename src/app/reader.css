@@ -93,27 +93,45 @@ html.reader-page body {
   animation: none;
 }
 
-/* The house presents the tale, in the sky; the words go as the clouds begin to part. */
+/* The house presents the tale, in the sky; the clouds pass before them. */
 .app-veil-title {
   position: absolute;
   inset: 0;
-  z-index: 1;
   display: grid;
   place-content: center;
   gap: clamp(0.7rem, 2vmin, 1.3rem);
   padding: 1.5rem 1.5rem 14vh;
-  background: radial-gradient(ellipse at 50% 44%, rgb(28 52 100 / 62%), transparent 62%);
   color: #fffaf0;
   text-align: center;
   text-shadow: 0 0 1.2em rgb(16 34 74 / 75%);
-  transition: opacity 0.7s ease;
 }
 
+/* The sky darkens behind the words, with them. */
+.app-veil-title::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 44%, rgb(28 52 100 / 62%), transparent 62%);
+  animation: veil-dusk 1.2s ease-out both;
+}
+
+@keyframes veil-dusk {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The reader goes on towards the words, which go before the clouds cover them. */
 .app-veil:not(.is-waiting) .app-veil-title {
   opacity: 0;
+  transform: scale(1.12);
+  transition:
+    opacity 0.55s 0.1s ease-in,
+    transform 0.8s ease-in;
 }
 
 .app-veil-title p {
+  position: relative;
   margin: 0;
   animation: veil-word 0.9s 0.1s ease-out both;
 }
