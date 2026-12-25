@@ -5,6 +5,7 @@ import "@fontsource/karla/600.css";
 import "../theme.css";
 import * as THREE from "three";
 import { defineWorld, type Lang, type Story } from "@app/contract";
+import { isPhone } from "@shared/gesture";
 import { clamp, lerp } from "@shared/math";
 import { createRng } from "@shared/random";
 import { softSprite } from "@shared/three/soft-sprite";
@@ -202,7 +203,7 @@ export default defineWorld({
     const pages = stagingFor(ctx.story);
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const coarse = matchMedia("(pointer: coarse)").matches;
-    const stage = createStage(container, { maxPixelRatio: coarse ? 1.5 : 2 });
+    const stage = createStage(container, { maxPixelRatio: isPhone() ? 1 : coarse ? 1.5 : 2 });
     const { scene, camera, renderer } = stage;
     // Painted colours are shown as painted: no filmic curve between the washes and the screen.
     renderer.toneMapping = THREE.NoToneMapping;
@@ -905,7 +906,7 @@ export default defineWorld({
       /** Advances the page clock, the page-change wash and the text shift, then composes the frame. */
       const frame = (time: number, dt: number): void => {
         // Resizing clears the canvas, which a page wash copies: never while a page turns.
-        density.tick(frozen || shown !== target || washLeft > 0);
+        density.tick(frozen || shown !== target || washLeft > 0, stage.fps);
         if (!frozen) {
           veilLevel = clamp(veilLevel - dt / LIFT, 0, 1);
           if (shown !== target) {
@@ -925,6 +926,10 @@ export default defineWorld({
             ? cardGoal
             : clamp(cardShift + Math.sign(cardGoal - cardShift) * step, 0, 1);
           if (Math.abs(cardGoal - cardShift) < step) cardShift = cardGoal;
+          // Once the page has played, people only breathe: half the frames show it as well.
+          stage.rest(
+            washLeft === 0 && clock >= PAGES[pages[shown].id].seconds && cardShift === cardGoal,
+          );
         }
         veil.style.opacity = String(veilLevel);
         compose(time);
@@ -933,7 +938,7 @@ export default defineWorld({
 
       // Every shader is compiled before the paper lifts, so the first page change does not stall.
       compose(0);
-      renderer.compile(scene, camera);
+      await sheet.warm(Object.values(assets.tex));
       status.remove();
       // The finish renders in several passes: the counters are read over a whole frame.
       renderer.info.autoReset = false;

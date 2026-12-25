@@ -1,5 +1,7 @@
 import * as THREE from "three";
+import { isPhone } from "../gesture";
 import { disposeObject } from "./dispose";
+import { EASY_FPS, FULL_FPS, isDue } from "./pace";
 
 export interface ScreenPoint {
   x: number;
@@ -17,6 +19,10 @@ export interface Stage {
   /** Starts the loop; `render` replaces the default `renderer.render(scene, camera)`. */
   start(frame: (time: number, dt: number) => void, render?: () => void): void;
   stop(): void;
+  /** Pictures drawn a second, at most, for now. */
+  readonly fps: number;
+  /** Draws at the easy pace while hardly anything moves (a phone always does). */
+  rest(on: boolean): void;
   dispose(): void;
 }
 
@@ -50,7 +56,8 @@ export function createStage(container: HTMLElement, options: StageOptions = {}):
   try {
     renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: true,
+      // Every world draws through its own post-processing: the canvas only receives a flat sheet.
+      antialias: false,
       powerPreference: "high-performance",
       preserveDrawingBuffer: true,
     });
@@ -70,6 +77,8 @@ export function createStage(container: HTMLElement, options: StageOptions = {}):
   let height = 1;
   let raf = 0;
   let last = 0;
+  const fullPace = isPhone() ? EASY_FPS : FULL_FPS;
+  let fps = fullPace;
 
   const resize = (): void => {
     const w = canvas.clientWidth || 1;
@@ -114,6 +123,7 @@ export function createStage(container: HTMLElement, options: StageOptions = {}):
       last = 0;
       const loop = (now: number): void => {
         raf = requestAnimationFrame(loop);
+        if (last && !isDue(now - last, fps)) return;
         const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
         last = now;
         resize();
@@ -124,6 +134,12 @@ export function createStage(container: HTMLElement, options: StageOptions = {}):
       raf = requestAnimationFrame(loop);
     },
     stop,
+    get fps() {
+      return fps;
+    },
+    rest: (on) => {
+      fps = on ? EASY_FPS : fullPace;
+    },
     dispose: () => {
       stop();
       disposeObject(scene);

@@ -21,7 +21,7 @@ sources are in `design/v13/`.
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | 3D           | Three.js r160 — `WebGLRenderer` (ACES filmic, sRGB), `FogExp2`, `InstancedMesh`, `Raycaster` picking                                      |
 | Shaders      | 3 custom GLSL `ShaderMaterial`s: glow particles (leaves, fireflies, plankton, rain), water (moon reflection), sky dome (gradient + stars) |
-| Textures     | Canvas 2D: painted book covers, soft sprites, film grain — no 3D models, everything procedural with a seeded PRNG                         |
+| Textures     | Canvas 2D: painted book covers, soft sprites — no 3D models, everything procedural with a seeded PRNG                                     |
 | UI runtime   | Claude Design `dc-runtime`: React 18.3.1 UMD + Babel standalone 7.29 loaded from unpkg, `<sc-if>` / `<sc-for>` / `{{ }}` templates        |
 | Browser APIs | `requestAnimationFrame`, Pointer Events (wheel, mouse, touch drag), `document.fonts.ready`                                                |
 | CSS          | `backdrop-filter`, `clamp()`, `text-wrap: balance/pretty`, `mix-blend-mode`, keyframes                                                    |

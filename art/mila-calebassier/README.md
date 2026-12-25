@@ -16,6 +16,7 @@ From the repository root:
 ```bash
 # 1. Painted layers and material textures: masters (PNG) and runtime exports (WebP)
 python3 art/mila-calebassier/scripts/paint_layers.py
+uv run --with pillow --with numpy art/mila-calebassier/scripts/phone_textures.py   # the smartphones' sheets
 # 2. Models, rigs, clips, sockets: GLB files, the build report and the .blend
 blender -b --factory-startup --python-exit-code 1 \
   -P art/mila-calebassier/scripts/build_assets.py -- --blend
@@ -45,6 +46,7 @@ converted by `meshkit.py`; the glTF exporter converts back.
 | `scripts/wc.py`             | watercolour painter: washes as optical density, pooled edges, granulation, cut-outs without pale fringes       |
 | `scripts/botany.py`         | painted plants: single veined leaves, sprays, bushes, banana clumps, heliconias, hibiscus, ferns, palms, grass |
 | `scripts/paint_layers.py`   | every 2D layer and material texture (`--only name,name`)                                                       |
+| `scripts/phone_textures.py` | the large sheets at half their size for smartphones (`rt_<name>.phone.webp`)                                   |
 | `scripts/meshkit.py`        | mesh builder for bpy (tubes, lathes, boxes, walls, UVs, vertex colours, skin weights)                          |
 | `scripts/build_assets.py`   | tree, branches A and B (armature, clip, socket), fruits, houses, bedroom, gate, props, rooster; GLB export     |
 | `scripts/render_compare.py` | one EEVEE still through a lens given in the engine's axes, to compare with the browser                         |

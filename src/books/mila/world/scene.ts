@@ -7,6 +7,8 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { disposeObject } from "@shared/three/dispose";
 import { glowPoints, type GlowPoints } from "@shared/three/glow-points";
+import { EASY_FPS, FULL_FPS, isDue } from "@shared/three/pace";
+import { isPhone } from "@shared/gesture";
 import { clamp, lerp } from "@shared/math";
 import {
   buildMilaFigure,
@@ -3346,6 +3348,11 @@ void main(){
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
   const tmpV = V3();
   const tmpV2 = V3();
+  /** A phone draws at one pixel a point and at the easy pace: its graphics card also draws the page. */
+  const phone = isPhone();
+  const fps = phone ? EASY_FPS : FULL_FPS;
+  /** Mean frame (seconds) from which the brush goes, then the resolution. */
+  const slow = phone ? { brush: 0.04, all: 0.05 } : { brush: 0.026, all: 0.04 };
   const perf = { n: 0, sum: 0, done: false, level: 2 };
   const HEMI_SKY = new THREE.Color("#6fb2b8");
   const HEMI_SKY_SEA = new THREE.Color("#5fd0c4");
@@ -3580,7 +3587,10 @@ void main(){
     }
   }
 
-  function update(): void {
+  let drawnAt = 0;
+  function update(now: number): void {
+    if (drawnAt && !isDue(now - drawnAt, fps)) return;
+    drawnAt = now;
     timer.update();
     const rawDt = timer.getDelta();
     const rdt = Math.min(rawDt, 0.05);
@@ -3590,26 +3600,28 @@ void main(){
     U_wash.value = turn < 1 ? 0.8 * Math.sin(Math.PI * Math.pow(turn, 0.6)) ** 2 : 0;
     const { w, h: hh } = size();
     // adaptive quality: drop the Kuwahara pass, then resolution and shadows, on slow devices
-    if (!perf.done && page > 0) {
+    if (!perf.done && timer.getElapsed() > 2) {
       perf.n++;
       perf.sum += rawDt;
-      if (perf.n === 90) {
-        const avg = perf.sum / 90;
-        if (avg > 0.026) {
+      if (perf.n === 90 || perf.sum > 4) {
+        const avg = perf.sum / perf.n;
+        if (avg > slow.brush) {
           paintPass.uniforms.uKuwa.value = 0;
           perf.level = 1;
         }
-        if (avg > 0.04) {
-          renderer.setPixelRatio(1);
+        if (avg > slow.all) {
+          renderer.setPixelRatio(phone ? 0.75 : 1);
+          if (phone) composer?.setPixelRatio(0.75);
           composer?.setSize(w, hh);
-          bloom.setSize(w, hh);
+          if (!phone) bloom.setSize(w, hh);
           moonL.castShadow = false;
           perf.level = 0;
         }
         perf.n = 0;
         perf.sum = 0;
         thinSea(perf.level);
-        if (avg < 0.026 || perf.level === 0) perf.done = true;
+        // the beach says nothing of the sea, which is heavier
+        if ((avg < slow.brush && page > 0) || perf.level === 0) perf.done = true;
       }
     }
     motion = lerp(motion, motionT, Math.min(1, rdt * 3));
@@ -4247,14 +4259,18 @@ void main(){
      ===================================================================== */
   function resize(): void {
     const { w, h: hh } = size();
-    const pr = Math.min(devicePixelRatio, isSmall ? 1.4 : 1.6, perf.level === 0 ? 1 : Infinity);
+    const pr = Math.min(
+      devicePixelRatio,
+      phone ? 1 : isSmall ? 1.4 : 1.6,
+      perf.level === 0 ? (phone ? 0.75 : 1) : Infinity,
+    );
     renderer.setPixelRatio(pr);
     renderer.setSize(w, hh, false);
     camera.aspect = w / hh;
     camera.fov = w / hh < 1 ? 52 : 40;
     camera.updateProjectionMatrix();
     composer?.setSize(w, hh);
-    bloom.setSize(w * pr, hh * pr);
+    if (!phone) bloom.setSize(w * pr, hh * pr);
     if (!trans) {
       const c = adaptForAspect(CAMS[page]);
       camState.pos.copy(c.pos);

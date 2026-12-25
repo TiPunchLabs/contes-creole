@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 import { runnerImport, type Connect, type Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { parse as parseYaml } from "yaml";
@@ -261,6 +262,23 @@ function taleFiles(): Plugin {
   };
 }
 
+/**
+ * Packs the 3D models (gzip, under the same name): the host compresses texts, not them, and they
+ * are more than halved. The loader unpacks them (src/shared/garden/model.ts).
+ */
+function packedModels(): Plugin {
+  return {
+    name: "packed-models",
+    apply: "build",
+    enforce: "post",
+    generateBundle(_options, bundle) {
+      for (const file of Object.values(bundle))
+        if (file.type === "asset" && file.fileName.endsWith(".glb"))
+          file.source = new Uint8Array(gzipSync(file.source, { level: 9 }));
+    },
+  };
+}
+
 /** Reads back a text escaped for HTML (`esc`). */
 const unesc = (text: string): string =>
   text.replace(
@@ -370,6 +388,7 @@ export function createConfig(sections: readonly Section[] = SECTIONS) {
       yamlContent(),
       sectionPages(sections),
       firstRender(),
+      packedModels(),
       taleFiles(),
       staticPages(sections),
     ],

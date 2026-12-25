@@ -4,6 +4,7 @@ import "@fontsource/spectral/400-italic.css";
 import "@fontsource/karla/600.css";
 import "../theme.css";
 import * as THREE from "three";
+import { breath } from "@shared/breath";
 import { defineWorld, type Lang, type Story } from "@app/contract";
 import { loadGarden, treeUrl } from "@shared/garden/assets";
 import { createDensity } from "@shared/garden/density";
@@ -14,10 +15,11 @@ import { blendKeys, createMixedKey } from "@shared/garden/light";
 import { createWash, softRamp } from "@shared/garden/paint";
 import { applyPose, armDepth, type Pose } from "@shared/garden/puppet";
 import type { Terrain } from "@shared/garden/terrain";
-import { TAP_MS, TAP_SLOP } from "@shared/gesture";
+import { isPhone, TAP_MS, TAP_SLOP } from "@shared/gesture";
 import { clamp, lerp } from "@shared/math";
 import { createRng } from "@shared/random";
 import { softSprite } from "@shared/three/soft-sprite";
+import { EASY_FPS } from "@shared/three/pace";
 import { createStage } from "@shared/three/stage";
 import {
   CLIP,
@@ -136,7 +138,7 @@ export default defineWorld({
     const pages = stagingFor(ctx.story);
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const coarse = matchMedia("(pointer: coarse)").matches;
-    const stage = createStage(container, { maxPixelRatio: coarse ? 1.5 : 2 });
+    const stage = createStage(container, { maxPixelRatio: isPhone() ? 1 : coarse ? 1.5 : 2 });
     const { scene, camera, renderer } = stage;
     // Painted colours are shown as painted: no filmic curve between the washes and the screen.
     renderer.toneMapping = THREE.NoToneMapping;
@@ -185,7 +187,9 @@ export default defineWorld({
       const ramp = softRamp();
       const built = createQuarter(assets, wash, ramp, renderer.getPixelRatio(), createRng(1224));
       quarter = built;
-      const cast = createCast(wash, ramp, cloth, createRng(31));
+      await breath();
+      const cast = await createCast(wash, ramp, cloth, createRng(31));
+      await breath();
       const props = createProps(wash, ramp, cloth, createRng(13));
       const actors = NAMES.map((name) => [name, cast[name]] as const);
       const people = new THREE.Group();
@@ -201,6 +205,7 @@ export default defineWorld({
         if (prop instanceof THREE.Object3D && prop !== props.group) prop.name = name;
       props.accordion.group.name = "accordion";
       props.book.group.name = "book";
+      await breath();
       people.traverse((object) => {
         object.frustumCulled = false;
       });
@@ -689,7 +694,7 @@ export default defineWorld({
       /** Advances the page clock, the page-change wash and the text shift, then composes the frame. */
       const frame = (time: number, dt: number): void => {
         // Resizing clears the canvas, which a page wash copies: never while a page turns.
-        density.tick(frozen || shown !== target || washLeft > 0);
+        density.tick(frozen || shown !== target || washLeft > 0, stage.fps);
         if (!frozen) {
           veilLevel = clamp(veilLevel - dt / LIFT, 0, 1);
           if (shown !== target) {
@@ -717,6 +722,14 @@ export default defineWorld({
             ? cardGoal
             : clamp(cardShift + Math.sign(cardGoal - cardShift) * step, 0, 1);
           if (Math.abs(cardGoal - cardShift) < step) cardShift = cardGoal;
+          // Once the page has played, people only breathe: half the frames show it as well.
+          stage.rest(
+            washLeft === 0 &&
+              clock >= PAGES[pages[shown].id].seconds &&
+              cardShift === cardGoal &&
+              lean.distanceTo(leanGoal) < 0.01 &&
+              TOUCHABLES.every((name) => since[name] > TOUCH_SECONDS[name]),
+          );
         }
         veil.style.opacity = String(veilLevel);
         compose(time);
@@ -725,14 +738,15 @@ export default defineWorld({
 
       // Every shader is compiled before the paper lifts, so the first page change does not stall.
       compose(0);
-      renderer.compile(scene, camera);
+      await sheet.warm(Object.values(assets.tex));
       status.remove();
       renderer.info.autoReset = false;
       let tick = 0;
       stage.start(frame, () => {
         renderer.info.reset();
         // Shadows skip frames, more of them on a phone: nothing here moves fast enough to tell.
-        renderer.shadowMap.needsUpdate = frozen || tick++ % (coarse ? 4 : 2) === 0;
+        renderer.shadowMap.needsUpdate =
+          frozen || tick++ % (coarse && stage.fps > EASY_FPS ? 4 : 2) === 0;
         sheet.render(washLeft, washWay, calm);
       });
 

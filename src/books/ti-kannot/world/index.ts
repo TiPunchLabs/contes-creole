@@ -53,6 +53,8 @@ const WASH_STRENGTH = 0.85;
 /** Shadow map sizes; the light pass drops its shadows if it cannot hold `SLOW_FRAME`. */
 const SHADOW_MAP = { high: 2048, low: 1024 } as const;
 const SLOW_FRAME = 1 / 26;
+/** Pixels a point it keeps then. */
+const SLOW_RATIO = 0.75;
 const PROBE_SECONDS = [1.5, 5] as const;
 
 /** Lets every solid thing of the island cast and receive the sun's shadows. */
@@ -145,7 +147,7 @@ export default defineWorld({
       const cardShift = createGlide([1]);
       /** Time since the last page turn; the paper is wet for `WASH_SECONDS` after it. */
       let sinceTurn = Infinity;
-      const probe = { time: 0, frames: 0, done: false };
+      const probe = { from: 0, frames: 0, done: false };
       let down: { x: number; y: number; t: number; moved: number } | null = null;
       const pointer = { x: 0, y: 0 };
       /** Mouse parallax, eased so the camera never follows the cursor in steps. */
@@ -215,11 +217,15 @@ export default defineWorld({
         const wash = turn < 1 ? WASH_STRENGTH * Math.sin(Math.PI * Math.pow(turn, 0.6)) ** 2 : 0;
         painter.update(time, wash);
         if (!probe.done && time > PROBE_SECONDS[0]) {
-          probe.time += dt;
+          // Real time: `dt` is capped, and would make a slow machine's trial last a minute.
+          probe.from ||= time;
           probe.frames++;
-          if (probe.time > PROBE_SECONDS[1] - PROBE_SECONDS[0]) {
+          if (time > PROBE_SECONDS[1]) {
             probe.done = true;
-            if (probe.time / probe.frames > SLOW_FRAME) painter.setShadows(false);
+            if ((time - probe.from) / probe.frames > SLOW_FRAME) {
+              painter.setShadows(false);
+              renderer.setPixelRatio(Math.min(renderer.getPixelRatio(), SLOW_RATIO));
+            }
           }
         }
       };
