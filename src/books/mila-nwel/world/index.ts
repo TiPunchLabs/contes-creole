@@ -14,6 +14,7 @@ import { blendKeys, createMixedKey } from "@shared/garden/light";
 import { createWash, softRamp } from "@shared/garden/paint";
 import { applyPose, armDepth, type Pose } from "@shared/garden/puppet";
 import type { Terrain } from "@shared/garden/terrain";
+import { TAP_MS, TAP_SLOP } from "@shared/gesture";
 import { clamp, lerp } from "@shared/math";
 import { createRng } from "@shared/random";
 import { softSprite } from "@shared/three/soft-sprite";
@@ -33,8 +34,11 @@ import { createFrame, from as fromBody, PAGES, STATE, resetFrame, type Spot } fr
 import { jointsOf } from "@shared/garden/trace";
 import { NAMES, type Name } from "./people";
 import { groundUnder, heightAt, TREE } from "./plan";
-import { createProps, type Props } from "./props";
+import { CHACHA, createProps, KA, type Props } from "./props";
+import { SCORE } from "./score";
 import { createQuarter, LAMPS, TEXTURES, type NwelAssets, type Quarter } from "./set";
+import { createSoundControl, type SoundControl } from "./sound";
+import { ANSWERS, TOUCH_SECONDS, TOUCHABLES, touchAt, type Touchable } from "./touch";
 
 /** Seconds the paper takes to lift when the tale opens. */
 const LIFT = 0.5;
@@ -44,6 +48,17 @@ const WASH = { soak: 0.85, fade: 0.25 } as const;
 const CARD_SECONDS = 1.2;
 /** The lens breathes by this much once settled (metres): depth stays alive while one reads. */
 const DRIFT = 0.022;
+/** Shares of its distance to the subject the camera leans by, at the edges of the screen. */
+const LEAN = { x: 0.035, y: 0.018 } as const;
+/** How fast it follows the pointer (per second). */
+const LEAN_EASE = 2.6;
+/** Smallest radius on the screen of what can be touched (CSS pixels): a fingertip. */
+const REACH = 30;
+/** Never touched yet: its gesture is long over. */
+const NEVER: Record<Touchable, number> = {
+  chacha: Infinity,
+  ka: Infinity,
+};
 
 const easeInOut = (t: number): number => -(Math.cos(Math.PI * t) - 1) / 2;
 
@@ -140,10 +155,14 @@ export default defineWorld({
     let assets: NwelAssets | null = null;
     let quarter: Quarter | null = null;
     let finish: ReturnType<typeof createFinish> | null = null;
+    let control: SoundControl | null = null;
+    let unlisten = (): void => {};
     let disposed = false;
     const release = (): void => {
       if (disposed) return;
       disposed = true;
+      unlisten();
+      control?.dispose();
       quarter?.dispose();
       finish?.dispose();
       stage.dispose();
@@ -270,6 +289,15 @@ export default defineWorld({
       /** The ground each foot meets, over the height its figure stands on. */
       const terrain: Terrain = { heightAt: (x, z, floor) => Math.max(0, heightAt(x, z) - floor) };
 
+      const heard = createSoundControl(container, ctx.story.lang);
+      control = heard;
+      const { sound } = heard;
+      /** What an instrument looks like when it waits to be touched; gone once the reader has. */
+      const invite = createHalo("#ffd98a");
+      // It sits in the middle of the instrument: it must shine through it.
+      invite.material.depthTest = false;
+      scene.add(invite);
+
       const state = createFrame();
       /** The page a moment earlier: what follows a movement is late by the difference. */
       const earlier = createFrame();
@@ -284,6 +312,20 @@ export default defineWorld({
       let washWay = 1;
       let cardShift = 1;
       let cardGoal = 1;
+      /**
+       * The page's clock for the ears: it always starts from 0, where a reader who asked for less
+       * motion gets the page's last picture at once.
+       */
+      let listened = 0;
+      let cue = 0;
+      /** Seconds since each instrument was touched, and the sounds still to come. */
+      const since = { ...NEVER };
+      const before = { ...NEVER };
+      let discovered = false;
+      let inviting = 0;
+      /** Where the pointer leans the camera (-1..1 each way), and where it has got to. */
+      const leanGoal = new THREE.Vector2();
+      const lean = new THREE.Vector2();
       const view = new THREE.Vector2();
       const a = new THREE.Vector3();
       const b = new THREE.Vector3();
@@ -342,8 +384,18 @@ export default defineWorld({
       const compose = (time: number): void => {
         const { id, staging } = pages[shown];
         const f = resetFrame(state);
+        resetFrame(earlier);
+        if (!calm && !frozen) {
+          touchAt(since, f.touch);
+          for (const name of TOUCHABLES) before[name] = since[name] - FOLLOW;
+          touchAt(before, earlier.touch);
+        }
+        if (!calm && !frozen) {
+          f.beyond = Math.max(0, listened - PAGES[id].seconds);
+          earlier.beyond = Math.max(0, f.beyond - FOLLOW);
+        }
         PAGES[id].run(clock, f);
-        PAGES[id].run(Math.max(0, clock - FOLLOW), resetFrame(earlier));
+        PAGES[id].run(Math.max(0, clock - FOLLOW), earlier);
 
         blendKeys(KEYS[f.keyFrom], KEYS[f.keyTo], f.keyMix, key);
         built.sky.uniforms.uTop.value.copy(key.top);
@@ -378,7 +430,7 @@ export default defineWorld({
             actor.figure.g.visible = false;
             return;
           }
-          p.y = groundUnder(p.x, p.z);
+          p.y = groundUnder(p.x, p.z) + (f.hop[name] ?? 0);
           const beat = calm ? 0 : time + i * 1.7;
           actor.point.right.visible = f.point[name] === "right";
           actor.point.left.visible = f.point[name] === "left";
@@ -448,6 +500,11 @@ export default defineWorld({
         between((l) => l.pos, camera.position);
         between((l) => l.look, look);
         camera.lookAt(look);
+        if (!calm && !frozen) {
+          const far = camera.position.distanceTo(look);
+          camera.translateX(LEAN.x * far * lean.x);
+          camera.translateY(LEAN.y * far * lean.y);
+        }
         if (!calm) {
           camera.translateX(DRIFT * Math.sin(time * 0.37));
           camera.translateY(DRIFT * 0.6 * Math.sin(time * 0.29 + 1.3));
@@ -465,6 +522,56 @@ export default defineWorld({
         );
         camera.updateMatrixWorld();
         built.frame(camera, id, tall);
+        const place = inviting > 0 ? toInvite() : null;
+        invite.visible = place !== null;
+        if (place) {
+          invite.position.copy(place);
+          invite.scale.setScalar(0.5);
+          invite.material.opacity = inviting * (calm ? 0.4 : 0.32 + 0.16 * Math.sin(time * 2.2));
+        }
+      };
+
+      const middle = new THREE.Vector3();
+      /** The middle and the size of an instrument on the page; null when it is not there. */
+      const instrument = (name: Touchable): { at: THREE.Vector3; radius: number } | null => {
+        const object = props[name];
+        if (!object.visible) return null;
+        object.updateWorldMatrix(true, false);
+        middle.set(0, name === "chacha" ? CHACHA.reach : 0, 0).applyMatrix4(object.matrixWorld);
+        const radius = { chacha: CHACHA.radius * 1.5, ka: KA.length * 0.6 }[name];
+        return { at: middle, radius };
+      };
+      const spotted = new THREE.Vector3();
+      /** The one instrument that shows it can be touched: the page's own, the chacha last. */
+      const toInvite = (): THREE.Vector3 | null => {
+        for (const name of ["ka", "chacha"] as const) {
+          const found = instrument(name);
+          if (!found) continue;
+          spotted.copy(found.at).project(camera);
+          // A narrow screen may leave it out of the picture.
+          if (Math.max(Math.abs(spotted.x), Math.abs(spotted.y)) < 0.94) return found.at;
+        }
+        return null;
+      };
+
+      /** The instrument under a point of the screen (CSS pixels of the canvas), or null. */
+      const touched = (x: number, y: number): Touchable | null => {
+        let best: Touchable | null = null;
+        let nearest = 1;
+        for (const name of TOUCHABLES) {
+          const found = instrument(name);
+          if (!found) continue;
+          const depth = -spotted.copy(found.at).applyMatrix4(camera.matrixWorldInverse).z;
+          if (depth <= camera.near) continue;
+          spotted.copy(found.at).project(camera);
+          const tan = Math.tan((camera.fov * Math.PI) / 360);
+          const radius = Math.max(REACH, ((found.radius / depth / tan) * view.y) / 2);
+          const away =
+            Math.hypot(((spotted.x + 1) / 2) * view.x - x, ((1 - spotted.y) / 2) * view.y - y) /
+            radius;
+          if (away < nearest) [best, nearest] = [name, away];
+        }
+        return best;
       };
 
       /** Projects a sphere of the scene through the lens of the frame just composed. */
@@ -543,6 +650,7 @@ export default defineWorld({
       };
 
       /** Says on the canvas which page is shown and whether its action is over, for QA scripts. */
+      const scores = pages.map(({ id }) => [...SCORE[id]].sort((p, q) => p.t - q.t));
       let published = "";
       const publish = (): void => {
         const { id } = pages[shown];
@@ -565,6 +673,19 @@ export default defineWorld({
         },
       );
 
+      /** Plays what the page and the reader's touches make heard between two frames. */
+      const listen = (dt: number): void => {
+        const cues = scores[shown];
+        listened += dt;
+        for (; cue < cues.length && cues[cue].t <= listened; cue++) sound.play(cues[cue]);
+        for (const name of TOUCHABLES) {
+          const from = since[name];
+          since[name] += dt;
+          for (const answer of ANSWERS[name])
+            if (from < answer.t && since[name] >= answer.t) sound.play(answer);
+        }
+      };
+
       /** Advances the page clock, the page-change wash and the text shift, then composes the frame. */
       const frame = (time: number, dt: number): void => {
         // Resizing clears the canvas, which a page wash copies: never while a page turns.
@@ -579,10 +700,18 @@ export default defineWorld({
             washLeft = 1;
             shown = target;
             clock = calm ? PAGES[pages[shown].id].seconds : 0;
+            listened = cue = 0;
+            Object.assign(since, NEVER);
+            sound.turn();
           } else {
             washLeft = Math.max(0, washLeft - dt / (calm ? WASH.fade : WASH.soak));
             clock = Math.min(clock + dt, PAGES[pages[shown].id].seconds);
           }
+          listen(dt);
+          lean.lerp(leanGoal, 1 - Math.exp(-dt * LEAN_EASE));
+          // Once the page has played, its instrument glows a little, until the reader touches one.
+          const waits = !discovered && washLeft === 0 && listened > PAGES[pages[shown].id].seconds;
+          inviting = clamp(inviting + (waits ? dt : -dt * 3) / 1.5, 0, 1);
           const step = dt / CARD_SECONDS;
           cardShift = calm
             ? cardGoal
@@ -606,6 +735,65 @@ export default defineWorld({
         renderer.shadowMap.needsUpdate = frozen || tick++ % (coarse ? 4 : 2) === 0;
         sheet.render(washLeft, washWay, calm);
       });
+
+      let press: { x: number; y: number; at: number; id: number } | null = null;
+      const here = (e: PointerEvent): [number, number] => {
+        const box = stage.canvas.getBoundingClientRect();
+        return [e.clientX - box.left, e.clientY - box.top];
+      };
+      const onDown = (e: PointerEvent): void => {
+        press =
+          e.isPrimary && e.target === stage.canvas
+            ? { x: e.clientX, y: e.clientY, at: e.timeStamp, id: e.pointerId }
+            : null;
+      };
+      const onMove = (e: PointerEvent): void => {
+        if (!e.isPrimary) return;
+        if (e.pointerType === "mouse") {
+          const { x, y } = stage.pointer(e);
+          leanGoal.set(clamp(x, -1, 1), clamp(y, -1, 1));
+          const over = e.target === stage.canvas ? touched(...here(e)) : null;
+          stage.canvas.style.cursor = over ? "pointer" : "";
+          stage.canvas.dataset.over = over ?? "";
+        } else if (press?.id === e.pointerId) {
+          // The scene follows the finger, as if it were pushed aside.
+          leanGoal.set(
+            clamp((press.x - e.clientX) / (view.x * 0.4), -1, 1),
+            clamp((e.clientY - press.y) / (view.y * 0.4), -1, 1),
+          );
+        }
+      };
+      const onUp = (e: PointerEvent): void => {
+        const start = press;
+        if (!start || start.id !== e.pointerId) return;
+        press = null;
+        if (e.pointerType !== "mouse") leanGoal.set(0, 0);
+        const tap =
+          Math.hypot(e.clientX - start.x, e.clientY - start.y) <= TAP_SLOP &&
+          e.timeStamp - start.at <= TAP_MS;
+        const name = tap && !frozen && shown === target ? touched(...here(e)) : null;
+        if (!name || since[name] < TOUCH_SECONDS[name]) return;
+        since[name] = 0;
+        discovered = true;
+        stage.canvas.dataset.touched = name;
+      };
+      const onLeave = (e: PointerEvent): void => {
+        if (e.type === "pointercancel") press = null;
+        leanGoal.set(0, 0);
+      };
+      const listeners = {
+        pointerdown: onDown,
+        pointermove: onMove,
+        pointerup: onUp,
+        pointercancel: onLeave,
+        pointerleave: onLeave,
+      } as const;
+      for (const [type, listener] of Object.entries(listeners))
+        container.addEventListener(type, listener as EventListener);
+      unlisten = () => {
+        for (const [type, listener] of Object.entries(listeners))
+          container.removeEventListener(type, listener as EventListener);
+      };
 
       const probe: Probe = {
         scene,
@@ -659,7 +847,9 @@ export default defineWorld({
         setPage(index) {
           target = clamp(index, 0, pages.length - 1);
         },
-        setStory() {},
+        setStory(story) {
+          heard.setLang(story.lang);
+        },
         setCardHidden(hidden) {
           cardGoal = hidden ? 0 : 1;
         },

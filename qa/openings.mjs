@@ -17,7 +17,7 @@ const SHAPES = {
   tall: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, quality: 70 },
 };
 /** Everything that is not the scene. */
-const HIDE = `.reading, .tk-sound, .mila-story, .mila-ui, .mila-back, .mila-loader, .app-bubble, .app-veil {
+const HIDE = `.reading, .tk-sound, .nwel-sound, .mila-story, .mila-ui, .mila-back, .mila-loader, .app-bubble, .app-veil {
   visibility: hidden !important; opacity: 0 !important; }
   .app-book { transform: none !important; }`;
 /** Time the first page takes to settle: camera at rest, textures in. */

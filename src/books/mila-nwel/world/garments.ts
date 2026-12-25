@@ -145,7 +145,8 @@ const spread = (f: Flat, across: number, rows: number, from = 0): [number, numbe
 /** A team shirt: raglan navy sleeves, a white band and the number 97 in front and behind. */
 export const teamShirt = garment("#ef7a35", "#24406b", "#fff3df", (f) => {
   bands(f, [
-    ["#24406b", 0, 0.07],
+    // The shoulders are of the sleeves' colour: one yoke from arm to arm.
+    ["#24406b", 0, 0.16],
     ["#fff3df", 0.33, 0.68],
     ["#24406b", 0.3, 0.33],
     ["#24406b", 0.68, 0.71],
@@ -160,7 +161,7 @@ export const teamShirt = garment("#ef7a35", "#24406b", "#fff3df", (f) => {
 /** A T-shirt with a large sun over the sea on the chest. */
 export const sunShirt = garment("#f3f0e2", "#1f8f8c", "#f3f0e2", (f) => {
   bands(f, [
-    ["#1f8f8c", 0, 0.06],
+    ["#1f8f8c", 0, 0.14],
     ["#1f8f8c", 0.86, 1],
     ["#f2a93b", 0.83, 0.86],
   ]);
@@ -183,14 +184,13 @@ const strap = ({ g, w, top, hem, front, back }: Flat, color: string): void => {
   }
 };
 
-/** A white T-shirt with fine navy stripes, tucked in navy shorts; a bag worn across. */
+/** A white T-shirt with fine navy stripes, tucked in navy shorts. */
 export const stripedShirt = garment("#fbf7ee", "#fbf7ee", "#26385a", (f) => {
   bands(f, [
     ["#26385a", 0, 0.05],
     ...Array.from({ length: 8 }, (_, i) => ["#26385a", 0.12 + i * 0.1, 0.152 + i * 0.1] as const),
     ["#26385a", 0.9, 1],
   ]);
-  strap(f, "#d98a4a");
 });
 
 /** A young man's navy T-shirt with the initials of TiPunchLabs, who make these books: a wink. */

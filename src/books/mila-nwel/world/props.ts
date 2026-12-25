@@ -11,10 +11,11 @@ import {
   gourdShell,
   painted,
   phoneScreen,
+  woodGrain,
 } from "./canvases";
+import { buildTrunk, CHAIR_COLORS, chairGeometry } from "./furniture";
 import { fuse, fuseTinted, Masonry } from "./masonry";
 import { TABLE } from "./plan";
-import { chairGeometry } from "./set";
 import type { Random } from "./types";
 
 const V3 = (x = 0, y = 0, z = 0): THREE.Vector3 => new THREE.Vector3(x, y, z);
@@ -393,46 +394,31 @@ export function createProps(
   glass.position.z = 0.0052;
   phone.add(slab, glass);
 
-  // The old trunk: boards, iron corners, a lid open on its hinge, two booklets left inside.
-  const trunk = new THREE.Group();
-  {
-    const m = new Masonry();
-    // It stands on a low bench, so that nobody has to bend to the ground.
-    const b = TRUNK.bench;
-    m.box("b", [0, b - 0.035, 0], [0.86, 0.035, 0.44]);
-    for (const x of [-0.34, 0.34]) m.box("b", [x, 0, 0], [0.05, b - 0.035, 0.36]);
-    for (const z of [-0.21, 0.21]) m.box("w", [0, b, z], [0.74, 0.34, 0.025]);
-    for (const x of [-0.36, 0.36]) m.box("w", [x, b, 0], [0.025, 0.34, 0.42]);
-    m.box("w", [0, b + 0.01, 0], [0.72, 0.02, 0.4]);
-    for (const x of [-0.365, 0.365])
-      for (const z of [-0.215, 0.215]) m.box("i", [x, b, z], [0.05, 0.35, 0.05]);
-    m.box("i", [0, b + 0.24, 0.227], [0.09, 0.08, 0.02]);
-    const lid = new THREE.BoxGeometry(0.76, 0.05, 0.45);
-    lid.translate(0, 0.025, 0.225);
-    lid.rotateX(-1.85);
-    lid.translate(0, b + 0.35, -0.22);
-    m.add("w", lid);
-    m.box("l", [0, b + 0.05, 0], [0.69, TRUNK.linen - b - 0.05, 0.38]);
-    m.box("p", [-0.2, TRUNK.linen, 0], [0.16, 0.022, 0.22], 0.2);
-    m.box("c", [-0.18, TRUNK.linen + 0.022, 0.01], [0.155, 0.02, 0.215], -0.1);
-    const paints: Record<string, THREE.Material> = {
-      w: darkWood,
-      b: wood,
-      i: paint("#8d8478", null, { gran: 0.3 }),
-      p: paint("#a8654c", cloth),
-      c: paint("#7f8f6e", cloth),
-      l: paint("#e7c9ad", cloth),
-    };
-    trunk.add(m.build((name) => paints[name]));
-  }
+  const grain = painted(256, 256, woodGrain(createRng(1903)), true);
+  const trunk = buildTrunk(TRUNK, (name) =>
+    ({
+      board: () => paint("#dfa468", grain, { gran: 0.3 }),
+      slat: () => paint("#a8683a", grain, { gran: 0.35 }),
+      iron: () => paint("#45403d", null, { gran: 0.35, rim: 0.3 }),
+      brass: () => paint("#d9b25a", null, { gran: 0.1 }),
+      bench: () => wood,
+      linen: () => paint("#e7c9ad", cloth),
+      red: () => paint("#a8654c", cloth),
+      green: () => paint("#7f8f6e", cloth),
+    })[name](),
+  );
+  // One mesh a paint, box and lid together.
+  fuse(trunk);
 
   // The thirteenth chair: the same as the others, with a coral cushion to know it by.
   const chair = new THREE.Group();
+  const seat = chairGeometry();
   const cushion = new THREE.SphereGeometry(0.2, 24, 12);
   cushion.scale(1, 0.16, 1);
   cushion.translate(0, 0.475, 0.0);
   chair.add(
-    new THREE.Mesh(chairGeometry(), wood),
+    new THREE.Mesh(seat.frame, paint(CHAIR_COLORS.frame, null, { gran: 0.12 })),
+    new THREE.Mesh(seat.sling, paint(CHAIR_COLORS.sling, cloth, { gran: 0.2 })),
     new THREE.Mesh(cushion, paint("#e0705a", cloth)),
   );
 

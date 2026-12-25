@@ -59,7 +59,9 @@ src/
                                # story/{gcf,fr,en,es}.md (gcf = owner-corrected over time), assets/{glb,tex}, world/ (layout.json,
                                # pages.ts timelines, garden.ts, paint.ts, finish.ts)
     mila-nwel/                 # Christmas night in a lotissement, on the same painted engine: book.ts, cover.ts, staging.ts, theme.css,
-                               # story/{gcf,fr,en,es}.md, world/ (plan.ts, set.ts, cast.ts, props.ts: all built in code; pages.ts: STATE + timelines)
+                               # story/{gcf,fr,en,es}.md, world/ (plan.ts, set.ts, cast.ts, props.ts, furniture.ts: all built in code; pages.ts: STATE + timelines;
+                               # score.ts: the carol and every sound, as data, whose BEATS the gestures read; instruments.ts, sound.ts: WebAudio, no recording;
+                               # touch.ts: the chacha and the ka answer the reader)
     zanba/, konpe-lapen/       # manifest only (book.ts), ready: false — kept, not shown
 index.html                     # home page; lire/index.html = the reader; arbre/index.html = the former 3D tree's address, a light
                                # page sending its links to the reader or the library

@@ -511,3 +511,27 @@ export const claustra: Draw = (g, w, h) => {
     g.fillRect(x * u, y * u, a * u, b * u);
   g.globalCompositeOperation = "source-over";
 };
+
+/** Pale planks seen along their grain: a few seams, fine wavering veins, a knot or two. */
+export const woodGrain =
+  (rnd: Random): Draw =>
+  (g, w, h) => {
+    g.fillStyle = "#fbf1e2";
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 70; i++) {
+      const y = rnd() * h;
+      const [bend, turns] = [1 + rnd() * 3, 1 + Math.floor(rnd() * 2)];
+      g.strokeStyle = rnd() < 0.7 ? "#b9834f" : "#fffaf0";
+      g.globalAlpha = 0.12 + rnd() * 0.22;
+      g.lineWidth = 0.6 + rnd() * 1.6;
+      g.beginPath();
+      // Whole turns, so that the texture repeats without a seam.
+      for (let x = 0; x <= w; x += 8)
+        g.lineTo(x, y + bend * Math.sin((x / w) * Math.PI * 2 * turns + i));
+      g.stroke();
+    }
+    g.globalAlpha = 0.5;
+    g.fillStyle = "#8a5a34";
+    for (const y of [0.02, 0.35, 0.69]) g.fillRect(0, y * h, w, 1.6);
+    g.globalAlpha = 1;
+  };

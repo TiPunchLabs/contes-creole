@@ -129,8 +129,9 @@ export const STAGING: Record<string, PageStaging> = {
       foreground: [],
     },
     tall: {
-      from: { pos: [35.1, -0.5, 5.8], look: [39.1, -0.7, 4.8], fov: 50 },
-      to: { pos: [35.4, -0.5, 5.5], look: [39.1, -0.65, 4.8], fov: 50 },
+      // Wide enough for the children, whose joy ends the page; on a phone Mila is out of the frame.
+      from: { pos: [34.2, -0.4, 5.5], look: [38.95, -0.75, 4.15], fov: 66 },
+      to: { pos: [34.4, -0.4, 5.3], look: [38.95, -0.7, 4.05], fov: 66 },
       seconds: 9,
       foreground: [],
     },

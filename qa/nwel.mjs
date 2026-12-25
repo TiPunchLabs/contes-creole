@@ -8,6 +8,8 @@
 //   rapid      4 → 5 → 4 and 10 → 11 → 10 without waiting: no light stays on behind
 //   turn       the screen turned during page 7, and back
 //   scene      the text hidden and shown again
+//   touch      the instruments answer a click or a tap, the sound button, a swipe that is not a tap,
+//              the camera that leans with the pointer
 //   lifecycle  three openings and closings, this tale and the calabash tree: contexts, canvases, heap
 //   speed      opening time and frame times, this tale against the calabash tree (run alone)
 import { chromium } from "@playwright/test";
@@ -19,7 +21,7 @@ const OUT = (process.env.OUT ?? new URL("./out/nwel/", import.meta.url).pathname
   /\/?$/,
   "/",
 );
-const MODES = ["layout", "motion", "rapid", "turn", "scene", "lifecycle", "speed"];
+const MODES = ["layout", "motion", "rapid", "turn", "scene", "touch", "lifecycle", "speed"];
 const ONLY = (process.env.ONLY ?? MODES.join(",")).split(",");
 const ID = "mila-nwel";
 const OTHER = "mila-calebassier";
@@ -265,6 +267,79 @@ async function sceneOnly(browser) {
   await ctx.close();
 }
 
+/** What can be touched on some pages, and the sound button, on a computer and on a phone. */
+async function touch(browser) {
+  const WAITS = { 3: ["chacha"], 5: ["chacha", "ka"], 7: ["chacha"], 11: ["chacha"] };
+  const button = (p) => p.locator(".nwel-sound");
+  const touched = (p) => p.evaluate((sel) => document.querySelector(sel).dataset.touched, CANVAS);
+  const one = async (screen) => {
+    const { ctx, p, errors } = await open(browser, screen);
+    const { width, height } = SCREENS[screen].viewport;
+    const press = (x, y) => (screen === "phone" ? p.touchscreen.tap(x, y) : p.mouse.click(x, y));
+    await read(p, "fr");
+    for (let n = 1; n <= 11; n++) {
+      if (n > 1) await turn(p, 1);
+      await shown(p, n, n in WAITS);
+      if (n === 2) {
+        const on = (await button(p).getAttribute("data-on")) === "true";
+        check("touch", `${screen}-sound-on-after-a-gesture`, on);
+        await button(p).click();
+        const label = await button(p).getAttribute("aria-label");
+        check("touch", `${screen}-sound-off`, label === "Remettre le son", label);
+        await button(p).click();
+      }
+      if (!(n in WAITS)) continue;
+      // Where each instrument is, by a sweep of pointer moves; then a real click or tap on it.
+      const spots = await p.evaluate(
+        ([sel, w, h]) => {
+          const scene = document.querySelector(sel);
+          const hits = {};
+          for (let y = 60; y < h; y += 8)
+            for (let x = 8; x < w; x += 8) {
+              if (document.elementFromPoint(x, y) !== scene) continue;
+              const at = { clientX: x, clientY: y, pointerType: "mouse", isPrimary: true };
+              scene.dispatchEvent(new PointerEvent("pointermove", { ...at, bubbles: true }));
+              const { over } = scene.dataset;
+              if (over) (hits[over] ??= []).push([x, y]);
+            }
+          return hits;
+        },
+        [CANVAS, width, height],
+      );
+      const found = new Set();
+      for (const [name, hits] of Object.entries(spots)) {
+        await p.waitForTimeout(1400);
+        const middle = [0, 1].map((k) => hits.reduce((sum, hit) => sum + hit[k], 0) / hits.length);
+        const [x, y] = hits.toSorted(
+          (a, b) =>
+            Math.hypot(a[0] - middle[0], a[1] - middle[1]) -
+            Math.hypot(b[0] - middle[0], b[1] - middle[1]),
+        )[0];
+        await press(x, y);
+        if ((await touched(p)) === name) found.add(name);
+        await p.waitForTimeout(130);
+        await p.screenshot({ path: `${OUT}touch-${screen}-${pid(n)}-${name}.png` });
+      }
+      const all = WAITS[n].every((name) => found.has(name));
+      check("touch", `${screen}-page-${n}-answers`, all, `${[...found]} of ${Object.keys(spots)}`);
+      check("touch", `${screen}-page-${n}-stays`, (await canvas(p)).page === pid(n));
+    }
+    if (screen === "desktop") {
+      for (const [side, x] of [
+        ["left", 1],
+        ["right", width - 1],
+      ]) {
+        await p.mouse.move(x, height / 2);
+        await p.waitForTimeout(1800);
+        await p.screenshot({ path: `${OUT}lean-${side}.png` });
+      }
+    }
+    check("touch", `${screen}-no-error`, !errors.length, errors.join(" | "));
+    await ctx.close();
+  };
+  await Promise.all(["desktop", "phone"].map(one));
+}
+
 async function lifecycle(browser) {
   await Promise.all(
     [ID, OTHER].map(async (id) => {
@@ -361,7 +436,7 @@ async function speed(browser) {
     }
 }
 
-const RUN = { layout, motion, rapid, turn: rotate, scene: sceneOnly, lifecycle, speed };
+const RUN = { layout, motion, rapid, turn: rotate, scene: sceneOnly, touch, lifecycle, speed };
 const browser = await chromium.launch({
   channel: process.env.QA_CHANNEL,
   args: [
