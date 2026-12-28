@@ -1,0 +1,147 @@
+[
+  {
+    "name": "pace 60/s: the turn keeps its time",
+    "pass": true,
+    "detail": "camera 2.4 s, dry 1.8 s"
+  },
+  {
+    "name": "pace 60/s: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "pace 30/s: the turn keeps its time",
+    "pass": true,
+    "detail": "camera 2.4 s, dry 1.8 s"
+  },
+  {
+    "name": "pace 30/s: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "pace 20/s: the turn keeps its time",
+    "pass": true,
+    "detail": "camera 2.4 s, dry 1.8 s"
+  },
+  {
+    "name": "pace 20/s: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "pace 10/s: the turn keeps its time",
+    "pass": false,
+    "detail": "camera 4.6 s, dry 3.4 s"
+  },
+  {
+    "name": "pace 10/s: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "pace 5/s: the turn keeps its time",
+    "pass": false,
+    "detail": "camera 9.2 s, dry 6.8 s"
+  },
+  {
+    "name": "pace 5/s: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "speed trial at 60/s",
+    "pass": true,
+    "detail": "canvas 390 px"
+  },
+  {
+    "name": "speed trial at 30/s",
+    "pass": true,
+    "detail": "canvas 390 px"
+  },
+  {
+    "name": "speed trial at 20/s",
+    "pass": true,
+    "detail": "canvas 292 px"
+  },
+  {
+    "name": "speed trial at 10/s",
+    "pass": true,
+    "detail": "canvas 292 px"
+  },
+  {
+    "name": "speed trial, real clock after the way in: full picture",
+    "pass": false,
+    "detail": "canvas 292 px"
+  },
+  {
+    "name": "background: the turn did not run on",
+    "pass": false,
+    "detail": "moved 0.55, wash 0.83"
+  },
+  {
+    "name": "background: it resumes and dries",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "background: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "resize 700x900: canvas follows",
+    "pass": true,
+    "detail": "700x900"
+  },
+  {
+    "name": "resize 900x500: canvas follows",
+    "pass": true,
+    "detail": "900x500"
+  },
+  {
+    "name": "resize 1280x800: canvas follows",
+    "pass": true,
+    "detail": "1280x800"
+  },
+  {
+    "name": "rapid turns with a resize: the paper dries",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "text hidden",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "text shown again",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "language change: text changes",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop session: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "leave and reopen, three times",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "reduced motion: twelve pages",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "reduced motion: console clean",
+    "pass": true,
+    "detail": ""
+  }
+]

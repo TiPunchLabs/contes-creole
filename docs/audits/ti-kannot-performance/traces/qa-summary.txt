@@ -1,0 +1,12 @@
+Code checks on the committed tree:
+typecheck errors: 0
+eslint (excluding .claude): ok
+vitest (excluding .claude):  Test Files 61 passed (61); Tests 654 passed (654);
+build: ✓ built in 589ms
+
+QA scripts (published build | final build):
+tk-turn: no errors | no errors
+tkp: 34/36 checks pass | 34/36 checks pass
+FAIL tale.desktop way back to the library
+FAIL tale.mobile way back to the library
+tk-reading: stopped by a 7 min limit after 266 passes, 0 failures | full run 478/478 PASS

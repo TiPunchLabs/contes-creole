@@ -25,7 +25,7 @@ for (let rep = 1; rep <= 3; rep++) {
       const browser = await chromium.launch({ channel: "chrome", args: CHROME_ARGS });
       const page = await (await browser.newContext(PROFILES[profile])).newPage();
       await page.addInitScript(instrument, { virtual: false, ...options });
-      await page.goto(`${SITE}lire/?conte=marchande-vents&lire=fr`);
+      await page.goto(`${SITE}lire/?conte=${process.env.TALE ?? "marchande-vents"}&lire=fr`);
       await page.waitForSelector(".app-veil", { state: "hidden", timeout: 180000 });
       let at = 1;
       for (const n of PAGES) {

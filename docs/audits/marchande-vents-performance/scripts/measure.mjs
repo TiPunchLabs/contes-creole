@@ -13,6 +13,7 @@ const OUT = process.env.OUT ?? "measures.json";
 const NAMES = (process.env.PROFILES ?? "phone,desktop").split(",");
 const REPS = Number(process.env.REPS ?? 3);
 const PAGES = Number(process.env.PAGES ?? 12);
+const TALE = process.env.TALE ?? "marchande-vents";
 const THROTTLE = Number(process.env.THROTTLE ?? 1);
 const MULTIDRAW = process.env.MULTIDRAW !== "0";
 /** Seconds after the page turn at which sampling starts, and how long it lasts. */
@@ -85,8 +86,8 @@ for (let rep = 1; rep <= REPS; rep++) {
     await cdp.send("Performance.enable");
     if (THROTTLE > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: THROTTLE });
     const started = Date.now();
-    await page.goto(`${SITE}lire/?conte=marchande-vents&lire=fr`);
-    await page.waitForSelector("canvas[data-page]", { timeout: 180000 });
+    await page.goto(`${SITE}lire/?conte=${TALE}&lire=fr`);
+    await page.waitForSelector("canvas", { state: "attached", timeout: 180000 });
     const firstPictureMs = Date.now() - started;
     await page.waitForSelector(".app-veil", { state: "hidden", timeout: 180000 });
     const loadMs = Date.now() - started;
@@ -104,7 +105,8 @@ for (let rep = 1; rep <= REPS; rep++) {
         const at = Date.now();
         await page.locator(".reading-next").click();
         await page.waitForFunction(
-          (id) => document.querySelector("canvas[data-page]")?.dataset.page === id,
+          // Only the garden tales mark the page their canvas shows.
+          (id) => (document.querySelector("canvas")?.dataset.page ?? id) === id,
           `p${String(n).padStart(2, "0")}`,
           { timeout: 120000 },
         );
@@ -141,7 +143,7 @@ for (let rep = 1; rep <= REPS; rep++) {
       );
     }
     const canvas = await page.evaluate(() => {
-      const c = document.querySelector("canvas[data-page]");
+      const c = document.querySelector("canvas");
       return { canvasWidth: c.width, cssWidth: c.clientWidth };
     });
     runs.push({ profile: name, rep, firstPictureMs, loadMs, ...canvas, errors, pages });
@@ -154,6 +156,7 @@ writeFileSync(
   JSON.stringify(
     {
       schema: 1,
+      tale: TALE,
       date: new Date().toISOString(),
       environment,
       conditions: {

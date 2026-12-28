@@ -1,0 +1,4475 @@
+{
+  "schema": 1,
+  "build": "the changes of this mission",
+  "aggregates": {
+    "normal": {
+      "phone": {
+        "loadMs": { "median": 5582, "min": 5554, "max": 5615 },
+        "firstPictureMs": { "median": 1269, "min": 1241, "max": 1305 },
+        "pages": {
+          "p01": {
+            "fps": { "median": 30, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 1.5, "min": 1.3, "max": 1.6 },
+            "cpuP95Ms": { "median": 1.9, "min": 1.8, "max": 2.1 },
+            "gpuMedianMs": { "median": 5.186, "min": 5, "max": 6.388 },
+            "gpuP95Ms": { "median": 5.301, "min": 5.063, "max": 6.452 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 65, "min": 65, "max": 65 },
+            "shadowTriangles": { "median": 246820, "min": 246820, "max": 246820 },
+            "cpuMedianWithShadowsMs": { "median": 1.5, "min": 1.3, "max": 1.6 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": null,
+            "turnWorstFrameCpuMs": null,
+            "textures": { "median": 18, "min": 18, "max": 18 },
+            "buffers": { "median": 395, "min": 395, "max": 395 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 17.9, "min": 17.2, "max": 18.5 }
+          },
+          "p02": {
+            "fps": { "median": 30, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 1.6, "min": 1.4, "max": 1.6 },
+            "cpuP95Ms": { "median": 2, "min": 1.7, "max": 2.1 },
+            "gpuMedianMs": { "median": 5.053, "min": 5.041, "max": 6.403 },
+            "gpuP95Ms": { "median": 5.462, "min": 5.444, "max": 6.853 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 65, "min": 65, "max": 65 },
+            "shadowTriangles": { "median": 246820, "min": 246820, "max": 246820 },
+            "cpuMedianWithShadowsMs": { "median": 1.6, "min": 1.4, "max": 1.6 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 40, "min": 37, "max": 43 },
+            "turnWorstFrameCpuMs": { "median": 2.6, "min": 2, "max": 2.9 },
+            "textures": { "median": 18, "min": 18, "max": 18 },
+            "buffers": { "median": 395, "min": 395, "max": 395 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 17.4, "min": 16.5, "max": 18 }
+          },
+          "p03": {
+            "fps": { "median": 30, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 1.4, "min": 1.2, "max": 1.5 },
+            "cpuP95Ms": { "median": 1.9, "min": 1.7, "max": 2 },
+            "gpuMedianMs": { "median": 4.722, "min": 4.598, "max": 4.764 },
+            "gpuP95Ms": { "median": 4.902, "min": 4.865, "max": 6.607 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 55, "min": 55, "max": 55 },
+            "shadowTriangles": { "median": 267736, "min": 267736, "max": 267736 },
+            "cpuMedianWithShadowsMs": { "median": 1.4, "min": 1.2, "max": 1.5 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 27, "min": 27, "max": 29 },
+            "turnWorstFrameCpuMs": { "median": 2.7, "min": 2.5, "max": 2.8 },
+            "textures": { "median": 18, "min": 18, "max": 18 },
+            "buffers": { "median": 395, "min": 395, "max": 395 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 18.5, "min": 17.6, "max": 19 }
+          },
+          "p04": {
+            "fps": { "median": 30, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 1.5, "min": 1.4, "max": 1.6 },
+            "cpuP95Ms": { "median": 2, "min": 1.9, "max": 2.1 },
+            "gpuMedianMs": { "median": 5.58, "min": 5.535, "max": 6.58 },
+            "gpuP95Ms": { "median": 7.064, "min": 5.646, "max": 7.271 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 64, "min": 64, "max": 64 },
+            "shadowTriangles": { "median": 300280, "min": 300280, "max": 300280 },
+            "cpuMedianWithShadowsMs": { "median": 1.5, "min": 1.4, "max": 1.6 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 28, "min": 27, "max": 33 },
+            "turnWorstFrameCpuMs": { "median": 2.3, "min": 2.2, "max": 2.5 },
+            "textures": { "median": 18, "min": 18, "max": 18 },
+            "buffers": { "median": 395, "min": 395, "max": 395 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 16.2, "min": 15.2, "max": 16.5 }
+          },
+          "p05": {
+            "fps": { "median": 30, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 1.7, "min": 1.6, "max": 1.8 },
+            "cpuP95Ms": { "median": 2.2, "min": 2.1, "max": 2.3 },
+            "gpuMedianMs": { "median": 5.323, "min": 5.266, "max": 6.455 },
+            "gpuP95Ms": { "median": 6.637, "min": 6.456, "max": 7.142 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 93, "min": 93, "max": 93 },
+            "shadowTriangles": { "median": 301908, "min": 301908, "max": 301908 },
+            "cpuMedianWithShadowsMs": { "median": 1.7, "min": 1.6, "max": 1.8 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 30, "min": 27, "max": 32 },
+            "turnWorstFrameCpuMs": { "median": 3, "min": 2.9, "max": 4.9 },
+            "textures": { "median": 18, "min": 18, "max": 18 },
+            "buffers": { "median": 654, "min": 654, "max": 654 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 14.3, "min": 14.2, "max": 19.5 }
+          },
+          "p06": {
+            "fps": { "median": 30, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 1.4, "min": 1.2, "max": 1.5 },
+            "cpuP95Ms": { "median": 1.9, "min": 1.6, "max": 2 },
+            "gpuMedianMs": { "median": 5, "min": 4.987, "max": 6.17 },
+            "gpuP95Ms": { "median": 6.455, "min": 5.098, "max": 6.488 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 63, "min": 63, "max": 63 },
+            "shadowTriangles": { "median": 247600, "min": 247600, "max": 247600 },
+            "cpuMedianWithShadowsMs": { "median": 1.4, "min": 1.2, "max": 1.5 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 28, "min": 25, "max": 32 },
+            "turnWorstFrameCpuMs": { "median": 2.7, "min": 2.5, "max": 3.1 },
+            "textures": { "median": 18, "min": 18, "max": 18 },
+            "buffers": { "median": 677, "min": 677, "max": 677 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 16.1, "min": 14.4, "max": 16.1 }
+          },
+          "p07": {
+            "fps": { "median": 30, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 1.4, "min": 1.3, "max": 1.6 },
+            "cpuP95Ms": { "median": 1.9, "min": 1.6, "max": 2.3 },
+            "gpuMedianMs": { "median": 5.3, "min": 5.296, "max": 6.642 },
+            "gpuP95Ms": { "median": 6.406, "min": 5.737, "max": 6.842 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 64, "min": 64, "max": 64 },
+            "shadowTriangles": { "median": 301600, "min": 301600, "max": 301600 },
+            "cpuMedianWithShadowsMs": { "median": 1.4, "min": 1.3, "max": 1.6 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 26, "min": 26, "max": 31 },
+            "turnWorstFrameCpuMs": { "median": 2.3, "min": 1.9, "max": 2.4 },
+            "textures": { "median": 18, "min": 18, "max": 18 },
+            "buffers": { "median": 677, "min": 677, "max": 677 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 14.7, "min": 14.6, "max": 19.8 }
+          },
+          "p08": {
+            "fps": { "median": 30, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 1.4, "min": 1.3, "max": 1.7 },
+            "cpuP95Ms": { "median": 1.9, "min": 1.7, "max": 2.5 },
+            "gpuMedianMs": { "median": 5.302, "min": 5.251, "max": 6.557 },
+            "gpuP95Ms": { "median": 6.761, "min": 5.486, "max": 6.83 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 61, "min": 61, "max": 61 },
+            "shadowTriangles": { "median": 318040, "min": 318040, "max": 318040 },
+            "cpuMedianWithShadowsMs": { "median": 1.4, "min": 1.3, "max": 1.7 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 30, "min": 29, "max": 30 },
+            "turnWorstFrameCpuMs": { "median": 2.7, "min": 2.2, "max": 2.9 },
+            "textures": { "median": 18, "min": 18, "max": 18 },
+            "buffers": { "median": 677, "min": 677, "max": 677 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 16.2, "min": 14.7, "max": 16.3 }
+          },
+          "p09": {
+            "fps": { "median": 30, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 1.8, "min": 1.6, "max": 2 },
+            "cpuP95Ms": { "median": 2.2, "min": 2.2, "max": 2.7 },
+            "gpuMedianMs": { "median": 5.453, "min": 5.385, "max": 6.783 },
+            "gpuP95Ms": { "median": 6.853, "min": 5.862, "max": 6.941 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 121, "min": 121, "max": 121 },
+            "shadowTriangles": { "median": 328756, "min": 328756, "max": 328756 },
+            "cpuMedianWithShadowsMs": { "median": 1.8, "min": 1.6, "max": 2 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 32, "min": 28, "max": 34 },
+            "turnWorstFrameCpuMs": { "median": 3, "min": 2.8, "max": 3.2 },
+            "textures": { "median": 18, "min": 18, "max": 18 },
+            "buffers": { "median": 677, "min": 677, "max": 677 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 18.7, "min": 17.1, "max": 18.7 }
+          },
+          "p10": {
+            "fps": { "median": 30, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 1.4, "min": 1.3, "max": 1.5 },
+            "cpuP95Ms": { "median": 1.9, "min": 1.7, "max": 1.9 },
+            "gpuMedianMs": { "median": 4.982, "min": 4.955, "max": 6.14 },
+            "gpuP95Ms": { "median": 6.436, "min": 5.139, "max": 6.788 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 55, "min": 55, "max": 55 },
+            "shadowTriangles": { "median": 315328, "min": 315328, "max": 315328 },
+            "cpuMedianWithShadowsMs": { "median": 1.4, "min": 1.3, "max": 1.5 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 30, "min": 27, "max": 33 },
+            "turnWorstFrameCpuMs": { "median": 2.9, "min": 2.6, "max": 3.4 },
+            "textures": { "median": 18, "min": 18, "max": 18 },
+            "buffers": { "median": 677, "min": 677, "max": 677 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 17.9, "min": 16.2, "max": 17.9 }
+          },
+          "p11": {
+            "fps": { "median": 30, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 1.5, "min": 1.3, "max": 1.7 },
+            "cpuP95Ms": { "median": 2.1, "min": 1.9, "max": 2.2 },
+            "gpuMedianMs": { "median": 5.172, "min": 5.107, "max": 6.258 },
+            "gpuP95Ms": { "median": 6.588, "min": 5.261, "max": 6.951 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 61, "min": 61, "max": 61 },
+            "shadowTriangles": { "median": 247560, "min": 247560, "max": 247560 },
+            "cpuMedianWithShadowsMs": { "median": 1.5, "min": 1.3, "max": 1.7 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 33, "min": 28, "max": 34 },
+            "turnWorstFrameCpuMs": { "median": 2.3, "min": 2.3, "max": 2.5 },
+            "textures": { "median": 18, "min": 18, "max": 18 },
+            "buffers": { "median": 705, "min": 705, "max": 705 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 18.6, "min": 16.7, "max": 18.7 }
+          },
+          "p12": {
+            "fps": { "median": 30, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 1.6, "min": 1.4, "max": 1.7 },
+            "cpuP95Ms": { "median": 2.1, "min": 1.9, "max": 2.2 },
+            "gpuMedianMs": { "median": 5.233, "min": 5.199, "max": 6.607 },
+            "gpuP95Ms": { "median": 5.325, "min": 5.311, "max": 7.002 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 63, "min": 63, "max": 63 },
+            "shadowTriangles": { "median": 248100, "min": 248100, "max": 248100 },
+            "cpuMedianWithShadowsMs": { "median": 1.6, "min": 1.4, "max": 1.7 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 34, "min": 28, "max": 44 },
+            "turnWorstFrameCpuMs": { "median": 2.8, "min": 2.2, "max": 3 },
+            "textures": { "median": 18, "min": 18, "max": 18 },
+            "buffers": { "median": 705, "min": 705, "max": 705 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 20.4, "min": 18.4, "max": 20.6 }
+          }
+        }
+      },
+      "desktop": {
+        "loadMs": { "median": 5628, "min": 5625, "max": 5666 },
+        "firstPictureMs": { "median": 1315, "min": 1305, "max": 1352 },
+        "pages": {
+          "p01": {
+            "fps": { "median": 60, "min": 60, "max": 60 },
+            "intervalP95Ms": { "median": 16.8, "min": 16.7, "max": 16.8 },
+            "cpuMedianMs": { "median": 2.5, "min": 2.4, "max": 2.6 },
+            "cpuP95Ms": { "median": 3, "min": 2.9, "max": 3.2 },
+            "gpuMedianMs": { "median": 4.837, "min": 3.452, "max": 5.071 },
+            "gpuP95Ms": { "median": 5.021, "min": 4.849, "max": 7.179 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 65, "min": 65, "max": 65 },
+            "shadowTriangles": { "median": 246820, "min": 246820, "max": 246820 },
+            "cpuMedianWithShadowsMs": { "median": 2.5, "min": 2.4, "max": 2.6 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": null,
+            "turnWorstFrameCpuMs": null,
+            "textures": { "median": 19, "min": 19, "max": 19 },
+            "buffers": { "median": 395, "min": 395, "max": 395 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 20.2, "min": 19.7, "max": 20.4 }
+          },
+          "p02": {
+            "fps": { "median": 60, "min": 60, "max": 60 },
+            "intervalP95Ms": { "median": 16.7, "min": 16.7, "max": 16.7 },
+            "cpuMedianMs": { "median": 2.2, "min": 2.1, "max": 2.5 },
+            "cpuP95Ms": { "median": 3, "min": 2.6, "max": 3 },
+            "gpuMedianMs": { "median": 4.608, "min": 3.319, "max": 4.777 },
+            "gpuP95Ms": { "median": 5.383, "min": 4.713, "max": 6.472 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 65, "min": 65, "max": 65 },
+            "shadowTriangles": { "median": 246820, "min": 246820, "max": 246820 },
+            "cpuMedianWithShadowsMs": { "median": 2.2, "min": 2.1, "max": 2.5 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 41, "min": 39, "max": 44 },
+            "turnWorstFrameCpuMs": { "median": 3.7, "min": 3.1, "max": 3.8 },
+            "textures": { "median": 19, "min": 19, "max": 19 },
+            "buffers": { "median": 395, "min": 395, "max": 395 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 17, "min": 17, "max": 17.4 }
+          },
+          "p03": {
+            "fps": { "median": 60, "min": 60, "max": 60 },
+            "intervalP95Ms": { "median": 16.7, "min": 16.7, "max": 16.7 },
+            "cpuMedianMs": { "median": 2.2, "min": 2, "max": 2.2 },
+            "cpuP95Ms": { "median": 2.6, "min": 2.4, "max": 2.6 },
+            "gpuMedianMs": { "median": 4.42, "min": 2.917, "max": 4.972 },
+            "gpuP95Ms": { "median": 5.073, "min": 4.495, "max": 6.399 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 55, "min": 55, "max": 55 },
+            "shadowTriangles": { "median": 267736, "min": 267736, "max": 267736 },
+            "cpuMedianWithShadowsMs": { "median": 2.2, "min": 2, "max": 2.2 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 43, "min": 40, "max": 44 },
+            "turnWorstFrameCpuMs": { "median": 4.2, "min": 3.7, "max": 4.6 },
+            "textures": { "median": 19, "min": 19, "max": 19 },
+            "buffers": { "median": 395, "min": 395, "max": 395 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 23.5, "min": 18.6, "max": 23.9 }
+          },
+          "p04": {
+            "fps": { "median": 60, "min": 60, "max": 60 },
+            "intervalP95Ms": { "median": 16.8, "min": 16.8, "max": 16.8 },
+            "cpuMedianMs": { "median": 2.6, "min": 2.4, "max": 2.6 },
+            "cpuP95Ms": { "median": 3.1, "min": 2.8, "max": 3.2 },
+            "gpuMedianMs": { "median": 4.576, "min": 3.649, "max": 4.931 },
+            "gpuP95Ms": { "median": 5.238, "min": 5.029, "max": 6.965 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 64, "min": 64, "max": 64 },
+            "shadowTriangles": { "median": 300280, "min": 300280, "max": 300280 },
+            "cpuMedianWithShadowsMs": { "median": 2.6, "min": 2.4, "max": 2.6 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 29, "min": 28, "max": 44 },
+            "turnWorstFrameCpuMs": { "median": 3.5, "min": 3, "max": 3.6 },
+            "textures": { "median": 19, "min": 19, "max": 19 },
+            "buffers": { "median": 395, "min": 395, "max": 395 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 20.6, "min": 19.9, "max": 21 }
+          },
+          "p05": {
+            "fps": { "median": 60, "min": 60, "max": 60 },
+            "intervalP95Ms": { "median": 16.7, "min": 16.7, "max": 16.8 },
+            "cpuMedianMs": { "median": 2.3, "min": 1.9, "max": 2.3 },
+            "cpuP95Ms": { "median": 2.8, "min": 2.4, "max": 2.9 },
+            "gpuMedianMs": { "median": 4.31, "min": 3.51, "max": 4.537 },
+            "gpuP95Ms": { "median": 6.101, "min": 4.871, "max": 6.119 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 93, "min": 93, "max": 93 },
+            "shadowTriangles": { "median": 301908, "min": 301908, "max": 301908 },
+            "cpuMedianWithShadowsMs": { "median": 2.3, "min": 1.9, "max": 2.3 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 43, "min": 29, "max": 44 },
+            "turnWorstFrameCpuMs": { "median": 5.7, "min": 5.3, "max": 5.9 },
+            "textures": { "median": 19, "min": 19, "max": 19 },
+            "buffers": { "median": 654, "min": 654, "max": 654 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 21.4, "min": 20.9, "max": 25.7 }
+          },
+          "p06": {
+            "fps": { "median": 60, "min": 60, "max": 60 },
+            "intervalP95Ms": { "median": 16.7, "min": 16.7, "max": 16.7 },
+            "cpuMedianMs": { "median": 1.9, "min": 1.7, "max": 1.9 },
+            "cpuP95Ms": { "median": 2.3, "min": 2.1, "max": 2.4 },
+            "gpuMedianMs": { "median": 4.595, "min": 3.585, "max": 4.909 },
+            "gpuP95Ms": { "median": 5.958, "min": 5.752, "max": 7.214 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 63, "min": 63, "max": 63 },
+            "shadowTriangles": { "median": 247600, "min": 247600, "max": 247600 },
+            "cpuMedianWithShadowsMs": { "median": 1.9, "min": 1.7, "max": 1.9 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 30, "min": 28, "max": 45 },
+            "turnWorstFrameCpuMs": { "median": 3.7, "min": 3.3, "max": 4.2 },
+            "textures": { "median": 19, "min": 19, "max": 19 },
+            "buffers": { "median": 677, "min": 677, "max": 677 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 25.8, "min": 22.2, "max": 27.6 }
+          },
+          "p07": {
+            "fps": { "median": 60, "min": 60, "max": 60 },
+            "intervalP95Ms": { "median": 16.7, "min": 16.7, "max": 16.8 },
+            "cpuMedianMs": { "median": 2.5, "min": 2.5, "max": 2.7 },
+            "cpuP95Ms": { "median": 3.1, "min": 2.9, "max": 3.1 },
+            "gpuMedianMs": { "median": 4.95, "min": 4.162, "max": 5.225 },
+            "gpuP95Ms": { "median": 6.573, "min": 6.407, "max": 7.26 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 64, "min": 64, "max": 64 },
+            "shadowTriangles": { "median": 301600, "min": 301600, "max": 301600 },
+            "cpuMedianWithShadowsMs": { "median": 2.5, "min": 2.5, "max": 2.7 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 31, "min": 30, "max": 32 },
+            "turnWorstFrameCpuMs": { "median": 2.8, "min": 2.6, "max": 3.3 },
+            "textures": { "median": 19, "min": 19, "max": 19 },
+            "buffers": { "median": 677, "min": 677, "max": 677 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 14.7, "min": 10.4, "max": 15.9 }
+          },
+          "p08": {
+            "fps": { "median": 60, "min": 60, "max": 60 },
+            "intervalP95Ms": { "median": 16.7, "min": 16.7, "max": 16.8 },
+            "cpuMedianMs": { "median": 2.5, "min": 2.5, "max": 2.6 },
+            "cpuP95Ms": { "median": 3.1, "min": 3.1, "max": 3.3 },
+            "gpuMedianMs": { "median": 4.85, "min": 4.764, "max": 5.151 },
+            "gpuP95Ms": { "median": 5.334, "min": 4.866, "max": 7.017 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 61, "min": 61, "max": 61 },
+            "shadowTriangles": { "median": 318040, "min": 318040, "max": 318040 },
+            "cpuMedianWithShadowsMs": { "median": 2.5, "min": 2.5, "max": 2.6 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 30, "min": 29, "max": 32 },
+            "turnWorstFrameCpuMs": { "median": 3.6, "min": 3.5, "max": 3.6 },
+            "textures": { "median": 19, "min": 19, "max": 19 },
+            "buffers": { "median": 677, "min": 677, "max": 677 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 16.2, "min": 11.9, "max": 17.2 }
+          },
+          "p09": {
+            "fps": { "median": 60, "min": 60, "max": 60 },
+            "intervalP95Ms": { "median": 16.8, "min": 16.7, "max": 16.8 },
+            "cpuMedianMs": { "median": 2.5, "min": 2.4, "max": 2.5 },
+            "cpuP95Ms": { "median": 3, "min": 2.9, "max": 3.2 },
+            "gpuMedianMs": { "median": 4.65, "min": 4.612, "max": 4.789 },
+            "gpuP95Ms": { "median": 5.301, "min": 4.849, "max": 6.338 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 121, "min": 121, "max": 121 },
+            "shadowTriangles": { "median": 328756, "min": 328756, "max": 328756 },
+            "cpuMedianWithShadowsMs": { "median": 2.5, "min": 2.4, "max": 2.5 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 30, "min": 30, "max": 31 },
+            "turnWorstFrameCpuMs": { "median": 4.9, "min": 4.8, "max": 5.1 },
+            "textures": { "median": 19, "min": 19, "max": 19 },
+            "buffers": { "median": 677, "min": 677, "max": 677 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 18, "min": 12.9, "max": 18.1 }
+          },
+          "p10": {
+            "fps": { "median": 60, "min": 60, "max": 60 },
+            "intervalP95Ms": { "median": 16.7, "min": 16.7, "max": 16.8 },
+            "cpuMedianMs": { "median": 2.3, "min": 2.1, "max": 2.4 },
+            "cpuP95Ms": { "median": 2.7, "min": 2.6, "max": 2.8 },
+            "gpuMedianMs": { "median": 3.353, "min": 2.922, "max": 5.019 },
+            "gpuP95Ms": { "median": 5.19, "min": 4.61, "max": 6.346 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 55, "min": 55, "max": 55 },
+            "shadowTriangles": { "median": 315328, "min": 315328, "max": 315328 },
+            "cpuMedianWithShadowsMs": { "median": 2.3, "min": 2.1, "max": 2.4 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 38, "min": 31, "max": 41 },
+            "turnWorstFrameCpuMs": { "median": 4.2, "min": 3.9, "max": 4.3 },
+            "textures": { "median": 19, "min": 19, "max": 19 },
+            "buffers": { "median": 677, "min": 677, "max": 677 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 14.4, "min": 14.3, "max": 20.1 }
+          },
+          "p11": {
+            "fps": { "median": 60, "min": 60, "max": 60 },
+            "intervalP95Ms": { "median": 16.7, "min": 16.7, "max": 16.8 },
+            "cpuMedianMs": { "median": 2.6, "min": 2.5, "max": 2.7 },
+            "cpuP95Ms": { "median": 3.1, "min": 2.9, "max": 3.3 },
+            "gpuMedianMs": { "median": 3.525, "min": 3.523, "max": 4.125 },
+            "gpuP95Ms": { "median": 7.798, "min": 7.035, "max": 7.947 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 61, "min": 61, "max": 61 },
+            "shadowTriangles": { "median": 247560, "min": 247560, "max": 247560 },
+            "cpuMedianWithShadowsMs": { "median": 2.6, "min": 2.5, "max": 2.7 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 30, "min": 29, "max": 34 },
+            "turnWorstFrameCpuMs": { "median": 4.5, "min": 3.6, "max": 4.5 },
+            "textures": { "median": 19, "min": 19, "max": 19 },
+            "buffers": { "median": 705, "min": 705, "max": 705 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 11.5, "min": 11.3, "max": 17.2 }
+          },
+          "p12": {
+            "fps": { "median": 60, "min": 60, "max": 60 },
+            "intervalP95Ms": { "median": 16.7, "min": 16.7, "max": 16.8 },
+            "cpuMedianMs": { "median": 2.7, "min": 2.6, "max": 2.8 },
+            "cpuP95Ms": { "median": 3.3, "min": 3, "max": 3.3 },
+            "gpuMedianMs": { "median": 4.215, "min": 3.795, "max": 4.725 },
+            "gpuP95Ms": { "median": 4.999, "min": 4.82, "max": 6.908 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 63, "min": 63, "max": 63 },
+            "shadowTriangles": { "median": 248100, "min": 248100, "max": 248100 },
+            "cpuMedianWithShadowsMs": { "median": 2.7, "min": 2.6, "max": 2.8 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 32, "min": 29, "max": 36 },
+            "turnWorstFrameCpuMs": { "median": 3.8, "min": 3.1, "max": 4.1 },
+            "textures": { "median": 19, "min": 19, "max": 19 },
+            "buffers": { "median": 705, "min": 705, "max": 705 },
+            "programs": { "median": 27, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 17.3, "min": 16.9, "max": 17.6 }
+          }
+        }
+      }
+    },
+    "cpuThrottled4x": {
+      "phone": {
+        "loadMs": { "median": 5399.5, "min": 5205, "max": 5594 },
+        "firstPictureMs": { "median": 2540.0, "min": 2347, "max": 2733 },
+        "pages": {
+          "p01": {
+            "fps": { "median": 30.0, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 4.5, "min": 4.3, "max": 4.7 },
+            "cpuP95Ms": { "median": 5.3, "min": 5.2, "max": 5.4 },
+            "gpuMedianMs": { "median": 5.698, "min": 4.994, "max": 6.403 },
+            "gpuP95Ms": { "median": 5.763, "min": 5.063, "max": 6.463 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 65.0, "min": 65, "max": 65 },
+            "shadowTriangles": { "median": 246820.0, "min": 246820, "max": 246820 },
+            "cpuMedianWithShadowsMs": { "median": 4.5, "min": 4.3, "max": 4.7 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": null,
+            "turnWorstFrameCpuMs": null,
+            "textures": { "median": 18.0, "min": 18, "max": 18 },
+            "buffers": { "median": 395.0, "min": 395, "max": 395 },
+            "programs": { "median": 27.0, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 15.8, "min": 14.8, "max": 16.8 }
+          },
+          "p02": {
+            "fps": { "median": 30.0, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 4.45, "min": 4.2, "max": 4.7 },
+            "cpuP95Ms": { "median": 5.15, "min": 5.1, "max": 5.2 },
+            "gpuMedianMs": { "median": 5.546, "min": 4.839, "max": 6.252 },
+            "gpuP95Ms": { "median": 5.744, "min": 5.109, "max": 6.378 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 65.0, "min": 65, "max": 65 },
+            "shadowTriangles": { "median": 246820.0, "min": 246820, "max": 246820 },
+            "cpuMedianWithShadowsMs": { "median": 4.45, "min": 4.2, "max": 4.7 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 62.5, "min": 57, "max": 68 },
+            "turnWorstFrameCpuMs": { "median": 7.7, "min": 7.4, "max": 8 },
+            "textures": { "median": 18.0, "min": 18, "max": 18 },
+            "buffers": { "median": 395.0, "min": 395, "max": 395 },
+            "programs": { "median": 27.0, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 15.1, "min": 13.6, "max": 16.6 }
+          },
+          "p03": {
+            "fps": { "median": 30.0, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 3.65, "min": 3.5, "max": 3.8 },
+            "cpuP95Ms": { "median": 4.4, "min": 4.4, "max": 4.4 },
+            "gpuMedianMs": { "median": 5.196, "min": 4.507, "max": 5.885 },
+            "gpuP95Ms": { "median": 5.485, "min": 4.833, "max": 6.136 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 55.0, "min": 55, "max": 55 },
+            "shadowTriangles": { "median": 267736.0, "min": 267736, "max": 267736 },
+            "cpuMedianWithShadowsMs": { "median": 3.65, "min": 3.5, "max": 3.8 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 53.0, "min": 46, "max": 60 },
+            "turnWorstFrameCpuMs": { "median": 8.75, "min": 8.6, "max": 8.9 },
+            "textures": { "median": 18.0, "min": 18, "max": 18 },
+            "buffers": { "median": 395.0, "min": 395, "max": 395 },
+            "programs": { "median": 27.0, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 16.25, "min": 14.8, "max": 17.7 }
+          },
+          "p04": {
+            "fps": { "median": 30.0, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 4.15, "min": 4, "max": 4.3 },
+            "cpuP95Ms": { "median": 4.9, "min": 4.8, "max": 5 },
+            "gpuMedianMs": { "median": 6.039, "min": 5.331, "max": 6.747 },
+            "gpuP95Ms": { "median": 6.274, "min": 5.594, "max": 6.955 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 64.0, "min": 64, "max": 64 },
+            "shadowTriangles": { "median": 300280.0, "min": 300280, "max": 300280 },
+            "cpuMedianWithShadowsMs": { "median": 4.15, "min": 4, "max": 4.3 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 45.5, "min": 45, "max": 46 },
+            "turnWorstFrameCpuMs": { "median": 6.2, "min": 6, "max": 6.4 },
+            "textures": { "median": 18.0, "min": 18, "max": 18 },
+            "buffers": { "median": 395.0, "min": 395, "max": 395 },
+            "programs": { "median": 27.0, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 17.15, "min": 15.5, "max": 18.8 }
+          },
+          "p05": {
+            "fps": { "median": 30.0, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 4.75, "min": 4.6, "max": 4.9 },
+            "cpuP95Ms": { "median": 5.65, "min": 5.6, "max": 5.7 },
+            "gpuMedianMs": { "median": 5.781, "min": 5.071, "max": 6.492 },
+            "gpuP95Ms": { "median": 6.094, "min": 5.33, "max": 6.858 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 93.0, "min": 93, "max": 93 },
+            "shadowTriangles": { "median": 301908.0, "min": 301908, "max": 301908 },
+            "cpuMedianWithShadowsMs": { "median": 4.75, "min": 4.6, "max": 4.9 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 50.5, "min": 48, "max": 53 },
+            "turnWorstFrameCpuMs": { "median": 12.4, "min": 11.9, "max": 12.9 },
+            "textures": { "median": 18.0, "min": 18, "max": 18 },
+            "buffers": { "median": 654.0, "min": 654, "max": 654 },
+            "programs": { "median": 27.0, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 18.45, "min": 16.8, "max": 20.1 }
+          },
+          "p06": {
+            "fps": { "median": 30.0, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 3.7, "min": 3.6, "max": 3.8 },
+            "cpuP95Ms": { "median": 4.5, "min": 4.3, "max": 4.7 },
+            "gpuMedianMs": { "median": 5.451, "min": 4.768, "max": 6.135 },
+            "gpuP95Ms": { "median": 6.39, "min": 6.183, "max": 6.598 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 63.0, "min": 63, "max": 63 },
+            "shadowTriangles": { "median": 247600.0, "min": 247600, "max": 247600 },
+            "cpuMedianWithShadowsMs": { "median": 3.7, "min": 3.6, "max": 3.8 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 46.5, "min": 46, "max": 47 },
+            "turnWorstFrameCpuMs": { "median": 8.7, "min": 7.8, "max": 9.6 },
+            "textures": { "median": 18.0, "min": 18, "max": 18 },
+            "buffers": { "median": 677.0, "min": 677, "max": 677 },
+            "programs": { "median": 27.0, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 17.6, "min": 16, "max": 19.2 }
+          },
+          "p07": {
+            "fps": { "median": 30.0, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 4.2, "min": 4.1, "max": 4.3 },
+            "cpuP95Ms": { "median": 4.9, "min": 4.9, "max": 4.9 },
+            "gpuMedianMs": { "median": 5.748, "min": 5.083, "max": 6.413 },
+            "gpuP95Ms": { "median": 6.033, "min": 5.346, "max": 6.719 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 64.0, "min": 64, "max": 64 },
+            "shadowTriangles": { "median": 301600.0, "min": 301600, "max": 301600 },
+            "cpuMedianWithShadowsMs": { "median": 4.2, "min": 4.1, "max": 4.3 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 46.0, "min": 45, "max": 47 },
+            "turnWorstFrameCpuMs": { "median": 5.4, "min": 5.3, "max": 5.5 },
+            "textures": { "median": 18.0, "min": 18, "max": 18 },
+            "buffers": { "median": 677.0, "min": 677, "max": 677 },
+            "programs": { "median": 27.0, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 16.55, "min": 14.8, "max": 18.3 }
+          },
+          "p08": {
+            "fps": { "median": 30.0, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 3.85, "min": 3.8, "max": 3.9 },
+            "cpuP95Ms": { "median": 4.6, "min": 4.6, "max": 4.6 },
+            "gpuMedianMs": { "median": 5.042, "min": 5.041, "max": 5.043 },
+            "gpuP95Ms": { "median": 6.597, "min": 6.461, "max": 6.733 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 61.0, "min": 61, "max": 61 },
+            "shadowTriangles": { "median": 318040.0, "min": 318040, "max": 318040 },
+            "cpuMedianWithShadowsMs": { "median": 3.85, "min": 3.8, "max": 3.9 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 48.5, "min": 48, "max": 49 },
+            "turnWorstFrameCpuMs": { "median": 6.7, "min": 6.5, "max": 6.9 },
+            "textures": { "median": 18.0, "min": 18, "max": 18 },
+            "buffers": { "median": 677.0, "min": 677, "max": 677 },
+            "programs": { "median": 27.0, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 18.35, "min": 16.7, "max": 20 }
+          },
+          "p09": {
+            "fps": { "median": 30.0, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 5.25, "min": 5.1, "max": 5.4 },
+            "cpuP95Ms": { "median": 6.1, "min": 6.1, "max": 6.1 },
+            "gpuMedianMs": { "median": 5.236, "min": 5.185, "max": 5.288 },
+            "gpuP95Ms": { "median": 6.733, "min": 6.555, "max": 6.912 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 121.0, "min": 121, "max": 121 },
+            "shadowTriangles": { "median": 328756.0, "min": 328756, "max": 328756 },
+            "cpuMedianWithShadowsMs": { "median": 5.25, "min": 5.1, "max": 5.4 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 56.0, "min": 55, "max": 57 },
+            "turnWorstFrameCpuMs": { "median": 7.7, "min": 7, "max": 8.4 },
+            "textures": { "median": 18.0, "min": 18, "max": 18 },
+            "buffers": { "median": 677.0, "min": 677, "max": 677 },
+            "programs": { "median": 27.0, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 17.8, "min": 16.3, "max": 19.3 }
+          },
+          "p10": {
+            "fps": { "median": 30.0, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 3.7, "min": 3.6, "max": 3.8 },
+            "cpuP95Ms": { "median": 4.45, "min": 4.1, "max": 4.8 },
+            "gpuMedianMs": { "median": 5.447, "min": 4.758, "max": 6.137 },
+            "gpuP95Ms": { "median": 6.262, "min": 6.186, "max": 6.338 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 55.0, "min": 55, "max": 55 },
+            "shadowTriangles": { "median": 315328.0, "min": 315328, "max": 315328 },
+            "cpuMedianWithShadowsMs": { "median": 3.7, "min": 3.6, "max": 3.8 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 50.5, "min": 47, "max": 54 },
+            "turnWorstFrameCpuMs": { "median": 7.15, "min": 6.9, "max": 7.4 },
+            "textures": { "median": 18.0, "min": 18, "max": 18 },
+            "buffers": { "median": 677.0, "min": 677, "max": 677 },
+            "programs": { "median": 27.0, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 17.1, "min": 15.4, "max": 18.8 }
+          },
+          "p11": {
+            "fps": { "median": 30.0, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 4.05, "min": 3.9, "max": 4.2 },
+            "cpuP95Ms": { "median": 4.75, "min": 4.7, "max": 4.8 },
+            "gpuMedianMs": { "median": 5.575, "min": 4.883, "max": 6.266 },
+            "gpuP95Ms": { "median": 5.994, "min": 5.492, "max": 6.496 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 61.0, "min": 61, "max": 61 },
+            "shadowTriangles": { "median": 247560.0, "min": 247560, "max": 247560 },
+            "cpuMedianWithShadowsMs": { "median": 4.05, "min": 3.9, "max": 4.2 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 47.0, "min": 47, "max": 47 },
+            "turnWorstFrameCpuMs": { "median": 7.55, "min": 7.3, "max": 7.8 },
+            "textures": { "median": 18.0, "min": 18, "max": 18 },
+            "buffers": { "median": 705.0, "min": 705, "max": 705 },
+            "programs": { "median": 27.0, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 17.65, "min": 15.7, "max": 19.6 }
+          },
+          "p12": {
+            "fps": { "median": 30.0, "min": 30, "max": 30 },
+            "intervalP95Ms": { "median": 33.4, "min": 33.4, "max": 33.4 },
+            "cpuMedianMs": { "median": 4.0, "min": 3.9, "max": 4.1 },
+            "cpuP95Ms": { "median": 4.9, "min": 4.8, "max": 5 },
+            "gpuMedianMs": { "median": 5.727, "min": 5.026, "max": 6.428 },
+            "gpuP95Ms": { "median": 6.561, "min": 6.478, "max": 6.644 },
+            "sceneCalls": null,
+            "sceneTriangles": null,
+            "shadowCalls": { "median": 63.0, "min": 63, "max": 63 },
+            "shadowTriangles": { "median": 248100.0, "min": 248100, "max": 248100 },
+            "cpuMedianWithShadowsMs": { "median": 4.0, "min": 3.9, "max": 4.1 },
+            "cpuMedianWithoutShadowsMs": null,
+            "turnShownMs": { "median": 51.5, "min": 48, "max": 55 },
+            "turnWorstFrameCpuMs": { "median": 6.45, "min": 6.1, "max": 6.8 },
+            "textures": { "median": 18.0, "min": 18, "max": 18 },
+            "buffers": { "median": 705.0, "min": 705, "max": 705 },
+            "programs": { "median": 27.0, "min": 27, "max": 27 },
+            "jsHeapMB": { "median": 19.4, "min": 17.3, "max": 21.5 }
+          }
+        }
+      }
+    }
+  },
+  "experiments": [
+    {
+      "rep": 1,
+      "profile": "phone",
+      "variant": "passes",
+      "page": 1,
+      "cpuMs": 1.4,
+      "gpuMs": null,
+      "gpuPasses": { "shadow": 0.771, "scene": 3.262, "post": 1.079 }
+    },
+    {
+      "rep": 1,
+      "profile": "phone",
+      "variant": "passes",
+      "page": 8,
+      "cpuMs": 1.3,
+      "gpuMs": null,
+      "gpuPasses": { "shadow": 0.837, "scene": 3.235, "post": 1.077 }
+    },
+    {
+      "rep": 1,
+      "profile": "phone",
+      "variant": "preserve-on",
+      "page": 1,
+      "cpuMs": 1.5,
+      "gpuMs": 4.993,
+      "gpuPasses": null
+    },
+    {
+      "rep": 1,
+      "profile": "phone",
+      "variant": "preserve-on",
+      "page": 8,
+      "cpuMs": 1.3,
+      "gpuMs": 5.236,
+      "gpuPasses": null
+    },
+    {
+      "rep": 1,
+      "profile": "phone",
+      "variant": "preserve-off",
+      "page": 1,
+      "cpuMs": 1.4,
+      "gpuMs": 5.077,
+      "gpuPasses": null
+    },
+    {
+      "rep": 1,
+      "profile": "phone",
+      "variant": "preserve-off",
+      "page": 8,
+      "cpuMs": 1.5,
+      "gpuMs": 2.936,
+      "gpuPasses": null
+    },
+    {
+      "rep": 1,
+      "profile": "desktop",
+      "variant": "passes",
+      "page": 1,
+      "cpuMs": 2.9,
+      "gpuMs": null,
+      "gpuPasses": { "shadow": 0.233, "scene": 3.262, "post": 1.333 }
+    },
+    {
+      "rep": 1,
+      "profile": "desktop",
+      "variant": "passes",
+      "page": 8,
+      "cpuMs": 2.5,
+      "gpuMs": null,
+      "gpuPasses": { "shadow": 0.281, "scene": 3.06, "post": 1.361 }
+    },
+    {
+      "rep": 1,
+      "profile": "desktop",
+      "variant": "preserve-on",
+      "page": 1,
+      "cpuMs": 2.6,
+      "gpuMs": 4.831,
+      "gpuPasses": null
+    },
+    {
+      "rep": 1,
+      "profile": "desktop",
+      "variant": "preserve-on",
+      "page": 8,
+      "cpuMs": 2.7,
+      "gpuMs": 4.855,
+      "gpuPasses": null
+    },
+    {
+      "rep": 1,
+      "profile": "desktop",
+      "variant": "preserve-off",
+      "page": 1,
+      "cpuMs": 2.7,
+      "gpuMs": 5.286,
+      "gpuPasses": null
+    },
+    {
+      "rep": 1,
+      "profile": "desktop",
+      "variant": "preserve-off",
+      "page": 8,
+      "cpuMs": 2.4,
+      "gpuMs": 4.827,
+      "gpuPasses": null
+    },
+    {
+      "rep": 2,
+      "profile": "phone",
+      "variant": "passes",
+      "page": 1,
+      "cpuMs": 1.7,
+      "gpuMs": null,
+      "gpuPasses": { "shadow": 0.782, "scene": 4.13, "post": 1.083 }
+    },
+    {
+      "rep": 2,
+      "profile": "phone",
+      "variant": "passes",
+      "page": 8,
+      "cpuMs": 1.6,
+      "gpuMs": null,
+      "gpuPasses": { "shadow": 0.837, "scene": 4.386, "post": 1.08 }
+    },
+    {
+      "rep": 2,
+      "profile": "phone",
+      "variant": "preserve-on",
+      "page": 1,
+      "cpuMs": 1.5,
+      "gpuMs": 6.073,
+      "gpuPasses": null
+    },
+    {
+      "rep": 2,
+      "profile": "phone",
+      "variant": "preserve-on",
+      "page": 8,
+      "cpuMs": 1.5,
+      "gpuMs": 6.351,
+      "gpuPasses": null
+    },
+    {
+      "rep": 2,
+      "profile": "phone",
+      "variant": "preserve-off",
+      "page": 1,
+      "cpuMs": 1.5,
+      "gpuMs": 5.118,
+      "gpuPasses": null
+    },
+    {
+      "rep": 2,
+      "profile": "phone",
+      "variant": "preserve-off",
+      "page": 8,
+      "cpuMs": 1.5,
+      "gpuMs": 6.495,
+      "gpuPasses": null
+    },
+    {
+      "rep": 2,
+      "profile": "desktop",
+      "variant": "passes",
+      "page": 1,
+      "cpuMs": 2.6,
+      "gpuMs": null,
+      "gpuPasses": { "shadow": 0.225, "scene": 3.157, "post": 1.286 }
+    },
+    {
+      "rep": 2,
+      "profile": "desktop",
+      "variant": "passes",
+      "page": 8,
+      "cpuMs": 2.4,
+      "gpuMs": null,
+      "gpuPasses": { "shadow": 0.286, "scene": 3.103, "post": 1.384 }
+    },
+    {
+      "rep": 2,
+      "profile": "desktop",
+      "variant": "preserve-on",
+      "page": 1,
+      "cpuMs": 2.5,
+      "gpuMs": 3.61,
+      "gpuPasses": null
+    },
+    {
+      "rep": 2,
+      "profile": "desktop",
+      "variant": "preserve-on",
+      "page": 8,
+      "cpuMs": 2.3,
+      "gpuMs": 3.77,
+      "gpuPasses": null
+    },
+    {
+      "rep": 2,
+      "profile": "desktop",
+      "variant": "preserve-off",
+      "page": 1,
+      "cpuMs": 2.5,
+      "gpuMs": 3.726,
+      "gpuPasses": null
+    },
+    {
+      "rep": 2,
+      "profile": "desktop",
+      "variant": "preserve-off",
+      "page": 8,
+      "cpuMs": 2.4,
+      "gpuMs": 4.929,
+      "gpuPasses": null
+    },
+    {
+      "rep": 3,
+      "profile": "phone",
+      "variant": "passes",
+      "page": 1,
+      "cpuMs": 1.6,
+      "gpuMs": null,
+      "gpuPasses": { "shadow": 0.773, "scene": 3.072, "post": 1.08 }
+    },
+    {
+      "rep": 3,
+      "profile": "phone",
+      "variant": "passes",
+      "page": 8,
+      "cpuMs": 1.4,
+      "gpuMs": null,
+      "gpuPasses": { "shadow": 0.837, "scene": 3.229, "post": 1.078 }
+    },
+    {
+      "rep": 3,
+      "profile": "phone",
+      "variant": "preserve-on",
+      "page": 1,
+      "cpuMs": 1.5,
+      "gpuMs": 4.998,
+      "gpuPasses": null
+    },
+    {
+      "rep": 3,
+      "profile": "phone",
+      "variant": "preserve-on",
+      "page": 8,
+      "cpuMs": 1.3,
+      "gpuMs": 5.25,
+      "gpuPasses": null
+    },
+    {
+      "rep": 3,
+      "profile": "phone",
+      "variant": "preserve-off",
+      "page": 1,
+      "cpuMs": 1.4,
+      "gpuMs": 5.084,
+      "gpuPasses": null
+    },
+    {
+      "rep": 3,
+      "profile": "phone",
+      "variant": "preserve-off",
+      "page": 8,
+      "cpuMs": 1.3,
+      "gpuMs": 5.307,
+      "gpuPasses": null
+    },
+    {
+      "rep": 3,
+      "profile": "desktop",
+      "variant": "passes",
+      "page": 1,
+      "cpuMs": 2.5,
+      "gpuMs": null,
+      "gpuPasses": { "shadow": 0.229, "scene": 3.205, "post": 1.309 }
+    },
+    {
+      "rep": 3,
+      "profile": "desktop",
+      "variant": "passes",
+      "page": 8,
+      "cpuMs": 2.7,
+      "gpuMs": null,
+      "gpuPasses": { "shadow": 0.281, "scene": 3.042, "post": 1.361 }
+    },
+    {
+      "rep": 3,
+      "profile": "desktop",
+      "variant": "preserve-on",
+      "page": 1,
+      "cpuMs": 2.8,
+      "gpuMs": 4.828,
+      "gpuPasses": null
+    },
+    {
+      "rep": 3,
+      "profile": "desktop",
+      "variant": "preserve-on",
+      "page": 8,
+      "cpuMs": 2.4,
+      "gpuMs": 3.532,
+      "gpuPasses": null
+    },
+    {
+      "rep": 3,
+      "profile": "desktop",
+      "variant": "preserve-off",
+      "page": 1,
+      "cpuMs": 2.6,
+      "gpuMs": 3.564,
+      "gpuPasses": null
+    },
+    {
+      "rep": 3,
+      "profile": "desktop",
+      "variant": "preserve-off",
+      "page": 8,
+      "cpuMs": 2.8,
+      "gpuMs": 4.741,
+      "gpuPasses": null
+    }
+  ],
+  "unavailable": {
+    "androidDevice": "no device listed by `adb devices`: every phone figure is an emulation",
+    "gpuMemory": "not readable from WebGL; object counts are given instead",
+    "narrativeCpuSplit": "animation and submission share one CPU figure per frame",
+    "compileTime": "not separated from loading time"
+  },
+  "samples": {
+    "normal": {
+      "schema": 1,
+      "tale": "ti-kannot",
+      "date": "2026-12-28T21:05:40.016Z",
+      "environment": {
+        "browser": "159.0.8154.112",
+        "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+        "gpuTimer": true,
+        "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0 Mobile Safari/537.36",
+        "cores": 16,
+        "devicePixelRatio": 2.625
+      },
+      "conditions": {
+        "profiles": {
+          "phone": {
+            "viewport": { "width": 390, "height": 844 },
+            "deviceScaleFactor": 2.625,
+            "hasTouch": true,
+            "isMobile": true,
+            "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0 Mobile Safari/537.36"
+          },
+          "desktop": { "viewport": { "width": 1280, "height": 800 }, "deviceScaleFactor": 1 }
+        },
+        "cpuThrottling": 1,
+        "multiDraw": true,
+        "repetitions": 3,
+        "window": { "from": 7, "seconds": 3 },
+        "cache": "cold (a new browser for every run)",
+        "server": "vite preview of a production build, on localhost"
+      },
+      "unavailable": {
+        "androidDevice": "no device listed by `adb devices`",
+        "gpuMemory": "WebGL gives no way to read it; object counts are given instead"
+      },
+      "runs": [
+        {
+          "profile": "phone",
+          "rep": 1,
+          "firstPictureMs": 1269,
+          "loadMs": 5582,
+          "canvasWidth": 390,
+          "cssWidth": 390,
+          "errors": [],
+          "pages": [
+            {
+              "page": 1,
+              "turn": null,
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.3, "p95": 1.8 },
+              "gpuMs": { "n": 90, "median": 5.186, "p95": 5.301 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.3, "p95": 1.8 },
+                "gpuMs": { "n": 90, "median": 5.186, "p95": 5.301 },
+                "calls": { "scene": 93, "shadow": 65, "post": 2 },
+                "triangles": { "scene": 396906, "shadow": 246820, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 17.2
+              }
+            },
+            {
+              "page": 2,
+              "turn": { "shownMs": 37, "worstFrameCpuMs": 2 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.4, "p95": 1.7 },
+              "gpuMs": { "n": 90, "median": 5.053, "p95": 5.444 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.4, "p95": 1.7 },
+                "gpuMs": { "n": 90, "median": 5.053, "p95": 5.444 },
+                "calls": { "scene": 91, "shadow": 65, "post": 2 },
+                "triangles": { "scene": 394856, "shadow": 246820, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 16.5
+              }
+            },
+            {
+              "page": 3,
+              "turn": { "shownMs": 27, "worstFrameCpuMs": 2.5 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 90, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 91, "median": 1.2, "p95": 1.7 },
+              "gpuMs": { "n": 91, "median": 4.722, "p95": 4.865 },
+              "withShadows": {
+                "frames": 91,
+                "cpuMs": { "n": 91, "median": 1.2, "p95": 1.7 },
+                "gpuMs": { "n": 91, "median": 4.722, "p95": 4.865 },
+                "calls": { "scene": 76, "shadow": 55, "post": 2 },
+                "triangles": { "scene": 391650, "shadow": 267736, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 17.6
+              }
+            },
+            {
+              "page": 4,
+              "turn": { "shownMs": 28, "worstFrameCpuMs": 2.2 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.6, "p95": 2 },
+              "gpuMs": { "n": 90, "median": 5.58, "p95": 7.064 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.6, "p95": 2 },
+                "gpuMs": { "n": 90, "median": 5.58, "p95": 7.064 },
+                "calls": { "scene": 94, "shadow": 64, "post": 2 },
+                "triangles": { "scene": 450906, "shadow": 300280, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 15.2
+              }
+            },
+            {
+              "page": 5,
+              "turn": { "shownMs": 32, "worstFrameCpuMs": 4.9 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.8, "p95": 2.2 },
+              "gpuMs": { "n": 90, "median": 5.323, "p95": 6.456 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.8, "p95": 2.2 },
+                "gpuMs": { "n": 90, "median": 5.323, "p95": 6.456 },
+                "calls": { "scene": 113, "shadow": 93, "post": 2 },
+                "triangles": { "scene": 392852, "shadow": 301908, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 654,
+                "programs": 27,
+                "vertexArrays": 349,
+                "renderbuffers": 2,
+                "jsHeapMB": 19.5
+              }
+            },
+            {
+              "page": 6,
+              "turn": { "shownMs": 25, "worstFrameCpuMs": 2.7 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 90, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 91, "median": 1.5, "p95": 2 },
+              "gpuMs": { "n": 91, "median": 6.17, "p95": 6.488 },
+              "withShadows": {
+                "frames": 91,
+                "cpuMs": { "n": 91, "median": 1.5, "p95": 2 },
+                "gpuMs": { "n": 91, "median": 6.17, "p95": 6.488 },
+                "calls": { "scene": 84, "shadow": 63, "post": 2 },
+                "triangles": { "scene": 390498, "shadow": 247600, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 14.4
+              }
+            },
+            {
+              "page": 7,
+              "turn": { "shownMs": 26, "worstFrameCpuMs": 2.3 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 90, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 91, "median": 1.6, "p95": 2.3 },
+              "gpuMs": { "n": 91, "median": 6.642, "p95": 6.842 },
+              "withShadows": {
+                "frames": 91,
+                "cpuMs": { "n": 91, "median": 1.6, "p95": 2.3 },
+                "gpuMs": { "n": 91, "median": 6.642, "p95": 6.842 },
+                "calls": { "scene": 90, "shadow": 64, "post": 2 },
+                "triangles": { "scene": 449358, "shadow": 301600, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 19.8
+              }
+            },
+            {
+              "page": 8,
+              "turn": { "shownMs": 30, "worstFrameCpuMs": 2.9 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.7, "p95": 2.5 },
+              "gpuMs": { "n": 90, "median": 6.557, "p95": 6.83 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.7, "p95": 2.5 },
+                "gpuMs": { "n": 90, "median": 6.557, "p95": 6.83 },
+                "calls": { "scene": 91, "shadow": 61, "post": 2 },
+                "triangles": { "scene": 466466, "shadow": 318040, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 14.7
+              }
+            },
+            {
+              "page": 9,
+              "turn": { "shownMs": 34, "worstFrameCpuMs": 3 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 2, "p95": 2.7 },
+              "gpuMs": { "n": 90, "median": 6.783, "p95": 6.941 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 2, "p95": 2.7 },
+                "gpuMs": { "n": 90, "median": 6.783, "p95": 6.941 },
+                "calls": { "scene": 142, "shadow": 121, "post": 2 },
+                "triangles": { "scene": 403268, "shadow": 328756, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 17.1
+              }
+            },
+            {
+              "page": 10,
+              "turn": { "shownMs": 30, "worstFrameCpuMs": 3.4 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.5, "p95": 1.9 },
+              "gpuMs": { "n": 90, "median": 6.14, "p95": 6.788 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.5, "p95": 1.9 },
+                "gpuMs": { "n": 90, "median": 6.14, "p95": 6.788 },
+                "calls": { "scene": 81, "shadow": 55, "post": 2 },
+                "triangles": { "scene": 464416, "shadow": 315328, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 16.2
+              }
+            },
+            {
+              "page": 11,
+              "turn": { "shownMs": 33, "worstFrameCpuMs": 2.3 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.7, "p95": 2.2 },
+              "gpuMs": { "n": 90, "median": 6.258, "p95": 6.951 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.7, "p95": 2.2 },
+                "gpuMs": { "n": 90, "median": 6.258, "p95": 6.951 },
+                "calls": { "scene": 91, "shadow": 61, "post": 2 },
+                "triangles": { "scene": 398186, "shadow": 247560, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 705,
+                "programs": 27,
+                "vertexArrays": 377,
+                "renderbuffers": 2,
+                "jsHeapMB": 16.7
+              }
+            },
+            {
+              "page": 12,
+              "turn": { "shownMs": 28, "worstFrameCpuMs": 2.8 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.7, "p95": 2.2 },
+              "gpuMs": { "n": 90, "median": 6.607, "p95": 7.002 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.7, "p95": 2.2 },
+                "gpuMs": { "n": 90, "median": 6.607, "p95": 7.002 },
+                "calls": { "scene": 91, "shadow": 63, "post": 2 },
+                "triangles": { "scene": 398186, "shadow": 248100, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 705,
+                "programs": 27,
+                "vertexArrays": 377,
+                "renderbuffers": 2,
+                "jsHeapMB": 18.4
+              }
+            }
+          ]
+        },
+        {
+          "profile": "desktop",
+          "rep": 1,
+          "firstPictureMs": 1315,
+          "loadMs": 5628,
+          "canvasWidth": 1280,
+          "cssWidth": 1280,
+          "errors": [],
+          "pages": [
+            {
+              "page": 1,
+              "turn": null,
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.8 },
+              "cpuMs": { "n": 210, "median": 2.6, "p95": 3.2 },
+              "gpuMs": { "n": 209, "median": 5.071, "p95": 7.179 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.6, "p95": 3.2 },
+                "gpuMs": { "n": 209, "median": 5.071, "p95": 7.179 },
+                "calls": { "scene": 185, "shadow": 65, "post": 2 },
+                "triangles": { "scene": 793810, "shadow": 246820, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 7,
+                "jsHeapMB": 19.7
+              }
+            },
+            {
+              "page": 2,
+              "turn": { "shownMs": 41, "worstFrameCpuMs": 3.7 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 210, "median": 2.5, "p95": 3 },
+              "gpuMs": { "n": 209, "median": 4.777, "p95": 6.472 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.5, "p95": 3 },
+                "gpuMs": { "n": 209, "median": 4.777, "p95": 6.472 },
+                "calls": { "scene": 154, "shadow": 65, "post": 2 },
+                "triangles": { "scene": 781060, "shadow": 246820, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 7,
+                "jsHeapMB": 17
+              }
+            },
+            {
+              "page": 3,
+              "turn": { "shownMs": 40, "worstFrameCpuMs": 4.2 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 210, "median": 2.2, "p95": 2.6 },
+              "gpuMs": { "n": 209, "median": 4.972, "p95": 5.073 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.2, "p95": 2.6 },
+                "gpuMs": { "n": 209, "median": 4.972, "p95": 5.073 },
+                "calls": { "scene": 142, "shadow": 55, "post": 2 },
+                "triangles": { "scene": 781886, "shadow": 267736, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 7,
+                "jsHeapMB": 23.5
+              }
+            },
+            {
+              "page": 4,
+              "turn": { "shownMs": 44, "worstFrameCpuMs": 3.6 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 210, "median": 16.7, "p95": 16.8 },
+              "cpuMs": { "n": 211, "median": 2.6, "p95": 3.1 },
+              "gpuMs": { "n": 210, "median": 4.576, "p95": 5.238 },
+              "withShadows": {
+                "frames": 211,
+                "cpuMs": { "n": 211, "median": 2.6, "p95": 3.1 },
+                "gpuMs": { "n": 210, "median": 4.576, "p95": 5.238 },
+                "calls": { "scene": 186, "shadow": 64, "post": 2 },
+                "triangles": { "scene": 847810, "shadow": 300280, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 7,
+                "jsHeapMB": 19.9
+              }
+            },
+            {
+              "page": 5,
+              "turn": { "shownMs": 29, "worstFrameCpuMs": 5.3 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 210, "median": 16.7, "p95": 16.8 },
+              "cpuMs": { "n": 211, "median": 2.3, "p95": 2.9 },
+              "gpuMs": { "n": 210, "median": 4.31, "p95": 4.871 },
+              "withShadows": {
+                "frames": 211,
+                "cpuMs": { "n": 211, "median": 2.3, "p95": 2.9 },
+                "gpuMs": { "n": 210, "median": 4.31, "p95": 4.871 },
+                "calls": { "scene": 147, "shadow": 93, "post": 2 },
+                "triangles": { "scene": 770746, "shadow": 301908, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 654,
+                "programs": 27,
+                "vertexArrays": 349,
+                "renderbuffers": 7,
+                "jsHeapMB": 25.7
+              }
+            },
+            {
+              "page": 6,
+              "turn": { "shownMs": 30, "worstFrameCpuMs": 4.2 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 210, "median": 1.9, "p95": 2.3 },
+              "gpuMs": { "n": 209, "median": 4.595, "p95": 7.214 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 1.9, "p95": 2.3 },
+                "gpuMs": { "n": 209, "median": 4.595, "p95": 7.214 },
+                "calls": { "scene": 116, "shadow": 63, "post": 2 },
+                "triangles": { "scene": 767346, "shadow": 247600, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 7,
+                "jsHeapMB": 25.8
+              }
+            },
+            {
+              "page": 7,
+              "turn": { "shownMs": 31, "worstFrameCpuMs": 2.8 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 210, "median": 2.5, "p95": 2.9 },
+              "gpuMs": { "n": 209, "median": 4.95, "p95": 7.26 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.5, "p95": 2.9 },
+                "gpuMs": { "n": 209, "median": 4.95, "p95": 7.26 },
+                "calls": { "scene": 180, "shadow": 64, "post": 2 },
+                "triangles": { "scene": 847042, "shadow": 301600, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 7,
+                "jsHeapMB": 15.9
+              }
+            },
+            {
+              "page": 8,
+              "turn": { "shownMs": 32, "worstFrameCpuMs": 3.6 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.8 },
+              "cpuMs": { "n": 210, "median": 2.5, "p95": 3.1 },
+              "gpuMs": { "n": 209, "median": 4.764, "p95": 4.866 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.5, "p95": 3.1 },
+                "gpuMs": { "n": 209, "median": 4.764, "p95": 4.866 },
+                "calls": { "scene": 181, "shadow": 61, "post": 2 },
+                "triangles": { "scene": 864150, "shadow": 318040, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 7,
+                "jsHeapMB": 17.2
+              }
+            },
+            {
+              "page": 9,
+              "turn": { "shownMs": 30, "worstFrameCpuMs": 4.9 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 210, "median": 2.5, "p95": 2.9 },
+              "gpuMs": { "n": 209, "median": 4.612, "p95": 4.849 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.5, "p95": 2.9 },
+                "gpuMs": { "n": 209, "median": 4.612, "p95": 4.849 },
+                "calls": { "scene": 176, "shadow": 121, "post": 2 },
+                "triangles": { "scene": 781660, "shadow": 328756, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 7,
+                "jsHeapMB": 18
+              }
+            },
+            {
+              "page": 10,
+              "turn": { "shownMs": 41, "worstFrameCpuMs": 4.2 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.8 },
+              "cpuMs": { "n": 210, "median": 2.3, "p95": 2.7 },
+              "gpuMs": { "n": 209, "median": 3.353, "p95": 4.61 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.3, "p95": 2.7 },
+                "gpuMs": { "n": 209, "median": 3.353, "p95": 4.61 },
+                "calls": { "scene": 160, "shadow": 55, "post": 2 },
+                "triangles": { "scene": 858356, "shadow": 315328, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 7,
+                "jsHeapMB": 14.4
+              }
+            },
+            {
+              "page": 11,
+              "turn": { "shownMs": 34, "worstFrameCpuMs": 4.5 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 210, "median": 2.5, "p95": 2.9 },
+              "gpuMs": { "n": 209, "median": 3.525, "p95": 7.947 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.5, "p95": 2.9 },
+                "gpuMs": { "n": 209, "median": 3.525, "p95": 7.947 },
+                "calls": { "scene": 181, "shadow": 61, "post": 2 },
+                "triangles": { "scene": 796370, "shadow": 247560, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 705,
+                "programs": 27,
+                "vertexArrays": 377,
+                "renderbuffers": 7,
+                "jsHeapMB": 17.2
+              }
+            },
+            {
+              "page": 12,
+              "turn": { "shownMs": 36, "worstFrameCpuMs": 3.1 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 210, "median": 2.6, "p95": 3 },
+              "gpuMs": { "n": 209, "median": 4.725, "p95": 4.82 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.6, "p95": 3 },
+                "gpuMs": { "n": 209, "median": 4.725, "p95": 4.82 },
+                "calls": { "scene": 181, "shadow": 63, "post": 2 },
+                "triangles": { "scene": 796370, "shadow": 248100, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 705,
+                "programs": 27,
+                "vertexArrays": 377,
+                "renderbuffers": 7,
+                "jsHeapMB": 17.3
+              }
+            }
+          ]
+        },
+        {
+          "profile": "phone",
+          "rep": 2,
+          "firstPictureMs": 1305,
+          "loadMs": 5615,
+          "canvasWidth": 390,
+          "cssWidth": 390,
+          "errors": [],
+          "pages": [
+            {
+              "page": 1,
+              "turn": null,
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.5, "p95": 1.9 },
+              "gpuMs": { "n": 90, "median": 5, "p95": 5.063 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.5, "p95": 1.9 },
+                "gpuMs": { "n": 90, "median": 5, "p95": 5.063 },
+                "calls": { "scene": 93, "shadow": 65, "post": 2 },
+                "triangles": { "scene": 396906, "shadow": 246820, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 18.5
+              }
+            },
+            {
+              "page": 2,
+              "turn": { "shownMs": 43, "worstFrameCpuMs": 2.9 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.6, "p95": 2 },
+              "gpuMs": { "n": 90, "median": 5.041, "p95": 5.462 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.6, "p95": 2 },
+                "gpuMs": { "n": 90, "median": 5.041, "p95": 5.462 },
+                "calls": { "scene": 91, "shadow": 65, "post": 2 },
+                "triangles": { "scene": 394856, "shadow": 246820, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 18
+              }
+            },
+            {
+              "page": 3,
+              "turn": { "shownMs": 27, "worstFrameCpuMs": 2.8 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 90, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 91, "median": 1.5, "p95": 2 },
+              "gpuMs": { "n": 91, "median": 4.598, "p95": 4.902 },
+              "withShadows": {
+                "frames": 91,
+                "cpuMs": { "n": 91, "median": 1.5, "p95": 2 },
+                "gpuMs": { "n": 91, "median": 4.598, "p95": 4.902 },
+                "calls": { "scene": 76, "shadow": 55, "post": 2 },
+                "triangles": { "scene": 391650, "shadow": 267736, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 19
+              }
+            },
+            {
+              "page": 4,
+              "turn": { "shownMs": 27, "worstFrameCpuMs": 2.3 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.4, "p95": 1.9 },
+              "gpuMs": { "n": 90, "median": 5.535, "p95": 5.646 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.4, "p95": 1.9 },
+                "gpuMs": { "n": 90, "median": 5.535, "p95": 5.646 },
+                "calls": { "scene": 94, "shadow": 64, "post": 2 },
+                "triangles": { "scene": 450906, "shadow": 300280, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 16.5
+              }
+            },
+            {
+              "page": 5,
+              "turn": { "shownMs": 30, "worstFrameCpuMs": 2.9 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.7, "p95": 2.3 },
+              "gpuMs": { "n": 90, "median": 5.266, "p95": 6.637 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.7, "p95": 2.3 },
+                "gpuMs": { "n": 90, "median": 5.266, "p95": 6.637 },
+                "calls": { "scene": 113, "shadow": 93, "post": 2 },
+                "triangles": { "scene": 392852, "shadow": 301908, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 654,
+                "programs": 27,
+                "vertexArrays": 349,
+                "renderbuffers": 2,
+                "jsHeapMB": 14.3
+              }
+            },
+            {
+              "page": 6,
+              "turn": { "shownMs": 28, "worstFrameCpuMs": 2.5 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.2, "p95": 1.6 },
+              "gpuMs": { "n": 90, "median": 4.987, "p95": 5.098 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.2, "p95": 1.6 },
+                "gpuMs": { "n": 90, "median": 4.987, "p95": 5.098 },
+                "calls": { "scene": 84, "shadow": 63, "post": 2 },
+                "triangles": { "scene": 390498, "shadow": 247600, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 16.1
+              }
+            },
+            {
+              "page": 7,
+              "turn": { "shownMs": 31, "worstFrameCpuMs": 1.9 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.3, "p95": 1.6 },
+              "gpuMs": { "n": 90, "median": 5.296, "p95": 6.406 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.3, "p95": 1.6 },
+                "gpuMs": { "n": 90, "median": 5.296, "p95": 6.406 },
+                "calls": { "scene": 90, "shadow": 64, "post": 2 },
+                "triangles": { "scene": 449358, "shadow": 301600, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 14.7
+              }
+            },
+            {
+              "page": 8,
+              "turn": { "shownMs": 29, "worstFrameCpuMs": 2.2 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.3, "p95": 1.7 },
+              "gpuMs": { "n": 90, "median": 5.251, "p95": 5.486 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.3, "p95": 1.7 },
+                "gpuMs": { "n": 90, "median": 5.251, "p95": 5.486 },
+                "calls": { "scene": 91, "shadow": 61, "post": 2 },
+                "triangles": { "scene": 466466, "shadow": 318040, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 16.3
+              }
+            },
+            {
+              "page": 9,
+              "turn": { "shownMs": 32, "worstFrameCpuMs": 3.2 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.6, "p95": 2.2 },
+              "gpuMs": { "n": 90, "median": 5.385, "p95": 5.862 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.6, "p95": 2.2 },
+                "gpuMs": { "n": 90, "median": 5.385, "p95": 5.862 },
+                "calls": { "scene": 142, "shadow": 121, "post": 2 },
+                "triangles": { "scene": 403268, "shadow": 328756, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 18.7
+              }
+            },
+            {
+              "page": 10,
+              "turn": { "shownMs": 27, "worstFrameCpuMs": 2.6 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.3, "p95": 1.7 },
+              "gpuMs": { "n": 90, "median": 4.955, "p95": 5.139 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.3, "p95": 1.7 },
+                "gpuMs": { "n": 90, "median": 4.955, "p95": 5.139 },
+                "calls": { "scene": 81, "shadow": 55, "post": 2 },
+                "triangles": { "scene": 464416, "shadow": 315328, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 17.9
+              }
+            },
+            {
+              "page": 11,
+              "turn": { "shownMs": 34, "worstFrameCpuMs": 2.3 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.3, "p95": 1.9 },
+              "gpuMs": { "n": 90, "median": 5.107, "p95": 5.261 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.3, "p95": 1.9 },
+                "gpuMs": { "n": 90, "median": 5.107, "p95": 5.261 },
+                "calls": { "scene": 91, "shadow": 61, "post": 2 },
+                "triangles": { "scene": 398186, "shadow": 247560, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 705,
+                "programs": 27,
+                "vertexArrays": 377,
+                "renderbuffers": 2,
+                "jsHeapMB": 18.6
+              }
+            },
+            {
+              "page": 12,
+              "turn": { "shownMs": 44, "worstFrameCpuMs": 2.2 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 90, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 91, "median": 1.4, "p95": 1.9 },
+              "gpuMs": { "n": 91, "median": 5.233, "p95": 5.325 },
+              "withShadows": {
+                "frames": 91,
+                "cpuMs": { "n": 91, "median": 1.4, "p95": 1.9 },
+                "gpuMs": { "n": 91, "median": 5.233, "p95": 5.325 },
+                "calls": { "scene": 91, "shadow": 63, "post": 2 },
+                "triangles": { "scene": 398186, "shadow": 248100, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 705,
+                "programs": 27,
+                "vertexArrays": 377,
+                "renderbuffers": 2,
+                "jsHeapMB": 20.6
+              }
+            }
+          ]
+        },
+        {
+          "profile": "desktop",
+          "rep": 2,
+          "firstPictureMs": 1305,
+          "loadMs": 5625,
+          "canvasWidth": 1280,
+          "cssWidth": 1280,
+          "errors": [],
+          "pages": [
+            {
+              "page": 1,
+              "turn": null,
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.8 },
+              "cpuMs": { "n": 210, "median": 2.4, "p95": 3 },
+              "gpuMs": { "n": 209, "median": 4.837, "p95": 5.021 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.4, "p95": 3 },
+                "gpuMs": { "n": 209, "median": 4.837, "p95": 5.021 },
+                "calls": { "scene": 185, "shadow": 65, "post": 2 },
+                "triangles": { "scene": 793810, "shadow": 246820, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 7,
+                "jsHeapMB": 20.4
+              }
+            },
+            {
+              "page": 2,
+              "turn": { "shownMs": 39, "worstFrameCpuMs": 3.1 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 210, "median": 2.1, "p95": 2.6 },
+              "gpuMs": { "n": 209, "median": 3.319, "p95": 4.713 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.1, "p95": 2.6 },
+                "gpuMs": { "n": 209, "median": 3.319, "p95": 4.713 },
+                "calls": { "scene": 154, "shadow": 65, "post": 2 },
+                "triangles": { "scene": 781060, "shadow": 246820, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 7,
+                "jsHeapMB": 17.4
+              }
+            },
+            {
+              "page": 3,
+              "turn": { "shownMs": 43, "worstFrameCpuMs": 3.7 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 210, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 211, "median": 2.2, "p95": 2.6 },
+              "gpuMs": { "n": 210, "median": 2.917, "p95": 6.399 },
+              "withShadows": {
+                "frames": 211,
+                "cpuMs": { "n": 211, "median": 2.2, "p95": 2.6 },
+                "gpuMs": { "n": 210, "median": 2.917, "p95": 6.399 },
+                "calls": { "scene": 142, "shadow": 55, "post": 2 },
+                "triangles": { "scene": 781886, "shadow": 267736, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 7,
+                "jsHeapMB": 18.6
+              }
+            },
+            {
+              "page": 4,
+              "turn": { "shownMs": 29, "worstFrameCpuMs": 3.5 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.8 },
+              "cpuMs": { "n": 210, "median": 2.6, "p95": 3.2 },
+              "gpuMs": { "n": 209, "median": 3.649, "p95": 6.965 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.6, "p95": 3.2 },
+                "gpuMs": { "n": 209, "median": 3.649, "p95": 6.965 },
+                "calls": { "scene": 186, "shadow": 64, "post": 2 },
+                "triangles": { "scene": 847810, "shadow": 300280, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 7,
+                "jsHeapMB": 21
+              }
+            },
+            {
+              "page": 5,
+              "turn": { "shownMs": 44, "worstFrameCpuMs": 5.9 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 210, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 211, "median": 2.3, "p95": 2.8 },
+              "gpuMs": { "n": 210, "median": 3.51, "p95": 6.101 },
+              "withShadows": {
+                "frames": 211,
+                "cpuMs": { "n": 211, "median": 2.3, "p95": 2.8 },
+                "gpuMs": { "n": 210, "median": 3.51, "p95": 6.101 },
+                "calls": { "scene": 147, "shadow": 93, "post": 2 },
+                "triangles": { "scene": 770746, "shadow": 301908, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 654,
+                "programs": 27,
+                "vertexArrays": 349,
+                "renderbuffers": 7,
+                "jsHeapMB": 21.4
+              }
+            },
+            {
+              "page": 6,
+              "turn": { "shownMs": 45, "worstFrameCpuMs": 3.7 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 210, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 211, "median": 1.9, "p95": 2.4 },
+              "gpuMs": { "n": 210, "median": 4.909, "p95": 5.752 },
+              "withShadows": {
+                "frames": 211,
+                "cpuMs": { "n": 211, "median": 1.9, "p95": 2.4 },
+                "gpuMs": { "n": 210, "median": 4.909, "p95": 5.752 },
+                "calls": { "scene": 116, "shadow": 63, "post": 2 },
+                "triangles": { "scene": 767346, "shadow": 247600, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 7,
+                "jsHeapMB": 22.2
+              }
+            },
+            {
+              "page": 7,
+              "turn": { "shownMs": 32, "worstFrameCpuMs": 3.3 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.8 },
+              "cpuMs": { "n": 210, "median": 2.5, "p95": 3.1 },
+              "gpuMs": { "n": 209, "median": 5.225, "p95": 6.407 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.5, "p95": 3.1 },
+                "gpuMs": { "n": 209, "median": 5.225, "p95": 6.407 },
+                "calls": { "scene": 180, "shadow": 64, "post": 2 },
+                "triangles": { "scene": 847042, "shadow": 301600, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 7,
+                "jsHeapMB": 14.7
+              }
+            },
+            {
+              "page": 8,
+              "turn": { "shownMs": 29, "worstFrameCpuMs": 3.5 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 210, "median": 2.6, "p95": 3.3 },
+              "gpuMs": { "n": 209, "median": 5.151, "p95": 5.334 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.6, "p95": 3.3 },
+                "gpuMs": { "n": 209, "median": 5.151, "p95": 5.334 },
+                "calls": { "scene": 181, "shadow": 61, "post": 2 },
+                "triangles": { "scene": 864150, "shadow": 318040, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 7,
+                "jsHeapMB": 16.2
+              }
+            },
+            {
+              "page": 9,
+              "turn": { "shownMs": 30, "worstFrameCpuMs": 4.8 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.8 },
+              "cpuMs": { "n": 210, "median": 2.5, "p95": 3.2 },
+              "gpuMs": { "n": 209, "median": 4.65, "p95": 5.301 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.5, "p95": 3.2 },
+                "gpuMs": { "n": 209, "median": 4.65, "p95": 5.301 },
+                "calls": { "scene": 176, "shadow": 121, "post": 2 },
+                "triangles": { "scene": 781660, "shadow": 328756, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 7,
+                "jsHeapMB": 18.1
+              }
+            },
+            {
+              "page": 10,
+              "turn": { "shownMs": 38, "worstFrameCpuMs": 3.9 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 210, "median": 2.4, "p95": 2.8 },
+              "gpuMs": { "n": 209, "median": 5.019, "p95": 5.19 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.4, "p95": 2.8 },
+                "gpuMs": { "n": 209, "median": 5.019, "p95": 5.19 },
+                "calls": { "scene": 160, "shadow": 55, "post": 2 },
+                "triangles": { "scene": 858356, "shadow": 315328, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 7,
+                "jsHeapMB": 20.1
+              }
+            },
+            {
+              "page": 11,
+              "turn": { "shownMs": 30, "worstFrameCpuMs": 4.5 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 210, "median": 2.7, "p95": 3.3 },
+              "gpuMs": { "n": 209, "median": 4.125, "p95": 7.798 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.7, "p95": 3.3 },
+                "gpuMs": { "n": 209, "median": 4.125, "p95": 7.798 },
+                "calls": { "scene": 181, "shadow": 61, "post": 2 },
+                "triangles": { "scene": 796370, "shadow": 247560, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 705,
+                "programs": 27,
+                "vertexArrays": 377,
+                "renderbuffers": 7,
+                "jsHeapMB": 11.3
+              }
+            },
+            {
+              "page": 12,
+              "turn": { "shownMs": 29, "worstFrameCpuMs": 4.1 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 210, "median": 16.7, "p95": 16.8 },
+              "cpuMs": { "n": 211, "median": 2.7, "p95": 3.3 },
+              "gpuMs": { "n": 210, "median": 4.215, "p95": 6.908 },
+              "withShadows": {
+                "frames": 211,
+                "cpuMs": { "n": 211, "median": 2.7, "p95": 3.3 },
+                "gpuMs": { "n": 210, "median": 4.215, "p95": 6.908 },
+                "calls": { "scene": 181, "shadow": 63, "post": 2 },
+                "triangles": { "scene": 796370, "shadow": 248100, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 705,
+                "programs": 27,
+                "vertexArrays": 377,
+                "renderbuffers": 7,
+                "jsHeapMB": 16.9
+              }
+            }
+          ]
+        },
+        {
+          "profile": "phone",
+          "rep": 3,
+          "firstPictureMs": 1241,
+          "loadMs": 5554,
+          "canvasWidth": 390,
+          "cssWidth": 390,
+          "errors": [],
+          "pages": [
+            {
+              "page": 1,
+              "turn": null,
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.6, "p95": 2.1 },
+              "gpuMs": { "n": 90, "median": 6.388, "p95": 6.452 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.6, "p95": 2.1 },
+                "gpuMs": { "n": 90, "median": 6.388, "p95": 6.452 },
+                "calls": { "scene": 93, "shadow": 65, "post": 2 },
+                "triangles": { "scene": 396906, "shadow": 246820, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 17.9
+              }
+            },
+            {
+              "page": 2,
+              "turn": { "shownMs": 40, "worstFrameCpuMs": 2.6 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.6, "p95": 2.1 },
+              "gpuMs": { "n": 90, "median": 6.403, "p95": 6.853 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.6, "p95": 2.1 },
+                "gpuMs": { "n": 90, "median": 6.403, "p95": 6.853 },
+                "calls": { "scene": 91, "shadow": 65, "post": 2 },
+                "triangles": { "scene": 394856, "shadow": 246820, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 17.4
+              }
+            },
+            {
+              "page": 3,
+              "turn": { "shownMs": 29, "worstFrameCpuMs": 2.7 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.4, "p95": 1.9 },
+              "gpuMs": { "n": 90, "median": 4.764, "p95": 6.607 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.4, "p95": 1.9 },
+                "gpuMs": { "n": 90, "median": 4.764, "p95": 6.607 },
+                "calls": { "scene": 76, "shadow": 55, "post": 2 },
+                "triangles": { "scene": 391650, "shadow": 267736, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 18.5
+              }
+            },
+            {
+              "page": 4,
+              "turn": { "shownMs": 33, "worstFrameCpuMs": 2.5 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.5, "p95": 2.1 },
+              "gpuMs": { "n": 90, "median": 6.58, "p95": 7.271 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.5, "p95": 2.1 },
+                "gpuMs": { "n": 90, "median": 6.58, "p95": 7.271 },
+                "calls": { "scene": 94, "shadow": 64, "post": 2 },
+                "triangles": { "scene": 450906, "shadow": 300280, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 16.2
+              }
+            },
+            {
+              "page": 5,
+              "turn": { "shownMs": 27, "worstFrameCpuMs": 3 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.6, "p95": 2.1 },
+              "gpuMs": { "n": 90, "median": 6.455, "p95": 7.142 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.6, "p95": 2.1 },
+                "gpuMs": { "n": 90, "median": 6.455, "p95": 7.142 },
+                "calls": { "scene": 113, "shadow": 93, "post": 2 },
+                "triangles": { "scene": 392852, "shadow": 301908, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 654,
+                "programs": 27,
+                "vertexArrays": 349,
+                "renderbuffers": 2,
+                "jsHeapMB": 14.2
+              }
+            },
+            {
+              "page": 6,
+              "turn": { "shownMs": 32, "worstFrameCpuMs": 3.1 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.4, "p95": 1.9 },
+              "gpuMs": { "n": 90, "median": 5, "p95": 6.455 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.4, "p95": 1.9 },
+                "gpuMs": { "n": 90, "median": 5, "p95": 6.455 },
+                "calls": { "scene": 84, "shadow": 63, "post": 2 },
+                "triangles": { "scene": 390498, "shadow": 247600, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 16.1
+              }
+            },
+            {
+              "page": 7,
+              "turn": { "shownMs": 26, "worstFrameCpuMs": 2.4 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.4, "p95": 1.9 },
+              "gpuMs": { "n": 90, "median": 5.3, "p95": 5.737 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.4, "p95": 1.9 },
+                "gpuMs": { "n": 90, "median": 5.3, "p95": 5.737 },
+                "calls": { "scene": 90, "shadow": 64, "post": 2 },
+                "triangles": { "scene": 449358, "shadow": 301600, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 14.6
+              }
+            },
+            {
+              "page": 8,
+              "turn": { "shownMs": 30, "worstFrameCpuMs": 2.7 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.4, "p95": 1.9 },
+              "gpuMs": { "n": 90, "median": 5.302, "p95": 6.761 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.4, "p95": 1.9 },
+                "gpuMs": { "n": 90, "median": 5.302, "p95": 6.761 },
+                "calls": { "scene": 91, "shadow": 61, "post": 2 },
+                "triangles": { "scene": 466466, "shadow": 318040, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 16.2
+              }
+            },
+            {
+              "page": 9,
+              "turn": { "shownMs": 28, "worstFrameCpuMs": 2.8 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.8, "p95": 2.2 },
+              "gpuMs": { "n": 90, "median": 5.453, "p95": 6.853 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.8, "p95": 2.2 },
+                "gpuMs": { "n": 90, "median": 5.453, "p95": 6.853 },
+                "calls": { "scene": 142, "shadow": 121, "post": 2 },
+                "triangles": { "scene": 403268, "shadow": 328756, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 18.7
+              }
+            },
+            {
+              "page": 10,
+              "turn": { "shownMs": 33, "worstFrameCpuMs": 2.9 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.4, "p95": 1.9 },
+              "gpuMs": { "n": 90, "median": 4.982, "p95": 6.436 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.4, "p95": 1.9 },
+                "gpuMs": { "n": 90, "median": 4.982, "p95": 6.436 },
+                "calls": { "scene": 81, "shadow": 55, "post": 2 },
+                "triangles": { "scene": 464416, "shadow": 315328, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 17.9
+              }
+            },
+            {
+              "page": 11,
+              "turn": { "shownMs": 28, "worstFrameCpuMs": 2.5 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.5, "p95": 2.1 },
+              "gpuMs": { "n": 90, "median": 5.172, "p95": 6.588 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.5, "p95": 2.1 },
+                "gpuMs": { "n": 90, "median": 5.172, "p95": 6.588 },
+                "calls": { "scene": 91, "shadow": 61, "post": 2 },
+                "triangles": { "scene": 398186, "shadow": 247560, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 705,
+                "programs": 27,
+                "vertexArrays": 377,
+                "renderbuffers": 2,
+                "jsHeapMB": 18.7
+              }
+            },
+            {
+              "page": 12,
+              "turn": { "shownMs": 34, "worstFrameCpuMs": 3 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 1.6, "p95": 2.1 },
+              "gpuMs": { "n": 90, "median": 5.199, "p95": 5.311 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 1.6, "p95": 2.1 },
+                "gpuMs": { "n": 90, "median": 5.199, "p95": 5.311 },
+                "calls": { "scene": 91, "shadow": 63, "post": 2 },
+                "triangles": { "scene": 398186, "shadow": 248100, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 705,
+                "programs": 27,
+                "vertexArrays": 377,
+                "renderbuffers": 2,
+                "jsHeapMB": 20.4
+              }
+            }
+          ]
+        },
+        {
+          "profile": "desktop",
+          "rep": 3,
+          "firstPictureMs": 1352,
+          "loadMs": 5666,
+          "canvasWidth": 1280,
+          "cssWidth": 1280,
+          "errors": [],
+          "pages": [
+            {
+              "page": 1,
+              "turn": null,
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 210, "median": 2.5, "p95": 2.9 },
+              "gpuMs": { "n": 209, "median": 3.452, "p95": 4.849 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.5, "p95": 2.9 },
+                "gpuMs": { "n": 209, "median": 3.452, "p95": 4.849 },
+                "calls": { "scene": 185, "shadow": 65, "post": 2 },
+                "triangles": { "scene": 793810, "shadow": 246820, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 7,
+                "jsHeapMB": 20.2
+              }
+            },
+            {
+              "page": 2,
+              "turn": { "shownMs": 44, "worstFrameCpuMs": 3.8 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 210, "median": 2.2, "p95": 3 },
+              "gpuMs": { "n": 209, "median": 4.608, "p95": 5.383 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.2, "p95": 3 },
+                "gpuMs": { "n": 209, "median": 4.608, "p95": 5.383 },
+                "calls": { "scene": 154, "shadow": 65, "post": 2 },
+                "triangles": { "scene": 781060, "shadow": 246820, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 7,
+                "jsHeapMB": 17
+              }
+            },
+            {
+              "page": 3,
+              "turn": { "shownMs": 44, "worstFrameCpuMs": 4.6 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 210, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 211, "median": 2, "p95": 2.4 },
+              "gpuMs": { "n": 210, "median": 4.42, "p95": 4.495 },
+              "withShadows": {
+                "frames": 211,
+                "cpuMs": { "n": 211, "median": 2, "p95": 2.4 },
+                "gpuMs": { "n": 210, "median": 4.42, "p95": 4.495 },
+                "calls": { "scene": 142, "shadow": 55, "post": 2 },
+                "triangles": { "scene": 781886, "shadow": 267736, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 7,
+                "jsHeapMB": 23.9
+              }
+            },
+            {
+              "page": 4,
+              "turn": { "shownMs": 28, "worstFrameCpuMs": 3 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 210, "median": 16.7, "p95": 16.8 },
+              "cpuMs": { "n": 211, "median": 2.4, "p95": 2.8 },
+              "gpuMs": { "n": 210, "median": 4.931, "p95": 5.029 },
+              "withShadows": {
+                "frames": 211,
+                "cpuMs": { "n": 211, "median": 2.4, "p95": 2.8 },
+                "gpuMs": { "n": 210, "median": 4.931, "p95": 5.029 },
+                "calls": { "scene": 186, "shadow": 64, "post": 2 },
+                "triangles": { "scene": 847810, "shadow": 300280, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 7,
+                "jsHeapMB": 20.6
+              }
+            },
+            {
+              "page": 5,
+              "turn": { "shownMs": 43, "worstFrameCpuMs": 5.7 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 210, "median": 1.9, "p95": 2.4 },
+              "gpuMs": { "n": 209, "median": 4.537, "p95": 6.119 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 1.9, "p95": 2.4 },
+                "gpuMs": { "n": 209, "median": 4.537, "p95": 6.119 },
+                "calls": { "scene": 147, "shadow": 93, "post": 2 },
+                "triangles": { "scene": 770746, "shadow": 301908, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 654,
+                "programs": 27,
+                "vertexArrays": 349,
+                "renderbuffers": 7,
+                "jsHeapMB": 20.9
+              }
+            },
+            {
+              "page": 6,
+              "turn": { "shownMs": 28, "worstFrameCpuMs": 3.3 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 210, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 211, "median": 1.7, "p95": 2.1 },
+              "gpuMs": { "n": 210, "median": 3.585, "p95": 5.958 },
+              "withShadows": {
+                "frames": 211,
+                "cpuMs": { "n": 211, "median": 1.7, "p95": 2.1 },
+                "gpuMs": { "n": 210, "median": 3.585, "p95": 5.958 },
+                "calls": { "scene": 116, "shadow": 63, "post": 2 },
+                "triangles": { "scene": 767346, "shadow": 247600, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 7,
+                "jsHeapMB": 27.6
+              }
+            },
+            {
+              "page": 7,
+              "turn": { "shownMs": 30, "worstFrameCpuMs": 2.6 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 210, "median": 2.7, "p95": 3.1 },
+              "gpuMs": { "n": 209, "median": 4.162, "p95": 6.573 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.7, "p95": 3.1 },
+                "gpuMs": { "n": 209, "median": 4.162, "p95": 6.573 },
+                "calls": { "scene": 180, "shadow": 64, "post": 2 },
+                "triangles": { "scene": 847042, "shadow": 301600, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 7,
+                "jsHeapMB": 10.4
+              }
+            },
+            {
+              "page": 8,
+              "turn": { "shownMs": 30, "worstFrameCpuMs": 3.6 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 210, "median": 2.5, "p95": 3.1 },
+              "gpuMs": { "n": 209, "median": 4.85, "p95": 7.017 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.5, "p95": 3.1 },
+                "gpuMs": { "n": 209, "median": 4.85, "p95": 7.017 },
+                "calls": { "scene": 181, "shadow": 61, "post": 2 },
+                "triangles": { "scene": 864150, "shadow": 318040, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 7,
+                "jsHeapMB": 11.9
+              }
+            },
+            {
+              "page": 9,
+              "turn": { "shownMs": 31, "worstFrameCpuMs": 5.1 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.8 },
+              "cpuMs": { "n": 210, "median": 2.4, "p95": 3 },
+              "gpuMs": { "n": 209, "median": 4.789, "p95": 6.338 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.4, "p95": 3 },
+                "gpuMs": { "n": 209, "median": 4.789, "p95": 6.338 },
+                "calls": { "scene": 176, "shadow": 121, "post": 2 },
+                "triangles": { "scene": 781660, "shadow": 328756, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 7,
+                "jsHeapMB": 12.9
+              }
+            },
+            {
+              "page": 10,
+              "turn": { "shownMs": 31, "worstFrameCpuMs": 4.3 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 210, "median": 2.1, "p95": 2.6 },
+              "gpuMs": { "n": 209, "median": 2.922, "p95": 6.346 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.1, "p95": 2.6 },
+                "gpuMs": { "n": 209, "median": 2.922, "p95": 6.346 },
+                "calls": { "scene": 160, "shadow": 55, "post": 2 },
+                "triangles": { "scene": 858356, "shadow": 315328, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 7,
+                "jsHeapMB": 14.3
+              }
+            },
+            {
+              "page": 11,
+              "turn": { "shownMs": 29, "worstFrameCpuMs": 3.6 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.8 },
+              "cpuMs": { "n": 210, "median": 2.6, "p95": 3.1 },
+              "gpuMs": { "n": 209, "median": 3.523, "p95": 7.035 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.6, "p95": 3.1 },
+                "gpuMs": { "n": 209, "median": 3.523, "p95": 7.035 },
+                "calls": { "scene": 181, "shadow": 61, "post": 2 },
+                "triangles": { "scene": 796370, "shadow": 247560, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 705,
+                "programs": 27,
+                "vertexArrays": 377,
+                "renderbuffers": 7,
+                "jsHeapMB": 11.5
+              }
+            },
+            {
+              "page": 12,
+              "turn": { "shownMs": 32, "worstFrameCpuMs": 3.8 },
+              "subDraws": 0,
+              "fps": 60,
+              "intervalMs": { "n": 209, "median": 16.7, "p95": 16.7 },
+              "cpuMs": { "n": 210, "median": 2.8, "p95": 3.3 },
+              "gpuMs": { "n": 209, "median": 3.795, "p95": 4.999 },
+              "withShadows": {
+                "frames": 210,
+                "cpuMs": { "n": 210, "median": 2.8, "p95": 3.3 },
+                "gpuMs": { "n": 209, "median": 3.795, "p95": 4.999 },
+                "calls": { "scene": 181, "shadow": 63, "post": 2 },
+                "triangles": { "scene": 796370, "shadow": 248100, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 19,
+                "buffers": 705,
+                "programs": 27,
+                "vertexArrays": 377,
+                "renderbuffers": 7,
+                "jsHeapMB": 17.6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "cpuThrottled4x": {
+      "schema": 1,
+      "tale": "ti-kannot",
+      "date": "2026-12-28T21:09:52.551Z",
+      "environment": {
+        "browser": "159.0.8154.112",
+        "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+        "gpuTimer": true,
+        "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0 Mobile Safari/537.36",
+        "cores": 16,
+        "devicePixelRatio": 2.625
+      },
+      "conditions": {
+        "profiles": {
+          "phone": {
+            "viewport": { "width": 390, "height": 844 },
+            "deviceScaleFactor": 2.625,
+            "hasTouch": true,
+            "isMobile": true,
+            "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0 Mobile Safari/537.36"
+          }
+        },
+        "cpuThrottling": 4,
+        "multiDraw": true,
+        "repetitions": 2,
+        "window": { "from": 7, "seconds": 3 },
+        "cache": "cold (a new browser for every run)",
+        "server": "vite preview of a production build, on localhost"
+      },
+      "unavailable": {
+        "androidDevice": "no device listed by `adb devices`",
+        "gpuMemory": "WebGL gives no way to read it; object counts are given instead"
+      },
+      "runs": [
+        {
+          "profile": "phone",
+          "rep": 1,
+          "firstPictureMs": 2347,
+          "loadMs": 5205,
+          "canvasWidth": 390,
+          "cssWidth": 390,
+          "errors": [],
+          "pages": [
+            {
+              "page": 1,
+              "turn": null,
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 4.7, "p95": 5.2 },
+              "gpuMs": { "n": 90, "median": 4.994, "p95": 5.063 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 4.7, "p95": 5.2 },
+                "gpuMs": { "n": 90, "median": 4.994, "p95": 5.063 },
+                "calls": { "scene": 93, "shadow": 65, "post": 2 },
+                "triangles": { "scene": 396906, "shadow": 246820, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 16.8
+              }
+            },
+            {
+              "page": 2,
+              "turn": { "shownMs": 68, "worstFrameCpuMs": 7.4 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 90, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 91, "median": 4.7, "p95": 5.1 },
+              "gpuMs": { "n": 91, "median": 4.839, "p95": 5.109 },
+              "withShadows": {
+                "frames": 91,
+                "cpuMs": { "n": 91, "median": 4.7, "p95": 5.1 },
+                "gpuMs": { "n": 91, "median": 4.839, "p95": 5.109 },
+                "calls": { "scene": 91, "shadow": 65, "post": 2 },
+                "triangles": { "scene": 394856, "shadow": 246820, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 16.6
+              }
+            },
+            {
+              "page": 3,
+              "turn": { "shownMs": 46, "worstFrameCpuMs": 8.9 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 3.8, "p95": 4.4 },
+              "gpuMs": { "n": 90, "median": 4.507, "p95": 4.833 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 3.8, "p95": 4.4 },
+                "gpuMs": { "n": 90, "median": 4.507, "p95": 4.833 },
+                "calls": { "scene": 76, "shadow": 55, "post": 2 },
+                "triangles": { "scene": 391650, "shadow": 267736, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 17.7
+              }
+            },
+            {
+              "page": 4,
+              "turn": { "shownMs": 45, "worstFrameCpuMs": 6.4 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 4.3, "p95": 5 },
+              "gpuMs": { "n": 90, "median": 5.331, "p95": 5.594 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 4.3, "p95": 5 },
+                "gpuMs": { "n": 90, "median": 5.331, "p95": 5.594 },
+                "calls": { "scene": 94, "shadow": 64, "post": 2 },
+                "triangles": { "scene": 450906, "shadow": 300280, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 15.5
+              }
+            },
+            {
+              "page": 5,
+              "turn": { "shownMs": 53, "worstFrameCpuMs": 12.9 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 4.9, "p95": 5.7 },
+              "gpuMs": { "n": 90, "median": 5.071, "p95": 5.33 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 4.9, "p95": 5.7 },
+                "gpuMs": { "n": 90, "median": 5.071, "p95": 5.33 },
+                "calls": { "scene": 113, "shadow": 93, "post": 2 },
+                "triangles": { "scene": 392852, "shadow": 301908, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 654,
+                "programs": 27,
+                "vertexArrays": 349,
+                "renderbuffers": 2,
+                "jsHeapMB": 20.1
+              }
+            },
+            {
+              "page": 6,
+              "turn": { "shownMs": 46, "worstFrameCpuMs": 9.6 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 3.8, "p95": 4.7 },
+              "gpuMs": { "n": 90, "median": 4.768, "p95": 6.183 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 3.8, "p95": 4.7 },
+                "gpuMs": { "n": 90, "median": 4.768, "p95": 6.183 },
+                "calls": { "scene": 84, "shadow": 63, "post": 2 },
+                "triangles": { "scene": 390498, "shadow": 247600, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 16
+              }
+            },
+            {
+              "page": 7,
+              "turn": { "shownMs": 47, "worstFrameCpuMs": 5.3 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 4.3, "p95": 4.9 },
+              "gpuMs": { "n": 90, "median": 5.083, "p95": 5.346 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 4.3, "p95": 4.9 },
+                "gpuMs": { "n": 90, "median": 5.083, "p95": 5.346 },
+                "calls": { "scene": 90, "shadow": 64, "post": 2 },
+                "triangles": { "scene": 449358, "shadow": 301600, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 14.8
+              }
+            },
+            {
+              "page": 8,
+              "turn": { "shownMs": 49, "worstFrameCpuMs": 6.9 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 3.9, "p95": 4.6 },
+              "gpuMs": { "n": 90, "median": 5.043, "p95": 6.461 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 3.9, "p95": 4.6 },
+                "gpuMs": { "n": 90, "median": 5.043, "p95": 6.461 },
+                "calls": { "scene": 91, "shadow": 61, "post": 2 },
+                "triangles": { "scene": 466466, "shadow": 318040, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 16.7
+              }
+            },
+            {
+              "page": 9,
+              "turn": { "shownMs": 55, "worstFrameCpuMs": 8.4 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 5.4, "p95": 6.1 },
+              "gpuMs": { "n": 90, "median": 5.185, "p95": 6.555 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 5.4, "p95": 6.1 },
+                "gpuMs": { "n": 90, "median": 5.185, "p95": 6.555 },
+                "calls": { "scene": 142, "shadow": 121, "post": 2 },
+                "triangles": { "scene": 403268, "shadow": 328756, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 19.3
+              }
+            },
+            {
+              "page": 10,
+              "turn": { "shownMs": 54, "worstFrameCpuMs": 6.9 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 90, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 91, "median": 3.8, "p95": 4.8 },
+              "gpuMs": { "n": 91, "median": 6.137, "p95": 6.338 },
+              "withShadows": {
+                "frames": 91,
+                "cpuMs": { "n": 91, "median": 3.8, "p95": 4.8 },
+                "gpuMs": { "n": 91, "median": 6.137, "p95": 6.338 },
+                "calls": { "scene": 81, "shadow": 55, "post": 2 },
+                "triangles": { "scene": 464416, "shadow": 315328, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 18.8
+              }
+            },
+            {
+              "page": 11,
+              "turn": { "shownMs": 47, "worstFrameCpuMs": 7.8 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 4.2, "p95": 4.7 },
+              "gpuMs": { "n": 90, "median": 6.266, "p95": 6.496 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 4.2, "p95": 4.7 },
+                "gpuMs": { "n": 90, "median": 6.266, "p95": 6.496 },
+                "calls": { "scene": 91, "shadow": 61, "post": 2 },
+                "triangles": { "scene": 398186, "shadow": 247560, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 705,
+                "programs": 27,
+                "vertexArrays": 377,
+                "renderbuffers": 2,
+                "jsHeapMB": 19.6
+              }
+            },
+            {
+              "page": 12,
+              "turn": { "shownMs": 55, "worstFrameCpuMs": 6.8 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 3.9, "p95": 5 },
+              "gpuMs": { "n": 90, "median": 6.428, "p95": 6.644 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 3.9, "p95": 5 },
+                "gpuMs": { "n": 90, "median": 6.428, "p95": 6.644 },
+                "calls": { "scene": 91, "shadow": 63, "post": 2 },
+                "triangles": { "scene": 398186, "shadow": 248100, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 705,
+                "programs": 27,
+                "vertexArrays": 377,
+                "renderbuffers": 2,
+                "jsHeapMB": 21.5
+              }
+            }
+          ]
+        },
+        {
+          "profile": "phone",
+          "rep": 2,
+          "firstPictureMs": 2733,
+          "loadMs": 5594,
+          "canvasWidth": 390,
+          "cssWidth": 390,
+          "errors": [],
+          "pages": [
+            {
+              "page": 1,
+              "turn": null,
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 4.3, "p95": 5.4 },
+              "gpuMs": { "n": 90, "median": 6.403, "p95": 6.463 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 4.3, "p95": 5.4 },
+                "gpuMs": { "n": 90, "median": 6.403, "p95": 6.463 },
+                "calls": { "scene": 93, "shadow": 65, "post": 2 },
+                "triangles": { "scene": 396906, "shadow": 246820, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 14.8
+              }
+            },
+            {
+              "page": 2,
+              "turn": { "shownMs": 57, "worstFrameCpuMs": 8 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 4.2, "p95": 5.2 },
+              "gpuMs": { "n": 90, "median": 6.252, "p95": 6.378 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 4.2, "p95": 5.2 },
+                "gpuMs": { "n": 90, "median": 6.252, "p95": 6.378 },
+                "calls": { "scene": 91, "shadow": 65, "post": 2 },
+                "triangles": { "scene": 394856, "shadow": 246820, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 13.6
+              }
+            },
+            {
+              "page": 3,
+              "turn": { "shownMs": 60, "worstFrameCpuMs": 8.6 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 3.5, "p95": 4.4 },
+              "gpuMs": { "n": 90, "median": 5.885, "p95": 6.136 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 3.5, "p95": 4.4 },
+                "gpuMs": { "n": 90, "median": 5.885, "p95": 6.136 },
+                "calls": { "scene": 76, "shadow": 55, "post": 2 },
+                "triangles": { "scene": 391650, "shadow": 267736, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 14.8
+              }
+            },
+            {
+              "page": 4,
+              "turn": { "shownMs": 46, "worstFrameCpuMs": 6 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 4, "p95": 4.8 },
+              "gpuMs": { "n": 90, "median": 6.747, "p95": 6.955 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 4, "p95": 4.8 },
+                "gpuMs": { "n": 90, "median": 6.747, "p95": 6.955 },
+                "calls": { "scene": 94, "shadow": 64, "post": 2 },
+                "triangles": { "scene": 450906, "shadow": 300280, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 395,
+                "programs": 27,
+                "vertexArrays": 225,
+                "renderbuffers": 2,
+                "jsHeapMB": 18.8
+              }
+            },
+            {
+              "page": 5,
+              "turn": { "shownMs": 48, "worstFrameCpuMs": 11.9 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 4.6, "p95": 5.6 },
+              "gpuMs": { "n": 90, "median": 6.492, "p95": 6.858 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 4.6, "p95": 5.6 },
+                "gpuMs": { "n": 90, "median": 6.492, "p95": 6.858 },
+                "calls": { "scene": 113, "shadow": 93, "post": 2 },
+                "triangles": { "scene": 392852, "shadow": 301908, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 654,
+                "programs": 27,
+                "vertexArrays": 349,
+                "renderbuffers": 2,
+                "jsHeapMB": 16.8
+              }
+            },
+            {
+              "page": 6,
+              "turn": { "shownMs": 47, "worstFrameCpuMs": 7.8 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 3.6, "p95": 4.3 },
+              "gpuMs": { "n": 90, "median": 6.135, "p95": 6.598 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 3.6, "p95": 4.3 },
+                "gpuMs": { "n": 90, "median": 6.135, "p95": 6.598 },
+                "calls": { "scene": 84, "shadow": 63, "post": 2 },
+                "triangles": { "scene": 390498, "shadow": 247600, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 19.2
+              }
+            },
+            {
+              "page": 7,
+              "turn": { "shownMs": 45, "worstFrameCpuMs": 5.5 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 4.1, "p95": 4.9 },
+              "gpuMs": { "n": 90, "median": 6.413, "p95": 6.719 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 4.1, "p95": 4.9 },
+                "gpuMs": { "n": 90, "median": 6.413, "p95": 6.719 },
+                "calls": { "scene": 90, "shadow": 64, "post": 2 },
+                "triangles": { "scene": 449358, "shadow": 301600, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 18.3
+              }
+            },
+            {
+              "page": 8,
+              "turn": { "shownMs": 48, "worstFrameCpuMs": 6.5 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 3.8, "p95": 4.6 },
+              "gpuMs": { "n": 90, "median": 5.041, "p95": 6.733 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 3.8, "p95": 4.6 },
+                "gpuMs": { "n": 90, "median": 5.041, "p95": 6.733 },
+                "calls": { "scene": 91, "shadow": 61, "post": 2 },
+                "triangles": { "scene": 466466, "shadow": 318040, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 20
+              }
+            },
+            {
+              "page": 9,
+              "turn": { "shownMs": 57, "worstFrameCpuMs": 7 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 5.1, "p95": 6.1 },
+              "gpuMs": { "n": 90, "median": 5.288, "p95": 6.912 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 5.1, "p95": 6.1 },
+                "gpuMs": { "n": 90, "median": 5.288, "p95": 6.912 },
+                "calls": { "scene": 142, "shadow": 121, "post": 2 },
+                "triangles": { "scene": 403268, "shadow": 328756, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 16.3
+              }
+            },
+            {
+              "page": 10,
+              "turn": { "shownMs": 47, "worstFrameCpuMs": 7.4 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 3.6, "p95": 4.1 },
+              "gpuMs": { "n": 90, "median": 4.758, "p95": 6.186 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 3.6, "p95": 4.1 },
+                "gpuMs": { "n": 90, "median": 4.758, "p95": 6.186 },
+                "calls": { "scene": 81, "shadow": 55, "post": 2 },
+                "triangles": { "scene": 464416, "shadow": 315328, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 677,
+                "programs": 27,
+                "vertexArrays": 363,
+                "renderbuffers": 2,
+                "jsHeapMB": 15.4
+              }
+            },
+            {
+              "page": 11,
+              "turn": { "shownMs": 47, "worstFrameCpuMs": 7.3 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 3.9, "p95": 4.8 },
+              "gpuMs": { "n": 90, "median": 4.883, "p95": 5.492 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 3.9, "p95": 4.8 },
+                "gpuMs": { "n": 90, "median": 4.883, "p95": 5.492 },
+                "calls": { "scene": 91, "shadow": 61, "post": 2 },
+                "triangles": { "scene": 398186, "shadow": 247560, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 705,
+                "programs": 27,
+                "vertexArrays": 377,
+                "renderbuffers": 2,
+                "jsHeapMB": 15.7
+              }
+            },
+            {
+              "page": 12,
+              "turn": { "shownMs": 48, "worstFrameCpuMs": 6.1 },
+              "subDraws": 0,
+              "fps": 30,
+              "intervalMs": { "n": 89, "median": 33.3, "p95": 33.4 },
+              "cpuMs": { "n": 90, "median": 4.1, "p95": 4.8 },
+              "gpuMs": { "n": 90, "median": 5.026, "p95": 6.478 },
+              "withShadows": {
+                "frames": 90,
+                "cpuMs": { "n": 90, "median": 4.1, "p95": 4.8 },
+                "gpuMs": { "n": 90, "median": 5.026, "p95": 6.478 },
+                "calls": { "scene": 91, "shadow": 63, "post": 2 },
+                "triangles": { "scene": 398186, "shadow": 248100, "post": 2 }
+              },
+              "withoutShadows": {
+                "frames": 0,
+                "cpuMs": { "n": 0, "median": null, "p95": null },
+                "gpuMs": { "n": 0, "median": null, "p95": null },
+                "calls": { "scene": null, "shadow": null, "post": null },
+                "triangles": { "scene": null, "shadow": null, "post": null }
+              },
+              "memory": {
+                "textures": 18,
+                "buffers": 705,
+                "programs": 27,
+                "vertexArrays": 377,
+                "renderbuffers": 2,
+                "jsHeapMB": 17.3
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "gpuAlternating": {
+    "publishedThenFinal": [
+      { "rep": 1, "profile": "phone", "build": "before", "page": 1, "cpuMs": 1.2, "gpuMs": 3.232 },
+      { "rep": 1, "profile": "phone", "build": "before", "page": 4, "cpuMs": 1.1, "gpuMs": 3.602 },
+      { "rep": 1, "profile": "phone", "build": "before", "page": 8, "cpuMs": 1.1, "gpuMs": 3.539 },
+      { "rep": 1, "profile": "phone", "build": "before", "page": 9, "cpuMs": 1.2, "gpuMs": 3.428 },
+      { "rep": 1, "profile": "phone", "build": "after", "page": 1, "cpuMs": 1.5, "gpuMs": 4.994 },
+      { "rep": 1, "profile": "phone", "build": "after", "page": 4, "cpuMs": 1.4, "gpuMs": 5.52 },
+      { "rep": 1, "profile": "phone", "build": "after", "page": 8, "cpuMs": 1.3, "gpuMs": 5.247 },
+      { "rep": 1, "profile": "phone", "build": "after", "page": 9, "cpuMs": 1.6, "gpuMs": 5.416 },
+      { "rep": 1, "profile": "desktop", "build": "before", "page": 1, "cpuMs": 2.4, "gpuMs": 4.9 },
+      {
+        "rep": 1,
+        "profile": "desktop",
+        "build": "before",
+        "page": 4,
+        "cpuMs": 2.6,
+        "gpuMs": 4.912
+      },
+      {
+        "rep": 1,
+        "profile": "desktop",
+        "build": "before",
+        "page": 8,
+        "cpuMs": 2.6,
+        "gpuMs": 4.853
+      },
+      {
+        "rep": 1,
+        "profile": "desktop",
+        "build": "before",
+        "page": 9,
+        "cpuMs": 2.6,
+        "gpuMs": 4.852
+      },
+      { "rep": 1, "profile": "desktop", "build": "after", "page": 1, "cpuMs": 2.3, "gpuMs": 4.618 },
+      { "rep": 1, "profile": "desktop", "build": "after", "page": 4, "cpuMs": 2.1, "gpuMs": 3.752 },
+      { "rep": 1, "profile": "desktop", "build": "after", "page": 8, "cpuMs": 2.3, "gpuMs": 5.302 },
+      { "rep": 1, "profile": "desktop", "build": "after", "page": 9, "cpuMs": 2.3, "gpuMs": 5.13 },
+      { "rep": 2, "profile": "phone", "build": "after", "page": 1, "cpuMs": 1.7, "gpuMs": 6.022 },
+      { "rep": 2, "profile": "phone", "build": "after", "page": 4, "cpuMs": 1.7, "gpuMs": 6.94 },
+      { "rep": 2, "profile": "phone", "build": "after", "page": 8, "cpuMs": 1.8, "gpuMs": 6.657 },
+      { "rep": 2, "profile": "phone", "build": "after", "page": 9, "cpuMs": 1.9, "gpuMs": 6.813 },
+      { "rep": 2, "profile": "phone", "build": "before", "page": 1, "cpuMs": 1.3, "gpuMs": 3.24 },
+      { "rep": 2, "profile": "phone", "build": "before", "page": 4, "cpuMs": 1.3, "gpuMs": 3.564 },
+      { "rep": 2, "profile": "phone", "build": "before", "page": 8, "cpuMs": 1.2, "gpuMs": 3.566 },
+      { "rep": 2, "profile": "phone", "build": "before", "page": 9, "cpuMs": 1.5, "gpuMs": 3.452 },
+      { "rep": 2, "profile": "desktop", "build": "after", "page": 1, "cpuMs": 2.5, "gpuMs": 4.788 },
+      { "rep": 2, "profile": "desktop", "build": "after", "page": 4, "cpuMs": 2.6, "gpuMs": 4.925 },
+      { "rep": 2, "profile": "desktop", "build": "after", "page": 8, "cpuMs": 2.4, "gpuMs": 4.788 },
+      { "rep": 2, "profile": "desktop", "build": "after", "page": 9, "cpuMs": 2.3, "gpuMs": 4.74 },
+      {
+        "rep": 2,
+        "profile": "desktop",
+        "build": "before",
+        "page": 1,
+        "cpuMs": 2.5,
+        "gpuMs": 5.144
+      },
+      {
+        "rep": 2,
+        "profile": "desktop",
+        "build": "before",
+        "page": 4,
+        "cpuMs": 2.6,
+        "gpuMs": 4.977
+      },
+      {
+        "rep": 2,
+        "profile": "desktop",
+        "build": "before",
+        "page": 8,
+        "cpuMs": 2.4,
+        "gpuMs": 4.834
+      },
+      {
+        "rep": 2,
+        "profile": "desktop",
+        "build": "before",
+        "page": 9,
+        "cpuMs": 2.1,
+        "gpuMs": 4.917
+      },
+      { "rep": 3, "profile": "phone", "build": "before", "page": 1, "cpuMs": 1.4, "gpuMs": 3.232 },
+      { "rep": 3, "profile": "phone", "build": "before", "page": 4, "cpuMs": 1, "gpuMs": 3.604 },
+      { "rep": 3, "profile": "phone", "build": "before", "page": 8, "cpuMs": 1, "gpuMs": 3.574 },
+      { "rep": 3, "profile": "phone", "build": "before", "page": 9, "cpuMs": 1.3, "gpuMs": 3.451 },
+      { "rep": 3, "profile": "phone", "build": "after", "page": 1, "cpuMs": 1.4, "gpuMs": 2.413 },
+      { "rep": 3, "profile": "phone", "build": "after", "page": 4, "cpuMs": 1.5, "gpuMs": 3.634 },
+      { "rep": 3, "profile": "phone", "build": "after", "page": 8, "cpuMs": 1.4, "gpuMs": 4.756 },
+      { "rep": 3, "profile": "phone", "build": "after", "page": 9, "cpuMs": 1.8, "gpuMs": 3.282 },
+      {
+        "rep": 3,
+        "profile": "desktop",
+        "build": "before",
+        "page": 1,
+        "cpuMs": 2.4,
+        "gpuMs": 3.034
+      },
+      {
+        "rep": 3,
+        "profile": "desktop",
+        "build": "before",
+        "page": 4,
+        "cpuMs": 2.2,
+        "gpuMs": 5.082
+      },
+      { "rep": 3, "profile": "desktop", "build": "before", "page": 8, "cpuMs": 2.6, "gpuMs": 4.86 },
+      {
+        "rep": 3,
+        "profile": "desktop",
+        "build": "before",
+        "page": 9,
+        "cpuMs": 2.3,
+        "gpuMs": 3.496
+      },
+      { "rep": 3, "profile": "desktop", "build": "after", "page": 1, "cpuMs": 2.4, "gpuMs": 3.446 },
+      { "rep": 3, "profile": "desktop", "build": "after", "page": 4, "cpuMs": 2.4, "gpuMs": 4.617 },
+      { "rep": 3, "profile": "desktop", "build": "after", "page": 8, "cpuMs": 2.5, "gpuMs": 3.366 },
+      { "rep": 3, "profile": "desktop", "build": "after", "page": 9, "cpuMs": 2.2, "gpuMs": 4.653 }
+    ],
+    "probeReferenceThenFinal": [
+      { "rep": 1, "profile": "phone", "build": "before", "page": 1, "cpuMs": 1.6, "gpuMs": 5.699 },
+      { "rep": 1, "profile": "phone", "build": "before", "page": 4, "cpuMs": 1.6, "gpuMs": 5.385 },
+      { "rep": 1, "profile": "phone", "build": "before", "page": 8, "cpuMs": 1.4, "gpuMs": 4.976 },
+      { "rep": 1, "profile": "phone", "build": "before", "page": 9, "cpuMs": 1.7, "gpuMs": 4.916 },
+      { "rep": 1, "profile": "phone", "build": "after", "page": 1, "cpuMs": 1.5, "gpuMs": 2.291 },
+      { "rep": 1, "profile": "phone", "build": "after", "page": 4, "cpuMs": 1.6, "gpuMs": 5.049 },
+      { "rep": 1, "profile": "phone", "build": "after", "page": 8, "cpuMs": 1.5, "gpuMs": 4.135 },
+      { "rep": 1, "profile": "phone", "build": "after", "page": 9, "cpuMs": 1.7, "gpuMs": 4.814 },
+      {
+        "rep": 1,
+        "profile": "desktop",
+        "build": "before",
+        "page": 1,
+        "cpuMs": 2.6,
+        "gpuMs": 4.862
+      },
+      {
+        "rep": 1,
+        "profile": "desktop",
+        "build": "before",
+        "page": 4,
+        "cpuMs": 2.5,
+        "gpuMs": 4.903
+      },
+      {
+        "rep": 1,
+        "profile": "desktop",
+        "build": "before",
+        "page": 8,
+        "cpuMs": 2.4,
+        "gpuMs": 4.066
+      },
+      {
+        "rep": 1,
+        "profile": "desktop",
+        "build": "before",
+        "page": 9,
+        "cpuMs": 2.3,
+        "gpuMs": 4.743
+      },
+      { "rep": 1, "profile": "desktop", "build": "after", "page": 1, "cpuMs": 2.5, "gpuMs": 4.59 },
+      { "rep": 1, "profile": "desktop", "build": "after", "page": 4, "cpuMs": 2.5, "gpuMs": 4.701 },
+      { "rep": 1, "profile": "desktop", "build": "after", "page": 8, "cpuMs": 2.3, "gpuMs": 4.523 },
+      { "rep": 1, "profile": "desktop", "build": "after", "page": 9, "cpuMs": 2.2, "gpuMs": 4.638 },
+      { "rep": 2, "profile": "phone", "build": "after", "page": 1, "cpuMs": 1.7, "gpuMs": 4.129 },
+      { "rep": 2, "profile": "phone", "build": "after", "page": 4, "cpuMs": 1.6, "gpuMs": 3.582 },
+      { "rep": 2, "profile": "phone", "build": "after", "page": 8, "cpuMs": 1.5, "gpuMs": 6.057 },
+      { "rep": 2, "profile": "phone", "build": "after", "page": 9, "cpuMs": 1.8, "gpuMs": 5.081 },
+      { "rep": 2, "profile": "phone", "build": "before", "page": 1, "cpuMs": 1.5, "gpuMs": 5.938 },
+      { "rep": 2, "profile": "phone", "build": "before", "page": 4, "cpuMs": 1.6, "gpuMs": 6.92 },
+      { "rep": 2, "profile": "phone", "build": "before", "page": 8, "cpuMs": 1.6, "gpuMs": 7.223 },
+      { "rep": 2, "profile": "phone", "build": "before", "page": 9, "cpuMs": 1.8, "gpuMs": 6.513 },
+      { "rep": 2, "profile": "desktop", "build": "after", "page": 1, "cpuMs": 2.2, "gpuMs": 3.792 },
+      { "rep": 2, "profile": "desktop", "build": "after", "page": 4, "cpuMs": 2.5, "gpuMs": 4.507 },
+      { "rep": 2, "profile": "desktop", "build": "after", "page": 8, "cpuMs": 2.5, "gpuMs": 4.975 },
+      { "rep": 2, "profile": "desktop", "build": "after", "page": 9, "cpuMs": 2.4, "gpuMs": 4.974 },
+      {
+        "rep": 2,
+        "profile": "desktop",
+        "build": "before",
+        "page": 1,
+        "cpuMs": 2.7,
+        "gpuMs": 4.743
+      },
+      {
+        "rep": 2,
+        "profile": "desktop",
+        "build": "before",
+        "page": 4,
+        "cpuMs": 2.4,
+        "gpuMs": 5.139
+      },
+      {
+        "rep": 2,
+        "profile": "desktop",
+        "build": "before",
+        "page": 8,
+        "cpuMs": 2.1,
+        "gpuMs": 4.145
+      },
+      {
+        "rep": 2,
+        "profile": "desktop",
+        "build": "before",
+        "page": 9,
+        "cpuMs": 2.2,
+        "gpuMs": 5.101
+      },
+      { "rep": 3, "profile": "phone", "build": "before", "page": 1, "cpuMs": 1.6, "gpuMs": 6.657 },
+      { "rep": 3, "profile": "phone", "build": "before", "page": 4, "cpuMs": 1.5, "gpuMs": 7.467 },
+      { "rep": 3, "profile": "phone", "build": "before", "page": 8, "cpuMs": 1.5, "gpuMs": 7.159 },
+      { "rep": 3, "profile": "phone", "build": "before", "page": 9, "cpuMs": 1.7, "gpuMs": 7.239 },
+      { "rep": 3, "profile": "phone", "build": "after", "page": 1, "cpuMs": 1.5, "gpuMs": 5.02 },
+      { "rep": 3, "profile": "phone", "build": "after", "page": 4, "cpuMs": 1.4, "gpuMs": 6.782 },
+      { "rep": 3, "profile": "phone", "build": "after", "page": 8, "cpuMs": 1.3, "gpuMs": 5.27 },
+      { "rep": 3, "profile": "phone", "build": "after", "page": 9, "cpuMs": 1.6, "gpuMs": 5.489 },
+      {
+        "rep": 3,
+        "profile": "desktop",
+        "build": "before",
+        "page": 1,
+        "cpuMs": 2.1,
+        "gpuMs": 4.539
+      },
+      {
+        "rep": 3,
+        "profile": "desktop",
+        "build": "before",
+        "page": 4,
+        "cpuMs": 2.1,
+        "gpuMs": 4.756
+      },
+      {
+        "rep": 3,
+        "profile": "desktop",
+        "build": "before",
+        "page": 8,
+        "cpuMs": 2.2,
+        "gpuMs": 3.922
+      },
+      {
+        "rep": 3,
+        "profile": "desktop",
+        "build": "before",
+        "page": 9,
+        "cpuMs": 2.1,
+        "gpuMs": 3.688
+      },
+      { "rep": 3, "profile": "desktop", "build": "after", "page": 1, "cpuMs": 2.2, "gpuMs": 4.852 },
+      { "rep": 3, "profile": "desktop", "build": "after", "page": 4, "cpuMs": 2.2, "gpuMs": 4.956 },
+      { "rep": 3, "profile": "desktop", "build": "after", "page": 8, "cpuMs": 2, "gpuMs": 4.976 },
+      { "rep": 3, "profile": "desktop", "build": "after", "page": 9, "cpuMs": 2, "gpuMs": 4.775 }
+    ]
+  }
+}
