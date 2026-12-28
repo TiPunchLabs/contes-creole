@@ -10,10 +10,21 @@ from pathlib import Path
 sys.path.insert(
     0, str(Path(__file__).parents[2] / "marchande-vents-performance" / "scripts")
 )
-from assemble import aggregate  # noqa: E402
+from assemble import PAGE_METRICS, aggregate  # noqa: E402
+
+
+def scene(page: dict, key: str) -> float:
+    """Scene figures of the frames that redraw the shadows, where there are such frames."""
+    side = "withShadows" if page["withShadows"]["frames"] else "withoutShadows"
+    return page[side][key]["scene"]
+
+
+# This tale redraws its shadow map at every frame, when it has one.
+PAGE_METRICS["sceneCalls"] = lambda p: scene(p, "calls")
+PAGE_METRICS["sceneTriangles"] = lambda p: scene(p, "triangles")
 
 BUILDS = {
-    "avant": ("59c1a2b content, as published", "before-main", "before-slow", None),
+    "avant": ("main at 43450e4, as published", "before-main", "before-slow", None),
     "reference-sonde": (
         "as published, with only the speed trial fixed",
         "base-full",
@@ -40,6 +51,7 @@ def main() -> None:
                 "gpuMemory": "not readable from WebGL; object counts are given instead",
                 "narrativeCpuSplit": "animation and submission share one CPU figure per frame",
                 "compileTime": "not separated from loading time",
+                "shadowFigures": "null where the build draws no shadow pass (published, on phones)",
                 **(
                     {}
                     if experiments

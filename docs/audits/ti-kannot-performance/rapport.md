@@ -22,7 +22,7 @@ Same as `../marchande-vents-performance/rapport.md` section 2: RTX 4060 laptop, 
 
 ## 3. Revision and initial state
 
-- Reference: `main` after PR #73 (`43450e4`); this tale's sources were those of `59c1a2b`. Branch `feat/ti-kannot-performance`.
+- Reference: `main` at `43450e4` (after PR #73, whose `stage.ts` provides `elapsed`). Branch `feat/ti-kannot-performance`.
 - Left untouched: modified `docs/missions/2026-12-02-licence-readme/report.md`, untracked `docs/audits/la-marchande-mysterieuse*`.
 
 Three builds are compared: published; reference (published plus only the trial fix); final.
@@ -97,13 +97,13 @@ See `validation-visuelle.md`. The only intended visible change is on phones: sha
 
 ## 9. Checks
 
-See section 9 of `validation-visuelle.md` for the behaviour checks and QA scripts; results of the code checks are listed there too.
+Behaviour checks and QA scripts: headings « Behaviour checks » and « QA scripts of the tale » of `validation-visuelle.md`. Code checks and QA totals: `traces/qa-summary.txt`.
 
 ## 10. Abandoned or rejected
 
-- Plants cut into 12 m patches: phone triangles down by up to 48 percent, but calls up 50 to 60 percent and CPU up on every page at 4x (page 1: 4.3 → 5.2 ms). GPU gain over the draw order alone about 0.3 ms on pages 8 and 9, none on 1 and 4. Removed: the owner asked for less CPU.
+- Plants cut into 12 m patches: phone triangles down by up to 48 percent, but calls up about 25 to 68 percent and CPU up on every page at 4x (page 1: 4.3 → 5.2 ms). GPU gain over the draw order alone about 0.3 ms on pages 8 and 9, none on 1 and 4. Removed: the owner asked for less CPU.
 - 24 m patches: CPU nearly unchanged, most of the GPU gain lost. Removed.
-- Lantern lights left out by day: no GPU gain in alternating runs, and three shader programs compiled during a page turn. Removed.
+- Lantern lights left out by day: no GPU gain in alternating runs, and 12 shader programs compiled during a page turn (3 once warmed at load). Removed.
 - `preserveDrawingBuffer: false`: no difference. Kept.
 - Lower shadow map, lower density or no shadows on phones: offered to the owner, who chose the full picture.
 - Caching the shadow map: not tried; the wind moves the casters.
@@ -117,7 +117,7 @@ See section 9 of `validation-visuelle.md` for the behaviour checks and QA script
 
 ## 12. Reproduce
 
-`A=docs/audits/marchande-vents-performance/scripts`, `T=docs/audits/ti-kannot-performance/scripts`, `export TALE=ti-kannot`. Serve the three builds (published: `59c1a2b`; reference: the same with the trial block of `index.ts`; final) with `vite preview`.
+`A=docs/audits/marchande-vents-performance/scripts`, `T=docs/audits/ti-kannot-performance/scripts`, `export TALE=ti-kannot`. Serve the three builds (published: `43450e4`; reference: the same with the trial block of `index.ts`; final) with `vite preview`.
 
 ```bash
 SITE=<url> OUT=<name>.json node $A/measure.mjs                              # before-main, base-full, final-full
