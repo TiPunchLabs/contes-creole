@@ -147,7 +147,8 @@ export default defineWorld({
       const cardShift = createGlide([1]);
       /** Time since the last page turn; the paper is wet for `WASH_SECONDS` after it. */
       let sinceTurn = Infinity;
-      const probe = { from: 0, frames: 0, done: false };
+      /** The trial of the machine: seconds of it seen, then those of the frames it counts. */
+      const probe = { seen: 0, spent: 0, frames: 0, done: false };
       let down: { x: number; y: number; t: number; moved: number } | null = null;
       const pointer = { x: 0, y: 0 };
       /** Mouse parallax, eased so the camera never follows the cursor in steps. */
@@ -185,10 +186,11 @@ export default defineWorld({
       };
 
       /** Advances the page blend and updates every part of the island. */
-      const frame = (time: number, dt: number): void => {
-        pageF += (page - pageF) * (1 - Math.exp(-dt * PAGE_EASE));
+      const frame = (time: number, dt: number, elapsed: number): void => {
+        // The page's eases follow the time that passed, so that a slow machine tells at the same pace.
+        pageF += (page - pageF) * (1 - Math.exp(-elapsed * PAGE_EASE));
         const env = place();
-        lens.update(dt);
+        lens.update(elapsed);
         // The sun and the rain follow the camera's focus.
         env.shot = vectorShot(lens.value, shot);
         shotCamera(shot, camera.aspect, camera.position, look);
@@ -197,7 +199,7 @@ export default defineWorld({
         camera.position.y += sway.y * 0.4;
         camera.lookAt(look);
         renderer.getSize(view);
-        cardShift.update(dt);
+        cardShift.update(elapsed);
         const shift = cardShift.value[0];
         const [dx, dy] = frameOffset(view.x, view.y);
         camera.setViewOffset(view.x, view.y, dx * shift, dy * shift, view.x, view.y);
@@ -209,20 +211,23 @@ export default defineWorld({
         source.update(env, time);
         stock.update(env);
         fauna?.update(env, time);
-        cast.update(env, time, dt, camera.position);
+        cast.update(env, time, elapsed, camera.position);
         sound.update(soundLevels(env));
-        sinceTurn += dt;
+        sinceTurn += elapsed;
         const turn = clamp(sinceTurn / WASH_SECONDS, 0, 1);
         // Quick to wet, slow to dry: the scene re-forms out of the wash as the camera settles.
         const wash = turn < 1 ? WASH_STRENGTH * Math.sin(Math.PI * Math.pow(turn, 0.6)) ** 2 : 0;
         painter.update(time, wash);
-        if (!probe.done && time > PROBE_SECONDS[0]) {
-          // Real time: `dt` is capped, and would make a slow machine's trial last a minute.
-          probe.from ||= time;
-          probe.frames++;
-          if (time > PROBE_SECONDS[1]) {
+        // Only time that really passed in front of the reader: behind the way in, nothing is drawn.
+        if (!probe.done && elapsed > 0) {
+          probe.seen += elapsed;
+          if (probe.seen > PROBE_SECONDS[0]) {
+            probe.spent += elapsed;
+            probe.frames++;
+          }
+          if (probe.seen > PROBE_SECONDS[1]) {
             probe.done = true;
-            if ((time - probe.from) / probe.frames > SLOW_FRAME) {
+            if (probe.spent / probe.frames > SLOW_FRAME) {
               painter.setShadows(false);
               renderer.setPixelRatio(Math.min(renderer.getPixelRatio(), SLOW_RATIO));
             }

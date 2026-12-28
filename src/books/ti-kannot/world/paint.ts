@@ -55,8 +55,8 @@ const FRAGMENT = `uniform sampler2D tDiffuse; uniform vec2 uTexel; uniform float
     c=mix(uPaper,c,.74+.26*vig);
     c=mix(vec3(dot(c,vec3(.299,.587,.114))),c,.97);
     // The wash: water blooms from blotches of the sheet, lifting the paint to the paper's tone.
-    float wet=smoothstep(.75-uWash*.75,1.05-uWash*.75,fbm(vUv*aspect*3.+11.)+uWash*.25);
-    c=mix(c,mix(uPaper,c,.55),wet*uWash*.9);
+    if(uWash>0.){ float wet=smoothstep(.75-uWash*.75,1.05-uWash*.75,fbm(vUv*aspect*3.+11.)+uWash*.25);
+      c=mix(c,mix(uPaper,c,.55),wet*uWash*.9); }
     gl_FragColor=vec4(c,1.); }`;
 
 /** Post-processing chain giving the scene its watercolour look; owns its render targets. */

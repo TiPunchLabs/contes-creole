@@ -51,11 +51,13 @@ async function mountAt(page: number, calm: boolean) {
   );
   const { default: world } = await import("./index");
   const handle = world.mount(document.createElement("div"), { story, page, bubble }) as BookHandle;
-  const [frame] = stage.start.mock.calls.at(-1) as [(time: number, dt: number) => void];
+  const [frame] = stage.start.mock.calls.at(-1) as [
+    (time: number, dt: number, elapsed: number) => void,
+  ];
   const camera = stage.camera as THREE.PerspectiveCamera;
   /** Runs the loop for `seconds` and returns the camera position. */
   const run = (seconds: number): THREE.Vector3 => {
-    for (let t = 0; t < seconds; t += 1 / 60) frame(t, 1 / 60);
+    for (let t = 0; t < seconds; t += 1 / 60) frame(t, 1 / 60, 1 / 60);
     return camera.position.clone();
   };
   return { handle, camera, run };
@@ -179,8 +181,10 @@ describe("Ti Kannot world mount", () => {
 
   it("drops the cast shadows on a device that cannot hold the frame rate", async () => {
     const { handle } = await mountAt(1, false);
-    const [frame] = stage.start.mock.calls.at(-1) as [(time: number, dt: number) => void];
-    for (let t = 0; t < 6; t += 0.05) frame(t, 0.05);
+    const [frame] = stage.start.mock.calls.at(-1) as [
+      (time: number, dt: number, elapsed: number) => void,
+    ];
+    for (let t = 0; t < 6; t += 0.05) frame(t, 0.05, 0.05);
     expect(paint.setShadows).toHaveBeenCalledWith(false);
     handle.dispose();
     paint.setShadows.mockClear();
@@ -188,6 +192,19 @@ describe("Ti Kannot world mount", () => {
     smooth.run(6);
     expect(paint.setShadows).not.toHaveBeenCalled();
     smooth.handle.dispose();
+  });
+
+  it("does not count against the machine the time its world was hidden", async () => {
+    const { handle } = await mountAt(1, false);
+    const [frame] = stage.start.mock.calls.at(-1) as [
+      (time: number, dt: number, elapsed: number) => void,
+    ];
+    // A few pictures, over a second behind the way in (the stage counts none of it), then 30 a second.
+    for (let i = 0; i < 4; i++) frame(i / 30, 1 / 30, 1 / 30);
+    frame(1.4, 0.05, 0);
+    for (let i = 0; i < 180; i++) frame(1.4 + i / 30, 1 / 30, 1 / 30);
+    expect(paint.setShadows).not.toHaveBeenCalled();
+    handle.dispose();
   });
 
   it("leaves the island RNG where the retired vegetation and village left it", async () => {
