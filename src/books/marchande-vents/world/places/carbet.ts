@@ -185,6 +185,7 @@ export function createCarbet(kit: Kit): Place {
       return { x, y: rnd() * rnd() * (Math.abs(x) - 2) * 0.8, z, r: 0.35 + rnd() * 0.6 };
     },
     greens,
+    6,
   );
   bushes(
     kit,
@@ -203,6 +204,7 @@ export function createCarbet(kit: Kit): Place {
       };
     },
     greens,
+    4,
   );
 
   const map = puffTexture();

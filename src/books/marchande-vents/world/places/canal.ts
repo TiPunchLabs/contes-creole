@@ -120,16 +120,23 @@ export function createCanal(kit: Kit): Place {
     g.computeVertexNormals();
     mesh(group, g, bank);
   }
-  bushes(kit, group, 420, () => {
-    const s = rnd() < 0.5 ? -1 : 1;
-    const z = -3 - rnd() * 15;
-    return {
-      x: s * (1.5 + rnd() * 9),
-      y: Math.min(rise(22), Math.max(0, -z * 0.42 - 0.6)) - 0.1,
-      z,
-      r: 0.2 + rnd() * 0.3,
-    };
-  });
+  bushes(
+    kit,
+    group,
+    420,
+    () => {
+      const s = rnd() < 0.5 ? -1 : 1;
+      const z = -3 - rnd() * 15;
+      return {
+        x: s * (1.5 + rnd() * 9),
+        y: Math.min(rise(22), Math.max(0, -z * 0.42 - 0.6)) - 0.1,
+        z,
+        r: 0.2 + rnd() * 0.3,
+      };
+    },
+    undefined,
+    5,
+  );
   // Earth under the grass where the two flights meet, so that no sky shows through.
   for (const s of [-1, 1]) {
     box(group, bank, [s * 1.75, 0, -5.3], [0.9, 1.45, 3.2]);
@@ -174,19 +181,38 @@ export function createCanal(kit: Kit): Place {
     ]);
   }
 
-  bushes(kit, group, 130, () => {
-    const s = rnd() < 0.5 ? -1 : 1;
-    const z = -2 - rnd() * 12;
-    return { x: s * (2.6 + rnd() * 5), y: Math.max(0, -z * 0.42 - 0.6), z, r: 0.25 + rnd() * 0.55 };
-  });
+  bushes(
+    kit,
+    group,
+    130,
+    () => {
+      const s = rnd() < 0.5 ? -1 : 1;
+      const z = -2 - rnd() * 12;
+      return {
+        x: s * (2.6 + rnd() * 5),
+        y: Math.max(0, -z * 0.42 - 0.6),
+        z,
+        r: 0.25 + rnd() * 0.55,
+      };
+    },
+    undefined,
+    6,
+  );
   // Bougainvillea on the left.
   const flower = new THREE.MeshBasicMaterial({ color: "#d9367c", side: THREE.DoubleSide });
-  bushes(kit, group, 14, () => ({
-    x: -3.1 - rnd() * 1.1,
-    y: rnd() * 0.7,
-    z: -1.4 - rnd(),
-    r: 0.4,
-  }));
+  bushes(
+    kit,
+    group,
+    14,
+    () => ({
+      x: -3.1 - rnd() * 1.1,
+      y: rnd() * 0.7,
+      z: -1.4 - rnd(),
+      r: 0.4,
+    }),
+    undefined,
+    6,
+  );
   scatter(group, new THREE.CircleGeometry(0.06, 5), flower, 260, (_i, d) => {
     d.position.set(-3 - rnd() * 1.4, 0.4 + rnd() * 1.1, -1 - rnd() * 1.2);
     d.rotation.set(rnd() - 0.5, rnd() - 0.5, rnd() * 3);

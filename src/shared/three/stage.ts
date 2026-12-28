@@ -16,8 +16,12 @@ export interface Stage {
   readonly camera: THREE.PerspectiveCamera;
   project(point: THREE.Vector3): ScreenPoint;
   pointer(event: PointerEvent): { x: number; y: number };
-  /** Starts the loop; `render` replaces the default `renderer.render(scene, camera)`. */
-  start(frame: (time: number, dt: number) => void, render?: () => void): void;
+  /**
+   * Starts the loop; `render` replaces the default `renderer.render(scene, camera)`. `dt` is a
+   * simulation step, never over 50 ms; `elapsed` is the time that really passed, for a story that
+   * must keep its pace on a slow machine (0 on the first picture and after the page was held).
+   */
+  start(frame: (time: number, dt: number, elapsed: number) => void, render?: () => void): void;
   stop(): void;
   /** Pictures drawn a second, at most, for now. */
   readonly fps: number;
@@ -29,6 +33,8 @@ export interface Stage {
 const BASE_FOV = 50;
 const MIN_ASPECT = 1.25;
 const MAX_FOV = 78;
+/** Seconds of story one picture carries at most (4 a second); past it the page stalled. */
+const MAX_ELAPSED = 0.25;
 
 /**
  * Vertical FOV for `aspect`: `base` on wide screens, widened on narrow (portrait) ones so the
@@ -77,6 +83,11 @@ export function createStage(container: HTMLElement, options: StageOptions = {}):
   let height = 1;
   let raf = 0;
   let last = 0;
+  /** When the story was last moved on; 0 while nothing of it is seen. */
+  let since = 0;
+  const hold = (): void => {
+    if (document.visibilityState === "hidden") since = 0;
+  };
   const fullPace = isPhone() ? EASY_FPS : FULL_FPS;
   let fps = fullPace;
 
@@ -93,6 +104,7 @@ export function createStage(container: HTMLElement, options: StageOptions = {}):
   };
 
   const stop = (): void => {
+    document.removeEventListener("visibilitychange", hold);
     cancelAnimationFrame(raf);
     raf = 0;
   };
@@ -120,14 +132,18 @@ export function createStage(container: HTMLElement, options: StageOptions = {}):
     },
     start: (frame, render) => {
       stop();
-      last = 0;
+      last = since = 0;
+      document.addEventListener("visibilitychange", hold);
       const loop = (now: number): void => {
         raf = requestAnimationFrame(loop);
-        if (last && !isDue(now - last, coveredFps(canvas, fps))) return;
+        const pace = coveredFps(canvas, fps);
+        if (pace === 0) since = 0;
+        if (last && !isDue(now - last, pace)) return;
         const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
-        last = now;
+        const elapsed = since ? Math.min(MAX_ELAPSED, (now - since) / 1000) : 0;
+        last = since = now;
         resize();
-        frame((now - t0) / 1000, dt);
+        frame((now - t0) / 1000, dt, elapsed);
         if (render) render();
         else renderer.render(scene, camera);
       };

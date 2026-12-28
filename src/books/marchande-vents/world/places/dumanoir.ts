@@ -91,6 +91,7 @@ export function createDumanoir(kit: Kit): Place {
     const head = mesh(crown, heads[palms.length % 3], leaf, [0, 0, 0], [0, rnd() * 6.3, 0]);
     head.scale.setScalar(size);
     palm.add(crown);
+    palm.userData.stirs = true;
     palms.push({ palm, crown, far: Math.max(0, -z) + Math.abs(x), still });
     return palm;
   };
@@ -114,25 +115,48 @@ export function createDumanoir(kit: Kit): Place {
     const palm = plant(12 + rnd() * 26, -14 - rnd() * 100, 1 + rnd() * 2, 0.55, false);
     palm.rotation.z = (rnd() - 0.5) * 0.12;
     palms.pop();
+    // These ones never dance.
+    delete palm.userData.stirs;
   }
   // The thick hedge behind the child's side, and lower clumps out in the fields.
-  bushes(kit, group, 520, (i) => ({
-    x: -8.2 - rnd() * 2.4,
-    y: (i % 4) * 0.3,
-    z: 8 - (i / 520) * 110 - rnd() * 2,
-    r: 0.45 + rnd() * 0.5,
-  }));
-  bushes(kit, group, 150, (i) => {
-    const s = i % 2 ? 1 : -1;
-    return { x: s * (13 + rnd() * 22), y: 0, z: 8 - rnd() * 130, r: 0.6 + rnd() * 1.4 };
-  });
+  bushes(
+    kit,
+    group,
+    520,
+    (i) => ({
+      x: -8.2 - rnd() * 2.4,
+      y: (i % 4) * 0.3,
+      z: 8 - (i / 520) * 110 - rnd() * 2,
+      r: 0.45 + rnd() * 0.5,
+    }),
+    undefined,
+    6,
+  );
+  bushes(
+    kit,
+    group,
+    150,
+    (i) => {
+      const s = i % 2 ? 1 : -1;
+      return { x: s * (13 + rnd() * 22), y: 0, z: 8 - rnd() * 130, r: 0.6 + rnd() * 1.4 };
+    },
+    undefined,
+    4,
+  );
   // The trees that close the view, where the road is lost.
-  bushes(kit, group, 90, (i) => ({
-    x: -45 + i + rnd() * 2,
-    y: 0,
-    z: -148 - rnd() * 10,
-    r: 2 + rnd() * 2.5,
-  }));
+  bushes(
+    kit,
+    group,
+    90,
+    (i) => ({
+      x: -45 + i + rnd() * 2,
+      y: 0,
+      z: -148 - rnd() * 10,
+      r: 2 + rnd() * 2.5,
+    }),
+    undefined,
+    3,
+  );
   // Tufts of grass on the verges.
   bushes(
     kit,
@@ -145,6 +169,7 @@ export function createDumanoir(kit: Kit): Place {
       r: 0.06 + rnd() * 0.06,
     }),
     ["#8ab040", "#6c9a34", "#a4bc4c"],
+    4,
   );
   const map = puffTexture();
   for (let i = 0; i < 24; i++) {

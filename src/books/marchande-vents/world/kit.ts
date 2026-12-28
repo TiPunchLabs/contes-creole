@@ -13,13 +13,17 @@ export interface Kit {
   rnd: Random;
   /** A painted material, one per look. */
   paint(color: string, options?: WashedOptions): THREE.MeshToonMaterial;
+  /** Whether a material is one of `paint`'s: plain washes, which may be drawn in batches. */
+  painted(material: THREE.Material): boolean;
   /** A colour canvas with soft blots, repeated over a surface. */
   sheet(ground: string, tones: readonly string[], draw?: Draw, size?: number): THREE.Texture;
 }
 
 export function createKit(wash: Wash, ramp: THREE.Texture, rnd: Random): Kit {
   const cache = new Map<string, THREE.MeshToonMaterial>();
+  const own = new Set<THREE.Material>();
   return {
+    painted: (material) => own.has(material),
     wash,
     ramp,
     rnd,
@@ -29,6 +33,7 @@ export function createKit(wash: Wash, ramp: THREE.Texture, rnd: Random): Kit {
       if (!material) {
         material = washed(wash, ramp, { color, gran: 0.3, scale: 3, ...options });
         cache.set(key, material);
+        own.add(material);
       }
       return material;
     },
@@ -178,8 +183,13 @@ export function scatter(
 }
 
 /** A long leaf: a pointed blade arched along x from the origin. */
-export function blade(length: number, width: number, droop: number): THREE.BufferGeometry {
-  const g = new THREE.PlaneGeometry(length, width, 10, 2);
+export function blade(
+  length: number,
+  width: number,
+  droop: number,
+  segments = 10,
+): THREE.BufferGeometry {
+  const g = new THREE.PlaneGeometry(length, width, segments, 2);
   g.translate(length / 2, 0, 0);
   g.rotateX(-Math.PI / 2);
   const p = g.attributes.position;
@@ -200,9 +210,11 @@ export function rosette(
   width: number,
   droop: number,
   rnd: Random,
+  segments?: number,
 ): THREE.BufferGeometry {
   const parts = Array.from({ length: count }, (_, i) => {
-    const g = blade(length * (0.8 + rnd() * 0.35), width, droop * (0.7 + rnd() * 0.6));
+    const long = length * (0.8 + rnd() * 0.35);
+    const g = blade(long, width, droop * (0.7 + rnd() * 0.6), segments);
     g.rotateZ((rnd() - 0.35) * 0.9);
     g.rotateY((i / count) * Math.PI * 2 + rnd() * 0.5);
     return g;

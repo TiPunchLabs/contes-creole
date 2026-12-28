@@ -6,7 +6,8 @@ export function disposeObject(root: THREE.Object3D): void {
   const materials = new Set<THREE.Material>();
   const textures = new Set<THREE.Texture>();
   root.traverse((object) => {
-    if (object instanceof THREE.InstancedMesh) object.dispose();
+    if (object instanceof THREE.InstancedMesh || object instanceof THREE.BatchedMesh)
+      object.dispose();
     const { geometry, material } = object as Partial<THREE.Mesh>;
     if (geometry) geometries.add(geometry);
     if (material) for (const m of Array.isArray(material) ? material : [material]) materials.add(m);

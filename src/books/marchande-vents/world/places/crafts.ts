@@ -227,6 +227,7 @@ export function buildCrafts(kit: Kit, group: THREE.Group, top: number): Crafts {
   mesh(bird, new THREE.ConeGeometry(0.045, 0.11, 8), grey, [0, 0.12, -0.13], [-1.75, 0, 0]);
   for (const s of [-1, 1]) bar(bird, beak, [s * 0.025, 0, 0], [s * 0.025, 0.06, 0], 0.007);
   const head = new THREE.Group();
+  head.userData.stirs = true;
   head.position.set(0, 0.14, 0.07);
   mesh(head, new THREE.SphereGeometry(0.042, 10, 8), neck, [0, 0.035, 0.015]);
   mesh(head, new THREE.ConeGeometry(0.012, 0.04, 6), beak, [0, 0.03, 0.068], [Math.PI / 2, 0, 0]);

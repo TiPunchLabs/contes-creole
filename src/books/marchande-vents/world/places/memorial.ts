@@ -170,13 +170,20 @@ export function buildMemorial(kit: Kit, parent: THREE.Object3D): void {
     bar(group, red, [x * 0.7, 4.44, z * 0.7 + 0.45], [x * 0.96, 4.48, z * 0.96 + 0.45], 0.05);
   }
   // Low greenery on the mound.
-  bushes(kit, group, 110, (i) => {
-    const x = 1.55 + kit.rnd() * 1.6;
-    return {
-      x: (i % 2 ? 1 : -1) * x,
-      y: Math.max(0, (3.4 - x) / 2.1) * 0.9,
-      z: -0.8 + kit.rnd() * 2.2,
-      r: 0.14 + kit.rnd() * 0.12,
-    };
-  });
+  bushes(
+    kit,
+    group,
+    110,
+    (i) => {
+      const x = 1.55 + kit.rnd() * 1.6;
+      return {
+        x: (i % 2 ? 1 : -1) * x,
+        y: Math.max(0, (3.4 - x) / 2.1) * 0.9,
+        z: -0.8 + kit.rnd() * 2.2,
+        r: 0.14 + kit.rnd() * 0.12,
+      };
+    },
+    undefined,
+    6,
+  );
 }

@@ -136,6 +136,10 @@ export function createFinish(
     samples: quality === "high" ? 4 : 0,
   });
   const composer = new EffectComposer(renderer, target);
+  // The scene is drawn into the read buffer, the brush into the other: a flat picture, which needs
+  // neither samples nor depth. Every frame swaps them twice, so each keeps its part.
+  composer.writeBuffer.samples = 0;
+  composer.writeBuffer.depthBuffer = false;
   const brush = new ShaderPass({
     uniforms: {
       tDiffuse: { value: null },
@@ -184,7 +188,7 @@ export function createFinish(
         await breath();
       }
       // A shader depends on where it draws: into the sheet, not on the screen.
-      renderer.setRenderTarget(composer.renderTarget1);
+      renderer.setRenderTarget(composer.readBuffer);
       // A few materials at a time first: all at once they hold the graphics card, and the page's
       // own movements with it, for as long as they take.
       const seen = new Set<string>();
@@ -200,13 +204,13 @@ export function createFinish(
         seen.add(key);
       });
       for (let i = 0; i < kinds.length; i += AT_ONCE) {
-        renderer.setRenderTarget(composer.renderTarget1);
+        renderer.setRenderTarget(composer.readBuffer);
         for (const object of kinds.slice(i, i + AT_ONCE)) renderer.compile(object, camera, scene);
         renderer.setRenderTarget(null);
         renderer.getContext().flush();
         await breath();
       }
-      renderer.setRenderTarget(composer.renderTarget1);
+      renderer.setRenderTarget(composer.readBuffer);
       const compiled = renderer.compileAsync(scene, camera);
       renderer.setRenderTarget(null);
       await compiled;

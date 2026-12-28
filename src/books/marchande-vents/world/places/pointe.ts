@@ -117,6 +117,7 @@ export function createPointe(kit: Kit): Place {
         };
       },
       ["#4f7a2e", "#6d9334"],
+      3,
     );
   };
   needle(-27, -44, 3.8, 8, true);
@@ -155,6 +156,7 @@ export function createPointe(kit: Kit): Place {
       };
     },
     ["#4f7a2e", "#6d9334", "#8aa23e", "#3f6a2c"],
+    4,
   );
   const wood = paint("#f6f3ea");
   bar(group, wood, [4.6, 6.9, -43], [4.6, 9.4, -43], 0.11);
@@ -179,12 +181,19 @@ export function createPointe(kit: Kit): Place {
       0.15,
     );
   }
-  bushes(kit, group, 120, () => ({
-    x: 9 + rnd() * 12,
-    y: 0,
-    z: -6 - rnd() * 28,
-    r: 0.5 + rnd() * 0.7,
-  }));
+  bushes(
+    kit,
+    group,
+    120,
+    () => ({
+      x: 9 + rnd() * 12,
+      y: 0,
+      z: -6 - rnd() * 28,
+      r: 0.5 + rnd() * 0.7,
+    }),
+    undefined,
+    5,
+  );
   // Footprints in the wet sand.
   const print = paint("#c9a46c");
   for (let i = 0; i < 18; i++) {
@@ -216,6 +225,7 @@ export function createPointe(kit: Kit): Place {
   const water = new THREE.SphereGeometry(0.8, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2);
   const glassy = paint("#3fb2b4", { side: THREE.DoubleSide });
   const body = mesh(wave, water, glassy);
+  body.userData.stirs = true;
   const foam = new THREE.MeshBasicMaterial({
     color: "#f4fdff",
     transparent: true,

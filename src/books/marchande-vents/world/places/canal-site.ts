@@ -126,6 +126,7 @@ function square(kit: Kit, parent: THREE.Object3D, stone: THREE.Material): void {
         r: 0.6 + rnd() * 0.8,
       }),
       ["#2f5a26", "#3f6e2a", "#4f7f30"],
+      6,
     );
   }
   const pave = paint("#d9cbae");
