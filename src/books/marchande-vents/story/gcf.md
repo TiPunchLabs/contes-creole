@@ -25,7 +25,11 @@ Samdi bonmaten, an maché Bastè. Pannan manman a-y ka chwazi on jiwomon, Naïla
 
 — Ès an pé ouvè yonn ?
 
-— Sèten. Si ou bizwen mwen, palé ba van-la.
+— Sèten. Men atansyon : van-la ké minnen-w jis koté a-y.
+
+— É vou, ou ké vin évè mwen ?
+
+— Awa, an ka rété isi. Men anbala, si ou bizwen mwen, palé ba van-la.
 
 — Menm si an byen lwen, ou ké tann-mwen ?
 

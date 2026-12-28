@@ -25,7 +25,11 @@ Sábado por la mañana, en el mercado de Basse-Terre. Mientras su madre elige un
 
 — ¿Puedo abrir una?
 
-— Claro. Si me necesitas, habla al viento.
+— Claro. Pero cuidado: el viento te llevará hasta su casa.
+
+— ¿Y usted viene conmigo?
+
+— No, yo me quedo aquí. Pero allá, si me necesitas, habla al viento.
 
 — Aunque esté muy lejos, ¿usted me oirá?
 

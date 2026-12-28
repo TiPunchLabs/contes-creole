@@ -113,19 +113,23 @@ PAR UN LOCUTEUR / RÉVISEUR CRÉOLOPHONE** (voir [variants.md](variants.md) § 3
 Mots introduits par l'agent pour `src/books/marchande-vents/story/gcf.md`. Aucune source A/B consultée : **À
 VALIDER PAR UN LOCUTEUR / RÉVISEUR CRÉOLOPHONE** (voir [variants.md](variants.md) § 3, #40 et #41).
 
-| Français            | Créole proposé | Source | Notes               |
-| ------------------- | -------------- | ------ | ------------------- |
-| vent                | van            | E      | `Machann van-la`    |
-| vendeuse, marchande | machann        | E      | `machann van-la`    |
-| mystérieux          | mistérye       | E      | titre du conte      |
-| monument            | moniman        | E      |                     |
-| pilier              | poto           | E      |                     |
-| traverser           | janbé          | E      |                     |
-| sachet              | sak            | E      | `ti sak klè`        |
-| giraumon            | jiwomon        | E      | règle r/w           |
-| vague               | lanm           | E      | `lanm-la`           |
-| écume               | lékim          | E      | `tou an lékim`      |
-| cascade             | kaskad / so    | E      | `So a Karbé`        |
-| fil                 | fil            | E      | `fil gri-la`        |
-| plaque              | plak           | E      |                     |
-| esclavage           | èsklavaj       | E      | `mété an lèsklavaj` |
+| Français            | Créole proposé | Source       | Notes                                                                    |
+| ------------------- | -------------- | ------------ | ------------------------------------------------------------------------ |
+| vent                | van            | E            | `Machann van-la`                                                         |
+| vendeuse, marchande | machann        | E            | `machann van-la`                                                         |
+| mystérieux          | mistérye       | E            | titre du conte                                                           |
+| monument            | moniman        | E            |                                                                          |
+| pilier              | poto           | E            |                                                                          |
+| traverser           | janbé          | E            |                                                                          |
+| sachet              | sak            | E            | `ti sak klè`                                                             |
+| giraumon            | jiwomon        | E            | règle r/w                                                                |
+| vague               | lanm           | E            | `lanm-la`                                                                |
+| écume               | lékim          | E            | `tou an lékim`                                                           |
+| cascade             | kaskad / so    | E            | `So a Karbé`                                                             |
+| fil                 | fil            | E            | `fil gri-la`                                                             |
+| plaque              | plak           | E            |                                                                          |
+| esclavage           | èsklavaj       | E            | `mété an lèsklavaj`                                                      |
+| là-bas              | anbala         | propriétaire | p02, donné le 2026-12-28 (« enbala ») ; en un mot, choix du propriétaire |
+| ici                 | isi            | E            | p02                                                                      |
+| attention           | atansyon       | E            | `Men atansyon`                                                           |
+| emmener             | minnen         | E            | `minnen-w`                                                               |
