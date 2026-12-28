@@ -5,7 +5,8 @@ import { softSprite } from "@shared/three/soft-sprite";
 import { clamp } from "@shared/math";
 import { sunDirection, type MixedEnv } from "./env";
 
-const DOME_VERTEX = `varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
+// The dome is laid at the far end of the depth range, so that only the sky left uncovered is painted.
+const DOME_VERTEX = `varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position.z=gl_Position.w*.99999; }`;
 const DOME_FRAGMENT = `uniform vec3 cZenith,cHorizon,cSun,uSunDir; uniform float uNight,uCloud,uTime; varying vec3 vD;
   float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
   float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
@@ -90,7 +91,8 @@ export function createSky(
     fog: false,
   });
   const dome = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), domeMaterial);
-  dome.renderOrder = -1;
+  // After the island and the sea: its clouds are the costliest paint of the scene.
+  dome.renderOrder = 2;
 
   const isletMaterial = new THREE.MeshBasicMaterial({ color: ISLET_TINT });
   const islets = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), isletMaterial, 7);

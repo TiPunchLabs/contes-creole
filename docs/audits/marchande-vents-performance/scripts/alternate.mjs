@@ -8,7 +8,8 @@ import { PROFILES, CHROME_ARGS } from "./profiles.mjs";
 
 const SITES = { before: process.env.BEFORE, after: process.env.AFTER };
 const OUT = process.env.OUT ?? "alternate.json";
-const PAGES = [1, 3, 8, 9];
+const TALE = process.env.TALE ?? "marchande-vents";
+const PAGES = (process.env.PAGES ?? "1,3,8,9").split(",").map(Number);
 const median = (v) => {
   const s = v.filter((x) => x !== null).sort((a, b) => a - b);
   return s.length ? Number(s[Math.floor(s.length / 2)].toFixed(3)) : null;
@@ -22,7 +23,7 @@ for (let rep = 1; rep <= 3; rep++) {
       const browser = await chromium.launch({ channel: "chrome", args: CHROME_ARGS });
       const page = await (await browser.newContext(PROFILES[profile])).newPage();
       await page.addInitScript(instrument, { virtual: false });
-      await page.goto(`${SITES[build]}lire/?conte=marchande-vents&lire=fr`);
+      await page.goto(`${SITES[build]}lire/?conte=${TALE}&lire=fr`);
       await page.waitForSelector(".app-veil", { state: "hidden", timeout: 180000 });
       let at = 1;
       for (const n of PAGES) {

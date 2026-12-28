@@ -210,6 +210,8 @@ function createSea(reflect: boolean): THREE.Mesh<THREE.BufferGeometry, THREE.Sha
         }),
       );
   sea.rotation.x = -Math.PI / 2;
+  // After the island, which hides much of it.
+  sea.renderOrder = 1;
   return sea as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
 }
 

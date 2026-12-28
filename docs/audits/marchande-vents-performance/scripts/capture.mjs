@@ -21,6 +21,10 @@ const browser = await chromium.launch({
   channel: process.env.QA_CHANNEL ?? "chrome",
   args: CHROME_ARGS,
 });
+/** The interface fades on the real clock: CANVAS_ONLY leaves the drawn picture alone on screen. */
+const STYLE = process.env.CANVAS_ONLY
+  ? "body * { visibility: hidden !important; } canvas { visibility: visible !important; }"
+  : undefined;
 const errors = [];
 await Promise.all(
   NAMES.map(async (name) => {
@@ -39,7 +43,7 @@ await Promise.all(
       multiDraw: process.env.MULTIDRAW !== "0",
     });
     await page.goto(`${SITE}lire/?conte=${TALE}&lire=fr`);
-    await page.waitForSelector("canvas[data-page]", { timeout: 180000 });
+    await page.waitForSelector("canvas", { state: "attached", timeout: 180000 });
     await page.waitForSelector(".app-veil", { state: "hidden", timeout: 180000 });
     await page.waitForTimeout(1500);
     // Page 1 too is entered by a turn, so that its clock starts the same way in any build.
@@ -55,7 +59,7 @@ await Promise.all(
         await page.evaluate((s) => window.__perf.step(s), instant - at);
         at = instant;
         const file = `${name}-p${String(n).padStart(2, "0")}-t${instant}.png`;
-        await page.screenshot({ path: join(OUT, file), scale: "css" });
+        await page.screenshot({ path: join(OUT, file), scale: "css", style: STYLE });
       }
     }
     await context.close();
