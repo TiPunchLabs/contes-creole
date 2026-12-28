@@ -1,7 +1,7 @@
 import { STAGING } from "../staging";
-import { heightAt, CHAIRS, FREE_CHAIR } from "./plan";
+import { heightAt, CHAIRS, FREE_CHAIR } from "@shared/quarter/plan";
 import { createFrame, type Frame, PAGES, resetFrame, STATE } from "./pages";
-import { LAMPS } from "./set";
+import { LAMPS } from "@shared/quarter/set";
 import { describe, expect, it } from "vitest";
 
 const IDS = Object.keys(PAGES);

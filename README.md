@@ -9,8 +9,8 @@ English or Spanish.
 Online: <https://contes-creoles.tipunchlabs.fr/>
 
 Tales published so far: **Ti Kannot é Gwo Rako** (a little bird, a greedy crab and a river running
-dry), **Mila et le lambi qui avait perdu son chant**, **Mila et le calebassier magique** and
-**Mila et le cantique oublié**.
+dry), **Mila et le lambi qui avait perdu son chant**, **Mila et le calebassier magique**,
+**Mila et le cantique oublié** and **La marchande mystérieuse**.
 
 ## Quick start
 

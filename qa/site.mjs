@@ -34,6 +34,7 @@ const ROUTES = [
   "/a-propos/",
   "/contes/mila/",
   "/contes/mila-nwel/",
+  "/contes/marchande-vents/",
   "/rien",
 ];
 const phone = (width, height) =>
@@ -361,7 +362,7 @@ async function fallbacks(browser) {
       check(run, "slow-network-waits-then-opens", opened && end === "100", `${end} %`);
       await ctx.close();
     })(),
-    ...["ti-kannot", "mila", "mila-calebassier", "mila-nwel"].map(async (id) => {
+    ...["ti-kannot", "mila", "mila-calebassier", "mila-nwel", "marchande-vents"].map(async (id) => {
       const { ctx, p } = await open(browser, SCREENS[390]);
       await ctx.addInitScript(() => {
         const get = HTMLCanvasElement.prototype.getContext;

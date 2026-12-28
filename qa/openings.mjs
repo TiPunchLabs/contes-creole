@@ -11,19 +11,21 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const SITE = (process.env.SITE ?? "http://localhost:4199/").replace(/\/?$/, "/");
-const TALES = (process.env.ONLY ?? "ti-kannot,mila,mila-calebassier,mila-nwel").split(",");
+const TALES = (
+  process.env.ONLY ?? "ti-kannot,mila,mila-calebassier,mila-nwel,marchande-vents"
+).split(",");
 const SHAPES = {
   wide: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, quality: 78 },
   tall: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, quality: 70 },
 };
 /** Everything that is not the scene. */
-const HIDE = `.reading, .tk-sound, .nwel-sound, .mila-story, .mila-ui, .mila-back, .mila-loader, .app-bubble, .app-veil {
+const HIDE = `.reading, .tk-sound, .nwel-sound, .vents-mist, .mila-story, .mila-ui, .mila-back, .mila-loader, .app-bubble, .app-veil {
   visibility: hidden !important; opacity: 0 !important; }
   .app-book { transform: none !important; }`;
 /** Time the first page takes to settle: camera at rest, textures in. */
 const SETTLE_MS = 9000;
 /** Tales whose first page moves on from its first moment: the picture is that moment. */
-const FROM_START = { "mila-calebassier": 350, "mila-nwel": 350 };
+const FROM_START = { "mila-calebassier": 350, "mila-nwel": 350, "marchande-vents": 1150 };
 
 const browser = await chromium.launch({
   channel: process.env.QA_CHANNEL,

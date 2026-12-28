@@ -18,10 +18,10 @@ import { restPose, type Grip, type Pose } from "@shared/garden/puppet";
 import { clamp, lerp } from "@shared/math";
 import type { KeyName } from "./keys";
 import { NAMES, SIZE, type Name } from "./people";
-import { FREE_CHAIR, groundUnder, heightAt, TABLE, type Seat } from "./plan";
-import { KA, STOOL, PAGE, TRUNK, type Spread } from "./props";
+import { FREE_CHAIR, groundUnder, heightAt, TABLE, type Seat } from "@shared/quarter/plan";
+import { KA, STOOL, PAGE, TRUNK, type Spread } from "@shared/quarter/props";
 import { BEATS } from "./score";
-import type { Lamp } from "./set";
+import type { Lamp } from "@shared/quarter/set";
 import { noTouch, type Touch } from "./touch";
 
 type P3 = [number, number, number];

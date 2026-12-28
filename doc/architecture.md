@@ -211,9 +211,9 @@ the validated navigation (keys, wheel, buttons, one page per horizontal swipe on
 written for the calabash tale and now shared by both (washes and finish, puppets, faces, lens,
 light keys, render density, tree and textures). It adds no model file of its own.
 
-- **The neighbourhood is code** (`world/plan.ts`, `masonry.ts`, `set.ts`): Man Yaya's terrace, the
+- **The neighbourhood is code** (`src/shared/quarter/plan.ts`, `set.ts`, `src/shared/people/masonry.ts`): Man Yaya's terrace, the
   street and three houses, on one height field the figures walk on; the thirteen chairs are data.
-- **Cast** (`world/person.ts`, `cast.ts`): one parametric figure, twelve people; Mila stays
+- **Cast** (`src/shared/people/person.ts`, `world/cast.ts`): one parametric figure, twelve people; Mila stays
   `src/shared/mila/`. A pose may sit on a seat (`Pose.sit`).
 - **Page states** (`world/pages.ts`): the same pure functions of a page's clock. `STATE` declares
   what each page leaves behind (lit houses, grains of light, where the chacha is) and
@@ -243,6 +243,18 @@ light keys, render density, tree and textures). It adds no model file of its own
   camera cuts. The scene's weather, light and characters still follow the page blend (`pageF`).
 - **Future narration**: a cue would call `lens.to(shotVector(shot, …), cueSeconds)` from
   `setPage` or a new handle method; the camera itself needs no change.
+
+### The winds of the island (La marchande mystérieuse)
+
+`src/books/marchande-vents/` is a `world` book on the same engine, with no model file and no sound.
+
+- **Places** (`world/places/`): the market of Basse-Terre, La Soufrière, the Carbet falls, the
+  Dumanoir avenue, the Pointe des Châteaux and the steps of Petit-Canal, built in code; the last
+  page is Mila's courtyard from `src/shared/quarter/`, in the same morning light.
+- **Pages** (`world/pages.ts`): pure functions of a page's clock; what the places animate travels
+  in `Fx` (water, gust, dance, castle…). `pages.test.ts` holds that a page read again is the same.
+- **Sitting down** (`world/settle.ts`): the puppet walks or sits; the page mixes the two posed
+  skeletons to pass from one to the other.
 
 ## 4. Issues to fix during the port
 

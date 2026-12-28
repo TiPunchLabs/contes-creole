@@ -1,30 +1,13 @@
 import * as THREE from "three";
 import { breath } from "@shared/breath";
-import {
-  hairline,
-  NINON_SHAPE,
-  paintGreyHair,
-  type HairCut,
-  type HeadShape,
-} from "@shared/garden/adult-head";
-import { createMila, MILA_DIMS } from "@shared/garden/mila";
+import { hairline, paintGreyHair } from "@shared/garden/adult-head";
 import { washed, type Wash } from "@shared/garden/paint";
-import {
-  CHILD_STEP,
-  ELDER_STEP,
-  type Dims,
-  type Figure,
-  type Step,
-  type Supple,
-} from "@shared/garden/puppet";
-import { MILA_SKIN } from "@shared/mila/figure";
-import type { FaceRig } from "@shared/garden/face";
+import { CHILD_STEP, ELDER_STEP, type Step, type Supple } from "@shared/garden/puppet";
 import { createRng } from "@shared/random";
-import { painted, printed, type Draw } from "./canvases";
+import { painted, printed, type Draw } from "@shared/people/canvases";
 import {
   embroideredTunic,
   flowerTop,
-  laceOutfit,
   letterShirt,
   linenShirt,
   liseOutfit,
@@ -34,28 +17,15 @@ import {
   teamShirt,
   trackLeg,
   yayaDress,
-} from "./garments";
-import { fuse } from "./masonry";
+} from "@shared/people/garments";
+import { adult, child, crop, curls, darkCurls } from "@shared/people/heads";
+import { heroineLook } from "@shared/people/heroine";
+import { actorOf, milaActor, type Actor } from "@shared/people/actor";
 import { SIZE, type Name } from "./people";
-import {
-  addIndex,
-  createPerson,
-  puff,
-  rigVoice,
-  shell,
-  type Garment,
-  type Look,
-  type Person,
-} from "./person";
-import type { Random } from "./types";
+import { createPerson, puff, shell, type Garment, type Look } from "@shared/people/person";
+import type { Random } from "@shared/people/types";
 
-export interface Actor {
-  figure: Figure;
-  face: FaceRig;
-  dims: Dims;
-  sing(amount: number): void;
-  point: Person["point"];
-}
+export type { Actor } from "@shared/people/actor";
 
 const { smoothstep } = THREE.MathUtils;
 
@@ -78,7 +48,6 @@ const ADULT_STEP: Step = {
 /** Everyone walks their own way: nobody's weight, shoulders and feet go quite like another's. */
 const STEPS = {
   child: { ...CHILD_STEP, lift: 0.026, twist: 0.095 },
-  guest: { ...CHILD_STEP, lift: 0.023, twist: 0.08, out: 0.08 },
   yaya: { ...ELDER_STEP, sway: 0.025, lean: 0.038, twist: 0.06 },
   jo: { ...ELDER_STEP, sway: 0.028, out: 0.24, lean: 0.034 },
   lise: { ...ELDER_STEP, back: 0.68, sway: 0.021, twist: 0.045, out: 0.12 },
@@ -101,7 +70,6 @@ const BACK: Supple = {
 };
 const SUPPLE = {
   child: { ...BACK, turn: 0.1, drop: 0.022, rest: 7.4 },
-  guest: { ...BACK, turn: 0.09, drop: 0.024, rest: 9.7 },
   yaya: { ...BACK, round: 0.46, turn: 0.06, drop: 0.036, rest: 14 },
   jo: { ...BACK, round: 0.45, turn: 0.05, drop: 0.034, rest: 16 },
   lise: { ...BACK, turn: 0.075, drop: 0.04, rest: 12 },
@@ -111,41 +79,6 @@ const SUPPLE = {
   friend: { ...BACK, turn: 0.055, drop: 0.024, rest: 13.7 },
 } as const satisfies Record<keyof typeof STEPS, Supple>;
 
-/** Hair starting at the forehead and stopping at the ears and the nape. */
-const crop =
-  (thick: number, crown = thick): HairCut["full"] =>
-  (v) =>
-    thick + (crown - thick) * smoothstep(v.y, 0.1, 0.8);
-
-const child = (over: Partial<HeadShape>): HeadShape => ({
-  ...NINON_SHAPE,
-  // A child's face: a high forehead over low wide eyes, round cheeks, a short nose, a small chin.
-  skull: { wide: 0.081, tall: 0.103, front: 0.084, back: 0.098 },
-  jaw: 0.14,
-  corner: 0.0012,
-  chin: 0.0068,
-  brow: 0.001,
-  cheek: 0.0072,
-  hollow: 0,
-  nose: { bridge: 0.0052, tip: 0.0142, wide: 0.115, wing: 0.0062 },
-  lips: 0.0052,
-  plan: { eyes: -0.05, brows: 0.17, nose: -0.43, mouth: -0.63, apart: 0.43 },
-  fold: 0,
-  foldShade: 0,
-  eyes: 1.5,
-  mouth: 0.92,
-  earrings: false,
-  detail: 0.42,
-  ...over,
-});
-
-const adult = (over: Partial<HeadShape>): HeadShape => ({
-  ...NINON_SHAPE,
-  detail: 0.5,
-  earrings: false,
-  ...over,
-});
-
 /** Builds the whole cast. Only those of the page are drawn. */
 export async function createCast(
   wash: Wash,
@@ -153,32 +86,15 @@ export async function createCast(
   cloth: THREE.Texture,
   rnd: Random,
 ): Promise<Record<Name, Actor>> {
-  const curls = (draw: (g: CanvasRenderingContext2D, size: number) => void): THREE.Material => {
-    const map = painted(256, 256, (g, w) => draw(g, w), true);
-    map.repeat.set(5, 3);
-    return washed(wash, ramp, { map, gran: 0.25, pool: 0.15, scale: 9, rim: 0.5 });
-  };
-  const grey = curls((g, size) => paintGreyHair(g, size, rnd));
-  const white = curls((g, size) => {
+  const grey = curls(wash, ramp, (g, size) => paintGreyHair(g, size, rnd));
+  const white = curls(wash, ramp, (g, size) => {
     paintGreyHair(g, size, rnd);
     g.globalAlpha = 0.62;
     g.fillStyle = "#f3efe6";
     g.fillRect(0, 0, size, size);
     g.globalAlpha = 1;
   });
-  const dark = curls((g, size) => {
-    g.fillStyle = "#1d1614";
-    g.fillRect(0, 0, size, size);
-    for (let i = 0; i < 900; i++) {
-      g.strokeStyle = ["#3a2c27", "#0f0b0a", "#4a3831"][i % 3];
-      g.globalAlpha = 0.5;
-      g.lineWidth = 2;
-      g.beginPath();
-      g.arc(rnd() * size, rnd() * size, 3 + rnd() * 5, rnd() * 6, rnd() * 6 + 3);
-      g.stroke();
-    }
-    g.globalAlpha = 1;
-  });
+  const dark = darkCurls(wash, ramp, rnd);
   const cotton = (ground: string, marks: string[]): THREE.Texture =>
     painted(256, 256, printed(rnd, ground, marks), true);
   const mesh = (g: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh => {
@@ -191,42 +107,9 @@ export async function createCast(
   const sewn = (draw: Draw): Garment => ({ color: "#ffffff", art: painted(512, 384, draw) });
   /** The same, twice as fine: for small letters. */
   const lettered = (draw: Draw): Garment => ({ color: "#ffffff", art: painted(1024, 768, draw) });
-  const make = (look: Look): Actor => {
-    const person = createPerson(wash, ramp, cloth, look);
-    return {
-      figure: person,
-      face: person.face,
-      dims: person.dims,
-      sing: person.sing,
-      point: person.point,
-    };
-  };
+  const make = (look: Look): Actor => actorOf(createPerson(wash, ramp, cloth, look));
 
-  const built = createMila(wash, ramp, rnd);
-  const milaSkin = washed(wash, ramp, {
-    color: MILA_SKIN,
-    gran: 0.25,
-    pool: 0.25,
-    scale: 9,
-    brush: 0.7,
-    vary: 0.15,
-    rim: 0.35,
-  });
-  const fingers = built.arms.map((arm) => {
-    fuse(arm.hand);
-    return addIndex(arm.hand, milaSkin);
-  });
-  const hollow = washed(wash, ramp, { color: "#34110d", gran: 0, brush: 0.12, vary: 0.1 });
-  const mila: Actor = {
-    figure: built as Figure,
-    face: built.face,
-    dims: MILA_DIMS,
-    sing: rigVoice(built.face, hollow),
-    point: {
-      right: fingers[built.arms[0].sd < 0 ? 0 : 1],
-      left: fingers[built.arms[0].sd < 0 ? 1 : 0],
-    },
-  };
+  const mila = milaActor(wash, ramp, rnd);
 
   await breath();
   // Man Yaya: rounder and softer than Man Ninon, white hair drawn into a bun, a long white dress with red leaves.
@@ -531,33 +414,7 @@ export async function createCast(
   });
 
   await breath();
-  // The child at the gate: one high round puff, a yellow band, a black top and a lace skirt.
-  const guest = make({
-    size: SIZE.guest,
-    head: 1.44,
-    girth: 0.94,
-    skin: "#7b4a33",
-    shape: child({ eyes: 1.54, hair: { line: hairline(0.6), full: crop(0.005, 0.009) } }),
-    hair: dark,
-    dress: { ...sewn(laceOutfit(tailor)), cut: "flared" },
-    sleeves: "none",
-    shoes: "#dfe3e6",
-    cut: "trainer",
-    step: STEPS.guest,
-    supple: SUPPLE.guest,
-    wear(head, { flat }) {
-      const top = mesh(puff(0.064), dark, 0, 0.138, -0.028);
-      const band = mesh(
-        new THREE.TorusGeometry(0.036, 0.011, 8, 24),
-        flat("#f0b63e"),
-        0,
-        0.096,
-        -0.018,
-      );
-      band.rotation.x = Math.PI / 2 - 0.2;
-      head.add(top, band);
-    },
-  });
+  const guest = make(heroineLook(SIZE.guest, dark, tailor));
 
   await breath();
   // Two of the first guests.

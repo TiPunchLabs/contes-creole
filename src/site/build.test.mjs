@@ -61,6 +61,7 @@ describe("production build", () => {
       "contact/index.html",
       "contact/merci/index.html",
       "contes/index.html",
+      "contes/marchande-vents/index.html",
       "contes/mila-calebassier/index.html",
       "contes/mila-nwel/index.html",
       "contes/mila/index.html",
@@ -74,7 +75,7 @@ describe("production build", () => {
     expect(String(files.get("contes/mila/index.html").source)).not.toContain("__TALE_");
 
     // The files fetched while a book opens: all there, its world among them, no other tale's cover.
-    for (const id of ["mila", "mila-calebassier", "mila-nwel", "ti-kannot"]) {
+    for (const id of ["marchande-vents", "mila", "mila-calebassier", "mila-nwel", "ti-kannot"]) {
       const list = JSON.parse(String(files.get(`contes/${id}/fichiers.json`).source));
       expect(list.filter((name) => !files.has(name.slice(1)))).toEqual([]);
       expect(list.some((name) => /\/world-[^/]+\.js$/.test(name))).toBe(true);
