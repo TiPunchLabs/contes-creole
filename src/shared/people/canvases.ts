@@ -9,7 +9,7 @@ export function painted(width: number, height: number, draw: Draw, repeat = fals
   canvas.width = width;
   canvas.height = height;
   const g = canvas.getContext("2d");
-  if (!g) throw new Error("mila-nwel: 2D canvas unavailable");
+  if (!g) throw new Error("people: 2D canvas unavailable");
   draw(g, width, height);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

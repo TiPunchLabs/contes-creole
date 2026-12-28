@@ -12,6 +12,8 @@ const MET = [
   ["mila-nwel", 1, 0.5, ["mila", "yaya", "cousin"]],
   ["mila-nwel", 8, 9, ["player", "lise"]],
   ["mila-nwel", 10, 14, ["boy", "tall", "small", "guest", "jo", "friend", "neighbour"]],
+  ["marchande-vents", 0, 99, ["naila", "seller", "mother"]],
+  ["marchande-vents", 11, 99, ["mila"]],
 ];
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({

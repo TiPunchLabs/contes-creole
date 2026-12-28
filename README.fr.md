@@ -11,7 +11,7 @@ En ligne : <https://contes-creoles.tipunchlabs.fr/>
 
 Contes publiés à ce jour : **Ti Kannot é Gwo Rako** (un petit oiseau, un crabe gourmand et une
 rivière qui s'assèche), **Mila et le lambi qui avait perdu son chant**, **Mila et le calebassier
-magique** et **Mila et le cantique oublié**.
+magique**, **Mila et le cantique oublié** et **La marchande mystérieuse**.
 
 ## Démarrage rapide
 

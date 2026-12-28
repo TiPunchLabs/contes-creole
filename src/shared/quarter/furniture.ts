@@ -1,7 +1,7 @@
 // The terrace chairs and Man Yaya's trunk, drawn after the owner's photographs: a chair of light
 // metal tube with a grey mesh sling, and a slatted wooden trunk bound with iron and brass studs.
 import * as THREE from "three";
-import { Masonry } from "./masonry";
+import { Masonry } from "@shared/people/masonry";
 
 type Triple = readonly [number, number, number];
 

@@ -172,12 +172,13 @@ describe("sections: one config entry", () => {
 describe("tales: one source", () => {
   it("lists the published books in their explicit order, numbered from 1", () => {
     expect(TALES.map((t) => t.id)).toEqual(publishedBooks(registry.books).map((b) => b.id));
-    expect(TALES.map((t) => t.number)).toEqual([1, 2, 3, 4]);
+    expect(TALES.map((t) => t.number)).toEqual([1, 2, 3, 4, 5]);
     expect(TALES.map((t) => t.titles.fr.text)).toEqual([
       "Ti Kannot é Gwo Rako",
       "Mila et le lambi qui avait perdu son chant",
       "Mila et le calebassier magique",
       "Mila et le cantique oublié",
+      "La marchande mystérieuse",
     ]);
   });
 
@@ -275,7 +276,7 @@ describe("home", () => {
 
   it("follows the owner's mockup, in both languages", () => {
     const fr = dom(homeView({ lang: "fr" }));
-    expect(texts(fr, ".theme")).toEqual(["La nuit de Noël", "Le jardin", "La mer"]);
+    expect(texts(fr, ".theme")).toEqual(["Les vents de l’île", "La nuit de Noël", "Le jardin"]);
     expect(texts(fr, ".home-all a, .home-ways a")).toEqual([
       "Voir toute la bibliothèque",
       "Proverbes",
@@ -461,8 +462,8 @@ describe("a book opening", () => {
   });
 
   it("closes the book it comes back from under its clouds, then gives the page back", async () => {
-    sessionStorage.setItem(OPENED_KEY, "mila");
-    sessionStorage.setItem(PICTURE_KEY, JSON.stringify({ id: "mila", url: "/p.webp" }));
+    sessionStorage.setItem(OPENED_KEY, "mila-nwel");
+    sessionStorage.setItem(PICTURE_KEY, JSON.stringify({ id: "mila-nwel", url: "/p.webp" }));
     document.documentElement.classList.add("retour");
     const { finish } = shelf();
     await vi.waitFor(() => expect(layers()).toBe(1));
@@ -472,9 +473,11 @@ describe("a book opening", () => {
     );
     finish();
     await vi.waitFor(() => expect(layers()).toBe(0));
-    expect(document.activeElement?.closest<HTMLElement>("[data-tale]")?.dataset.tale).toBe("mila");
+    expect(document.activeElement?.closest<HTMLElement>("[data-tale]")?.dataset.tale).toBe(
+      "mila-nwel",
+    );
     expect(
-      document.querySelector<HTMLElement>('[data-tale="mila"] .volume')?.style.visibility,
+      document.querySelector<HTMLElement>('[data-tale="mila-nwel"] .volume')?.style.visibility,
     ).toBe("");
   });
 
@@ -487,9 +490,11 @@ describe("a book opening", () => {
   });
 
   it("gives the focus back to the book read, once", () => {
-    sessionStorage.setItem(OPENED_KEY, "mila");
+    sessionStorage.setItem(OPENED_KEY, "mila-nwel");
     shelf();
-    expect(document.activeElement?.closest<HTMLElement>("[data-tale]")?.dataset.tale).toBe("mila");
+    expect(document.activeElement?.closest<HTMLElement>("[data-tale]")?.dataset.tale).toBe(
+      "mila-nwel",
+    );
     expect(sessionStorage.getItem(OPENED_KEY)).toBeNull();
   });
 });

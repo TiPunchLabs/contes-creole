@@ -52,6 +52,8 @@ src/
                                # passage/ (the way into a tale: a parachutist's fall through misty clouds, down to the scene that rises to its place, and back up when it is left, transforms and fades alone; nuage-{1,2}.webp are made by art/passage/make_clouds.py)
                                # garden/ (the painted engine of the two garden tales: paint, finish, puppet, faces, lens, light, assets/)
                                # mila/ (Mila's procedural figure, arm IK and texture painters, shared by her two tales)
+                               # people/ (the parametric figure, clothes, masonry painters and the friend at the gate) and quarter/
+                               # (Man Yaya's neighbourhood), shared by mila-nwel and marchande-vents
   books/
     ti-kannot/                 # book.ts, cover.ts (CoverDesign; cover/{360,720}.webp, opening/{wide,tall}.webp), staging.ts, theme.css, story/{gcf,fr,en,es}.md, world/
     mila/                      # immersive book (own reading UI, shell's language switch): book.ts, cover.ts,
@@ -59,8 +61,11 @@ src/
     mila-calebassier/          # 2.5D watercolour garden: book.ts, cover.ts, staging.ts (camera presets), theme.css,
                                # story/{gcf,fr,en,es}.md (gcf = owner-corrected over time), assets/{glb,tex}, world/ (layout.json,
                                # pages.ts timelines, garden.ts, paint.ts, finish.ts)
+    marchande-vents/           # six places of the island on the same painted engine: book.ts, cover.ts, staging.ts, theme.css,
+                               # story/{gcf,fr,en,es}.md, world/ (places/*.ts built in code, the last one Mila's courtyard from shared/quarter;
+                               # pages.ts timelines, sachets.ts, threads.ts, settle.ts); no sound. Cover: art/editions/vents-cover.mjs; QA: qa/vents.mjs
     mila-nwel/                 # Christmas night in a lotissement, on the same painted engine: book.ts, cover.ts, staging.ts, theme.css,
-                               # story/{gcf,fr,en,es}.md, world/ (plan.ts, set.ts, cast.ts, props.ts, furniture.ts: all built in code; pages.ts: STATE + timelines;
+                               # story/{gcf,fr,en,es}.md, world/ (cast.ts; set, plan, props and furniture in shared/quarter; pages.ts: STATE + timelines;
                                # score.ts: the carol and every sound, as data, whose BEATS the gestures read; instruments.ts, sound.ts: WebAudio, no recording;
                                # touch.ts: the chacha and the ka answer the reader)
     zanba/, konpe-lapen/       # manifest only (book.ts), ready: false — kept, not shown

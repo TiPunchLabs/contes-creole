@@ -35,10 +35,10 @@ import { KEYS } from "./keys";
 import { createFrame, from as fromBody, PAGES, STATE, resetFrame, type Spot } from "./pages";
 import { jointsOf } from "@shared/garden/trace";
 import { NAMES, type Name } from "./people";
-import { groundUnder, heightAt, TREE } from "./plan";
-import { CHACHA, createProps, KA, type Props } from "./props";
+import { groundUnder, heightAt, TREE } from "@shared/quarter/plan";
+import { CHACHA, createProps, KA, type Props } from "@shared/quarter/props";
 import { SCORE } from "./score";
-import { createQuarter, LAMPS, TEXTURES, type NwelAssets, type Quarter } from "./set";
+import { createQuarter, LAMPS, TEXTURES, type NwelAssets, type Quarter } from "@shared/quarter/set";
 import { createSoundControl, type SoundControl } from "./sound";
 import { ANSWERS, TOUCH_SECONDS, TOUCHABLES, touchAt, type Touchable } from "./touch";
 
@@ -185,7 +185,14 @@ export default defineWorld({
       wash.uWind.value = calm ? 0 : 1;
       wash.uGold.value = 1;
       const ramp = softRamp();
-      const built = createQuarter(assets, wash, ramp, renderer.getPixelRatio(), createRng(1224));
+      const built = createQuarter(
+        assets,
+        wash,
+        ramp,
+        renderer.getPixelRatio(),
+        createRng(1224),
+        STAGING,
+      );
       quarter = built;
       await breath();
       const cast = await createCast(wash, ramp, cloth, createRng(31));

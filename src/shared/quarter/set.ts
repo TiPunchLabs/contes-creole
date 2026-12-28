@@ -11,7 +11,7 @@ import {
   type Wash,
 } from "@shared/garden/paint";
 import { createRng } from "@shared/random";
-import { foregroundFoot, STAGING, type Foreground } from "../staging";
+import { foregroundFoot, type Foreground, type Shot } from "@shared/garden/lens";
 import {
   floorTiles,
   kitchenWall,
@@ -22,11 +22,11 @@ import {
   claustra,
   clothSide,
   clothTop,
-} from "./canvases";
-import { Masonry } from "./masonry";
+} from "@shared/people/canvases";
+import { Masonry } from "@shared/people/masonry";
 import { CHAIR_COLORS, chairGeometry } from "./furniture";
 import { CHAIRS, GATE, heightAt, levelAt, PADS, STREET_HALF, streetAt, TABLE, TREE } from "./plan";
-import type { Random } from "./types";
+import type { Random } from "@shared/people/types";
 
 /** What lights up in the tale: the three houses, Man Yaya's, her garland, the rest of the quarter. */
 export type Lamp = "A" | "C" | "D" | "E" | "garland" | "town";
@@ -996,6 +996,7 @@ export function createQuarter(
   ramp: THREE.Texture,
   pixelRatio: number,
   rnd: Random,
+  staging: Record<string, { wide: Shot; tall: Shot }> = {},
 ): Quarter {
   const { tex } = assets;
   const group = new THREE.Group();
@@ -1485,7 +1486,7 @@ export function createQuarter(
   settle(tufts, 0);
 
   const foregrounds = new Map<string, THREE.Mesh[]>();
-  for (const [id, page] of Object.entries(STAGING))
+  for (const [id, page] of Object.entries(staging))
     for (const mode of ["wide", "tall"] as const) {
       const shot = page[mode];
       foregrounds.set(

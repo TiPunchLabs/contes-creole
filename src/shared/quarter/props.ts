@@ -12,11 +12,11 @@ import {
   painted,
   phoneScreen,
   woodGrain,
-} from "./canvases";
+} from "@shared/people/canvases";
 import { buildTrunk, CHAIR_COLORS, chairGeometry } from "./furniture";
-import { fuse, fuseTinted, Masonry } from "./masonry";
+import { fuse, fuseTinted, Masonry } from "@shared/people/masonry";
 import { TABLE } from "./plan";
-import type { Random } from "./types";
+import type { Random } from "@shared/people/types";
 
 const V3 = (x = 0, y = 0, z = 0): THREE.Vector3 => new THREE.Vector3(x, y, z);
 
