@@ -1,0 +1,12 @@
+p04 ok
+p03 ok
+p08 ok
+p07 ok
+p12 ok
+p02 ok
+p11 ok
+p06 ok
+p01 ok
+p05 ok
+p09 ok
+p10 ok

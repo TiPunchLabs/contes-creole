@@ -1,0 +1,2 @@
+after {"batches":110,"instances":2415,"under4":30,"under8":49,"mounted":{"textures":373,"buffers":5013,"programs":70,"vertexArrays":1753,"renderbuffers":3},"disposed":{"textures":85,"buffers":0,"programs":12,"vertexArrays":0,"renderbuffers":0},"errors":[]}
+before {"batches":0,"instances":0,"under4":0,"under8":0,"mounted":{"textures":157,"buffers":11340,"programs":61,"vertexArrays":3904,"renderbuffers":6},"disposed":{"textures":85,"buffers":0,"programs":10,"vertexArrays":0,"renderbuffers":0},"errors":[]}

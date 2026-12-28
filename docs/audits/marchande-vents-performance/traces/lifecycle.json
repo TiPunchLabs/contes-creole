@@ -1,0 +1,137 @@
+[
+  {
+    "name": "pace 60/s: page 2 settles in its own time",
+    "pass": true,
+    "detail": "6.2 s"
+  },
+  {
+    "name": "pace 60/s: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "pace 30/s: page 2 settles in its own time",
+    "pass": true,
+    "detail": "6.2 s"
+  },
+  {
+    "name": "pace 30/s: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "pace 20/s: page 2 settles in its own time",
+    "pass": true,
+    "detail": "6.2 s"
+  },
+  {
+    "name": "pace 20/s: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "pace 10/s: page 2 settles in its own time",
+    "pass": true,
+    "detail": "6.2 s"
+  },
+  {
+    "name": "pace 10/s: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "pace 5/s: page 2 settles in its own time",
+    "pass": true,
+    "detail": "6.2 s"
+  },
+  {
+    "name": "pace 5/s: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "background, hidden tab: the story did not run on",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "background, hidden tab: it resumes and settles",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "background, hidden tab: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "background, stalled with no notice: the story did not run on",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "background, stalled with no notice: it resumes and settles",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "background, stalled with no notice: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "resize 700x900: canvas follows",
+    "pass": true,
+    "detail": "700x900"
+  },
+  {
+    "name": "resize 900x500: canvas follows",
+    "pass": true,
+    "detail": "900x500"
+  },
+  {
+    "name": "resize 1280x800: canvas follows",
+    "pass": true,
+    "detail": "1280x800"
+  },
+  {
+    "name": "rapid turns with a resize: settles",
+    "pass": true,
+    "detail": "p02"
+  },
+  {
+    "name": "text hidden",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "text shown again",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "language change: text changes",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop session: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "leave and reopen, three times",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "reduced motion: twelve pages",
+    "pass": true,
+    "detail": "p12"
+  },
+  {
+    "name": "reduced motion: console clean",
+    "pass": true,
+    "detail": ""
+  }
+]

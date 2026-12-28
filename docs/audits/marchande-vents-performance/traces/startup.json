@@ -1,0 +1,34 @@
+{
+  "stages": [
+    "(idle) 851 ms",
+    "createPerson 295 ms",
+    "createCarbet 268 ms",
+    "warm 267 ms",
+    "createPointe 253 ms",
+    "render 162 ms",
+    "createSoufriere 147 ms",
+    "other 136 ms",
+    "createAdultHead 131 ms",
+    "(program) 120 ms",
+    "createStage 115 ms",
+    "createQuarter 85 ms",
+    "(garbage collector) 63 ms",
+    "createProps 53 ms",
+    "createMila 48 ms",
+    "createCanal 48 ms",
+    "createMarket 38 ms",
+    "createBuffer 25 ms"
+  ],
+  "self": [
+    "(idle) 851 ms",
+    "getExtension 161 ms",
+    "mergeVertices 157 ms",
+    "(program) 120 ms",
+    "(anonymous) 101 ms",
+    "weathered 93 ms",
+    "Float32BufferAttribute 87 ms",
+    "onFirstUse 80 ms",
+    "convertBufferAttribute 65 ms",
+    "(garbage collector) 63 ms"
+  ]
+}

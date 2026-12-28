@@ -1,0 +1,12 @@
+p01 ok
+p02 ok
+p03 ok
+p04 ok
+p05 ok
+p06 ok
+p07 ok
+p08 ok
+p09 naila leftAnkle 0.94 m/s at 6.62s
+p10 naila leftAnkle 1.05 m/s at 8.28s
+p11 ok
+p12 ok
