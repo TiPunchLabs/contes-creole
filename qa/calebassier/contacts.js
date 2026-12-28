@@ -102,15 +102,22 @@ function gridOf(root, met) {
     const g = o.geometry;
     const p = g.attributes.position;
     if (!p) return;
-    const n = g.index ? g.index.count : p.count;
-    for (let i = 0; i < (o.isInstancedMesh ? o.count : 1); i++) {
+    for (
+      let i = 0;
+      i < (o.isInstancedMesh ? o.count : o.isBatchedMesh ? o.instanceCount : 1);
+      i++
+    ) {
       m.copy(o.matrixWorld);
-      if (o.isInstancedMesh) {
+      if (o.isInstancedMesh || o.isBatchedMesh) {
         const own = new THREE.Matrix4();
         o.getMatrixAt(i, own);
         m.multiply(own);
       }
-      for (let t = 0; t < n; t += 3) {
+      // A batch holds its geometries end to end: each instance reads its own stretch.
+      const range = o.isBatchedMesh ? o.getGeometryRangeAt(o.getGeometryIdAt(i)) : null;
+      const first = range ? range.start : 0;
+      const n = range ? range.count : g.index ? g.index.count : p.count;
+      for (let t = first; t < first + n; t += 3) {
         [a, b, c].forEach((v, k) =>
           v.fromBufferAttribute(p, g.index ? g.index.getX(t + k) : t + k).applyMatrix4(m),
         );

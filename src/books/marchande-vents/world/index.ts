@@ -21,6 +21,7 @@ import { TEXTURES } from "@shared/quarter/set";
 import { jointsOf } from "@shared/garden/trace";
 import { softSprite } from "@shared/three/soft-sprite";
 import { createStage } from "@shared/three/stage";
+import { batchStill } from "./batch";
 import {
   CLIP,
   fitLens,
@@ -58,6 +59,8 @@ const CARD_SECONDS = 1.2;
 const DRIFT = 0.012;
 /** How late the chest, the free arms and the hems follow a movement (seconds). */
 const FOLLOW = 0.16;
+/** How far (m) a part may leave its resting shape: a turned lip, or a limb posed by bones or shader. */
+const REACH = { rigid: 0.25, supple: 1.4 } as const;
 
 const easeInOut = (t: number): number => -(Math.cos(Math.PI * t) - 1) / 2;
 
@@ -178,9 +181,6 @@ export default defineWorld({
         figure.head.name = "head";
         people.add(figure.g);
       }
-      people.traverse((object) => {
-        object.frustumCulled = false;
-      });
 
       // The lock the gust pulls loose from the child's puff.
       const lock = new THREE.Group();
@@ -298,6 +298,11 @@ export default defineWorld({
           object.castShadow = !under && radius > (root === people ? 0.1 : 0.06) && radius < 12;
         });
       }
+
+      // Only after the shadow roles, which read each shape as it was built.
+      for (const place of places) batchStill(place, kit.painted);
+      for (const place of places) partByKind(place);
+      boundFigures(people);
 
       // Contact shadows: a soft dark disc under each figure.
       const blot = new THREE.MeshBasicMaterial({
@@ -547,10 +552,12 @@ export default defineWorld({
         (ratio) => renderer.setPixelRatio(ratio),
       );
 
-      const frame = (time: number, dt: number): void => {
+      // The story runs on the time that really passed: a slow machine draws fewer pictures of it,
+      // it does not tell it slower.
+      const frame = (time: number, _dt: number, elapsed: number): void => {
         density.tick(frozen || shown !== target || washLeft > 0, stage.fps);
         if (!frozen) {
-          veilLevel = clamp(veilLevel - dt / LIFT, 0, 1);
+          veilLevel = clamp(veilLevel - elapsed / LIFT, 0, 1);
           if (shown !== target) {
             sheet.hold();
             washWay = target > shown ? 1 : -1;
@@ -559,12 +566,14 @@ export default defineWorld({
             clock = restOf(shown);
             beyond = 0;
           } else {
-            washLeft = Math.max(0, washLeft - dt / (calm ? WASH.fade : WASH.soak));
+            washLeft = Math.max(0, washLeft - elapsed / (calm ? WASH.fade : WASH.soak));
             const { seconds } = PAGES[pages[shown].id];
-            if (!calm && clock >= seconds) beyond += dt;
-            if (!calm) clock = Math.min(clock + dt, seconds);
+            // What the clock cannot take, past the end of the action, goes to the wait beyond it.
+            const next = calm ? clock : clock + elapsed;
+            if (!calm) beyond += Math.max(0, next - Math.max(clock, seconds));
+            if (!calm) clock = Math.min(next, seconds);
           }
-          const step = dt / CARD_SECONDS;
+          const step = elapsed / CARD_SECONDS;
           cardShift = calm
             ? cardGoal
             : clamp(cardShift + Math.sign(cardGoal - cardShift) * step, 0, 1);
@@ -574,7 +583,7 @@ export default defineWorld({
         }
         veil.style.opacity = String(veilLevel);
         compose(time);
-        const step = frozen || calm ? 1 : dt * 1.2;
+        const step = frozen || calm ? 1 : elapsed * 1.2;
         mistShown += clamp(mistGoal - mistShown, -step, step);
         mist.style.opacity = mistShown.toFixed(3);
         publish();
@@ -664,7 +673,35 @@ export default defineWorld({
 });
 
 /**
- * Gives skinned, instanced and plain meshes each their own twin of a material they share: a material
+ * Lets the parts of the figures be left out when they are out of sight, of the lens or of the sun:
+ * each sphere is widened by what a pose may move past the shape it was built in.
+ */
+function boundFigures(people: THREE.Object3D): void {
+  const widened = new Set<THREE.BufferGeometry>();
+  people.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) return;
+    object.frustumCulled = true;
+    const posed = object instanceof THREE.SkinnedMesh || object instanceof THREE.InstancedMesh;
+    const reach = posed || object.customDepthMaterial ? REACH.supple : REACH.rigid;
+    if (!posed && widened.has(object.geometry)) return;
+    object.geometry.computeBoundingSphere();
+    const sphere = object.geometry.boundingSphere!.clone();
+    sphere.radius += reach;
+    if (!posed) {
+      object.geometry.boundingSphere = sphere;
+      widened.add(object.geometry);
+      return;
+    }
+    // These two carry a sphere of their own, which the frustum reads in place of the geometry's.
+    if (object instanceof THREE.InstancedMesh) object.computeBoundingSphere();
+    const own = object instanceof THREE.InstancedMesh ? object.boundingSphere! : sphere;
+    if (object instanceof THREE.InstancedMesh) own.radius += reach;
+    (object as THREE.SkinnedMesh).boundingSphere = own;
+  });
+}
+
+/**
+ * Gives batched, skinned, instanced and plain meshes each their own twin of a material they share: a material
  * drawn by two kinds of mesh changes program at every change of kind.
  */
 function partByKind(root: THREE.Object3D): void {
@@ -672,11 +709,13 @@ function partByKind(root: THREE.Object3D): void {
   root.traverse((object) => {
     if (!(object instanceof THREE.Mesh) || !(object.material instanceof THREE.Material)) return;
     const kind =
-      object instanceof THREE.SkinnedMesh
-        ? "skinned"
-        : object instanceof THREE.InstancedMesh
-          ? "instanced"
-          : "plain";
+      object instanceof THREE.BatchedMesh
+        ? "batched"
+        : object instanceof THREE.SkinnedMesh
+          ? "skinned"
+          : object instanceof THREE.InstancedMesh
+            ? "instanced"
+            : "plain";
     const own = object.material;
     const kinds = twins.get(own) ?? new Map<string, THREE.Material>();
     twins.set(own, kinds);

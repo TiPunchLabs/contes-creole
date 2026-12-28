@@ -127,15 +127,22 @@ export function createSoufriere(kit: Kit): Place {
   ] as const)
     mesh(group, new THREE.BoxGeometry(0.3, 0.06, 0.01), paint(color), [2.6, y, -3.97]);
 
-  bushes(kit, group, 260, () => {
-    for (;;) {
-      const x = (rnd() - 0.5) * 46;
-      const z = 6 - rnd() * 30;
-      if (Math.abs(x - pathAt(z)) < (z < -7 && z > -21 ? 4.6 : 1.8)) continue;
-      const near = z > -2 && Math.abs(x) < 6;
-      return { x, y: domeAt(x, z), z, r: near ? 0.12 + rnd() * 0.18 : 0.2 + rnd() * 0.4 };
-    }
-  });
+  bushes(
+    kit,
+    group,
+    260,
+    () => {
+      for (;;) {
+        const x = (rnd() - 0.5) * 46;
+        const z = 6 - rnd() * 30;
+        if (Math.abs(x - pathAt(z)) < (z < -7 && z > -21 ? 4.6 : 1.8)) continue;
+        const near = z > -2 && Math.abs(x) < 6;
+        return { x, y: domeAt(x, z), z, r: near ? 0.12 + rnd() * 0.18 : 0.2 + rnd() * 0.4 };
+      }
+    },
+    undefined,
+    6,
+  );
   bushes(
     kit,
     group,
@@ -148,6 +155,7 @@ export function createSoufriere(kit: Kit): Place {
       return { x, y: domeAt(x, z) - 0.2, z, r: 0.2 + rnd() * 0.3 };
     },
     ["#557a2e", "#6d9334", "#3f6428"],
+    4,
   );
   const pebble = paint("#857a66");
   for (let i = 0; i < 70; i++) {

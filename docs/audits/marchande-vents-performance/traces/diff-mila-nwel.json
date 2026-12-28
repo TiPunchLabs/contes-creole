@@ -1,0 +1,98 @@
+{
+  "desktop-p01-t2.png": {
+    "mean": 0.033,
+    "seen": 0.0
+  },
+  "desktop-p02-t2.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "desktop-p03-t2.png": {
+    "mean": 0.0258,
+    "seen": 0.0
+  },
+  "desktop-p04-t2.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "desktop-p05-t2.png": {
+    "mean": 0.0103,
+    "seen": 0.0
+  },
+  "desktop-p06-t2.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "desktop-p07-t2.png": {
+    "mean": 0.0045,
+    "seen": 0.0
+  },
+  "desktop-p08-t2.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "desktop-p09-t2.png": {
+    "mean": 0.0358,
+    "seen": 0.0
+  },
+  "desktop-p10-t2.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "desktop-p11-t2.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "desktop-p12-t2.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "phone-p01-t2.png": {
+    "mean": 0.0599,
+    "seen": 0.0
+  },
+  "phone-p02-t2.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "phone-p03-t2.png": {
+    "mean": 0.0625,
+    "seen": 0.0
+  },
+  "phone-p04-t2.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "phone-p05-t2.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "phone-p06-t2.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "phone-p07-t2.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "phone-p08-t2.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "phone-p09-t2.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "phone-p10-t2.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "phone-p11-t2.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "phone-p12-t2.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  }
+}

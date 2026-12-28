@@ -1,0 +1,50 @@
+{
+  "phone-p01-t1.6.png": {
+    "mean": 0.0003,
+    "seen": 6e-6
+  },
+  "phone-p02-t1.6.png": {
+    "mean": 0.0028,
+    "seen": 2.1e-5
+  },
+  "phone-p03-t1.6.png": {
+    "mean": 0.1812,
+    "seen": 0.000304
+  },
+  "phone-p04-t1.6.png": {
+    "mean": 0.1274,
+    "seen": 0.000383
+  },
+  "phone-p05-t1.6.png": {
+    "mean": 0.2369,
+    "seen": 0.000495
+  },
+  "phone-p06-t1.6.png": {
+    "mean": 0.2648,
+    "seen": 0.000118
+  },
+  "phone-p07-t1.6.png": {
+    "mean": 0.1231,
+    "seen": 0.000778
+  },
+  "phone-p08-t1.6.png": {
+    "mean": 0.2728,
+    "seen": 0.001562
+  },
+  "phone-p09-t1.6.png": {
+    "mean": 0.3104,
+    "seen": 0.00017
+  },
+  "phone-p10-t1.6.png": {
+    "mean": 0.0716,
+    "seen": 0.000176
+  },
+  "phone-p11-t1.6.png": {
+    "mean": 0.001,
+    "seen": 6e-6
+  },
+  "phone-p12-t1.6.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  }
+}

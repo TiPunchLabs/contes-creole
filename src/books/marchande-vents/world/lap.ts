@@ -29,6 +29,8 @@ export function createLap(figure: Figure): (seated: number) => void {
   const light = Float32Array.from(normal.array);
   const room = figure.skirt.uLegRoom.value;
   let laid = 0;
+  /** What the cloth was last bent by: bending it again the same way would only cost time. */
+  const bentBy = [0, 0, 0, 0, 0];
 
   return (seated) => {
     const k = smooth(clamp(seated, 0, 1), 0, 1);
@@ -39,6 +41,9 @@ export function createLap(figure: Figure): (seated: number) => void {
     const [a, b] = figure.skirt.uKnee.value;
     const hip = { y: (right.y + left.y) / 2, z: (right.z + left.z) / 2 };
     const knee = { y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 };
+    const by = [k, hip.y, hip.z, knee.y, knee.z];
+    if (by.every((v, i) => Math.abs(v - bentBy[i]) < 1e-5)) return;
+    by.forEach((v, i) => (bentBy[i] = v));
     const fold = (LAP * Math.PI) / 2;
     const thigh = Math.max(0.01, knee.z - hip.z - LAP - KNEE);
     const turn = (KNEE * Math.PI) / 2;

@@ -1,0 +1,386 @@
+[
+  {
+    "rep": 1,
+    "profile": "phone",
+    "build": "before",
+    "page": 1,
+    "cpuMs": 8,
+    "gpuMs": 7.512
+  },
+  {
+    "rep": 1,
+    "profile": "phone",
+    "build": "before",
+    "page": 3,
+    "cpuMs": 2.9,
+    "gpuMs": 6.377
+  },
+  {
+    "rep": 1,
+    "profile": "phone",
+    "build": "before",
+    "page": 8,
+    "cpuMs": 4.9,
+    "gpuMs": 9.448
+  },
+  {
+    "rep": 1,
+    "profile": "phone",
+    "build": "before",
+    "page": 9,
+    "cpuMs": 5,
+    "gpuMs": 6.413
+  },
+  {
+    "rep": 1,
+    "profile": "phone",
+    "build": "after",
+    "page": 1,
+    "cpuMs": 7.2,
+    "gpuMs": 7.545
+  },
+  {
+    "rep": 1,
+    "profile": "phone",
+    "build": "after",
+    "page": 3,
+    "cpuMs": 2.5,
+    "gpuMs": 3.756
+  },
+  {
+    "rep": 1,
+    "profile": "phone",
+    "build": "after",
+    "page": 8,
+    "cpuMs": 3.8,
+    "gpuMs": 5.524
+  },
+  {
+    "rep": 1,
+    "profile": "phone",
+    "build": "after",
+    "page": 9,
+    "cpuMs": 3.3,
+    "gpuMs": 6.58
+  },
+  {
+    "rep": 1,
+    "profile": "desktop",
+    "build": "before",
+    "page": 1,
+    "cpuMs": 9.6,
+    "gpuMs": 5.883
+  },
+  {
+    "rep": 1,
+    "profile": "desktop",
+    "build": "before",
+    "page": 3,
+    "cpuMs": 3.2,
+    "gpuMs": 7.137
+  },
+  {
+    "rep": 1,
+    "profile": "desktop",
+    "build": "before",
+    "page": 8,
+    "cpuMs": 5.1,
+    "gpuMs": 5.047
+  },
+  {
+    "rep": 1,
+    "profile": "desktop",
+    "build": "before",
+    "page": 9,
+    "cpuMs": 5.6,
+    "gpuMs": 4.651
+  },
+  {
+    "rep": 1,
+    "profile": "desktop",
+    "build": "after",
+    "page": 1,
+    "cpuMs": 7.9,
+    "gpuMs": 6.056
+  },
+  {
+    "rep": 1,
+    "profile": "desktop",
+    "build": "after",
+    "page": 3,
+    "cpuMs": 2.8,
+    "gpuMs": 6.718
+  },
+  {
+    "rep": 1,
+    "profile": "desktop",
+    "build": "after",
+    "page": 8,
+    "cpuMs": 4.2,
+    "gpuMs": 2.353
+  },
+  {
+    "rep": 1,
+    "profile": "desktop",
+    "build": "after",
+    "page": 9,
+    "cpuMs": 3.8,
+    "gpuMs": 3.339
+  },
+  {
+    "rep": 2,
+    "profile": "phone",
+    "build": "after",
+    "page": 1,
+    "cpuMs": 7.4,
+    "gpuMs": 7.409
+  },
+  {
+    "rep": 2,
+    "profile": "phone",
+    "build": "after",
+    "page": 3,
+    "cpuMs": 2.8,
+    "gpuMs": 3.794
+  },
+  {
+    "rep": 2,
+    "profile": "phone",
+    "build": "after",
+    "page": 8,
+    "cpuMs": 4.2,
+    "gpuMs": 5.534
+  },
+  {
+    "rep": 2,
+    "profile": "phone",
+    "build": "after",
+    "page": 9,
+    "cpuMs": 3.5,
+    "gpuMs": 6.171
+  },
+  {
+    "rep": 2,
+    "profile": "phone",
+    "build": "before",
+    "page": 1,
+    "cpuMs": 8.2,
+    "gpuMs": 7.047
+  },
+  {
+    "rep": 2,
+    "profile": "phone",
+    "build": "before",
+    "page": 3,
+    "cpuMs": 3.1,
+    "gpuMs": 6.496
+  },
+  {
+    "rep": 2,
+    "profile": "phone",
+    "build": "before",
+    "page": 8,
+    "cpuMs": 4.8,
+    "gpuMs": 9.025
+  },
+  {
+    "rep": 2,
+    "profile": "phone",
+    "build": "before",
+    "page": 9,
+    "cpuMs": 5.1,
+    "gpuMs": 6.296
+  },
+  {
+    "rep": 2,
+    "profile": "desktop",
+    "build": "after",
+    "page": 1,
+    "cpuMs": 7.8,
+    "gpuMs": 5.565
+  },
+  {
+    "rep": 2,
+    "profile": "desktop",
+    "build": "after",
+    "page": 3,
+    "cpuMs": 2.7,
+    "gpuMs": 6.97
+  },
+  {
+    "rep": 2,
+    "profile": "desktop",
+    "build": "after",
+    "page": 8,
+    "cpuMs": 4.3,
+    "gpuMs": 3.927
+  },
+  {
+    "rep": 2,
+    "profile": "desktop",
+    "build": "after",
+    "page": 9,
+    "cpuMs": 3.9,
+    "gpuMs": 3.223
+  },
+  {
+    "rep": 2,
+    "profile": "desktop",
+    "build": "before",
+    "page": 1,
+    "cpuMs": 9.8,
+    "gpuMs": 5.801
+  },
+  {
+    "rep": 2,
+    "profile": "desktop",
+    "build": "before",
+    "page": 3,
+    "cpuMs": 3.1,
+    "gpuMs": 7.44
+  },
+  {
+    "rep": 2,
+    "profile": "desktop",
+    "build": "before",
+    "page": 8,
+    "cpuMs": 5.3,
+    "gpuMs": 3.775
+  },
+  {
+    "rep": 2,
+    "profile": "desktop",
+    "build": "before",
+    "page": 9,
+    "cpuMs": 5.4,
+    "gpuMs": 4.596
+  },
+  {
+    "rep": 3,
+    "profile": "phone",
+    "build": "before",
+    "page": 1,
+    "cpuMs": 8.2,
+    "gpuMs": 7.219
+  },
+  {
+    "rep": 3,
+    "profile": "phone",
+    "build": "before",
+    "page": 3,
+    "cpuMs": 3.1,
+    "gpuMs": 6.47
+  },
+  {
+    "rep": 3,
+    "profile": "phone",
+    "build": "before",
+    "page": 8,
+    "cpuMs": 4.8,
+    "gpuMs": 9.036
+  },
+  {
+    "rep": 3,
+    "profile": "phone",
+    "build": "before",
+    "page": 9,
+    "cpuMs": 5.1,
+    "gpuMs": 6.249
+  },
+  {
+    "rep": 3,
+    "profile": "phone",
+    "build": "after",
+    "page": 1,
+    "cpuMs": 7.1,
+    "gpuMs": 7.414
+  },
+  {
+    "rep": 3,
+    "profile": "phone",
+    "build": "after",
+    "page": 3,
+    "cpuMs": 2.5,
+    "gpuMs": 3.738
+  },
+  {
+    "rep": 3,
+    "profile": "phone",
+    "build": "after",
+    "page": 8,
+    "cpuMs": 4.1,
+    "gpuMs": 5.509
+  },
+  {
+    "rep": 3,
+    "profile": "phone",
+    "build": "after",
+    "page": 9,
+    "cpuMs": 3.4,
+    "gpuMs": 6.285
+  },
+  {
+    "rep": 3,
+    "profile": "desktop",
+    "build": "before",
+    "page": 1,
+    "cpuMs": 9.9,
+    "gpuMs": 5.887
+  },
+  {
+    "rep": 3,
+    "profile": "desktop",
+    "build": "before",
+    "page": 3,
+    "cpuMs": 3,
+    "gpuMs": 7.219
+  },
+  {
+    "rep": 3,
+    "profile": "desktop",
+    "build": "before",
+    "page": 8,
+    "cpuMs": 5,
+    "gpuMs": 3.756
+  },
+  {
+    "rep": 3,
+    "profile": "desktop",
+    "build": "before",
+    "page": 9,
+    "cpuMs": 5.6,
+    "gpuMs": 4.666
+  },
+  {
+    "rep": 3,
+    "profile": "desktop",
+    "build": "after",
+    "page": 1,
+    "cpuMs": 7.9,
+    "gpuMs": 5.979
+  },
+  {
+    "rep": 3,
+    "profile": "desktop",
+    "build": "after",
+    "page": 3,
+    "cpuMs": 2.8,
+    "gpuMs": 6.506
+  },
+  {
+    "rep": 3,
+    "profile": "desktop",
+    "build": "after",
+    "page": 8,
+    "cpuMs": 4.1,
+    "gpuMs": 4.104
+  },
+  {
+    "rep": 3,
+    "profile": "desktop",
+    "build": "after",
+    "page": 9,
+    "cpuMs": 3.9,
+    "gpuMs": 3.41
+  }
+]

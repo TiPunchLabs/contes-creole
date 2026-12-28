@@ -1,0 +1,202 @@
+[
+  {
+    "name": "desktop gcf: twelve pages, text whole",
+    "pass": true,
+    "detail": "none over"
+  },
+  {
+    "name": "desktop gcf: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop fr: twelve pages, text whole",
+    "pass": true,
+    "detail": "none over"
+  },
+  {
+    "name": "desktop fr: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop en: twelve pages, text whole",
+    "pass": true,
+    "detail": "none over"
+  },
+  {
+    "name": "desktop en: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop es: twelve pages, text whole",
+    "pass": true,
+    "detail": "none over"
+  },
+  {
+    "name": "desktop es: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "phone gcf: twelve pages, text whole",
+    "pass": true,
+    "detail": "none over"
+  },
+  {
+    "name": "phone gcf: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "phone fr: twelve pages, text whole",
+    "pass": true,
+    "detail": "none over"
+  },
+  {
+    "name": "phone fr: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "phone en: twelve pages, text whole",
+    "pass": true,
+    "detail": "none over"
+  },
+  {
+    "name": "phone en: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "phone es: twelve pages, text whole",
+    "pass": true,
+    "detail": "none over"
+  },
+  {
+    "name": "phone es: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "landscape gcf: twelve pages, text whole",
+    "pass": true,
+    "detail": "p09:+29px (scrolls) p11:+13px (scrolls)"
+  },
+  {
+    "name": "landscape gcf: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "landscape fr: twelve pages, text whole",
+    "pass": true,
+    "detail": "p09:+67px (scrolls) p10:+7px (scrolls) p11:+13px (scrolls)"
+  },
+  {
+    "name": "landscape fr: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "landscape en: twelve pages, text whole",
+    "pass": true,
+    "detail": "p09:+48px (scrolls) p10:+26px (scrolls) p11:+13px (scrolls)"
+  },
+  {
+    "name": "landscape en: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "landscape es: twelve pages, text whole",
+    "pass": true,
+    "detail": "p09:+48px (scrolls) p10:+7px (scrolls) p11:+13px (scrolls)"
+  },
+  {
+    "name": "landscape es: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "small gcf: twelve pages, text whole",
+    "pass": true,
+    "detail": "p01:+48px (scrolls) p02:+52px (scrolls) p03:+4px (scrolls) p04:+24px (scrolls) p05:+4px (scrolls) p07:+28px (scrolls) p08:+28px (scrolls) p09:+202px (scrolls) p10:+79px (scrolls) p11:+181px (scrolls) p12:+48px (scrolls)"
+  },
+  {
+    "name": "small gcf: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "small fr: twelve pages, text whole",
+    "pass": true,
+    "detail": "p01:+48px (scrolls) p02:+52px (scrolls) p03:+28px (scrolls) p04:+48px (scrolls) p05:+52px (scrolls) p06:+24px (scrolls) p07:+76px (scrolls) p08:+76px (scrolls) p09:+274px (scrolls) p10:+127px (scrolls) p11:+181px (scrolls) p12:+72px (scrolls)"
+  },
+  {
+    "name": "small fr: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "small en: twelve pages, text whole",
+    "pass": true,
+    "detail": "p01:+48px (scrolls) p02:+76px (scrolls) p03:+28px (scrolls) p05:+4px (scrolls) p07:+76px (scrolls) p08:+76px (scrolls) p09:+250px (scrolls) p10:+151px (scrolls) p11:+157px (scrolls) p12:+48px (scrolls)"
+  },
+  {
+    "name": "small en: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "small es: twelve pages, text whole",
+    "pass": true,
+    "detail": "p01:+72px (scrolls) p02:+76px (scrolls) p03:+4px (scrolls) p05:+28px (scrolls) p06:+24px (scrolls) p07:+28px (scrolls) p08:+76px (scrolls) p09:+226px (scrolls) p10:+127px (scrolls) p11:+205px (scrolls) p12:+72px (scrolls)"
+  },
+  {
+    "name": "small es: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "motion: page 1 plays and settles",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "keyboard: forward and back",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "replay: 5, 6, back and again",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "scene only: text hidden",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "back: the library, no canvas of the tale left",
+    "pass": true,
+    "detail": "http://localhost:4199/contes/"
+  },
+  {
+    "name": "motion: console clean",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "touch: swipe forward and back",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "name": "touch: console clean",
+    "pass": true,
+    "detail": ""
+  }
+]
