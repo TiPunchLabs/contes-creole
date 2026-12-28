@@ -25,7 +25,11 @@ Samedi matin, au marché de Basse-Terre. Pendant que sa mère choisit un giraumo
 
 — Je peux en ouvrir un ?
 
-— Bien sûr. Si tu as besoin de moi, parle au vent.
+— Bien sûr. Mais attention : le vent t’emportera jusque chez lui.
+
+— Et vous, vous venez avec moi ?
+
+— Non, je reste ici. Mais là-bas, si tu as besoin de moi, parle au vent.
 
 — Même de très loin, vous m’entendrez ?
 

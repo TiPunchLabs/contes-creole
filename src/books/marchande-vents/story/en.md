@@ -25,7 +25,11 @@ Saturday morning, at the Basse-Terre market. While her mother picks out a pumpki
 
 — May I open one?
 
-— Of course. If you need me, speak to the wind.
+— Of course. But watch out: the wind will carry you all the way to its home.
+
+— And you, are you coming with me?
+
+— No, I’m staying here. But out there, if you need me, speak to the wind.
 
 — Even from very far away, will you hear me?
 
