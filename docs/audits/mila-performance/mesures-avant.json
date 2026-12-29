@@ -1,0 +1,390 @@
+{
+  "schema": 1,
+  "tale": "mila",
+  "date": "2026-12-29T19:13:01.226Z",
+  "environment": {
+    "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 4060 Laptop GPU/PCIe/SSE2, OpenGL ES 3.2)",
+    "gpuTimer": true,
+    "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0 Mobile Safari/537.36",
+    "cores": 16,
+    "devicePixelRatio": 2.625
+  },
+  "conditions": {
+    "cpuThrottling": 1,
+    "repetitions": 1,
+    "settleSeconds": 12,
+    "sampleSeconds": 3,
+    "server": "vite preview of a production build, on localhost"
+  },
+  "unavailable": {
+    "androidDevice": "none: « phone » is an emulation on the desktop GPU"
+  },
+  "runs": [
+    {
+      "profile": "phone",
+      "rep": 1,
+      "errors": [],
+      "pages": [
+        {
+          "page": 1,
+          "quality": "1",
+          "fps": 30,
+          "cpuMs": 2.1,
+          "gpuMs": 2.86,
+          "calls": 178,
+          "triangles": 430422,
+          "memory": {
+            "textures": 38,
+            "buffers": 1487,
+            "programs": 56,
+            "vertexArrays": 387,
+            "renderbuffers": 2
+          }
+        },
+        {
+          "page": 2,
+          "quality": "1",
+          "fps": 30,
+          "cpuMs": 2.3,
+          "gpuMs": 0.96,
+          "calls": 209,
+          "triangles": 650526,
+          "memory": {
+            "textures": 38,
+            "buffers": 1487,
+            "programs": 56,
+            "vertexArrays": 387,
+            "renderbuffers": 2
+          }
+        },
+        {
+          "page": 3,
+          "quality": "1",
+          "fps": 30,
+          "cpuMs": 2.3,
+          "gpuMs": 5.13,
+          "calls": 162,
+          "triangles": 417720,
+          "memory": {
+            "textures": 38,
+            "buffers": 1487,
+            "programs": 56,
+            "vertexArrays": 387,
+            "renderbuffers": 2
+          }
+        },
+        {
+          "page": 4,
+          "quality": "1",
+          "fps": 30,
+          "cpuMs": 2.4,
+          "gpuMs": 3.68,
+          "calls": 224,
+          "triangles": 248176,
+          "memory": {
+            "textures": 38,
+            "buffers": 1487,
+            "programs": 56,
+            "vertexArrays": 387,
+            "renderbuffers": 2
+          }
+        },
+        {
+          "page": 5,
+          "quality": "1",
+          "fps": 30,
+          "cpuMs": 2.5,
+          "gpuMs": 2.3,
+          "calls": 202,
+          "triangles": 234754,
+          "memory": {
+            "textures": 38,
+            "buffers": 1487,
+            "programs": 56,
+            "vertexArrays": 387,
+            "renderbuffers": 2
+          }
+        },
+        {
+          "page": 6,
+          "quality": "1",
+          "fps": 30,
+          "cpuMs": 2.2,
+          "gpuMs": 4.67,
+          "calls": 160,
+          "triangles": 378954,
+          "memory": {
+            "textures": 38,
+            "buffers": 1487,
+            "programs": 56,
+            "vertexArrays": 387,
+            "renderbuffers": 2
+          }
+        },
+        {
+          "page": 7,
+          "quality": "1",
+          "fps": 30,
+          "cpuMs": 2.2,
+          "gpuMs": 4.34,
+          "calls": 161,
+          "triangles": 379078,
+          "memory": {
+            "textures": 38,
+            "buffers": 1487,
+            "programs": 56,
+            "vertexArrays": 387,
+            "renderbuffers": 2
+          }
+        },
+        {
+          "page": 8,
+          "quality": "1",
+          "fps": 30,
+          "cpuMs": 2.4,
+          "gpuMs": 6.24,
+          "calls": 176,
+          "triangles": 565362,
+          "memory": {
+            "textures": 38,
+            "buffers": 1487,
+            "programs": 56,
+            "vertexArrays": 387,
+            "renderbuffers": 2
+          }
+        },
+        {
+          "page": 9,
+          "quality": "1",
+          "fps": 30,
+          "cpuMs": 2.2,
+          "gpuMs": 5.37,
+          "calls": 162,
+          "triangles": 425070,
+          "memory": {
+            "textures": 38,
+            "buffers": 1487,
+            "programs": 56,
+            "vertexArrays": 387,
+            "renderbuffers": 2
+          }
+        },
+        {
+          "page": 10,
+          "quality": "1",
+          "fps": 30,
+          "cpuMs": 2.2,
+          "gpuMs": 4.71,
+          "calls": 164,
+          "triangles": 258036,
+          "memory": {
+            "textures": 38,
+            "buffers": 1487,
+            "programs": 56,
+            "vertexArrays": 387,
+            "renderbuffers": 2
+          }
+        },
+        {
+          "page": 11,
+          "quality": "1",
+          "fps": 30,
+          "cpuMs": 2.3,
+          "gpuMs": 4.32,
+          "calls": 178,
+          "triangles": 256350,
+          "memory": {
+            "textures": 38,
+            "buffers": 1487,
+            "programs": 56,
+            "vertexArrays": 387,
+            "renderbuffers": 2
+          }
+        }
+      ]
+    },
+    {
+      "profile": "desktop",
+      "rep": 1,
+      "errors": [],
+      "pages": [
+        {
+          "page": 1,
+          "quality": "1",
+          "fps": 60,
+          "cpuMs": 3.6,
+          "gpuMs": 4.69,
+          "calls": 306,
+          "triangles": 1121996,
+          "memory": {
+            "textures": 40,
+            "buffers": 1487,
+            "programs": 66,
+            "vertexArrays": 842,
+            "renderbuffers": 6
+          }
+        },
+        {
+          "page": 2,
+          "quality": "1",
+          "fps": 60,
+          "cpuMs": 3.3,
+          "gpuMs": 4.75,
+          "calls": 325,
+          "triangles": 1120082,
+          "memory": {
+            "textures": 40,
+            "buffers": 1487,
+            "programs": 66,
+            "vertexArrays": 842,
+            "renderbuffers": 6
+          }
+        },
+        {
+          "page": 3,
+          "quality": "1",
+          "fps": 60,
+          "cpuMs": 3.9,
+          "gpuMs": 4.77,
+          "calls": 326,
+          "triangles": 1143320,
+          "memory": {
+            "textures": 40,
+            "buffers": 1487,
+            "programs": 66,
+            "vertexArrays": 842,
+            "renderbuffers": 6
+          }
+        },
+        {
+          "page": 4,
+          "quality": "1",
+          "fps": 60,
+          "cpuMs": 3.5,
+          "gpuMs": 4.58,
+          "calls": 395,
+          "triangles": 593202,
+          "memory": {
+            "textures": 40,
+            "buffers": 1487,
+            "programs": 66,
+            "vertexArrays": 844,
+            "renderbuffers": 6
+          }
+        },
+        {
+          "page": 5,
+          "quality": "1",
+          "fps": 60,
+          "cpuMs": 3.7,
+          "gpuMs": 3.21,
+          "calls": 370,
+          "triangles": 477252,
+          "memory": {
+            "textures": 40,
+            "buffers": 1487,
+            "programs": 66,
+            "vertexArrays": 844,
+            "renderbuffers": 6
+          }
+        },
+        {
+          "page": 6,
+          "quality": "1",
+          "fps": 60,
+          "cpuMs": 3.6,
+          "gpuMs": 4.83,
+          "calls": 380,
+          "triangles": 1135198,
+          "memory": {
+            "textures": 40,
+            "buffers": 1487,
+            "programs": 66,
+            "vertexArrays": 845,
+            "renderbuffers": 6
+          }
+        },
+        {
+          "page": 7,
+          "quality": "1",
+          "fps": 60,
+          "cpuMs": 3.3,
+          "gpuMs": 4.46,
+          "calls": 293,
+          "triangles": 716784,
+          "memory": {
+            "textures": 40,
+            "buffers": 1487,
+            "programs": 66,
+            "vertexArrays": 875,
+            "renderbuffers": 6
+          }
+        },
+        {
+          "page": 8,
+          "quality": "1",
+          "fps": 60,
+          "cpuMs": 3.4,
+          "gpuMs": 4.79,
+          "calls": 312,
+          "triangles": 1047788,
+          "memory": {
+            "textures": 40,
+            "buffers": 1487,
+            "programs": 66,
+            "vertexArrays": 875,
+            "renderbuffers": 6
+          }
+        },
+        {
+          "page": 9,
+          "quality": "1",
+          "fps": 60,
+          "cpuMs": 3.2,
+          "gpuMs": 4.43,
+          "calls": 311,
+          "triangles": 830128,
+          "memory": {
+            "textures": 40,
+            "buffers": 1487,
+            "programs": 66,
+            "vertexArrays": 905,
+            "renderbuffers": 6
+          }
+        },
+        {
+          "page": 10,
+          "quality": "1",
+          "fps": 60,
+          "cpuMs": 3.4,
+          "gpuMs": 3.28,
+          "calls": 279,
+          "triangles": 509698,
+          "memory": {
+            "textures": 40,
+            "buffers": 1487,
+            "programs": 66,
+            "vertexArrays": 905,
+            "renderbuffers": 6
+          }
+        },
+        {
+          "page": 11,
+          "quality": "1",
+          "fps": 60,
+          "cpuMs": 3.2,
+          "gpuMs": 2.87,
+          "calls": 306,
+          "triangles": 513766,
+          "memory": {
+            "textures": 40,
+            "buffers": 1487,
+            "programs": 66,
+            "vertexArrays": 910,
+            "renderbuffers": 6
+          }
+        }
+      ]
+    }
+  ]
+}

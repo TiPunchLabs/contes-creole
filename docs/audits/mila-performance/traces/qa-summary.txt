@@ -1,0 +1,9 @@
+Behaviour checks, scripts/behaviour.mjs (virtual clock), published / final
+paused desktop, 30 s: quality 2 / 2; control build without the exclusion: 1
+turn 1>2 at 60 pictures a second: 4.6 s / 4.6 s
+turn 1>2 at 5 pictures a second: 17.8 s / 4.6 s
+
+qa/mila.mjs on the final build: 147/147
+qa/mila-underwater.mjs, journey: passed (NVIDIA)
+qa/mila-underwater.mjs, leak: desktop 4 cycles, no live GL object left in the library; mobile part not completed (browser closed by the 300 s limit)
+typecheck: ok; eslint (.claude excluded): ok; vitest: 61 files, 654 tests passed; build: ok

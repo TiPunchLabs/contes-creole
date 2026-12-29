@@ -448,6 +448,8 @@ export function createMilaScene(
   /** Seconds since the last animated page turn. */
   let sinceTurn = Infinity;
   const WASH_SECONDS = 1.7;
+  /** The most (seconds) the story advances in one picture, after a stall. */
+  const MAX_STORY_STEP = 0.25;
   const U_bigGlow = { value: 0.08 };
   const U_liveGlow = { value: 0.1 };
 
@@ -752,7 +754,6 @@ float caust(vec2 uv,float t){vec2 p=mod(uv*1.1,6.2831)-250.;vec2 i=p;float c=1.;
     const mat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
       depthWrite: false,
-      depthTest: false,
       fog: false,
       uniforms: {
         uMoon: U.moonDir,
@@ -762,7 +763,7 @@ float caust(vec2 uv,float t){vec2 p=mod(uv*1.1,6.2831)-250.;vec2 i=p;float c=1.;
         uSea: SEA.uSea,
         uSeaSun: SEA.uSeaSun,
       },
-      vertexShader: `varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      vertexShader: `varying vec3 vDir;void main(){vDir=position;gl_Position=(projectionMatrix*modelViewMatrix*vec4(position,1.)).xyww;}`,
       fragmentShader:
         GLSL_NOISE +
         SEA_GLSL +
@@ -806,7 +807,8 @@ void main(){
 }`,
     });
     const m = new THREE.Mesh(new THREE.SphereGeometry(400, 64, 32), mat);
-    m.renderOrder = -100;
+    // last of the solid things (they hide most of it), at the far plane whatever its radius
+    m.renderOrder = 100;
     m.frustumCulled = false;
     scene.add(m);
     return m;
@@ -2957,13 +2959,17 @@ void main(){
       float gr=hash(vUv*uRes+fract(uTime*7.)*100.)-.5;c+=gr*.025*(c+.04);
       float vg=smoothstep(1.25,.35,length((vUv-.5)*vec2(1.15,1.)));c*=mix(.62,1.,vg);
       // the wash blooms from blotches of the paper, lifting the gouache to a pale, even tone
-      float wet=smoothstep(.75-uWash*.75,1.05-uWash*.75,fbm(vUv*asp*3.+11.)+uWash*.25);
-      c=mix(c,mix(c,vec3(dot(c,vec3(.333)))*vec3(1.04,1.,.94)+vec3(.07,.06,.05),.6),wet*uWash*.85);
+      if(uWash>0.){float wet=smoothstep(.75-uWash*.75,1.05-uWash*.75,fbm(vUv*asp*3.+11.)+uWash*.25);
+      c=mix(c,mix(c,vec3(dot(c,vec3(.333)))*vec3(1.04,1.,.94)+vec3(.07,.06,.05),.6),wet*uWash*.85);}
       gl_FragColor=vec4(max(c,0.),1.);}`,
     });
     comp.addPass(paintPass);
     const output = new OutputPass();
+    // The guard and the paint swap the two targets: without a third swap the scene is always drawn
+    // into the composer's first read buffer (renderTarget2), and only that one is anti-aliased.
+    output.needsSwap = false;
     comp.addPass(output);
+    comp.renderTarget1.samples = 0;
     passes.push(render, guard, bloom, paintPass, output);
     return comp;
   }
@@ -3353,14 +3359,20 @@ void main(){
   const fps = phone ? EASY_FPS : FULL_FPS;
   /** Mean frame (seconds) from which the brush goes, then the resolution. */
   const slow = phone ? { brush: 0.04, all: 0.05 } : { brush: 0.026, all: 0.04 };
-  const perf = { n: 0, sum: 0, done: false, level: 2 };
+  /**
+   * The speed trial: mean time of a picture, from two seconds of play. A picture drawn under a
+   * lowered pace (paused, covered) says nothing of the device, nor does the first one after it or
+   * after the start: they are left out. A lone stall (first compilation) counts for no more than
+   * MAX_STORY_STEP, so that it cannot decide alone.
+   */
+  const perf = { n: 0, sum: 0, done: false, level: 2, played: 0, stopped: true };
   const HEMI_SKY = new THREE.Color("#6fb2b8");
   const HEMI_SKY_SEA = new THREE.Color("#5fd0c4");
   const HEMI_GROUND = new THREE.Color("#b8743e");
   const HEMI_GROUND_SEA = new THREE.Color("#1b5a5a");
   let sky: THREE.Mesh;
 
-  function animateMila(rdt: number): void {
+  function animateMila(rdt: number, story: number): void {
     const M = mila;
     const target = trans ? trans.to : page;
     const at = M.g.position;
@@ -3391,7 +3403,8 @@ void main(){
     const stepD = Math.hypot(gp.x - M.prev.x, gp.z - M.prev.z);
     M.prev.copy(gp);
     M.phase +=
-      (((1 - M.swimW) * Math.min(stepD, 0.05)) / 0.36) * Math.PI +
+      // no more than a step a picture, or as much more as the story ran ahead of the world
+      (((1 - M.swimW) * Math.min(stepD, 0.05 * Math.max(1, story / (rdt || 1)))) / 0.36) * Math.PI +
       // the idle stroke follows the motion control; a stroke that carries her along does not
       rdt * M.swimW * (2.6 * motion + M.moving * 2.6);
     U.swimD.value = M.swimW;
@@ -3588,21 +3601,33 @@ void main(){
   }
 
   let drawnAt = 0;
+  /** Whether the world was hidden since its last picture. */
+  let hidden = true;
   function update(now: number): void {
-    if (drawnAt && !isDue(now - drawnAt, coveredFps(canvas, fps))) return;
+    // a paused world only follows the pointer
+    const cap = coveredFps(canvas, motion === 0 && !trans ? EASY_FPS : fps);
+    if (!cap) hidden = true;
+    if (drawnAt && !isDue(now - drawnAt, cap)) return;
     drawnAt = now;
     timer.update();
     const rawDt = timer.getDelta();
     const rdt = Math.min(rawDt, 0.05);
-    sinceTurn += rdt;
+    // What tells the story (moves, camera, wash) keeps its pace on a slow device: it advances by
+    // the time really seen, where the rest of the world slows down rather than jump.
+    const story = hidden ? rdt : Math.min(MAX_STORY_STEP, rawDt);
+    hidden = false;
+    sinceTurn += story;
     const turn = clamp(sinceTurn / WASH_SECONDS, 0, 1);
     // quick to wet, slow to dry, as in Ti Kannot's world
     U_wash.value = turn < 1 ? 0.8 * Math.sin(Math.PI * Math.pow(turn, 0.6)) ** 2 : 0;
     const { w, h: hh } = size();
     // adaptive quality: drop the Kuwahara pass, then resolution and shadows, on slow devices
-    if (!perf.done && timer.getElapsed() > 2) {
+    const steady = !perf.stopped && cap === fps;
+    perf.stopped = cap !== fps;
+    if (steady) perf.played += rawDt;
+    if (!perf.done && steady && perf.played > 2) {
       perf.n++;
-      perf.sum += rawDt;
+      perf.sum += Math.min(MAX_STORY_STEP, rawDt);
       if (perf.n === 90 || perf.sum > 4) {
         const avg = perf.sum / perf.n;
         if (avg > slow.brush) {
@@ -3620,8 +3645,8 @@ void main(){
         perf.n = 0;
         perf.sum = 0;
         thinSea(perf.level);
-        // the beach says nothing of the sea, which is heavier
-        if ((avg < slow.brush && page > 0) || perf.level === 0) perf.done = true;
+        // the beach says nothing of the sea, which is heavier: only a picture under water ends it
+        if ((avg < slow.brush && U.under.value > 0.5) || perf.level === 0) perf.done = true;
       }
     }
     motion = lerp(motion, motionT, Math.min(1, rdt * 3));
@@ -3635,7 +3660,7 @@ void main(){
 
     // camera
     if (trans) {
-      trans.t += rdt / trans.dur;
+      trans.t += story / trans.dur;
       const k = clamp(trans.t, 0, 1);
       const e = easeIO(k);
       // by arc length: an even pace along the path, with no surge between two stops
@@ -3751,8 +3776,8 @@ void main(){
     } else {
       // riding with Mila, the move is smooth by construction: a short ease, or she would outrun it
       const ease = trans?.rig ? CAM_RIDE : CAM_EASE;
-      camera.position.lerp(lens.position, 1 - Math.exp(-rdt / ease.move));
-      camera.quaternion.slerp(lens.quaternion, 1 - Math.exp(-rdt / ease.turn));
+      camera.position.lerp(lens.position, 1 - Math.exp(-story / ease.move));
+      camera.quaternion.slerp(lens.quaternion, 1 - Math.exp(-story / ease.turn));
     }
     U.camPos.value.copy(camera.position);
 
@@ -3790,7 +3815,7 @@ void main(){
     b.position.y = Math.sin(wtime * 1.7) * 0.004;
     mila.head.rotation.z =
       (-0.1 + Math.sin(wtime * 0.6) * 0.025 - (page === 2 ? 0.04 : 0)) * mila.hold;
-    animateMila(rdt);
+    animateMila(rdt, story);
     mila.puffs.forEach((p, i) => {
       p.rotation.z = Math.sin(wtime * 2.1 + i) * 0.06 * (1 + mila.swim * 2);
       p.rotation.x = Math.sin(wtime * 1.7 + i) * 0.05 * (1 + mila.swim * 2);
@@ -3923,7 +3948,7 @@ void main(){
       tmpV.set(0, 0.12, 0).applyMatrix4(B.matrixWorld);
       tmpV2.set(0, 1.14, 0).applyMatrix4(B.matrixWorld);
       // the faster she comes, the sooner the fish give way
-      const moved = rdt > 1e-5 && !shoalFresh ? 1 / rdt : 0;
+      const moved = story > 1e-5 && !shoalFresh ? 1 / story : 0;
       milaLimb.vx = (tmpV.x - milaLimb.ax) * moved;
       milaLimb.vy = (tmpV.y - milaLimb.ay) * moved;
       milaLimb.vz = (tmpV.z - milaLimb.az) * moved;
