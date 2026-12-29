@@ -1,0 +1,146 @@
+{
+  "desktop-p01.png": {
+    "mean": 0.4192,
+    "seen": 0.008628
+  },
+  "desktop-p02.png": {
+    "mean": 0.0257,
+    "seen": 3e-6
+  },
+  "desktop-p03.png": {
+    "mean": 0.572,
+    "seen": 0.011971
+  },
+  "desktop-p04.png": {
+    "mean": 0.6103,
+    "seen": 0.01171
+  },
+  "desktop-p05.png": {
+    "mean": 0.8735,
+    "seen": 0.018386
+  },
+  "desktop-p06.png": {
+    "mean": 0.8597,
+    "seen": 0.01645
+  },
+  "desktop-p07.png": {
+    "mean": 4.3993,
+    "seen": 0.114717
+  },
+  "desktop-p08.png": {
+    "mean": 4.8539,
+    "seen": 0.122588
+  },
+  "desktop-p09.png": {
+    "mean": 0.5611,
+    "seen": 0.011025
+  },
+  "desktop-p10.png": {
+    "mean": 0.1519,
+    "seen": 0.004145
+  },
+  "desktop-p11.png": {
+    "mean": 4.1507,
+    "seen": 0.085251
+  },
+  "desktop-p12.png": {
+    "mean": 0.134,
+    "seen": 0.003165
+  },
+  "landscape-p01.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "landscape-p02.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "landscape-p03.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "landscape-p04.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "landscape-p05.png": {
+    "mean": 0.0002,
+    "seen": 0.0
+  },
+  "landscape-p06.png": {
+    "mean": 12.0501,
+    "seen": 0.262502
+  },
+  "landscape-p07.png": {
+    "mean": 12.772,
+    "seen": 0.242031
+  },
+  "landscape-p08.png": {
+    "mean": 16.2538,
+    "seen": 0.279597
+  },
+  "landscape-p09.png": {
+    "mean": 8.8484,
+    "seen": 0.12798
+  },
+  "landscape-p10.png": {
+    "mean": 5.7431,
+    "seen": 0.074125
+  },
+  "landscape-p11.png": {
+    "mean": 4.6276,
+    "seen": 0.066463
+  },
+  "landscape-p12.png": {
+    "mean": 6.9125,
+    "seen": 0.111147
+  },
+  "phone-p01.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "phone-p02.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "phone-p03.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "phone-p04.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "phone-p05.png": {
+    "mean": 0.0,
+    "seen": 0.0
+  },
+  "phone-p06.png": {
+    "mean": 6.712,
+    "seen": 0.150687
+  },
+  "phone-p07.png": {
+    "mean": 10.1086,
+    "seen": 0.209518
+  },
+  "phone-p08.png": {
+    "mean": 15.2234,
+    "seen": 0.277992
+  },
+  "phone-p09.png": {
+    "mean": 11.5642,
+    "seen": 0.214485
+  },
+  "phone-p10.png": {
+    "mean": 6.5712,
+    "seen": 0.088285
+  },
+  "phone-p11.png": {
+    "mean": 2.3575,
+    "seen": 0.032607
+  },
+  "phone-p12.png": {
+    "mean": 4.4281,
+    "seen": 0.064172
+  }
+}
