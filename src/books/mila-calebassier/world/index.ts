@@ -23,6 +23,7 @@ import LAYOUT from "./layout.json";
 import { createMila, MILA_DIMS } from "@shared/garden/mila";
 import { createMotes } from "./motes";
 import { createNinon, NINON_DIMS } from "./ninon";
+import { unshare } from "./unshare";
 import { createWash, MAX_FRUITS, softRamp } from "@shared/garden/paint";
 import { jointsOf, type Joints } from "@shared/garden/trace";
 import { createTerrain, highestUnderSole } from "@shared/garden/terrain";
@@ -223,9 +224,11 @@ export default defineWorld({
     let garden: Garden | null = null;
     let finish: ReturnType<typeof createFinish> | null = null;
     let disposed = false;
+    let freeDepths = (): void => {};
     const release = (): void => {
       if (disposed) return;
       disposed = true;
+      freeDepths();
       garden?.dispose();
       finish?.dispose();
       stage.dispose();
@@ -277,6 +280,7 @@ export default defineWorld({
         object.userData.moves = name;
       });
       scene.add(built.group, people);
+      freeDepths = unshare(scene);
       const quality = finishQuality(coarse, devicePixelRatio);
       const sheet = createFinish(renderer, scene, camera, assets.tex.grain, quality);
       finish = sheet;
@@ -539,8 +543,8 @@ export default defineWorld({
         crow.setEffectiveWeight(f.crow >= 0 ? 1 : 0);
         stir.time = Math.max(0, f.stir) * stir.getClip().duration * 0.999;
         crow.time = Math.max(0, f.crow) * crow.getClip().duration * 0.999;
+        // `getWorldPosition` brings the sockets up to date; the renderer does the rest, once.
         built.mixer.update(0);
-        built.group.updateMatrixWorld(true);
 
         // Hero calabash: one instance, moved between its anchors; hands follow it, not the reverse.
         anchorPoint(f.gourd.from, from);
@@ -904,11 +908,12 @@ export default defineWorld({
       );
 
       /** Advances the page clock, the page-change wash and the text shift, then composes the frame. */
-      const frame = (time: number, dt: number): void => {
+      const frame = (time: number, _dt: number, elapsed: number): void => {
         // Resizing clears the canvas, which a page wash copies: never while a page turns.
         density.tick(frozen || shown !== target || washLeft > 0, stage.fps);
         if (!frozen) {
-          veilLevel = clamp(veilLevel - dt / LIFT, 0, 1);
+          // The story keeps its pace on a slow machine: it advances by the time really passed.
+          veilLevel = clamp(veilLevel - elapsed / LIFT, 0, 1);
           if (shown !== target) {
             // Whatever is on the screen now, a change still under way included, becomes the picture
             // the new page soaks through: quick turns never stack, there is one wash at a time.
@@ -918,10 +923,10 @@ export default defineWorld({
             shown = target;
             clock = calm ? PAGES[pages[shown].id].seconds : 0;
           } else {
-            washLeft = Math.max(0, washLeft - dt / (calm ? WASH.fade : WASH.soak));
-            clock = Math.min(clock + dt, PAGES[pages[shown].id].seconds);
+            washLeft = Math.max(0, washLeft - elapsed / (calm ? WASH.fade : WASH.soak));
+            clock = Math.min(clock + elapsed, PAGES[pages[shown].id].seconds);
           }
-          const step = dt / CARD_SECONDS;
+          const step = elapsed / CARD_SECONDS;
           cardShift = calm
             ? cardGoal
             : clamp(cardShift + Math.sign(cardGoal - cardShift) * step, 0, 1);
