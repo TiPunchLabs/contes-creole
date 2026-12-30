@@ -1,0 +1,434 @@
+[
+  {
+    "rep": 1,
+    "profile": "phone",
+    "build": "before",
+    "page": 1,
+    "fps": 30,
+    "cpuMs": 3.8,
+    "gpuMs": 3.803
+  },
+  {
+    "rep": 1,
+    "profile": "phone",
+    "build": "before",
+    "page": 7,
+    "fps": 30,
+    "cpuMs": 1.9,
+    "gpuMs": 2.317
+  },
+  {
+    "rep": 1,
+    "profile": "phone",
+    "build": "before",
+    "page": 8,
+    "fps": 30,
+    "cpuMs": 2,
+    "gpuMs": 4.124
+  },
+  {
+    "rep": 1,
+    "profile": "phone",
+    "build": "after",
+    "page": 1,
+    "fps": 30,
+    "cpuMs": 3.4,
+    "gpuMs": 3.728
+  },
+  {
+    "rep": 1,
+    "profile": "phone",
+    "build": "after",
+    "page": 7,
+    "fps": 30,
+    "cpuMs": 1.6,
+    "gpuMs": 1.462
+  },
+  {
+    "rep": 1,
+    "profile": "phone",
+    "build": "after",
+    "page": 8,
+    "fps": 30,
+    "cpuMs": 2.2,
+    "gpuMs": 4.158
+  },
+  {
+    "rep": 1,
+    "profile": "desktop",
+    "build": "before",
+    "page": 1,
+    "fps": 44.8,
+    "cpuMs": 3,
+    "gpuMs": 3.712
+  },
+  {
+    "rep": 1,
+    "profile": "desktop",
+    "build": "before",
+    "page": 7,
+    "fps": 57.3,
+    "cpuMs": 2.1,
+    "gpuMs": 3.669
+  },
+  {
+    "rep": 1,
+    "profile": "desktop",
+    "build": "before",
+    "page": 8,
+    "fps": 60,
+    "cpuMs": 2.4,
+    "gpuMs": 2.912
+  },
+  {
+    "rep": 1,
+    "profile": "desktop",
+    "build": "after",
+    "page": 1,
+    "fps": 44.5,
+    "cpuMs": 2.8,
+    "gpuMs": 2.498
+  },
+  {
+    "rep": 1,
+    "profile": "desktop",
+    "build": "after",
+    "page": 7,
+    "fps": 57.3,
+    "cpuMs": 1.8,
+    "gpuMs": 2.472
+  },
+  {
+    "rep": 1,
+    "profile": "desktop",
+    "build": "after",
+    "page": 8,
+    "fps": 60,
+    "cpuMs": 2.3,
+    "gpuMs": 3.076
+  },
+  {
+    "rep": 2,
+    "profile": "phone",
+    "build": "after",
+    "page": 1,
+    "fps": 30,
+    "cpuMs": 2.8,
+    "gpuMs": 1.798
+  },
+  {
+    "rep": 2,
+    "profile": "phone",
+    "build": "after",
+    "page": 7,
+    "fps": 30,
+    "cpuMs": 1.7,
+    "gpuMs": 2.717
+  },
+  {
+    "rep": 2,
+    "profile": "phone",
+    "build": "after",
+    "page": 8,
+    "fps": 30,
+    "cpuMs": 2.7,
+    "gpuMs": 3.808
+  },
+  {
+    "rep": 2,
+    "profile": "phone",
+    "build": "before",
+    "page": 1,
+    "fps": 30,
+    "cpuMs": 2.8,
+    "gpuMs": 1.784
+  },
+  {
+    "rep": 2,
+    "profile": "phone",
+    "build": "before",
+    "page": 7,
+    "fps": 30,
+    "cpuMs": 1.9,
+    "gpuMs": 2.741
+  },
+  {
+    "rep": 2,
+    "profile": "phone",
+    "build": "before",
+    "page": 8,
+    "fps": 30,
+    "cpuMs": 2.4,
+    "gpuMs": 4.175
+  },
+  {
+    "rep": 2,
+    "profile": "desktop",
+    "build": "after",
+    "page": 1,
+    "fps": 44.6,
+    "cpuMs": 2.7,
+    "gpuMs": 2.573
+  },
+  {
+    "rep": 2,
+    "profile": "desktop",
+    "build": "after",
+    "page": 7,
+    "fps": 57.3,
+    "cpuMs": 1.6,
+    "gpuMs": 3.285
+  },
+  {
+    "rep": 2,
+    "profile": "desktop",
+    "build": "after",
+    "page": 8,
+    "fps": 60,
+    "cpuMs": 2.2,
+    "gpuMs": 3.421
+  },
+  {
+    "rep": 2,
+    "profile": "desktop",
+    "build": "before",
+    "page": 1,
+    "fps": 44.6,
+    "cpuMs": 3.5,
+    "gpuMs": 3.811
+  },
+  {
+    "rep": 2,
+    "profile": "desktop",
+    "build": "before",
+    "page": 7,
+    "fps": 57.3,
+    "cpuMs": 2,
+    "gpuMs": 2.983
+  },
+  {
+    "rep": 2,
+    "profile": "desktop",
+    "build": "before",
+    "page": 8,
+    "fps": 60,
+    "cpuMs": 2.6,
+    "gpuMs": 2.987
+  },
+  {
+    "rep": 3,
+    "profile": "phone",
+    "build": "before",
+    "page": 1,
+    "fps": 30,
+    "cpuMs": 3.4,
+    "gpuMs": 1.485
+  },
+  {
+    "rep": 3,
+    "profile": "phone",
+    "build": "before",
+    "page": 7,
+    "fps": 30,
+    "cpuMs": 1.5,
+    "gpuMs": 2.568
+  },
+  {
+    "rep": 3,
+    "profile": "phone",
+    "build": "before",
+    "page": 8,
+    "fps": 30,
+    "cpuMs": 2.6,
+    "gpuMs": 1.919
+  },
+  {
+    "rep": 3,
+    "profile": "phone",
+    "build": "after",
+    "page": 1,
+    "fps": 30,
+    "cpuMs": 2.6,
+    "gpuMs": 1.601
+  },
+  {
+    "rep": 3,
+    "profile": "phone",
+    "build": "after",
+    "page": 7,
+    "fps": 30,
+    "cpuMs": 1.6,
+    "gpuMs": 1.331
+  },
+  {
+    "rep": 3,
+    "profile": "phone",
+    "build": "after",
+    "page": 8,
+    "fps": 30,
+    "cpuMs": 2,
+    "gpuMs": 2.113
+  },
+  {
+    "rep": 3,
+    "profile": "desktop",
+    "build": "before",
+    "page": 1,
+    "fps": 44.9,
+    "cpuMs": 3,
+    "gpuMs": 4.258
+  },
+  {
+    "rep": 3,
+    "profile": "desktop",
+    "build": "before",
+    "page": 7,
+    "fps": 57.3,
+    "cpuMs": 2,
+    "gpuMs": 3.524
+  },
+  {
+    "rep": 3,
+    "profile": "desktop",
+    "build": "before",
+    "page": 8,
+    "fps": 60,
+    "cpuMs": 2.5,
+    "gpuMs": 3.911
+  },
+  {
+    "rep": 3,
+    "profile": "desktop",
+    "build": "after",
+    "page": 1,
+    "fps": 44.6,
+    "cpuMs": 2.9,
+    "gpuMs": 3.41
+  },
+  {
+    "rep": 3,
+    "profile": "desktop",
+    "build": "after",
+    "page": 7,
+    "fps": 57.3,
+    "cpuMs": 1.7,
+    "gpuMs": 2.326
+  },
+  {
+    "rep": 3,
+    "profile": "desktop",
+    "build": "after",
+    "page": 8,
+    "fps": 60,
+    "cpuMs": 2.3,
+    "gpuMs": 2.796
+  },
+  {
+    "rep": 4,
+    "profile": "phone",
+    "build": "after",
+    "page": 1,
+    "fps": 30,
+    "cpuMs": 2.7,
+    "gpuMs": 4.301
+  },
+  {
+    "rep": 4,
+    "profile": "phone",
+    "build": "after",
+    "page": 7,
+    "fps": 30,
+    "cpuMs": 1.4,
+    "gpuMs": 1.805
+  },
+  {
+    "rep": 4,
+    "profile": "phone",
+    "build": "after",
+    "page": 8,
+    "fps": 30,
+    "cpuMs": 2.2,
+    "gpuMs": 2.649
+  },
+  {
+    "rep": 4,
+    "profile": "phone",
+    "build": "before",
+    "page": 1,
+    "fps": 30,
+    "cpuMs": 2.9,
+    "gpuMs": 2.269
+  },
+  {
+    "rep": 4,
+    "profile": "phone",
+    "build": "before",
+    "page": 7,
+    "fps": 30,
+    "cpuMs": 1.6,
+    "gpuMs": 2.93
+  },
+  {
+    "rep": 4,
+    "profile": "phone",
+    "build": "before",
+    "page": 8,
+    "fps": 30,
+    "cpuMs": 2.1,
+    "gpuMs": 3.878
+  },
+  {
+    "rep": 4,
+    "profile": "desktop",
+    "build": "after",
+    "page": 1,
+    "fps": 44.2,
+    "cpuMs": 2.9,
+    "gpuMs": 3.468
+  },
+  {
+    "rep": 4,
+    "profile": "desktop",
+    "build": "after",
+    "page": 7,
+    "fps": 57.3,
+    "cpuMs": 1.9,
+    "gpuMs": 3.753
+  },
+  {
+    "rep": 4,
+    "profile": "desktop",
+    "build": "after",
+    "page": 8,
+    "fps": 60,
+    "cpuMs": 2.3,
+    "gpuMs": 4.638
+  },
+  {
+    "rep": 4,
+    "profile": "desktop",
+    "build": "before",
+    "page": 1,
+    "fps": 44.8,
+    "cpuMs": 3.5,
+    "gpuMs": 2.792
+  },
+  {
+    "rep": 4,
+    "profile": "desktop",
+    "build": "before",
+    "page": 7,
+    "fps": 57.3,
+    "cpuMs": 2,
+    "gpuMs": 4.164
+  },
+  {
+    "rep": 4,
+    "profile": "desktop",
+    "build": "before",
+    "page": 8,
+    "fps": 60,
+    "cpuMs": 2.4,
+    "gpuMs": 3.687
+  }
+]

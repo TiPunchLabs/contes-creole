@@ -248,6 +248,8 @@ export function createGarden(
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.DoubleSide,
+    // Seen from inside the ring: one face at a time, so one pass draws it.
+    forceSinglePass: true,
   });
   tex.hillsLights.repeat.set(7, -1);
   tex.hillsLights.offset.set(0, 1);

@@ -1,0 +1,12 @@
+mila-calebassier, final build (2026-12-29 and 30)
+typecheck: ok; eslint: ok; vitest: 656/656 (62 files)
+qa/calebassier.mjs (runs split by the tool's time limit)
+  text 25/25, journey 32/32, rapid 19/19
+  escape, lifecycle, resize, touch, reduced 68/68
+  framing 187 pass; contrast 8/8; failure 9/9
+  shots: not run to completion
+qa/contacts.mjs: exit 0, all pages ok
+qa/mila-framing.mjs (BOOKS=mila-calebassier): all PASS
+qa/gestures.mjs: exit 1, same output on the published code and on the final one
+qa/faces.mjs: 1 to 3 % differences, also on tales not changed (run noise)
+skinned meshes: 16, none had a shadow material of its own before unshare()
